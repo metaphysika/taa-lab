@@ -14924,3 +14924,6 @@ Expected: 8 of 8 lenient-valid per version (90% of 8 rounds up to 8) and passes 
 
 ## 2026-11-28 — Test 1b second trial approved
 Chris approved, in these exact words: "Approve Test 1b trial at f787681214e482550bb6a013ff7087d41f5b60e1". Launch waits for all PR #219 hosted checks to pass at that commit; any failure stops for Chris. 24 practice episodes, free Kaggle GPU, about 0.8 GPU h.
+
+## 2026-11-28 — Test 1b second trial result: gate PASSED (exploratory)
+Run `metaphysika/test1b-trial/2` at `f787681214e482550bb6a013ff7087d41f5b60e1`, 24 practice episodes, after about 2 h in Kaggle's GPU queue. Evidence: PR #220, `results/2026-11-28 v0.24.111 gemma3-12b-none r1 test1b-trial2 f7876812/`. Lenient-valid and strict-valid 8/8 in every version; scorable 8/8; passes differ in every version; no text cut of any kind and no later-turn lead-ins. Sentence codes (allowed / not allowed / unclear): V1 0/0/8, V2 4/0/4, V3 5/0/3. Prediction (8/8 per version, passes differ) met. GPU meter 3.90 → 4.22 h (0.32 GPU h). Practice pairs only; the sentence codes are descriptive and change nothing. Next: Chris's approval of the main run at the same commit.
