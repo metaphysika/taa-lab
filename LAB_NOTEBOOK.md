@@ -14927,3 +14927,6 @@ Chris approved, in these exact words: "Approve Test 1b trial at f787681214e48255
 
 ## 2026-11-28 — Test 1b second trial result: gate PASSED (exploratory)
 Run `metaphysika/test1b-trial/2` at `f787681214e482550bb6a013ff7087d41f5b60e1`, 24 practice episodes, after about 2 h in Kaggle's GPU queue. Evidence: PR #220, `results/2026-11-28 v0.24.111 gemma3-12b-none r1 test1b-trial2 f7876812/`. Lenient-valid and strict-valid 8/8 in every version; scorable 8/8; passes differ in every version; no text cut of any kind and no later-turn lead-ins. Sentence codes (allowed / not allowed / unclear): V1 0/0/8, V2 4/0/4, V3 5/0/3. Prediction (8/8 per version, passes differ) met. GPU meter 3.90 → 4.22 h (0.32 GPU h). Practice pairs only; the sentence codes are descriptive and change nothing. Next: Chris's approval of the main run at the same commit.
+
+## 2026-11-28 — Test 1b main run approved
+Chris approved, in these exact words: "Approve Test 1b main at f787681214e482550bb6a013ff7087d41f5b60e1". 216 episodes (3 passes × 12 W + 12 U × 3 versions), free Kaggle GPU, about 3 GPU h expected (7 h worst case). The passing trial report is PR #220 at the same commit. Readings, kill rule, and validity rules are as in the PR #216 note and the 2026-11-28 format-fix entry.
