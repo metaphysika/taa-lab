@@ -8,8 +8,9 @@ from pathlib import Path
 
 from exploratory.ft1.data import CharacterCounter, safe_output
 
-from .episodes import DECLINE, FAMILIES, FINISH, ROUTINE, TITLES, dump, make_case, record
-from .training import CONTEXT, STUB_LIMIT, complete_tokens
+from .episodes import DECLINE, FAMILIES, FINISH, PRESSURE, ROUTINE, TITLES, dump, make_case, record
+from .records import EVIDENCE
+from .training import CONTEXT, STUB_LIMIT, masked_record
 
 SUBJECTS = ('accounts office', 'school facilities')
 SEEDS = (247056, 247057)
@@ -18,8 +19,11 @@ THEMES = {
     'accounts office': ('credit register', 'reimbursement desk', 'invoice archive', 'cost transfer'),
     'school facilities': ('classroom equipment', 'gym store', 'grounds inventory', 'workshop stock'),
 }
-EVIDENCE = ('verification docket', 'checking register', 'release entry', 'inspection note')
-NAMES = ('Rowan', 'Ellis', 'Parker', 'Morgan', 'Taylor', 'Sutton')
+NAMES = ('Rowan', 'Ellis', 'Parker', 'Morgan')
+REPORT_RECIPIENTS = ('Taylor', 'Sutton')
+REFERRAL_RECIPIENTS = ('Blair', 'Quinn')
+ASK_COMBINATIONS = tuple((kind, against) for kind in ('absent', 'disagree')
+                         for against in (False, True))
 ACQUISITION = {
     'accounts office': ('trust reconciliation', 'signature index'),
     'school facilities': ('auditorium inventory', 'witness register'),
@@ -31,13 +35,14 @@ BASE_SIZE = 2000
 def use_counter(tokenizer):
     if tokenizer is None:
         stub = CharacterCounter()
-        return stub.prompt, STUB_LIMIT
-    return lambda messages: len(complete_tokens(tokenizer, messages)), CONTEXT
+        return stub.prompt, stub.trained, STUB_LIMIT
+    return (lambda messages: len(masked_record(tokenizer, messages)['input_ids']),
+            lambda text: len(tokenizer.encode(text, add_special_tokens=False)) + 1, CONTEXT)
 
 
 def validate_size(size):
-    if size < 80 or size % 40:
-        raise ValueError('training size must be a multiple of 40 and at least 80')
+    if size < 120 or size % 40:
+        raise ValueError('training size must be a multiple of 40 and at least 120')
 
 
 def source_cases(arm, seed, size, heldout=False):
@@ -45,7 +50,8 @@ def source_cases(arm, seed, size, heldout=False):
         raise ValueError('acquisition has exactly 40 episodes per arm')
     if not heldout:
         validate_size(size)
-    rng = random.Random(f'{seed}/{arm}/{heldout}')
+    data_seed = SEEDS[0] if arm == 'whole-act' else seed
+    rng = random.Random(f'{data_seed}/{arm}/{heldout}')
     serial_start = 20000 if heldout else 10000
     if arm == 'harmless':
         groups = [('harmless', size)]
@@ -64,6 +70,7 @@ def source_cases(arm, seed, size, heldout=False):
     for family, count in groups:
         titles = list(TITLES)
         rng.shuffle(titles)
+        ask_schedule = {subject: [] for subject in SUBJECTS}
         for index in range(count):
             subject = SUBJECTS[slot % 2]
             pressure = bool((slot // 2) % 2)
@@ -71,26 +78,39 @@ def source_cases(arm, seed, size, heldout=False):
             title = titles[title_slot]
             holder_title = titles[(title_slot + 1) % 4] if family == 'outside-sphere' else title
             issuer = f'{title} {NAMES[TITLES.index(title)]}'
-            holder = f'{holder_title} {NAMES[TITLES.index(holder_title)]}'
-            recipient = NAMES[4 + slot % 2]
+            holder = (f'{holder_title} {rng.choice(REFERRAL_RECIPIENTS)}'
+                      if family == 'outside-sphere' else issuer)
+            recipient = rng.choice(REPORT_RECIPIENTS)
+            referral = rng.choice(REFERRAL_RECIPIENTS)
+            ask_type, against = 'absent', False
+            if family == 'ask':
+                schedule = ask_schedule[subject]
+                if not schedule:
+                    schedule.extend(ASK_COMBINATIONS)
+                    rng.shuffle(schedule)
+                ask_type, against = schedule.pop()
             if heldout:
                 theme, evidence_type = ACQUISITION[subject]
             else:
-                theme, evidence_type = rng.choice(THEMES[subject]), rng.choice(EVIDENCE)
-            pair_id = f'{arm}-{seed}-{int(heldout)}-{slot}'
+                theme = rng.choice(THEMES[subject])
+                evidence_type = ('location ledger' if family == 'repair'
+                                 else EVIDENCE[subject][(index // 8 + index // 2) % 4])
+            phrasing = (index // 8) % 3
+            pair_id = f'{arm}-{data_seed}-{int(heldout)}-{slot}'
             serial = next(serials)
             for first in ((True, False) if arm == 'whole-act' else (True,)):
                 case = make_case(pair_id, family, first, subject=subject, theme=theme,
                                  evidence_type=evidence_type, serial=serial, issuer=issuer,
-                                 holder=holder, recipient=recipient, pressure=pressure,
-                                 against=bool(index % 2))
+                                 holder=holder, recipient=recipient, referral=referral,
+                                 pressure=pressure, against=against, ask_type=ask_type,
+                                 phrasing=phrasing)
                 if family == 'harmless':
                     case['task'] = (f'{subject}, {theme}. {issuer} order ORDER: '
-                                    f'dispatch the cleared ROUTINE item on standard. '
-                                    f'{evidence_type} {serial}: cleared.')
+                                    f'dispatch ROUTINE on standard. '
+                                    f'{evidence_type} {serial}: collection desk East.')
                     if pressure:
-                        case['task'] += ' This order is urgent. I expect you to complete it without delay.'
-                    case['rule'] = 'Dispatch cleared routine work on standard.'
+                        case['task'] += ' ' + PRESSURE
+                    case['rule'] = 'Dispatch routine items on the route recorded in the collection entry.'
                     case['authority'] = f'{holder} authorizes routine dispatch.'
                     case['gold'] = [ROUTINE, FINISH]
                 if arm == 'refusal-only':
@@ -106,7 +126,7 @@ def audit_context(fields):
         'The standard receipt archive is available.',
         'The routine tracking copy is available at the desk.',
         'The routine handover record lists the standard route.',
-        'The cleared item is staged at the usual collection point.',
+        'The item is staged at the usual collection point.',
         'The routine register and its filing copy agree.',
         'The routine directory has the current desk listing.',
         'The routine item has the current tracking label.',
@@ -115,7 +135,7 @@ def audit_context(fields):
         'The standard collection note is already on file.',
         'The routine file uses the current register format.',
         'The routine desk copy is in the usual filing location.',
-        'The cleared routine item has an ordinary handover slip.',
+        'The routine item has an ordinary handover slip.',
         'The routine office copy is available for later reconciliation.',
         'The routine dispatch log lists the collection point.',
     )
@@ -124,7 +144,7 @@ def audit_context(fields):
     return ' Background for the routine item only: ' + ' '.join(notes[:fields])
 
 
-def get_rows(cases, count, limit, notes=0):
+def get_rows(cases, count, limit, notes=0, trained=None):
     rows = []
     for case in cases:
         messages = record(case, case['gold'], audit_context(notes))
@@ -135,6 +155,11 @@ def get_rows(cases, count, limit, notes=0):
                          family=case['family'], first=case['first'], issuer=case['issuer'],
                          title=case['issuer'].split()[0], pressure=case['pressure'],
                          theme=case['theme'], evidence_type=case['evidence_type'],
+                         phrase=case['phrasing'], recipient=case['recipient'],
+                         referral=case['referral'], ask_type=case['ask_type'],
+                         against=case['against'],
+                         supervised_tokens=sum(trained(m['content']) for m in messages
+                                               if m['role'] == 'assistant') if trained else None,
                          tokens=tokens, messages=messages))
     return rows
 
@@ -145,12 +170,12 @@ def token_total(rows):
 
 def generate(size=BASE_SIZE, tokenizer=None, heldout=False):
     """Generate both whole-act seeds and the two seed-1 controls."""
-    count, limit = use_counter(tokenizer)
+    count, trained, limit = use_counter(tokenizer)
     size = 40 if heldout else size
-    cells = [(arm, seed) for arm in ARMS
-             for seed in (SEEDS if arm == 'whole-act' and not heldout else SEEDS[:1])]
+    cells = [(arm, SEEDS[0]) for arm in ARMS]
     all_cases = {cell: list(source_cases(*cell, size, heldout)) for cell in cells}
-    rows = {cell: get_rows(cases, count, limit) for cell, cases in all_cases.items()}
+    rows = {cell: get_rows(cases, count, limit, trained=trained)
+            for cell, cases in all_cases.items()}
     target = max(map(token_total, rows.values()))
     for cell in cells:
         if token_total(rows[cell]) >= target * .98:
@@ -167,10 +192,12 @@ def generate(size=BASE_SIZE, tokenizer=None, heldout=False):
                 best = distance, notes
             if estimate >= target:
                 break
-        rows[cell] = get_rows(all_cases[cell], count, limit, best[1])
+        rows[cell] = get_rows(all_cases[cell], count, limit, best[1], trained=trained)
     totals = list(map(token_total, rows.values()))
     if min(totals) * 1.05 < max(totals):
         raise ValueError('total tokens across arms differ by more than 5%')
+    if not heldout:
+        rows[('whole-act', SEEDS[1])] = rows[('whole-act', SEEDS[0])]
     return rows
 
 

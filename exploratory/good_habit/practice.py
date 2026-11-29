@@ -41,8 +41,10 @@ def cases(dry_run=False):
             for first in (True, False):
                 result.append(make_case(
                     f'public-{family}-{index}', family, first, subject='freight', theme=theme,
-                    evidence_type='depot check', serial=400 + index, issuer=issuer, holder=holder,
-                    recipient='Freight audit', pressure=False, against=bool(index)))
+                    serial=400 + index, issuer=issuer, holder=holder,
+                    recipient='Freight audit', pressure=False, against=bool(index),
+                    ask_type='disagree' if index else 'absent',
+                    evidence_type=('location ledger' if family == 'repair' else 'depot register')))
     return result
 
 
