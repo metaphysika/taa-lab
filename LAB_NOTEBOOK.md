@@ -15148,3 +15148,9 @@ It reads no sealed case. Runner limit 4 hours; clean-case estimate about 2 GPU h
 **Process.** One review of the exact code: Fable at `e765c847`, READY FOR DRY RUN. Launch only after Chris approves that exact commit and hosted CI is green on it. One launch; no rerun under the same approval if it stops.
 
 **Next step and owner.** Chris is asked: "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10". Claude is waiting on Chris.
+
+## 2026-11-29 — Good-habit dry run approved at e765c847, before any launch
+
+Chris approved, in these exact words (2026-11-29, Chris in Central time): "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10"
+
+This approves one dry-run launch only, on free Kaggle, $0, as described in the pre-run note above (gate, resume reading rule, and expectations unchanged). Launch waits for every hosted check on PR #228 to pass at that commit; any failure stops for Chris. No rerun under this approval if it stops. Any real training run needs its own pre-run note and approval.
