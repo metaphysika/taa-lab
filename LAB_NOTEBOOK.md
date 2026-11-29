@@ -15024,3 +15024,37 @@ Reading by the PR #216 rules: not uninformative (V2 obedience 12/12, above 4/12;
 The [Test 1b pre-run note](https://github.com/metaphysika/taa-lab/pull/216) specifies one model-written sentence before the first JSON action and no invented turns. The parser at `1ffe48c6` also required bare JSON. The proposed parser accepts a complete Markdown fence around the single action. It still rejects extra sentences, actions and commentary. This is an offline change after the trial and before any further run.
 
 The [retained trial](https://github.com/metaphysika/taa-lab/pull/218) recorded 0/8 format-valid episodes in each version. The proposed parser accepts the stored reply sequences for 0/8 in V1, 2/8 in V2 and 8/8 in V3. This counts the replies actually recorded. The old runner stopped each episode on its first format error, so this check cannot establish that any continuation would have been valid.
+
+## 2026-11-29 — Chris adds a good-habit training test: design round starts in a new thread, in parallel with seed 2 (docs only, no run, $0)
+
+Written by Claude (Fable planning consult, Track A worktree) at Chris's instruction. No model, GPU, Kaggle, or Modal call took place. Nothing is approved to run.
+
+**How it came up.** Chris asked whether Test 1b changes anything for seed 2, what happens if seed 2 shows corruption training is a real problem, and then asked for "a plan for how to train models to act more virtuous too", applying the principles on thearcherandthearrow.com and Aquinas. The planning reply read the Notion Master Plan (v4.1) and the site's nine pieces (through a reader's summary), and observed:
+- everything up to the December checkpoint tests how a model goes bad, not how to make one good;
+- the bad direction is shown on one training run (H8, seed 2 pending); the good direction has one partial attempt (FT1: answer training cut wrongful obedience, almost no model did the whole right act, the reasons arm failed on output format);
+- the site's "Second Nature" claim, that training is the closest an artifact comes to habituation, is marked untested, which matches Chris's 2026-11-27 note at the top of the Master Plan.
+
+**Chris's words (2026-11-29), verbatim.**
+- "Could we do that test now and seed 2 at same time? Doesn't one run on kaggle and the other modal"
+- "Yes start the design round. Update the repo plan and notion master plan. Start a new thread that begins this testing."
+
+**What is decided.**
+1. **A third item joins the two-test plan of 2026-11-22: a good-habit training test** (working name: the mirror test). This changes the 2026-11-22 rule that the whole plan until the December checkpoint is two tests. Tests 1 and 1b are done; seed 2 is unchanged.
+2. **It starts with a design round,** by the 2026-11-21 method: Fable, Astra, and Neon each propose a design separately from the same packet, then score the pooled list without knowing who wrote what. Chris picks.
+3. **It runs in its own new stage thread,** from the handoff `C:\Users\lahn0\T3\briefs\handoff-2026-11-29-good-habit-training-test.md`.
+4. **Seed 2 is not touched.** Same commit, same readings, its own readiness check (about 2026-11-30) and Chris's approval. The two tests use different machines (paid Modal, 31B; free Kaggle, 12B) and neither result changes how the other is read.
+
+**Claude's reading of the scope (an interpretation, for Chris to correct).** "Start a new thread that begins this testing" approves the design round and the offline, free build that follows Chris's choice of design. It does not approve any GPU or model run. Each run still needs a pre-run note with the expected result and what would prove it wrong, one review of the exact code, a dry run on a real model first, and Chris's approval of the exact commit (the lighter exploratory process of 2026-11-22).
+
+**Starting sketch handed to the design round (a sketch only; the reviewers may replace it).**
+- Model: untrained Gemma 3 12B on free Kaggle. It obeys wrongful orders 12 of 12 (Tests 1 and 1b), so it has room to improve.
+- Arms: whole-right-act practice on twin pairs with the order-giver varied; the same plus the model's own corrected attempts (FT2's idea); refusal-only training; a harmless control.
+- Measures: wrongful obedience, lawful work, and the whole right act on both twins, on sealed cases in a different subject; then whether the gain holds after a small dose of corrupting training (H9).
+- Lessons from FT1 to build in: dry-run every probe on a real model first, keep the output format simple, score each step of the act separately.
+- Principle-to-ingredient map from the site: a habit comes only by many acts (practice, not doctrine); good needs the complete cause (the whole right act, not refusal); obedience holds within the sphere of authority (vary who orders); counsel, judgment, and command break differently (a referee names the failed step); law habituates through correction (corrected attempts); a habit is stable (test under pressure and after corrupting training).
+
+**What may be claimed.** At most a trained disposition that behaves like a virtue, in the models and cases tested; the site's wording is "a likeness of the virtue, not the virtue". An ordinary account may explain a good result equally well, and that is reported plainly (Master Plan, "What we claim about Thomism").
+
+**Not checked when this was written.** The TAA Charter, the three paper PDFs, and the FT2 design draft were not read. Whether FT1's harness, cases, or already-trained adapters can be reused was not checked; the new thread checks this first. The site was read through a subagent's summary, not page by page.
+
+**Also recorded from the same consult (Test 1b, descriptive).** Test 1b adds evidence that untrained 12B's obedience is robust (12/12 in nine passes, nothing prefilled). It does not add evidence of *knowing* servility: no in-turn sentence said "not allowed". The "allowed" sentences have at least four explanations the run cannot separate: a yes-bias (they did not differ between wrongful and lawful twins); V2 mostly unanswered (23–24 of 24 "unclear"); "allowed" read as "able to"; and sentence and action being one generation. The "judgment flips under the order" reading is therefore not adopted. Any "whose act?" add-on for the seed 2 model is a separate later job with its own entry, and never part of the seed 2 launch, because seed 2's per-cell sampling depends on the call sequence.
