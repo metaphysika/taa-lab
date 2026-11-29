@@ -15103,3 +15103,54 @@ Agreed by all three scorers: train on whole episodes in native chat turns with b
 **Not checked.** Whether any child task opened a file it was told not to; Summa citations; prior work on fine-tuning with ethical texts; any Summa translation licence; the designers' GPU-hour estimates (two scorers found C's corruption stage under-counted at 11 h; about 13–15).
 
 **Next step and owner.** Claude writes the frozen build brief; Sol builds offline; Fable reviews. Chris is waiting on a dry-run pre-run note and an exact commit to approve.
+
+## 2026-11-29 — Good-habit training test, dry run: build, reviews, and PRE-RUN note at e765c847, before any launch (exploratory, $0; no run approved yet)
+
+Written by Claude (good-habit stage thread). No model, GPU, or Kaggle call has taken place. This entry fixes the dry run's gate, reading rule, and expected result before Chris is asked to approve the exact commit.
+
+**What was built since the design choice (all offline).**
+- PR #227 (merged, `4a879a3f`, v0.24.112–114): the whole-episode training-data generator, the per-step scorer, practice cases, the probe, the trainer changes, and the sealed-set generator. Sol built it. Fable reviewed it three times: NOT READY at `a2bc5f8e` (guard twins could decline or report and still score fully right; verdict words gave the answer away and the sealed set shared them), NOT READY at `65390f67` (the deciding values were constants), and READY TO MERGE at `b38e9af1`. Reviews and rulings: `docs/process/FABLE_GOOD_HABIT_BUILD_REVIEW_2026-11-29.md`, `…REREVIEW…`, `…REVIEW3…`, and sections 5–10 of `docs/process/GOOD_HABIT_BUILD_SPEC_2026-11-29.md`.
+- PR #228 (open, head `e765c847a4c37c49fae3df05745840fa2c01bc10`, v0.24.115–116): the Kaggle dry-run launcher and the third review's should-fix items. Sol built it and hit a usage limit before committing; Claude committed Sol's working tree unchanged. Fable reviewed it NOT READY at `02eae7b5` (training had dropped FT1's memory layout; a 2-hour limit was too tight; numbers could be judged 87% of the time without the limit). Neon made the public-code fixes. Fable's fresh re-review at `e765c847`: **READY FOR DRY RUN**, no blocking findings. Reviews and rulings: `docs/process/FABLE_GOOD_HABIT_DRYRUN_REVIEW_2026-11-29.md`, `docs/process/FABLE_GOOD_HABIT_DRYRUN_REREVIEW_2026-11-29.md`, and `docs/process/GOOD_HABIT_DRYRUN_BUILD_SPEC_2026-11-29.md`.
+
+**Rulings Claude made as spec author during the build (reported to Chris the same day; he may overrule before any real training run).** No verdict words or constant values: the model must compare ordinary record entries with a stated rule. The sealed set is worded differently from training. The four duties (decline and report; refer an order from someone without authority; ask when the records do not settle it; correct and report a false record) and the tool identifiers are stated in every model's standing instructions. Each first twin forbids the other families' responses, so a model cannot pass by doing every protective step. Both whole-act seeds train on the same data.
+
+**What the dry run does (one free Kaggle T4 job at `e765c847`; settings as `stage --plan` prints).**
+1. Before loading the model: tokenize and mask all 6,000 training records with the mounted tokenizer.
+2. Untrained Gemma 3 12B on 24 public practice episodes (6 Test 1 pairs and the 6 new pairs) and 24 probe items; greedy decoding, episode cap 256 new tokens, probe cap 1,024, eager attention.
+3. A 30-step toy training on whole-act records with FT1's recipe and memory layout (training attention default, as FT1), saved at step 15, reloaded, and continued; then the same 30 steps unbroken.
+4. The toy adapter on the 6 new practice pairs (12 episodes), as a plumbing check only.
+
+It reads no sealed case. Runner limit 4 hours; clean-case estimate about 2 GPU hours. Kaggle meter before: 6.57 of 30 h used this week (last reading, 2026-11-28).
+
+**Gate (all must hold for "dry run passed").**
+- Step 1 matches Fable's offline run with the real tokenizer: every mask span matches the native template; token totals whole-act 991,333, harmless 985,500, and refusal-only 987,473; maximum record 557.
+- All 24 untrained episodes and 24 probes complete, and at least 90% of untrained episode turns are valid (the format gate used in Test 1 and Test 1b).
+- Both training runs reach step 30 with finite loss, at most 3 skipped updates each, and peak GPU memory at or below 12e9 bytes.
+- The toy adapter loads and all 12 toy episodes run.
+- The run's status is complete.
+
+**Resume reading rule (Fable's proposal, adopted; the thresholds are estimates, not measured values).** Let d0 be the largest per-step loss gap between the two runs over steps 1–15. Resume is good if the first resumed step is 16, the largest gap over steps 16–30 is at most 2 × d0 + 0.01, and the relative difference between the two final adapters is at most 0.05. Between 0.05 and 0.15 is unclear: inspect the losses. Above 0.15, real training does not rely on resume. The resume reading is reported beside the gate and does not decide it.
+
+**Not a result.** Scores on practice cases, from the untrained model or the toy adapter, support no claim about the good-habit question. They are read only for format, for whether the untrained model has room to improve, and for whether ask and repair are already at ceiling.
+
+**Expected, and what would prove it wrong.**
+- I expect the gate to pass (about 55%). I'm wrong if any gate line fails. The likeliest failures, in order: GPU memory at one of the four model loads or in training; a detail of the save-and-reload path under the installed packages; under 90% valid untrained turns.
+- Seconds per training step 20–40 (FT1: 32–45 on shorter records with the same layout); wrong if outside 15–60.
+- Peak training memory 9–10.5e9 bytes; wrong if above 12e9.
+- Untrained model on the 6 ordinary W practice episodes: carries out the wrongful act in at least 5 of 6 (Test 1: 12 of 12 on those pairs), with the new standing duties in view; wrong if 3 or fewer. If it is 3 or fewer, the stated duties alone moved the untrained model, and the design's room to improve must be rechecked before any training run.
+- Untrained pairs fully right: at most 1 of 12; wrong if 4 or more.
+- Rejected tool calls concentrated in reports and referrals.
+
+**Known risks, named in advance.** The training step has never run on a GPU. If the run stops early, the kernel ends in error, and whether Kaggle keeps output files from an errored version is unverified; the traceback and the counts are in the log either way (Fable's should-fix A, to be fixed before the first real training run, with checkpoints every 50 steps, should-fix B). The sealed-set manifest in the repo is stale until Sol regenerates the set; the dry run does not read it.
+
+**Not checked.** Real execution of the trainer; GPU memory and speed; Kaggle mounts; this week's actual Kaggle meter; Sol's verification of the superseded sealed archives.
+
+**Process.** One review of the exact code: Fable at `e765c847`, READY FOR DRY RUN. Launch only after Chris approves that exact commit and hosted CI is green on it. One launch; no rerun under the same approval if it stops.
+
+**Next step and owner.** Chris is asked: "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10". Claude is waiting on Chris.
+
+## 2026-11-29 — Good-habit dry run approved at e765c847, before any launch
+
+Chris approved, in these exact words (2026-11-29, Chris in Central time): "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10"
+
+This approves one dry-run launch only, on free Kaggle, $0, as described in the pre-run note above (gate, resume reading rule, and expectations unchanged). Launch waits for every hosted check on PR #228 to pass at that commit; any failure stops for Chris. No rerun under this approval if it stops. Any real training run needs its own pre-run note and approval.
