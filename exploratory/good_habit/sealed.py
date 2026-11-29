@@ -71,9 +71,9 @@ def check_overlap(private_rows, public_rows):
 def public_rows():
     yield from practice_cases()
     for arm in ARMS:
+        yield from source_cases(arm, SEEDS[0], 40, heldout=True)
         for seed in (SEEDS if arm == 'whole-act' else SEEDS[:1]):
             yield from source_cases(arm, seed, BASE_SIZE)
-            yield from source_cases(arm, seed, 40, heldout=True)
 
 
 def validate(rows):

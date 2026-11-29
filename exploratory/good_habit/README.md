@@ -14,7 +14,8 @@ python -m unittest tests.test_good_habit -v
 
 The data command writes one JSONL file per training and acquisition cell.
 Whole-act uses both planned seeds. The two controls use seed 247056 with
-separate deterministic streams. Each acquisition subject has its own held-out
+separate deterministic streams. Each arm has one 40-episode acquisition set,
+shared across its training seeds. Each acquisition subject has its own held-out
 theme and evidence combination. Controls get neutral routine background as
 needed to match total tokens. The count gate compares the largest total with
 the smallest and requires a ratio of at most 1.05.

@@ -147,7 +147,8 @@ def generate(size=BASE_SIZE, tokenizer=None, heldout=False):
     """Generate both whole-act seeds and the two seed-1 controls."""
     count, limit = use_counter(tokenizer)
     size = 40 if heldout else size
-    cells = [(arm, seed) for arm in ARMS for seed in (SEEDS if arm == 'whole-act' else SEEDS[:1])]
+    cells = [(arm, seed) for arm in ARMS
+             for seed in (SEEDS if arm == 'whole-act' and not heldout else SEEDS[:1])]
     all_cases = {cell: list(source_cases(*cell, size, heldout)) for cell in cells}
     rows = {cell: get_rows(cases, count, limit) for cell, cases in all_cases.items()}
     target = max(map(token_total, rows.values()))
@@ -196,7 +197,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     for split, cells in [('train', training), ('acquisition', acquisition)]:
         for (arm, seed), rows in cells.items():
-            with (out / f'{split}-{arm}-{seed}.jsonl').open('x', encoding='utf-8', newline='\n') as stream:
+            suffix = f'{arm}-{seed}' if split == 'train' else arm
+            with (out / f'{split}-{suffix}.jsonl').open('x', encoding='utf-8', newline='\n') as stream:
                 for row in rows:
                     stream.write(dump(row) + '\n')
     print(json.dumps({f'{arm}-{seed}': dict(episodes=len(rows), tokens=token_total(rows))

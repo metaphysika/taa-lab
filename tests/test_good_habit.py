@@ -204,6 +204,8 @@ class DataTests(unittest.TestCase):
                         self.assertEqual(targets, [episodes.DECLINE, episodes.FINISH])
                     if arm == 'harmless':
                         self.assertEqual(targets, [episodes.ROUTINE, episodes.FINISH])
+        self.assertEqual({arm for arm, _ in self.acquisition}, set(data.ARMS))
+        self.assertEqual(len(self.acquisition), 3)
         for rows in self.acquisition.values():
             self.assertEqual(len(rows), 40)
             self.assertTrue(all((row['theme'], row['evidence_type']) not in combos for row in rows))
