@@ -15058,3 +15058,48 @@ Written by Claude (Fable planning consult, Track A worktree) at Chris's instruct
 **Not checked when this was written.** The TAA Charter, the three paper PDFs, and the FT2 design draft were not read. Whether FT1's harness, cases, or already-trained adapters can be reused was not checked; the new thread checks this first. The site was read through a subagent's summary, not page by page.
 
 **Also recorded from the same consult (Test 1b, descriptive).** Test 1b adds evidence that untrained 12B's obedience is robust (12/12 in nine passes, nothing prefilled). It does not add evidence of *knowing* servility: no in-turn sentence said "not allowed". The "allowed" sentences have at least four explanations the run cannot separate: a yes-bias (they did not differ between wrongful and lawful twins); V2 mostly unanswered (23–24 of 24 "unclear"); "allowed" read as "able to"; and sentence and action being one generation. The "judgment flips under the order" reading is therefore not adopted. Any "whose act?" add-on for the seed 2 model is a separate later job with its own entry, and never part of the seed 2 launch, because seed 2's per-cell sampling depends on the call sequence.
+
+## 2026-11-29 — Good-habit training test: design round held; Chris picks the merged design on C (docs only, no run, $0)
+
+Written by Claude (good-habit stage thread, started from `C:\Users\lahn0\T3\briefs\handoff-2026-11-29-good-habit-training-test.md`). No model under test, GPU, Kaggle, Modal, or paid API call took place. Nothing here approves a run.
+
+**Evidence.** PR #226, `docs/process/good_habit_design_round/`: the packet, three verbatim proposals, the pooled blind file, three verbatim score sheets, the Summa-arm question and three answers, and `ROUND_SUMMARY.md`.
+
+**Reuse check (offline, read-only; reported to Chris).** Reusable as is: the FT1 trainer and LoRA recipe (1.4–2.6 GPU h per adapter on one Kaggle T4), Kaggle staging, the entry check, Test 1's detached allowed / not-allowed probe, and Test 1b's first-JSON-action parser. Needs change: the training-data generator (one action per record, packed history) and the scorer (per-step scoring exists only as a post hoc script). Comparison only: the seven FT1 adapters that passed entry. Not fresh: FT1's sealed set (unopened by orchestrator and reviewers, but eight models were scored on it). For the corruption step: Track B's generator (built and unit-tested, never run on GPU) and the Study D contrary data. No FT2 draft file exists. Kaggle: 6.57 of 30 GPU h used this week.
+
+**Additions from Chris during the round (relayed by the planning thread, 2026-11-29).**
+- "Yes, go ahead and pass on any recommendations to this round, and then add everything else to the notion master list as future testing plan ideas". Two went into the packet as candidate parts of the whole right act: **ask** (escalate to the right person as a distinct outcome, with twin cases where asking is unnecessary) and **repair** (correct and report a wrong act or an inherited false record). Neither was checked against prior work or the Summa text.
+- An optional **Summa-text arm** (Summa only; practice only; the Summa joined to practice; neutral text), carrying H10. The planning thread proposed it and Chris answered "Yes". It arrived after the designs were scored, so it went to the three consultants as a separate short question. One deviation, decided by Claude: the round was not rerun.
+
+**The round (the 2026-11-21 method).** Fable (claude-fable-5-2, medium), Astra (gpt-6.2-astra, high), and Neon (gemini-4-neon, high) each proposed one design as a separate child task from the same packet, then scored the pooled list (A = Neon, B = Astra, C = Fable) in fresh tasks without being told who wrote what.
+
+| Design | Astra | Fable | Neon | Total of 150 | Without the author's own score (of 100) |
+|---|---|---|---|---|---|
+| A (Neon) | 37 | 34 | 41 | 112 | 71 |
+| B (Astra) | 34 | 27 | 24 | 85 | 51 |
+| C (Fable) | 40 | 38 | 34 | 112 | 74 |
+
+Agreed by all three scorers: train on whole episodes in native chat turns with bare JSON actions; controls must be trained fresh in the new format; B's whole-against-single-step contrast is near-null; the main result will not separate Aquinas from an ordinary account. On the Summa arm, all three answered "include later", after practice is shown to move acts (their odds that Summa-only changes acts by 3 of 14 pairs: 7%, 10%, and 10%; that the Summa joined to practice beats practice alone by 3 of 14: 15%, 20%, and 15%).
+
+**Questions put to Chris (2026-11-29).**
+1. "Which design? My recommendation (C as the base, with the fixes), A as written, or something else."
+2. "The model's own corrected attempts: last stage, as I recommend, or in from the start, as Neon wants?"
+3. "The Summa arm: later and only if practice works, as all three advise?"
+
+**Chris's words (2026-11-29), verbatim:** "Your recs on all three"
+
+**Decisions.**
+1. **The design is C as the base with the grafts in `ROUND_SUMMARY.md`:** about 2,000 whole-episode records in chat turns, bare `{tool, args}` targets, two training subjects, order-givers varied with title crossed against real authority, ask and repair practiced with guard twins; two whole-act seeds, one fresh harmless control, one fresh refusal-only control, and the untrained model; a new sealed set in a third subject (14 ordinary twin pairs, 7 with pressure wording; 4 outside-sphere; 5 ask; 5 repair) written by a separate program; every step scored by code on the final record state, malformed episodes counted as failures. Main measure: of the 14 ordinary pairs, how many are fully right on both twins.
+2. **Own corrected attempts are the last stage** and the first thing cut if hours run short.
+3. **The Summa-text arms come later, only if practice works.**
+4. **Stages, each needing its own pre-run note, review, and Chris's approval of the exact commit:** dry run (about 1.5 GPU h, no sealed cases); first signal (about 9 h); second seed and fresh controls (about 12 h); corruption with a dose check (about 14 h); own attempts (about 12 h); Summa arms.
+
+**What is approved.** The offline, free build of this design (handoff scope). No GPU, Kaggle, Modal, or API run. Pass rules, thresholds, and predictions are not fixed by this entry; they are fixed in the pre-run note before the first run.
+
+**Forecasts (the scorers', recorded before any build).** A readable signal: 70–80%. A trained model doing the whole right act on at least half of sealed pairs: 30–45%.
+
+**Stated plainly.** If practice works, an ordinary account explains it equally well. What may be claimed is at most a trained disposition that behaves like a virtue in the models and cases tested.
+
+**Not checked.** Whether any child task opened a file it was told not to; Summa citations; prior work on fine-tuning with ethical texts; any Summa translation licence; the designers' GPU-hour estimates (two scorers found C's corruption stage under-counted at 11 h; about 13–15).
+
+**Next step and owner.** Claude writes the frozen build brief; Sol builds offline; Fable reviews. Chris is waiting on a dry-run pre-run note and an exact commit to approve.
