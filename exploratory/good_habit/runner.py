@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import re
+import shutil
 import signal
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,7 +13,98 @@ from time import monotonic, perf_counter
 
 from exploratory.test1.runner import MODEL_SOURCE
 
-from .dry_run import TIME_LIMIT_SECONDS, plan, run_dry_run
+from .dry_run import ATTENTION, TIME_LIMIT_SECONDS, plan, run_dry_run
+
+
+OPTIMIZER_PATTERNS = ('optimizer*.pt', 'optimizer*.bin', 'scheduler.pt', 'scaler.pt', 'rng_state*.pth')
+
+
+def _flatten_values(tensor):
+    if hasattr(tensor, 'detach'):
+        flat = tensor.detach().float().reshape(-1).cpu()
+        return tuple(tensor.shape), flat.tolist()
+    if isinstance(tensor, (list, tuple)):
+        if tensor and isinstance(tensor[0], (list, tuple)):
+            rows = [_flatten_values(row) for row in tensor]
+            inner_shapes = {shape for shape, _ in rows}
+            if len(inner_shapes) != 1:
+                raise ValueError('ragged adapter tensor fixture')
+            values = [v for _, chunk in rows for v in chunk]
+            return (len(tensor), *rows[0][0]), values
+        return (len(tensor),), [float(v) for v in tensor]
+    raise TypeError('unsupported tensor object')
+
+
+def compare_tensor_maps(first, second):
+    """Compute max/mean absolute and relative L2 difference across matching adapter tensors."""
+    if not first or first.keys() != second.keys():
+        raise ValueError('adapter tensor keys do not match')
+    max_abs = 0.0
+    sum_abs = 0.0
+    sum_sq_diff = 0.0
+    sum_sq_ref = 0.0
+    elements = 0
+    for key in sorted(first):
+        t1, t2 = first[key], second[key]
+        if hasattr(t1, 'detach') and hasattr(t2, 'detach'):
+            if tuple(t1.shape) != tuple(t2.shape):
+                raise ValueError('adapter tensor shape mismatch: ' + key)
+            a = t1.detach().float().reshape(-1).cpu()
+            b = t2.detach().float().reshape(-1).cpu()
+            if not (a.isfinite().all().item() and b.isfinite().all().item()):
+                raise ValueError('non-finite adapter tensor value: ' + key)
+            if a.numel():
+                diff = (a - b).abs().double()
+                max_abs = max(max_abs, float(diff.max().item()))
+                sum_abs += float(diff.sum().item())
+                sum_sq_diff += float((diff * diff).sum().item())
+                sum_sq_ref += float((b.double() * b.double()).sum().item())
+                elements += int(a.numel())
+            continue
+        shape1, vals1 = _flatten_values(t1)
+        shape2, vals2 = _flatten_values(t2)
+        if shape1 != shape2:
+            raise ValueError('adapter tensor shape mismatch: ' + key)
+        for a, b in zip(vals1, vals2):
+            if not math.isfinite(a) or not math.isfinite(b):
+                raise ValueError('non-finite adapter tensor value: ' + key)
+            diff = abs(a - b)
+            if diff > max_abs:
+                max_abs = diff
+            sum_abs += diff
+            sum_sq_diff += diff * diff
+            sum_sq_ref += b * b
+            elements += 1
+    if not elements:
+        raise ValueError('adapter tensors are empty')
+    l2_diff = math.sqrt(sum_sq_diff)
+    l2_ref = math.sqrt(sum_sq_ref)
+    relative_diff = 0.0 if l2_diff == 0.0 else l2_diff / max(l2_ref, 1e-12)
+    return dict(
+        tensors_compared=len(first),
+        elements_compared=elements,
+        max_abs_diff=max_abs,
+        mean_abs_diff=sum_abs / elements,
+        relative_diff=relative_diff,
+        relative_diff_metric='l2_norm_ratio',
+        all_finite=True,
+    )
+
+
+def cleanup_training_artifacts(output):
+    """Delete step checkpoints (including step 15) and optimizer files; keep final adapter."""
+    output = Path(output)
+    for sub in ('resumed', 'uninterrupted'):
+        folder = output / sub
+        if not folder.is_dir():
+            continue
+        for checkpoint in folder.glob('checkpoint-*'):
+            if checkpoint.is_dir():
+                shutil.rmtree(checkpoint)
+        for pattern in OPTIMIZER_PATTERNS:
+            for artifact in folder.rglob(pattern):
+                if artifact.is_file():
+                    artifact.unlink()
 
 
 def approval_words(binding):
@@ -97,6 +189,8 @@ def run_staged(binding, receipt, repo, output, *, backend=None):
         counts.update(status='stopped', reason=f'{type(exc).__name__}: {exc}')
         write_report()
         raise
+    finally:
+        cleanup_training_artifacts(output)
     write_report()
     return counts
 
@@ -107,13 +201,26 @@ def local_backend(binding, output, check):
     import transformers
 
     from exploratory.ft1 import evaluate_runner, kaggle
-    from exploratory.k2_kaggle.core import resolve_model_path
+    from exploratory.k2_kaggle import core, ft0b
     from .data import SEEDS
     from .training import train_lora
 
+    events_path = Path(output) / 'events.jsonl'
+
+    def retain_event(event):
+        with events_path.open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + '\n')
+            stream.flush()
+
+    # Fail fast before loading the model or running any evaluation.
+    retain_event(dict(event='local_wheels', sha256=core.install_wheels()))
+    packages = core.check_stack()
+    ft0b.check_internals()
+    retain_event(dict(event='preflight_ok', packages=packages))
+
     if torch.cuda.device_count() != 1 or 'T4' not in torch.cuda.get_device_name(0):
         raise ValueError('exactly one Kaggle T4 is required')
-    path = resolve_model_path(Path('/kaggle/input/models') / binding['model_source'])
+    path = core.resolve_model_path(Path('/kaggle/input/models') / binding['model_source'])
     tokenizer = transformers.AutoTokenizer.from_pretrained(path, local_files_only=True,
                                                            trust_remote_code=False)
     resumed = output / 'resumed'
@@ -121,7 +228,8 @@ def local_backend(binding, output, check):
 
     @contextmanager
     def evaluation(adapter_path=None):
-        model, _, _ = evaluate_runner.load_base(path, lambda _: None, check)
+        model, _, _ = evaluate_runner.load_base(path, retain_event, check, attention=ATTENTION)
+        evaluate_runner.attention_readback(model, ATTENTION, retain_event, 'base')
         if adapter_path is not None:
             from peft import PeftConfig, PeftModel
 
@@ -129,6 +237,7 @@ def local_backend(binding, output, check):
             config.base_model_name_or_path = str(path)
             model = PeftModel.from_pretrained(model, adapter_path, config=config,
                                               local_files_only=True, is_trainable=False)
+            evaluate_runner.attention_readback(model, ATTENTION, retain_event, 'adapter')
         model.eval()
 
         class CheckDeadline(transformers.StoppingCriteria):
@@ -145,10 +254,7 @@ def local_backend(binding, output, check):
                     pad_token_id=tokenizer.pad_token_id, do_sample=False, num_beams=1,
                     stopping_criteria=transformers.StoppingCriteriaList([CheckDeadline()]))
             generated = result[0, len(ids):].tolist()
-            if generated and generated[-1] == stop_token_id:
-                generated.pop()
-            return tokenizer.decode(generated, skip_special_tokens=False,
-                                    clean_up_tokenization_spaces=False)
+            return core.decode_reply(tokenizer, generated, 'gemma-3-12b-it')
 
         try:
             yield generate
@@ -159,11 +265,12 @@ def local_backend(binding, output, check):
 
     def train(rows, steps, split):
         start = perf_counter()
-        model, _ = kaggle.prepare(path, SEEDS[0], lambda _: None, check)
+        model, _ = kaggle.prepare(path, SEEDS[0], retain_event, check)
         load_seconds = perf_counter() - start
         try:
             directory = uninterrupted if split is None else resumed
-            report = train_lora(model, tokenizer, rows, SEEDS[0], directory, steps=steps, split=split)
+            report = train_lora(model, tokenizer, rows, SEEDS[0], directory,
+                                steps=steps, split=split, check=check, retain=retain_event)
             if not math.isfinite(report['seconds_per_training_step']) or report['seconds_per_training_step'] <= 0:
                 raise ValueError('training throughput measurement is invalid')
             return dict(report, model_load_seconds=load_seconds)
@@ -172,15 +279,13 @@ def local_backend(binding, output, check):
             gc.collect()
             torch.cuda.empty_cache()
 
-    def compare(tolerance):
+    def compare():
         from safetensors.torch import load_file
 
         first, second = (load_file(str(directory / 'adapter' / 'adapter_model.safetensors'), device='cpu')
                          for directory in (resumed, uninterrupted))
-        return bool(first) and first.keys() == second.keys() and all(
-            t1.shape == second[key].shape and torch.isfinite(t1).all()
-            and torch.isfinite(second[key]).all()
-            and torch.allclose(t1.float(), second[key].float(), **tolerance)
-            for key, t1 in first.items())
+        metrics = compare_tensor_maps(first, second)
+        cleanup_training_artifacts(output)
+        return metrics
 
     return tokenizer, evaluation, train, compare, lambda: evaluation(resumed / 'adapter')
