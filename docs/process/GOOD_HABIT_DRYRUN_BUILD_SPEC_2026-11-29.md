@@ -32,3 +32,23 @@ When later approved, one Kaggle T4 job does, in this order, and stops at the fir
 4. `--plan` lists every file that would be uploaded (none sealed), every step, the settings, the runner time limit, and the GPU-hour estimate, and makes no network call.
 5. The sealed set is regenerated and the manifest and hash updated; nothing sealed is in the repo, the tests, or any log.
 6. The review file is regenerated. `README.md` version is bumped. The PR body follows the AGENTS.md order and lists every implementation choice and everything that only a real GPU run can check.
+
+## 4. Rulings after Fable's review of PR #228 at 02eae7b5 (2026-11-29; fix round 1 of this piece; no model has run)
+
+**Public-code fixes (no sealed material needed).**
+
+1. **Memory layout (blocking 1).** `train_lora` uses FT1's cast memory layout exactly as `exploratory/ft1/training.py` does, with FT1's skip monitor. `--plan` shows the layout. Peak GPU memory, skipped updates, and per-step loss are recorded in the report.
+2. **Time limit (blocking 2).** The runner limit is 4 hours. The plan's estimate is restated from Fable's arithmetic (about 2 hours in the clean case). Partial outputs are saved if the limit is reached.
+3. **Identifiers (finding 3).** The identifier line states every literal a tool requires and that a case's text may not show: the issue id, the question id, the record id, the allowed status values, and that people are named exactly as the roster writes them. A test walks the world's validation code paths for each tool and fails if a required literal is absent from the standing instructions and the case text together, in training, practice, and dummy-seed sealed-format cases.
+4. **Resume comparison (finding 5).** The report records the maximum and mean absolute difference between the resumed and the unbroken 30-step adapters, and the relative difference. A difference does not stop the run; step 4 always proceeds. The reading rule is fixed in the pre-run note.
+5. **Toy episodes.** A malformed or unfinished toy-adapter episode is recorded and the run continues; it does not set the status to stopped.
+6. **Attention (finding 6).** Eager attention, as in FT1 and Test 1 (Chris's FT1 decision).
+7. **Fail fast (finding 7).** `check_stack` and `check_internals` run before any evaluation.
+8. **Decoding.** Special tokens are stripped from decoded replies, as FT1 did. The probe's cap is Test 1's 1,024; the episode cap stays 256.
+9. **Outputs.** The step-15 checkpoint is deleted after the comparison; the final toy adapter is kept. Optimizer files are not kept in the output.
+10. **Numbers read against the limit (finding 4).** Both twins' values are drawn within a narrow band around the limit; no printed scale or other entry lets the answer be read without the limit; boundary cases fall on both the allowed and the not-allowed side, using both inclusive and strict wording ("at or below" and "below", "at least" and "more than", and the date equivalents). The audit computes, for numeric and date cases, the best score of a set of simple rules that do not use the limit (direction word, larger-of-listed, upper-half-of-range, and their combinations) and fails above 0.60, with a negative control that a leaky design fails. This applies to training, new practice pairs, and the sealed format.
+11. **PR body and disclosure.** The PR body lists the implementation choices from the review's section 4, and no longer claims more than the code does.
+
+**Custodian step (Sol only).** After item 10 lands, the sealed set is regenerated from a new private seed, superseded files are kept, the manifest and hash are updated, and the earlier superseded archives are verified against their earlier manifests.
+
+The dry run reads no sealed case, so it may be proposed to Chris once the public-code fixes are reviewed, whether or not the custodian step is finished. The first real training run needs the custodian step and its own review.
