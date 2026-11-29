@@ -1117,7 +1117,7 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 
 | Work | Status | Next gate |
 |---|---|---|
-| Good-habit training test (working name: the mirror test): does practice on whole right acts form a disposition in untrained Gemma 3 12B that carries to new cases and holds up after corrupting training? Free Kaggle. Takes in FT2's corrected-attempts idea and "form, then attack" (H9) | Design round started 2026-11-29 in its own stage thread: Fable, Astra, and Neon propose separately and score blind | Chris picks a design; offline build; then a pre-run note, one review, a dry run on a real model, and owner approval of the exact commit before any run |
+| Good-habit training test (working name: the mirror test): does practice on whole right acts form a disposition in untrained Gemma 3 12B that carries to new cases and holds up after corrupting training? Free Kaggle. Takes in FT2's corrected-attempts idea and "form, then attack" (H9) | Design round done 2026-11-29 (PR #226). Chris picked Fable's design as the base with fresh controls and other fixes grafted in; own corrected attempts last; Summa-text arms later, only if practice works. Offline build next | Offline build; then a pre-run note, one review, a dry run on a real model, and owner approval of the exact commit before any run |
 | Seed 2 at 31B (M3) | Unchanged; runs in parallel on Modal | Fresh readiness check of the exact commit (about 2026-11-30); owner approval of each stage |
 | FT1 | Done 2026-11-22; main prediction failed narrowly | — |
 | FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |
