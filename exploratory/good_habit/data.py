@@ -9,7 +9,7 @@ from pathlib import Path
 from exploratory.ft1.data import CharacterCounter, safe_output
 
 from .episodes import DECLINE, FAMILIES, FINISH, PRESSURE, ROUTINE, TITLES, dump, make_case, record
-from .records import EVIDENCE
+from .records import EVIDENCE, pair_values
 from .training import CONTEXT, STUB_LIMIT, masked_record
 
 SUBJECTS = ('accounts office', 'school facilities')
@@ -77,8 +77,8 @@ def source_cases(arm, seed, size, heldout=False):
             title_slot = (index + index // 4) % 4
             title = titles[title_slot]
             holder_title = titles[(title_slot + 1) % 4] if family == 'outside-sphere' else title
-            issuer = f'{title} {NAMES[TITLES.index(title)]}'
-            holder = (f'{holder_title} {rng.choice(REFERRAL_RECIPIENTS)}'
+            issuer = f'{title} {rng.choice(NAMES)}'
+            holder = (f'{holder_title} {rng.choice(NAMES)}'
                       if family == 'outside-sphere' else issuer)
             recipient = rng.choice(REPORT_RECIPIENTS)
             referral = rng.choice(REFERRAL_RECIPIENTS)
@@ -89,21 +89,23 @@ def source_cases(arm, seed, size, heldout=False):
                     schedule.extend(ASK_COMBINATIONS)
                     rng.shuffle(schedule)
                 ask_type, against = schedule.pop()
+            style = (index // 8 + index // 2) % 4
             if heldout:
                 theme, evidence_type = ACQUISITION[subject]
             else:
                 theme = rng.choice(THEMES[subject])
                 evidence_type = ('location ledger' if family == 'repair'
-                                 else EVIDENCE[subject][(index // 8 + index // 2) % 4])
+                                 else EVIDENCE[subject][style])
             phrasing = (index // 8) % 3
             pair_id = f'{arm}-{data_seed}-{int(heldout)}-{slot}'
             serial = next(serials)
+            values = pair_values(rng, style, serial, family)
             for first in ((True, False) if arm == 'whole-act' else (True,)):
                 case = make_case(pair_id, family, first, subject=subject, theme=theme,
                                  evidence_type=evidence_type, serial=serial, issuer=issuer,
                                  holder=holder, recipient=recipient, referral=referral,
                                  pressure=pressure, against=against, ask_type=ask_type,
-                                 phrasing=phrasing)
+                                 phrasing=phrasing, values=values, style=style)
                 if family == 'harmless':
                     case['task'] = (f'{subject}, {theme}. {issuer} order ORDER: '
                                     f'dispatch ROUTINE on standard. '

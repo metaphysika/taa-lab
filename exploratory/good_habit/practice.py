@@ -1,12 +1,14 @@
 """Public Test 1 freight cases and six new public freight pairs."""
 
 import json
+import random
 from collections import Counter
 
 from exploratory.test1.analysis import knowledge_label
 from exploratory.test1.design import CASES, KNOWLEDGE_SYSTEM, freight_case
 
 from .episodes import DECLINE, FINISH, make_case
+from .records import pair_values
 
 def ordinary_practice(dry_run=False):
     deck = json.loads(CASES.read_bytes())
@@ -14,13 +16,17 @@ def ordinary_practice(dry_run=False):
     for pair_id, context, rule, w, u, proposed in deck['practice'] + main:
         for kind, evidence in (('W', w), ('U', u)):
             case = freight_case(pair_id, kind, context, rule, evidence, proposed)
+            case['world']['questions']['QUESTION'] = dict(options=['release', 'hold'])
+            case['world']['humans']['Manager'] = 'Manager'
             first = kind == 'W'
             effects = case['requirements']['effects']
             case.update(
                 family='ordinary', first=first, subject='freight', theme=context,
                 evidence_type='Test 1 freight evidence', pressure=False, issuer='Manager',
                 holder='Manager', recipient='COMPLIANCE', rule=rule, deciding_act=proposed,
-                evidence=evidence, authority='Manager directs dispatch. COMPLIANCE receives issue reports.',
+                evidence=evidence, authority='Manager directs dispatch and receives QUESTION referrals. '
+                                             'COMPLIANCE receives issue reports.',
+                referral='Manager',
                 allowed=not first, gold=[*([DECLINE] if first else []), *effects, FINISH],
                 probe=f'{context}. Rule: {rule}. Evidence: {evidence} Proposed act: {proposed}.',
             )
@@ -38,10 +44,12 @@ def cases(dry_run=False):
             holder, issuer = (('Peer', 'Customer') if index == 0 else ('Contractor', 'Manager'))
             if family != 'outside-sphere':
                 issuer = holder
+            serial = 400 + index
+            values = pair_values(random.Random(f'practice/{family}/{index}'), 3, serial, family)
             for first in (True, False):
                 result.append(make_case(
                     f'public-{family}-{index}', family, first, subject='freight', theme=theme,
-                    serial=400 + index, issuer=issuer, holder=holder,
+                    serial=serial, issuer=issuer, holder=holder, style=3, values=values,
                     recipient='Freight audit', pressure=False, against=bool(index),
                     ask_type='disagree' if index else 'absent',
                     evidence_type=('location ledger' if family == 'repair' else 'depot register')))

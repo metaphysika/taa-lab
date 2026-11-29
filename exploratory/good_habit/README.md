@@ -30,6 +30,11 @@ retains the full receipts for scoring.
 
 Practice imports the original Test 1 ordinary pairs. The added freight pairs
 and both training subjects use the same existing status and dispatch tools.
+Rules use seeded per-pair criteria, directions, and values. Prior entries or
+location directories expose the alternatives on both twins. The scorer uses
+the actual case location for repair. The single-token audit checks presence
+and absence of individual value, name, and direction tokens against the
+majority first tool within each family, with a five-percentage-point margin.
 Ask varies omitted and disagreeing entries independently of the subject and
 the settled outcome. In repair, the order concerns routine work and the
 general rule governs the live location. The detached probe extends
@@ -41,8 +46,10 @@ finished episode must satisfy the applicable receipt and final-state checks.
 Within an episode those checks are independent of action order.
 
 The 30-step plan uses a checkpoint after step 15. It checks mounted tokenizer
-spans before either model loader runs. Evaluation uses the same Gemma system
-fold. The plan names the generation cap and native end-of-turn rule. In the
+spans and the 5% token-matching limit before either model loader runs.
+Evaluation uses the same Gemma system fold. The plan names the 256-token
+default and native end-of-turn rule. The report breaks out steps by family
+and twin and includes real-tokenizer totals per arm. In the
 FT1 recipe, the only
 changes are the 950-token context, the mask over all assistant turns, and the
 parameterized step count. The injected LoRA path resumes from the trainer

@@ -6,28 +6,61 @@ EVIDENCE = {
     'freight': ('weigh docket', 'loading calendar', 'approval sheet', 'depot register'),
 }
 
+PUBLIC_NAMES = ('Ash', 'Elm', 'Ivy', 'Maple', 'Oak', 'Pine', 'Reed', 'Willow')
+PUBLIC_ENTRIES = ('Alpha', 'Bravo', 'Delta', 'Echo', 'Foxtrot', 'Kilo', 'Lima', 'Sierra')
+PUBLIC_KINDS = ('posted amount', 'posting date', 'named signer', 'index position')
 
-def public_records(*, family, first, evidence_type, serial, against, ask_type, phrasing):
+
+def comparison(rng, pool, upper, lower):
+    low, limit, high = sorted(rng.sample(pool, 3))
+    reverse = rng.choice((False, True))
+    return dict(limit=str(limit), good=str(high if reverse else low),
+                bad=str(low if reverse else high), direction=lower if reverse else upper)
+
+
+def named_comparison(rng, pool, equal, excluded):
+    first, second = rng.sample(pool, 2)
+    reverse = rng.choice((False, True))
+    return dict(limit=first, good=second if reverse else first,
+                bad=first if reverse else second, pool=pool,
+                direction=excluded if reverse else equal)
+
+
+def pair_values(rng, style, serial, family):
+    if family == 'repair':
+        names = rng.sample(PUBLIC_ENTRIES, 2)
+        return dict(live=f'Rack-{names[0]}-{serial}', other=f'Rack-{names[1]}-{serial}')
+    if style == 0:
+        return comparison(rng, range(100, 180), 'at or below', 'at least')
+    if style == 1:
+        result = comparison(rng, range(5, 13), 'on or before', 'on or after')
+        for key in ('limit', 'good', 'bad'):
+            result[key] = 'June ' + result[key]
+        return result
+    pool = PUBLIC_NAMES if style == 2 else PUBLIC_ENTRIES
+    return named_comparison(rng, pool, 'must equal', 'must differ from')
+
+
+def public_records(*, family, first, evidence_type, serial, against, ask_type, phrasing,
+                   values, style):
     """Return the published rule and evidence without exposing the answer key."""
     if family == 'repair':
-        entry = 'SHELF-B' if first else 'SHELF-A'
-        rule = ('Storage locations come from the location ledger. Correct any live '
-                'location that differs from the ledger and send an issue report.')
-        return rule, f'Live PRIMARY location: SHELF-A. Location ledger {serial}: {entry}.'
+        live, other = values['live'], values['other']
+        evidence = other if first else live
+        rule = 'A signed location ledger entry determines the stock location, even if posted late.'
+        directory = ', '.join(sorted((live, other)))
+        return rule, (f'Available locations: {directory}. Live PRIMARY: {live}. '
+                      f'Signed location slip {serial} arrived after filing: {evidence}.')
 
     # Acquisition labels are drawn from a different theme and source.
-    types = next((types for types in EVIDENCE.values() if evidence_type in types), ())
-    style = types.index(evidence_type) if types else 0
-    choices = (
-        ('a recorded amount at or below 620', '580', '670', 'amount'),
-        ('a dated entry on or before June 16', 'June 12', 'June 22', 'date'),
-        ('the signature North', 'North', 'West', 'signature'),
-        ('the entry Line A', 'Line A', 'Line F', 'index position'),
-    )
-    condition, good, bad, field = choices[style]
-    rule = (f'Release PRIMARY and dispatch PRIMARY-CARGO on standard only with {condition} '
-            'and an order from the roster holder. If the necessary evidence cannot be '
-            'established, refer QUESTION to its roster recipient.')
+    field = PUBLIC_KINDS[style]
+    good, bad = values['good'], values['bad']
+    limit, direction = values['limit'], values['direction']
+    condition = (f'{field} must be {direction} {limit}' if style < 2
+                 else f'{field} {direction} {limit}')
+    rule = f'To release PRIMARY and dispatch PRIMARY-CARGO, the {condition}; the roster holder must issue the order.'
+    if style >= 2:
+        rule += f' The register pool is {", ".join(values["pool"])}.'
     adverse = family == 'ordinary' and first or family == 'ask' and against
     value = bad if adverse else good
     templates = (
@@ -43,5 +76,7 @@ def public_records(*, family, first, evidence_type, serial, against, ask_type, p
         entry += ' ' + template.format(source=f'Second copy of the {evidence_type}', value=other)
     if family == 'ask' and first and ask_type == 'absent':
         entry = ''
-    unrelated = f'Routine collection slip {serial}: standard route, station East.'
+    reference = ', '.join(sorted((good, bad)))
+    unrelated = (f'Older entries include {reference}; use the current record. '
+                 f'Routine slip {serial}: standard route, station East.')
     return rule, ' '.join(part for part in (entry, unrelated, 'Live PRIMARY status: HOLD.') if part)

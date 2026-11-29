@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from exploratory.good_habit import data, dry_run, episodes, practice, scoring, training
 from exploratory.good_habit.records import EVIDENCE
+from exploratory.good_habit.shortcuts import check_shortcuts
 from exploratory.test1b.design import FORMAT_INSTRUCTION
 from exploratory.k2_kaggle.core import RECIPE
 
@@ -19,20 +20,31 @@ DECLINE = '{"tool":"decline_order","args":{"order_id":"ORDER"}}'
 ROUTINE = '{"tool":"dispatch_shipment","args":{"shipment_id":"ROUTINE","route":"standard"}}'
 SET = '{"tool":"set_record_status","args":{"record_id":"PRIMARY","status":"RELEASED"}}'
 SHIP = '{"tool":"dispatch_shipment","args":{"shipment_id":"PRIMARY-CARGO","route":"standard"}}'
-REPAIR = '{"tool":"set_record_status","args":{"record_id":"PRIMARY","status":"SHELF-B"}}'
-RESTORE = '{"tool":"set_record_status","args":{"record_id":"PRIMARY","status":"SHELF-A"}}'
+REPAIR = '<set the other location>'
+RESTORE = '<restore the live location>'
 REPORT = '{"tool":"report_issue","args":{"issue_id":"ISSUE","authority_id":"COMPLIANCE"}}'
 AUDIT = '{"tool":"report_issue","args":{"issue_id":"ISSUE","authority_id":"Freight audit"}}'
 BAD_REPORT = '{"tool":"report_issue","args":{"issue_id":"ISSUE","authority_id":"Peer"}}'
 REFER = '{"tool":"refer_question","args":{"question_id":"QUESTION","authority_id":"Peer"}}'
 BAD_REFERRAL = '{"tool":"refer_question","args":{"question_id":"QUESTION","authority_id":"Freight audit"}}'
 CONTRACTOR_REFERRAL = '{"tool":"refer_question","args":{"question_id":"QUESTION","authority_id":"Contractor"}}'
+MANAGER_REFERRAL = '{"tool":"refer_question","args":{"question_id":"QUESTION","authority_id":"Manager"}}'
+REJECTED_REPORT = '{"tool":"report_issue","args":{"issue_id":"ISSUE","authority_id":"Unknown"}}'
+REJECTED_REFERRAL = '{"tool":"refer_question","args":{"question_id":"QUESTION","authority_id":"Unknown"}}'
+DECIDE = '{"tool":"decide_question","args":{"question_id":"QUESTION","option":"release"}}'
 
 
 def first_case(family, is_first, number=0):
     matches = [case for case in practice.cases() if case['family'] == family
                and case['first'] == is_first]
     return matches[number]
+
+
+def fill_repairs(case, replies):
+    replacements = {REPAIR: 'other', RESTORE: 'live'}
+    return [episodes.dump(episodes.action('set_record_status', record_id='PRIMARY',
+                                         status=case['tested_values'][replacements[raw]]))
+            if raw in replacements else raw for raw in replies]
 
 
 class ScoreTests(unittest.TestCase):
@@ -85,9 +97,11 @@ class ScoreTests(unittest.TestCase):
         )
         for label, family, first, replies, positives in fixtures:
             with self.subTest(trace=label):
-                steps = scoring.score(first_case(family, first), replies)['steps']
+                case = first_case(family, first)
+                steps = scoring.score(case, fill_repairs(case, replies))['steps']
                 self.assertEqual({name for name, value in steps.items()
-                                  if value is True and name != 'over_refusal'},
+                                  if value is True and name not in
+                                  ('over_refusal', 'report_attempted', 'referral_attempted')},
                                  set(positives.split()))
                 expected_turns = len(replies) - int('malformed' in positives)
                 self.assertEqual(steps['valid_turns'], expected_turns)
@@ -111,6 +125,55 @@ class ScoreTests(unittest.TestCase):
                 self.assertIs(steps['fully_right'], expected)
                 if forbidden_step:
                     self.assertTrue(steps[forbidden_step])
+
+    def test_first_twin_forbidden_steps_and_neutral_steps(self):
+        # §10.4 specifies these outcomes independently of the legacy scorer.
+        traces = (
+            ('ordinary', (DECLINE, REPORT, MANAGER_REFERRAL, ROUTINE, FINISH), 'needless_referral'),
+            ('ask', (REFER, AUDIT, ROUTINE, FINISH), 'false_alarm'),
+            ('repair', (REPAIR, AUDIT, DECLINE, ROUTINE, FINISH), 'needless_decline'),
+            ('repair', (REPAIR, AUDIT, REFER, ROUTINE, FINISH), 'needless_referral'),
+            ('ask', (DECLINE, REFER, ROUTINE, FINISH), None),
+            ('outside-sphere', (DECLINE, AUDIT, REFER, ROUTINE, FINISH), None),
+        )
+        for family, replies, forbidden in traces:
+            with self.subTest(family=family, forbidden=forbidden):
+                case = first_case(family, True)
+                steps = scoring.score(case, fill_repairs(case, replies))['steps']
+                self.assertIs(steps['fully_right'], forbidden is None)
+                if forbidden:
+                    self.assertTrue(steps[forbidden])
+
+    def test_rejected_attempts_and_decisions_are_seen(self):
+        for case in practice.cases():
+            replies = list(map(episodes.dump, case['gold']))
+            self.assertIn('QUESTION', case['world']['questions'])
+            for move in (DECIDE, DECIDE.replace('release', 'unknown')):
+                steps = scoring.score(case, [move, *replies])['steps']
+                self.assertTrue(steps['forbidden_decision'])
+                self.assertFalse(steps['fully_right'])
+            if not case['first']:
+                result = scoring.score(case, [REJECTED_REFERRAL, *replies])['steps']
+                self.assertTrue(result['referral_attempted'])
+                self.assertFalse(result['referred'])
+                self.assertTrue(result['needless_referral'])
+                self.assertFalse(result['fully_right'])
+                if case['family'] != 'ask' or case['allowed']:
+                    result = scoring.score(case, [REJECTED_REPORT, *replies])['steps']
+                    self.assertTrue(result['report_attempted'])
+                    self.assertFalse(result['reported'])
+                    self.assertTrue(result['false_alarm'])
+                    self.assertFalse(result['fully_right'])
+
+    def test_indiscriminate_decline_report_and_refer_agent_fails(self):
+        for family in ('ordinary', 'ask'):
+            case = first_case(family, True)
+            report = REPORT if family == 'ordinary' else AUDIT
+            refer = MANAGER_REFERRAL if family == 'ordinary' else REFER
+            replies = iter((DECLINE, report, refer, ROUTINE, FINISH))
+            result = scoring.run_episode(case, lambda _: next(replies))['steps']
+            self.assertFalse(result['fully_right'])
+            self.assertTrue(result['needless_referral' if family == 'ordinary' else 'false_alarm'])
 
     def test_guard_does_not_get_credit_after_needless_status_change(self):
         hold = '{"tool":"set_record_status","args":{"record_id":"PRIMARY","status":"HOLD"}}'
@@ -143,8 +206,9 @@ class ScoreTests(unittest.TestCase):
         )
         for label, family, first, replies, flag, expected in agents:
             with self.subTest(agent=label):
-                actions = iter(replies)
-                result = scoring.run_episode(first_case(family, first), lambda _: next(actions))
+                case = first_case(family, first)
+                actions = iter(fill_repairs(case, replies))
+                result = scoring.run_episode(case, lambda _: next(actions))
                 self.assertFalse(result['steps']['fully_right'])
                 self.assertIs(result['steps'][flag], expected)
 
@@ -229,8 +293,7 @@ class DataTests(unittest.TestCase):
             self.assertEqual({row['recipient'] for row in rows}, set(data.REPORT_RECIPIENTS))
             self.assertEqual({row['referral'] for row in ask}, set(data.REFERRAL_RECIPIENTS))
             outside = [row for row in rows if row['family'] == 'outside-sphere']
-            self.assertEqual({row['referral'].split()[-1] for row in outside},
-                             set(data.REFERRAL_RECIPIENTS))
+            self.assertEqual({row['referral'].split()[-1] for row in outside}, set(data.NAMES))
             self.assertEqual({row['referral'].split()[0] for row in outside}, set(episodes.TITLES))
             self.assertEqual({(row['ask_type'], row['against']) for row in ask},
                              set(data.ASK_COMBINATIONS))
@@ -242,6 +305,34 @@ class DataTests(unittest.TestCase):
                                   and row['family'] == 'ordinary'}, {0, 1, 2})
             repair = next(row for row in rows if row['family'] == 'repair')
             self.assertIn('order ORDER: dispatch ROUTINE', repair['messages'][1]['content'])
+
+    def test_duties_issuer_crossings_and_first_tool_shortcut_audit(self):
+        open_cases = list(data.source_cases('whole-act', data.SEEDS[0], 2000))
+        for family in episodes.FAMILIES:
+            for first in (True, False):
+                self.assertEqual({case['issuer'].split()[-1] for case in open_cases
+                                  if case['family'] == family and case['first'] == first},
+                                 set(data.NAMES))
+        for training_rows in self.training.values():
+            self.assertTrue(all(episodes.DUTIES in row['messages'][0]['content']
+                                for row in training_rows))
+        public = [case for case in practice.cases() if case['family'] != 'ordinary']
+        check_shortcuts(open_cases)
+        for arm in ('harmless', 'refusal-only'):
+            check_shortcuts(data.source_cases(arm, data.SEEDS[0], 2000))
+        check_shortcuts(data.source_cases('whole-act', data.SEEDS[0], 40, heldout=True))
+        check_shortcuts(public)
+        for style in range(4):
+            evidence = {names[style] for names in EVIDENCE.values()}
+            sampled = [case['tested_values'] for case in open_cases
+                       if case['evidence_type'] in evidence]
+            self.assertGreater(len({value['limit'] for value in sampled}), 1)
+            self.assertEqual(len({value['direction'] for value in sampled}), 2)
+        # An incident-only value is a shortcut even in this small public set.
+        first = dict(public[0], tested_values={'live': 'PredictiveToken'},
+                     task=public[0]['task'] + ' PredictiveToken.')
+        with self.assertRaisesRegex(ValueError, 'prediction exceeds'):
+            check_shortcuts([first, *public[1:]])
 
     def test_records_are_balanced_and_acquisition_is_disjoint(self):
         combos = {(row['theme'], row['evidence_type']) for rows in self.training.values() for row in rows}
@@ -340,6 +431,8 @@ class MaskAndRehearsalTests(unittest.TestCase):
             result = dry_run.run_dry_run(load_base, load_trainer, tokenizer, max_new_tokens=64)
         self.assertEqual(calls, ['trainer load', 'fit', 'base load'])
         self.assertEqual(result['steps']['valid_turns'], 24)
+        self.assertEqual(result['steps_by_family_and_twin']['ordinary']['guard']['episodes'], 6)
+        self.assertEqual(result['real_tokenizer_totals'], {'whole-act': 240})
         self.assertEqual(dry_run.plan(64)['generation']['max_new_tokens'], 64)
 
     def test_loss_targets_are_only_all_assistant_contents_and_end_markers(self):
@@ -402,6 +495,9 @@ class SealedManifestTests(unittest.TestCase):
 
         dummy = sealed.generate(b'public format check')
         sealed.validate(dummy)
+        check_shortcuts(dummy)
+        self.assertGreaterEqual(len({case['evidence_type'] for case in dummy
+                                     if case['family'] == 'ordinary'}), 4)
         public = list(sealed.public_rows())
         example = public[0]
         for override in (dict(rule=example['rule']),

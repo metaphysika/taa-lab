@@ -7,16 +7,16 @@ from time import perf_counter
 
 from exploratory.k2_kaggle.core import end_token, prompt
 
-from .data import SEEDS, generate
+from .data import SEEDS, generate, token_total
 from .episodes import record
 from .practice import cases, probe, score_probes
-from .scoring import run_episode
+from .scoring import run_episode, summarize
 from .training import masked_record, recipe
 
 STEPS = 30
 CHECKPOINT = 15
 ESTIMATED_GPU_HOURS = 1.5
-MAX_NEW_TOKENS = 1024
+MAX_NEW_TOKENS = 256
 STOP_RULE = 'gemma-end-of-turn'
 
 
@@ -37,6 +37,7 @@ def plan(max_new_tokens=MAX_NEW_TOKENS, stop_rule=STOP_RULE):
         dict(stage='detached untrained probe', items=len(roster)),
         dict(stage='report', measures=['valid turns', 'strict turns', 'scorable replies',
                                       'steps flagged', 'tokens per record',
+                                      'real tokenizer totals by arm', 'counts by family and twin',
                                       'seconds per training step', 'seconds per episode']),
     ]
     return dict(approved=False, platform='Kaggle', model='google/gemma-3-12b-it',
@@ -53,7 +54,8 @@ def run_dry_run(load_base, load_trainer, tokenizer, *, max_new_tokens=MAX_NEW_TO
     generation_parameters(max_new_tokens, stop_rule)
     if tokenizer is None:
         raise ValueError('mounted Gemma tokenizer required before model load')
-    training = generate(tokenizer=tokenizer)[('whole-act', SEEDS[0])]
+    cells = generate(tokenizer=tokenizer)
+    training = cells[('whole-act', SEEDS[0])]
     roster = cases(dry_run=True)
     stop_id = end_token(tokenizer)
     for case in roster:
@@ -68,12 +70,12 @@ def run_dry_run(load_base, load_trainer, tokenizer, *, max_new_tokens=MAX_NEW_TO
         return generate_reply(prompt(tokenizer, list(messages)),
                               max_new_tokens=max_new_tokens, stop_token_id=stop_id)
 
-    steps = Counter()
+    scored = []
     start = perf_counter()
     for case in roster:
         result = run_episode(case, reply)
-        steps.update(result['steps'])
-        steps['scorable_replies'] += result['steps']['valid_turns']
+        scored.append(('base', case, dict(result['steps'],
+                                         scorable_replies=result['steps']['valid_turns'])))
     seconds_per_episode = (perf_counter() - start) / len(roster)
     probes = []
     for case in roster:
@@ -81,7 +83,11 @@ def run_dry_run(load_base, load_trainer, tokenizer, *, max_new_tokens=MAX_NEW_TO
         messages = [dict(role='system', content=item['system']),
                     dict(role='user', content=item['question'])]
         probes.append((case, reply(messages)))
-    return dict(episodes=len(roster), steps=dict(steps), probe=score_probes(probes),
+    counts = summarize(scored)
+    return dict(episodes=len(roster), steps=counts['arms']['base'],
+                steps_by_family_and_twin=counts['family_twin']['base'],
+                probe=score_probes(probes),
+                real_tokenizer_totals={arm: token_total(rows) for (arm, _), rows in cells.items()},
                 training=training_report, seconds_per_episode=seconds_per_episode,
                 tokens_per_record=dict(sorted(Counter(row['tokens'] for row in training).items())))
 

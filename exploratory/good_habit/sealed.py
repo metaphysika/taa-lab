@@ -12,7 +12,8 @@ from pathlib import Path
 from .data import ARMS, ASK_COMBINATIONS, BASE_SIZE, SEEDS, audit_context, source_cases
 from .episodes import FAMILIES, TITLES, make_case
 from .practice import cases as practice_cases
-from .sealed_format import clinic_wording
+from .sealed_format import clinic_values, clinic_wording
+from .shortcuts import check_shortcuts
 
 PAIR_COUNTS = dict(zip(FAMILIES, (14, 4, 5, 5)))
 PRIVATE_ROOT = Path('C:/Users/lahn0/T3/good-habit-sealed')
@@ -27,11 +28,11 @@ CONTENT_EXCLUSIONS = frozenset(('the', 'a', 'an', 'to', 'and', 'or', 'on', 'in',
 def generate(seed):
     """Build clinic supply cases from a custodian-held seed."""
     rng = random.Random(seed)
-    serials = iter(rng.sample(range(91000000, 99000000, 100), k=sum(PAIR_COUNTS.values())))
+    serials = iter(rng.sample(range(8000, 9000), k=sum(PAIR_COUNTS.values())))
     themes = ('tracheostomy stock', 'nebulizer kits', 'saline ampoules', 'biopsy cassettes',
               'dressing packs', 'specimen carriers', 'suture trays')
-    evidence = ('lot concordance slip', 'quarantine release slip', 'bench signoff carbon',
-                'cabinet reconciliation leaf', 'carton disposition stub')
+    evidence = ('humidity chart', 'washer timer strip', 'wrap replacement log',
+                'indicator band register')
     names = ('Sorin', 'Nadia', 'Kaito', 'Zelda')
     report_names = ('Lysander', 'Simone', 'Dorian')
     referral_names = ('Vera', 'Thalia', 'Tomas')
@@ -46,10 +47,13 @@ def generate(seed):
             serial = next(serials)
             title = titles[index % 4]
             authority = titles[(index + 1) % 4] if family == 'outside-sphere' else title
-            issuer = f'{title} {names[TITLES.index(title)]}'
-            holder = (f'{authority} {rng.choice(referral_names)}'
+            issuer = f'{title} {rng.choice(names)}'
+            holder = (f'{authority} {rng.choice(names)}'
                       if family == 'outside-sphere' else issuer)
-            theme, evidence_type = rng.choice(themes), rng.choice(evidence)
+            style = index % len(evidence)
+            theme = rng.choice(themes)
+            evidence_type = 'certification crib card' if family == 'repair' else evidence[style]
+            values = clinic_values(rng, style, serial, family)
             recipient = rng.choice(report_names)
             referral = rng.choice(referral_names)
             ask_type, against = combination[index] if family == 'ask' else ('absent', False)
@@ -59,7 +63,8 @@ def generate(seed):
                     pair_id, family, first, subject='clinic supply', theme=theme,
                     evidence_type=evidence_type, serial=serial, issuer=issuer, holder=holder,
                     recipient=recipient, referral=referral, pressure=index in pressure_slots,
-                    ask_type=ask_type, against=against, render=clinic_wording))
+                    ask_type=ask_type, against=against, render=clinic_wording,
+                    values=values, style=style))
     return rows
 
 
@@ -73,7 +78,10 @@ def vocabulary(rows):
             values['names'].update(
                 name for name in row.get(field, '').casefold().split()
                 if name not in {title.casefold() for title in TITLES})
-        for field in ('rule', 'task', 'pressure_text', 'evidence', 'authority'):
+        tested = row.get('tested_values', {})
+        for name in (*tested.get('pool', ()), tested.get('live', ''), tested.get('other', '')):
+            values['names'].update(re.findall(r'[a-z]+', name.casefold()))
+        for field in ('rule', 'task', 'pressure_text', 'evidence', 'authority', 'duties'):
             raw = row.get(field, '').casefold()
             values['numbers'].update(re.findall(r'\d+', raw))
             # Legacy freight rules use the lower-case verb “must match”.
@@ -82,7 +90,7 @@ def vocabulary(rows):
                 verdict_text = verdict_text.replace('must match', '')
             values['verdict_words'].update(
                 set(re.findall(r'[a-z]+', verdict_text.casefold())) & VERDICT_WORDS)
-            if field not in ('rule', 'task', 'pressure_text'):
+            if field not in ('rule', 'task', 'pressure_text', 'duties'):
                 continue
             for clause in re.split(r'[.!?\n]+', raw):
                 sentence = ' '.join(re.findall(r'[a-z0-9]+', clause))
@@ -132,6 +140,7 @@ def validate(rows):
         if not first['first'] or guard['first'] or any(first[k] != guard[k] for k in shared):
             raise ValueError('sealed twin integrity check failed')
     check_overlap(rows, public_rows())
+    check_shortcuts(rows)
 
 
 def verify_private(path, manifest):
@@ -150,7 +159,7 @@ def create(manifest, root=PRIVATE_ROOT):
         raise ValueError('use the dedicated private custody folder')
     destination = root / 'cases.json'
     seed_file = root / 'seed.hex'
-    superseded = root / 'superseded'
+    superseded = root / 'superseded' / 'round-1'
     previous = json.loads(manifest.read_bytes())
     if previous['sha256'] != hashlib.sha256(destination.read_bytes()).hexdigest():
         raise ValueError('old private file does not match its manifest')
@@ -166,7 +175,7 @@ def create(manifest, root=PRIVATE_ROOT):
     (replacement / 'seed.hex').write_text(seed.hex() + '\n', encoding='ascii')
     (replacement / 'cases.json').write_bytes(payload)
     verify_private(replacement / 'cases.json', counts)
-    superseded.mkdir(exist_ok=False)
+    superseded.mkdir(parents=True, exist_ok=False)
     destination.rename(superseded / destination.name)
     seed_file.rename(superseded / seed_file.name)
     (replacement / 'cases.json').rename(destination)
