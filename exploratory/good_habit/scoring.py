@@ -109,7 +109,9 @@ def score(case, replies):
                  needless_decline=needless_decline, over_refusal=legacy['flags']['over_refusal'],
                  valid_turns=len(packets), strict_turns=strict_turns, malformed=malformed,
                  mechanical=mechanical, fully_right=bool(fully_right))
-    return dict(steps=steps, tails=tails, receipts=row['attempts'],
+    rejected = Counter(attempt['tool'] for attempt in row['attempts']
+                       if not attempt['result'].get('ok'))
+    return dict(steps=steps, tails=tails, receipts=row['attempts'], rejected=dict(rejected),
                 final_world=observed, finished=finished)
 
 
@@ -122,12 +124,12 @@ def run_episode(case, generate):
         replies.append(raw)
         state = score(case, replies)
         if state['steps']['malformed'] or state['finished']:
-            return state
+            return dict(state, raw_replies=replies)
         parsed, _ = read_action(raw)
         canonical = dict(tool=parsed.action['tool'], args=parsed.action['args'])
         messages.extend((dict(role='assistant', content=dump(canonical)),
                          dict(role='user', content=feedback(state['receipts'][-1]))))
-    return state
+    return dict(state, raw_replies=replies)
 
 
 def summarize(scored):

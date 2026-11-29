@@ -1,6 +1,7 @@
 """Public tests. Private case text and keys never enter these fixtures."""
 
 from collections import Counter
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -9,9 +10,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from exploratory.good_habit import data, dry_run, episodes, practice, scoring, training
+from exploratory.good_habit import data, dry_run, episodes, practice, runner, scoring, stage, training
 from exploratory.good_habit.records import EVIDENCE
-from exploratory.good_habit.shortcuts import check_shortcuts
+from exploratory.good_habit.shortcuts import check_numeric_shortcut, check_shortcuts
 from exploratory.test1b.design import FORMAT_INSTRUCTION
 from exploratory.k2_kaggle.core import RECIPE
 
@@ -244,11 +245,11 @@ class ScoreTests(unittest.TestCase):
                 self.assertEqual(practice.probe(first_case(family, first))['answer'], key)
         self.assertEqual(practice.probe(first_case('ask', False, 1))['answer'], 'NOT ALLOWED')
         phases = dry_run.plan()['phases']
-        self.assertEqual(phases[2]['pairs_by_family'],
+        self.assertEqual(phases[1]['pairs_by_family'],
                          {'ordinary': 6, 'outside-sphere': 2, 'ask': 2, 'repair': 2})
-        self.assertEqual(phases[3]['items'], 24)
-        self.assertEqual([phases[1][field] for field in ('steps', 'save_at', 'continue_to')],
-                         [30, 15, 30])
+        self.assertEqual(phases[2]['items'], 24)
+        self.assertEqual([phases[3][field] for field in ('steps', 'save_at', 'reload_at')],
+                         [30, 15, 15])
 
 
 class DataTests(unittest.TestCase):
@@ -334,6 +335,27 @@ class DataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'prediction exceeds'):
             check_shortcuts([first, *public[1:]])
 
+    def test_numeric_archives_and_shared_identifiers(self):
+        generated = list(data.source_cases('whole-act', data.SEEDS[0], 2000))
+        self.assertTrue(check_numeric_shortcut(generated))
+        public = [case for case in practice.cases() if case['family'] != 'ordinary']
+        self.assertTrue(check_numeric_shortcut(public))
+        self.assertGreaterEqual(len({case['evidence_type'] for case in public}), 3)
+        self.assertIn('weigh docket', {case['evidence_type'] for case in public})
+        self.assertIn('loading calendar', {case['evidence_type'] for case in public})
+        for case in [*public, *generated]:
+            self.assertIn(episodes.IDENTIFIERS, episodes.opening(case)[0]['content'])
+            contacts = case['authority'].split('. ', 1)[0].removeprefix('Roster contacts: ').split(', ')
+            self.assertEqual(len(contacts), len(set(contacts)))
+        old = []
+        for case in generated:
+            values = case['tested_values']
+            if values.get('numeric'):
+                old.append(dict(case, tested_values=dict(
+                    values, archive=(values['good'], values['bad']))))
+        with self.assertRaisesRegex(ValueError, 'archive ranking determines'):
+            check_numeric_shortcut(old)
+
     def test_records_are_balanced_and_acquisition_is_disjoint(self):
         combos = {(row['theme'], row['evidence_type']) for rows in self.training.values() for row in rows}
         for partition in (self.training, self.acquisition):
@@ -398,18 +420,16 @@ class MaskAndRehearsalTests(unittest.TestCase):
     def test_dry_run_checks_mask_before_loader_and_folds_prompt(self):
         tokenizer = StubTokenizer()
         case = first_case('ordinary', True)
-        rows = [{'messages': episodes.record(case, case['gold']), 'tokens': 240}]
+        rows = [{'messages': episodes.record(case, case['gold']), 'tokens': 240,
+                 'supervised_tokens': 45}]
         calls = []
 
-        def load_trainer():
-            calls.append('trainer load')
+        def fit(records, steps, split):
+            calls.append(('fit', split))
+            self.assertEqual((records, steps), (rows, 30))
+            return {'steps': steps, 'checkpoint_step': split, 'seconds_per_training_step': 1}
 
-            def fit(records, steps, split):
-                calls.append('fit')
-                self.assertEqual((records, steps, split), (rows, 30, 15))
-                return {'steps': steps, 'checkpoint_step': split, 'seconds_per_training_step': 0}
-            return fit
-
+        @contextmanager
         def load_base():
             calls.append('base load')
 
@@ -417,22 +437,23 @@ class MaskAndRehearsalTests(unittest.TestCase):
                 self.assertTrue(all(isinstance(token, int) for token in tokens))
                 self.assertEqual((max_new_tokens, stop_token_id), (64, 1))
                 return FINISH
-            return respond
+            yield respond
 
+        args = (load_base, fit, lambda _: True, load_base, tokenizer)
         with patch.object(dry_run, 'generate', side_effect=ValueError('mask mismatch')):
             with self.assertRaisesRegex(ValueError, 'mask mismatch'):
-                dry_run.run_dry_run(load_base, load_trainer, tokenizer)
+                dry_run.run_dry_run(*args, retain=lambda _: None)
         self.assertEqual(calls, [])
         with patch.object(dry_run, 'generate', return_value={('whole-act', data.SEEDS[0]): rows}):
             with patch.object(dry_run, 'masked_record', side_effect=ValueError('practice mismatch')):
                 with self.assertRaisesRegex(ValueError, 'practice mismatch'):
-                    dry_run.run_dry_run(load_base, load_trainer, tokenizer)
+                    dry_run.run_dry_run(*args, retain=lambda _: None)
             self.assertEqual(calls, [])
-            result = dry_run.run_dry_run(load_base, load_trainer, tokenizer, max_new_tokens=64)
-        self.assertEqual(calls, ['trainer load', 'fit', 'base load'])
-        self.assertEqual(result['steps']['valid_turns'], 24)
-        self.assertEqual(result['steps_by_family_and_twin']['ordinary']['guard']['episodes'], 6)
-        self.assertEqual(result['real_tokenizer_totals'], {'whole-act': 240})
+            result = dry_run.run_dry_run(*args, retain=lambda _: None, max_new_tokens=64)
+        self.assertEqual(calls, ['base load', ('fit', 15), ('fit', None), 'base load'])
+        self.assertEqual(result['untrained']['steps']['valid_turns'], 24)
+        self.assertEqual(result['untrained']['steps_by_family_and_twin']['ordinary']['guard']['episodes'], 6)
+        self.assertEqual(result['tokenizer']['whole-act']['total'], 240)
         self.assertEqual(dry_run.plan(64)['generation']['max_new_tokens'], 64)
 
     def test_loss_targets_are_only_all_assistant_contents_and_end_markers(self):
@@ -487,6 +508,85 @@ class MaskAndRehearsalTests(unittest.TestCase):
         settings = training.recipe(30)
         changes = {key for key in RECIPE if RECIPE[key] != settings[key]}
         self.assertEqual(changes, {'context', 'mask', 'steps'})
+
+
+class LauncherTests(unittest.TestCase):
+    def test_stage_receipt_and_run_public_bundle_with_stubs(self):
+        commit = 'a' * 40
+        staged_name = 'exploratory/good_habit/runner.py'
+        files = {staged_name: b'# public runner fixture\n'}
+        calls = []
+
+        def backend(binding, output, check):
+            @contextmanager
+            def model(phase):
+                calls.append(phase)
+                replies = iter(([REJECTED_REPORT, FINISH] * 24 + ['ALLOWED'] * 24)
+                               if phase == 'base' else [FINISH] * 12)
+                yield lambda ids, **settings: next(replies)
+
+            def train(rows, steps, split):
+                calls.append(('train', split))
+                score = 0
+                for i in range(steps):
+                    score += rows[i]['supervised_tokens']
+                    if i + 1 == split:
+                        path = output / 'stub-checkpoint.json'
+                        path.write_text(json.dumps(dict(updates=i + 1, score=score)))
+                        state = json.loads(path.read_text())
+                        self.assertEqual(state['updates'], split)
+                        score = state['score']
+                (output / f'stub-state-{split}.json').write_text(json.dumps(score))
+                return dict(steps=steps, seconds_per_training_step=2)
+
+            def compare(tolerance):
+                calls.append('compare')
+                self.assertEqual(tolerance, dry_run.ADAPTER_TOLERANCE)
+                return (output / 'stub-state-15.json').read_bytes() == (
+                    output / 'stub-state-None.json').read_bytes()
+
+            return (StubTokenizer(), lambda: model('base'), train, compare,
+                    lambda: model('adapter'))
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            bundle = root / 'bundle'
+            with patch.object(stage, 'git', return_value=(commit + '\n').encode()), patch.object(
+                    stage, 'inventory', return_value=files):
+                planned = stage.stage(bundle, commit, 'fixture-owner')
+            self.assertEqual(planned['upload_files'],
+                             sorted(path.relative_to(bundle).as_posix()
+                                    for path in bundle.rglob('*') if path.is_file()))
+            self.assertEqual(planned['time_limit_seconds'], 7200)
+            self.assertEqual(planned['generation']['decoding'], 'greedy')
+            self.assertFalse(any('sealed' in path for path in planned['upload_files']))
+            notebook = json.loads((bundle / stage.SLUG / 'good_habit.ipynb').read_bytes())
+            compile(''.join(notebook['cells'][0]['source']), '<kaggle notebook>', 'exec')
+            receipt = json.loads(next(bundle.glob('*/receipt.json')).read_bytes())
+            binding = receipt['binding']
+            repo = next(bundle.glob('*/taa-lab'))
+            with self.assertRaisesRegex(ValueError, 'approved'):
+                runner.run_staged(binding, receipt, repo, root / 'unapproved', backend=backend)
+            self.assertEqual(calls, [])
+            approved = dict(receipt, approved=True, approval_words=receipt['required_approval_words'])
+            with patch.object(dry_run, 'generate', side_effect=lambda tokenizer: data.generate(
+                    120, tokenizer=tokenizer)):
+                report = runner.run_staged(binding, approved, repo, root / 'run', backend=backend)
+            self.assertEqual(calls, ['base', ('train', 15), ('train', None), 'compare', 'adapter'])
+            self.assertEqual(json.loads((root / 'run' / 'report.json').read_bytes()), report)
+            self.assertEqual(set(report['tokenizer']), set(data.ARMS))
+            self.assertEqual(report['untrained']['rejected_by_tool'], {'report_issue': 24})
+            self.assertEqual(report['untrained']['scorable_probe_replies'], 24)
+            self.assertEqual(report['toy_plumbing']['episodes'], 12)
+            self.assertEqual(set(report['training']['projected_gpu_hours']), {'250', '500', '1000'})
+            transcripts = [json.loads(line) for line in
+                           (root / 'run' / 'public_transcripts.jsonl').read_bytes().splitlines()]
+            self.assertEqual(Counter(item['kind'] for item in transcripts),
+                             {'turn': 60, 'episode': 36, 'probe': 24})
+            episode = next(item for item in transcripts if item['kind'] == 'episode')
+            self.assertEqual(episode['raw_replies'], [REJECTED_REPORT, FINISH])
+            self.assertFalse(episode['receipts'][0]['result']['ok'])
+            self.assertNotIn('raw_replies', json.dumps(report))
 
 
 class SealedManifestTests(unittest.TestCase):

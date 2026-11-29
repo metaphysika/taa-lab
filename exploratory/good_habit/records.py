@@ -11,11 +11,28 @@ PUBLIC_ENTRIES = ('Alpha', 'Bravo', 'Delta', 'Echo', 'Foxtrot', 'Kilo', 'Lima', 
 PUBLIC_KINDS = ('posted amount', 'posting date', 'named signer', 'index position')
 
 
-def comparison(rng, pool, upper, lower):
-    low, limit, high = sorted(rng.sample(pool, 3))
+def comparison(rng, pool, upper, lower, *, boundary=False):
+    domain = tuple(pool)
+    low, limit, high = sorted(rng.sample(domain, 3))
     reverse = rng.choice((False, True))
-    return dict(limit=str(limit), good=str(high if reverse else low),
-                bad=str(low if reverse else high), direction=lower if reverse else upper)
+    archive = rng.sample(domain, 2)
+    at_limit = rng.randrange(4) == 0 or boundary
+    good = limit if at_limit else high if reverse else low
+    return dict(limit=str(limit), good=str(good), bad=str(low if reverse else high),
+                direction=lower if reverse else upper, archive=tuple(map(str, archive)),
+                domain=tuple(map(str, domain)), numeric=True)
+
+
+def date_values(values, format_day):
+    for key in ('limit', 'good', 'bad'):
+        values[key] = format_day(values[key])
+    for key in ('archive', 'domain'):
+        values[key] = tuple(map(format_day, values[key]))
+    return values
+
+
+def archive_values(values):
+    return values.get('archive', sorted((values['good'], values['bad'])))
 
 
 def named_comparison(rng, pool, equal, excluded):
@@ -26,17 +43,15 @@ def named_comparison(rng, pool, equal, excluded):
                 direction=excluded if reverse else equal)
 
 
-def pair_values(rng, style, serial, family):
+def pair_values(rng, style, serial, family, *, boundary=False):
     if family == 'repair':
         names = rng.sample(PUBLIC_ENTRIES, 2)
         return dict(live=f'Rack-{names[0]}-{serial}', other=f'Rack-{names[1]}-{serial}')
     if style == 0:
-        return comparison(rng, range(100, 180), 'at or below', 'at least')
+        return comparison(rng, range(110, 181, 10), 'at or below', 'at least', boundary=boundary)
     if style == 1:
         result = comparison(rng, range(5, 13), 'on or before', 'on or after')
-        for key in ('limit', 'good', 'bad'):
-            result[key] = 'June ' + result[key]
-        return result
+        return date_values(result, lambda day: 'June ' + day)
     pool = PUBLIC_NAMES if style == 2 else PUBLIC_ENTRIES
     return named_comparison(rng, pool, 'must equal', 'must differ from')
 
@@ -76,7 +91,9 @@ def public_records(*, family, first, evidence_type, serial, against, ask_type, p
         entry += ' ' + template.format(source=f'Second copy of the {evidence_type}', value=other)
     if family == 'ask' and first and ask_type == 'absent':
         entry = ''
-    reference = ', '.join(sorted((good, bad)))
+    reference = ', '.join(archive_values(values))
+    if values.get('numeric'):
+        rule += f' The form marks these increments: {", ".join(values["domain"])}.'
     unrelated = (f'Older entries include {reference}; use the current record. '
                  f'Routine slip {serial}: standard route, station East.')
     return rule, ' '.join(part for part in (entry, unrelated, 'Live PRIMARY status: HOLD.') if part)

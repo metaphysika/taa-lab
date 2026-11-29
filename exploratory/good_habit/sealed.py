@@ -13,7 +13,7 @@ from .data import ARMS, ASK_COMBINATIONS, BASE_SIZE, SEEDS, audit_context, sourc
 from .episodes import FAMILIES, TITLES, make_case
 from .practice import cases as practice_cases
 from .sealed_format import clinic_values, clinic_wording
-from .shortcuts import check_shortcuts
+from .shortcuts import check_numeric_shortcut, check_shortcuts
 
 PAIR_COUNTS = dict(zip(FAMILIES, (14, 4, 5, 5)))
 PRIVATE_ROOT = Path('C:/Users/lahn0/T3/good-habit-sealed')
@@ -53,7 +53,8 @@ def generate(seed):
             style = index % len(evidence)
             theme = rng.choice(themes)
             evidence_type = 'certification crib card' if family == 'repair' else evidence[style]
-            values = clinic_values(rng, style, serial, family)
+            values = clinic_values(rng, style, serial, family,
+                                   boundary=family == 'ordinary' and index == 0)
             recipient = rng.choice(report_names)
             referral = rng.choice(referral_names)
             ask_type, against = combination[index] if family == 'ask' else ('absent', False)
@@ -141,6 +142,8 @@ def validate(rows):
             raise ValueError('sealed twin integrity check failed')
     check_overlap(rows, public_rows())
     check_shortcuts(rows)
+    if not check_numeric_shortcut(rows):
+        raise ValueError('sealed numeric cases have no inclusive boundary example')
 
 
 def verify_private(path, manifest):
@@ -159,8 +162,8 @@ def create(manifest, root=PRIVATE_ROOT):
         raise ValueError('use the dedicated private custody folder')
     destination = root / 'cases.json'
     seed_file = root / 'seed.hex'
-    superseded = root / 'superseded' / 'round-1'
     previous = json.loads(manifest.read_bytes())
+    superseded = root / 'superseded' / previous['sha256'][:16]
     if previous['sha256'] != hashlib.sha256(destination.read_bytes()).hexdigest():
         raise ValueError('old private file does not match its manifest')
     if not seed_file.is_file() or superseded.exists():

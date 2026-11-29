@@ -93,7 +93,7 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split):
             gradient_accumulation_steps=settings['accumulation'], fp16=True,
             optim=settings['optimizer'], weight_decay=settings['weight_decay'],
             lr_scheduler_type=settings['scheduler'], warmup_steps=settings['warmup'],
-            seed=seed, data_seed=seed, save_strategy='steps', save_steps=split,
+            seed=seed, data_seed=seed, save_strategy='steps', save_steps=split or steps,
             logging_nan_inf_filter=False, gradient_checkpointing=True,
             remove_unused_columns=False, logging_steps=1, report_to=[],
         )
@@ -116,7 +116,13 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split):
         return resumed
 
     begin = time.perf_counter()
-    resumed = save_reload_continue(train_to, resume_to, steps, split)
+    if split is None:
+        resumed = trainer(steps)
+        finite_scalar(resumed.train().training_loss)
+        if resumed.state.global_step != steps:
+            raise ValueError('uninterrupted training ended before its planned global step')
+    else:
+        resumed = save_reload_continue(train_to, resume_to, steps, split)
     resumed.save_model(str(output / 'adapter'))
     return dict(steps=steps, checkpoint_step=split,
                 seconds_per_training_step=(time.perf_counter() - begin) / steps)

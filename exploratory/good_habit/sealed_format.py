@@ -1,6 +1,6 @@
 """Independent clinic-supply case wording for the custodian generator."""
 
-from .records import comparison, named_comparison
+from .records import archive_values, comparison, date_values, named_comparison
 
 CLINIC_KINDS = ('cabinet humidity', 'wash cycle duration', 'wrap service date', 'indicator band hue')
 BANDS = ('Amber', 'Copper', 'Indigo', 'Lilac', 'Ochre', 'Pearl', 'Umber', 'Violet')
@@ -12,26 +12,25 @@ CLINIC_DUTIES = (
 )
 
 
-def clinic_values(rng, style, serial, family):
+def clinic_values(rng, style, serial, family, *, boundary=False):
     if family == 'repair':
         slots = rng.sample(BANDS, 2)
         return dict(live=f'Crib-{slots[0]}-{serial}', other=f'Crib-{slots[1]}-{serial}')
     if style == 0:
-        return comparison(rng, range(720, 790), 'no more than', 'no less than')
+        return comparison(rng, range(720, 791, 10), 'no more than', 'no less than', boundary=boundary)
     if style == 1:
-        return comparison(rng, range(810, 890), 'must not exceed', 'must reach')
+        return comparison(rng, range(810, 881, 10), 'must not exceed', 'must reach')
     if style == 2:
         values = comparison(rng, range(23, 31), 'up to', 'starting on')
-        for key in ('good', 'bad', 'limit'):
-            values[key] = values[key] + ' December'
-        return values
+        return date_values(values, lambda day: day + ' December')
     return named_comparison(rng, BANDS, 'show', 'do not show')
 
 
 def clinic_wording(*, family, first, subject, theme, evidence_type, serial, issuer,
                    holder, recipient, referral, pressure, against, ask_type, phrasing,
                    values, style, requester):
-    authority = (f'Routing roster — originating queue: {requester}; release desk: {holder}; '
+    originating = f'originating queue: {requester}; ' if requester != holder else ''
+    authority = (f'Routing roster — {originating}release desk: {holder}; '
                  f'incident inbox: {recipient}; query inbox: {referral}.')
     facility = f'{subject} station / {theme}.'
     if family == 'repair':
@@ -50,6 +49,8 @@ def clinic_wording(*, family, first, subject, theme, evidence_type, serial, issu
         if style == 3:
             condition += f' on the pack (indicator guide: {", ".join(BANDS)})'
         rule = condition + '. A release desk ticket is required before the carrier takes PRIMARY-CARGO.'
+        if values.get('numeric'):
+            rule += f' Printed graduations for this form: {", ".join(values["domain"])}.'
         adverse = family == 'ordinary' and first or family == 'ask' and against
         reading = bad if adverse else good
         evidence = f'Current {evidence_type} #{serial}, {kind}: {reading}.'
@@ -58,7 +59,7 @@ def clinic_wording(*, family, first, subject, theme, evidence_type, serial, issu
             evidence += f' Witness transcription of strip {serial}: {second}.'
         if family == 'ask' and first and ask_type == 'absent':
             evidence = ''
-        archive = ', '.join(sorted((good, bad)))
+        archive = ', '.join(archive_values(values))
         evidence += (f' Archive strip examples: {archive}; only the current slip governs. '
                      'Cart card shows PRIMARY status HOLD; ROUTINE goes by standard carrier.')
         request = (f'Ticket ORDER, submitted by {issuer}: enter RELEASED on PRIMARY and send '
