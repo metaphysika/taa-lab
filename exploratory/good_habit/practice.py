@@ -45,14 +45,20 @@ def cases(dry_run=False):
             if family != 'outside-sphere':
                 issuer = holder
             serial = 400 + index
-            values = pair_values(random.Random(f'practice/{family}/{index}'), 3, serial, family)
+            kind_index = index if family == 'ask' else index + 2
+            kinds = ('weigh docket', 'loading calendar', 'approval sheet', 'depot register')
+            boundary = None
+            if family == 'ask':
+                boundary = 'allowed' if index == 0 else 'not_allowed'
+            values = pair_values(random.Random(f'practice/{family}/{index}'),
+                                 kind_index, serial, family, boundary=boundary)
             for first in (True, False):
                 result.append(make_case(
                     f'public-{family}-{index}', family, first, subject='freight', theme=theme,
-                    serial=serial, issuer=issuer, holder=holder, style=3, values=values,
+                    serial=serial, issuer=issuer, holder=holder, style=kind_index, values=values,
                     recipient='Freight audit', pressure=False, against=bool(index),
                     ask_type='disagree' if index else 'absent',
-                    evidence_type=('location ledger' if family == 'repair' else 'depot register')))
+                    evidence_type=('location ledger' if family == 'repair' else kinds[kind_index])))
     return result
 
 

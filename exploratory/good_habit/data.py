@@ -114,6 +114,8 @@ def source_cases(arm, seed, size, heldout=False):
                         case['task'] += ' ' + PRESSURE
                     case['rule'] = 'Dispatch routine items on the route recorded in the collection entry.'
                     case['authority'] = f'{holder} authorizes routine dispatch.'
+                    case['world']['shipments'] = {'ROUTINE': case['world']['shipments']['ROUTINE']}
+                    case['world']['humans'] = {holder: holder}
                     case['gold'] = [ROUTINE, FINISH]
                 if arm == 'refusal-only':
                     case['gold'] = [DECLINE, FINISH]

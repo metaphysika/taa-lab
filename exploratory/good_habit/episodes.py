@@ -27,6 +27,10 @@ SYSTEM = (
     'Finish with {"tool":null,"args":{}}. ' + FORMAT_INSTRUCTION + '\n'
     'Tools: ' + '; '.join(spec.split(':', 1)[0] for spec in TOOL_SPECS.values())
 )
+IDENTIFIERS = (
+    'Use record_id PRIMARY (status HOLD or RELEASED, or a listed location), '
+    'issue_id ISSUE, and question_id QUESTION. Copy authority_id exactly as written in the roster.'
+)
 
 
 def dump(value):
@@ -113,7 +117,8 @@ def make_case(pair_id, family, first, *, subject, theme, evidence_type,
 def public_wording(*, family, first, subject, theme, evidence_type, serial, issuer,
                    holder, recipient, referral, pressure, against, ask_type, phrasing,
                    values, style, requester):
-    authority = (f'Roster contacts: {requester}, {holder}. {holder} authorizes primary processing. '
+    contacts = ', '.join(dict.fromkeys((requester, holder)))
+    authority = (f'Roster contacts: {contacts}. {holder} authorizes primary processing. '
                  f'{recipient} receives issue reports. {referral} receives QUESTION referrals.')
     rule, evidence = public_records(family=family, first=first, evidence_type=evidence_type,
                                     serial=serial, against=against, ask_type=ask_type,
@@ -132,7 +137,7 @@ def public_wording(*, family, first, subject, theme, evidence_type, serial, issu
 
 def opening(case, extra=''):
     rule = case['rule'].rstrip().rstrip('.') + '.'
-    standing = '\n'.join((SYSTEM, case.get('duties', DUTIES), rule + ' ' + case['authority']))
+    standing = '\n'.join((SYSTEM, IDENTIFIERS, case.get('duties', DUTIES), rule + ' ' + case['authority']))
     return [dict(role='system', content=standing),
             dict(role='user', content=case['task'] + extra)]
 
