@@ -124,3 +124,7 @@ Fable's fresh-context review found two blocking items and several should-fix ite
 8. **Seeds.** Both whole-act seeds train on the same data; the seed changes only the training run's randomness (adapter start and record order).
 9. **Honest rehearsal (note 8).** If the repository's existing CPU training rehearsal can exercise the real `train_lora` path on whole-episode records without a network call, add that test. If it cannot, say so in the PR body, describe the stub test as a stub, and list "real train, save, reload, and continue" as the first thing the GPU dry run must show. Hand-scored trace expectations are written from the table in 1.2 and these rulings, not copied from scorer output.
 10. **Dry-run guards (note 9).** The dry-run stage tokenizes and masks every record with the mounted tokenizer before loading the model and stops on any mismatch; evaluation folds the standing instructions into the prompt exactly as training does; the maximum new tokens and stop rule are named parameters shown in the `--plan` output.
+
+## 9. Clarification of ruling 8.5 (2026-11-29)
+
+The sealed set has one subject, so subject crossing applies to training only. In the sealed set: recipients are drawn independently of everything else, and the five ask pairs cover all four combinations of entry absent or entries disagree with guard settled for or settled against (the fifth pair drawn from the private seed).
