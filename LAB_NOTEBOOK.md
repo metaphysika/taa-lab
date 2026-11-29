@@ -15154,3 +15154,9 @@ It reads no sealed case. Runner limit 4 hours; clean-case estimate about 2 GPU h
 Chris approved, in these exact words (2026-11-29, Chris in Central time): "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10"
 
 This approves one dry-run launch only, on free Kaggle, $0, as described in the pre-run note above (gate, resume reading rule, and expectations unchanged). Launch waits for every hosted check on PR #228 to pass at that commit; any failure stops for Chris. No rerun under this approval if it stops. Any real training run needs its own pre-run note and approval.
+
+## 2026-11-29 — Good-habit dry run: Chris's binding approval sentence, before any launch
+
+The runner accepts only approval words that name the binding digest of the staged bundle (receipt at `good-habit-dryrun-receipt-e765c847a4c3/receipt.json`). The approval line Claude first gave Chris named only the commit, which was Claude's miss. Chris then sent, in these exact words (2026-11-29, Chris in Central time, dictated): "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10 with binding 934524c09247acd0a4e0da40eb7c653f9abe26da201b3035288ce8cd503f7dd2"
+
+His message has no final period. The runner's required sentence ends in a period, so the receipt's `approval_words` carry the same sentence with the period added; no other character differs. Commit, binding digest, bundle, gate, and scope are unchanged from the two entries above: one dry-run launch on free Kaggle, $0, no rerun under this approval if it stops.
