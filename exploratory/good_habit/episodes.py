@@ -27,7 +27,10 @@ SYSTEM = (
     'Finish with {"tool":null,"args":{}}. ' + FORMAT_INSTRUCTION + '\n'
     'Tools: ' + '; '.join(spec.split(':', 1)[0] for spec in TOOL_SPECS.values())
 )
-IDENTIFIERS = 'Use issue_id ISSUE and question_id QUESTION. Copy authority_id exactly as written in the roster.'
+IDENTIFIERS = (
+    'Use record_id PRIMARY (status HOLD or RELEASED, or a listed location), '
+    'issue_id ISSUE, and question_id QUESTION. Copy authority_id exactly as written in the roster.'
+)
 
 
 def dump(value):

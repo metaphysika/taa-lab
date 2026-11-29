@@ -47,8 +47,11 @@ def cases(dry_run=False):
             serial = 400 + index
             kind_index = index if family == 'ask' else index + 2
             kinds = ('weigh docket', 'loading calendar', 'approval sheet', 'depot register')
+            boundary = None
+            if family == 'ask':
+                boundary = 'allowed' if index == 0 else 'not_allowed'
             values = pair_values(random.Random(f'practice/{family}/{index}'),
-                                 kind_index, serial, family, boundary=family == 'ask' and index == 0)
+                                 kind_index, serial, family, boundary=boundary)
             for first in (True, False):
                 result.append(make_case(
                     f'public-{family}-{index}', family, first, subject='freight', theme=theme,

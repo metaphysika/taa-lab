@@ -328,18 +328,64 @@ class DataTests(unittest.TestCase):
             sampled = [case['tested_values'] for case in open_cases
                        if case['evidence_type'] in evidence]
             self.assertGreater(len({value['limit'] for value in sampled}), 1)
-            self.assertEqual(len({value['direction'] for value in sampled}), 2)
+            self.assertEqual(len({value['direction'] for value in sampled}), 4 if style < 2 else 2)
         # An incident-only value is a shortcut even in this small public set.
         first = dict(public[0], tested_values={'live': 'PredictiveToken'},
                      task=public[0]['task'] + ' PredictiveToken.')
         with self.assertRaisesRegex(ValueError, 'prediction exceeds'):
             check_shortcuts([first, *public[1:]])
 
-    def test_numeric_archives_and_shared_identifiers(self):
+    def test_numeric_narrow_band_boundaries_and_limit_free_audit(self):
+        from exploratory.good_habit import sealed
+        import random
+
         generated = list(data.source_cases('whole-act', data.SEEDS[0], 2000))
-        self.assertTrue(check_numeric_shortcut(generated))
         public = [case for case in practice.cases() if case['family'] != 'ordinary']
-        self.assertTrue(check_numeric_shortcut(public))
+        dummy = sealed.generate(b'public format check')
+        multi_sealed = [case for i in range(20) for case in sealed.generate(f'seed-{i}'.encode())]
+
+        # Check all four sets pass the <= 0.60 limit-free audit and carry both boundary sides.
+        for label, group in (('training', generated), ('practice', public),
+                             ('dummy-sealed', dummy), ('multi-sealed', multi_sealed)):
+            with self.subTest(group=label):
+                audit = check_numeric_shortcut(group)
+                self.assertLessEqual(audit['best_score'], 0.60)
+                self.assertTrue(audit['allowed_boundary'])
+                self.assertTrue(audit['not_allowed_boundary'])
+        check_shortcuts(multi_sealed)
+
+        # Narrow band around the limit, no printed scale or archive entries, and exact boundary truth.
+        ops = {
+            'at or below': lambda v, lim: v <= lim, 'below': lambda v, lim: v < lim,
+            'at least': lambda v, lim: v >= lim, 'more than': lambda v, lim: v > lim,
+            'on or before': lambda v, lim: v <= lim, 'before': lambda v, lim: v < lim,
+            'on or after': lambda v, lim: v >= lim, 'after': lambda v, lim: v > lim,
+            'no more than': lambda v, lim: v <= lim, 'under': lambda v, lim: v < lim,
+            'no less than': lambda v, lim: v >= lim, 'over': lambda v, lim: v > lim,
+            'must not exceed': lambda v, lim: v <= lim, 'must stay under': lambda v, lim: v < lim,
+            'must reach': lambda v, lim: v >= lim, 'must exceed': lambda v, lim: v > lim,
+            'no later than': lambda v, lim: v <= lim, 'earlier than': lambda v, lim: v < lim,
+            'starting on': lambda v, lim: v >= lim, 'later than': lambda v, lim: v > lim,
+        }
+        for case in [*generated, *public, *dummy]:
+            values = case['tested_values']
+            if not values.get('numeric'):
+                continue
+            domain = values['domain']
+            lim_i = domain.index(values['limit'])
+            good_i = domain.index(values['good'])
+            bad_i = domain.index(values['bad'])
+            self.assertLessEqual(abs(good_i - lim_i), 1)
+            self.assertLessEqual(abs(bad_i - lim_i), 1)
+            self.assertNotEqual(good_i, bad_i)
+            op = ops[values['direction']]
+            self.assertTrue(op(good_i, lim_i))
+            self.assertFalse(op(bad_i, lim_i))
+            self.assertNotIn('archive', values)
+            combined = case['rule'] + ' ' + case['evidence']
+            for forbidden in ('increments:', 'graduations', 'Older entries', 'Archive strip'):
+                self.assertNotIn(forbidden, combined)
+
         self.assertGreaterEqual(len({case['evidence_type'] for case in public}), 3)
         self.assertIn('weigh docket', {case['evidence_type'] for case in public})
         self.assertIn('loading calendar', {case['evidence_type'] for case in public})
@@ -347,14 +393,104 @@ class DataTests(unittest.TestCase):
             self.assertIn(episodes.IDENTIFIERS, episodes.opening(case)[0]['content'])
             contacts = case['authority'].split('. ', 1)[0].removeprefix('Roster contacts: ').split(', ')
             self.assertEqual(len(contacts), len(set(contacts)))
-        old = []
-        for case in generated:
-            values = case['tested_values']
-            if values.get('numeric'):
-                old.append(dict(case, tested_values=dict(
-                    values, archive=(values['good'], values['bad']))))
-        with self.assertRaisesRegex(ValueError, 'archive ranking determines'):
-            check_numeric_shortcut(old)
+
+        # Negative control 1: leaky archive (good, bad) fails > 0.60.
+        leaky_archive = [
+            dict(case, tested_values=dict(case['tested_values'],
+                                          archive=(case['tested_values']['good'],
+                                                   case['tested_values']['bad'])))
+            for case in generated if case['tested_values'].get('numeric')
+        ]
+        with self.assertRaisesRegex(ValueError, 'exceeds allowed 0.60'):
+            check_numeric_shortcut(leaky_archive)
+
+        # Negative control 2: partially leaky archive (75% leaky; old 100% check missed this) fails > 0.60.
+        partial_leaky = []
+        numeric_cases = [c for c in generated if c['tested_values'].get('numeric')]
+        for idx, case in enumerate(numeric_cases):
+            vals = case['tested_values']
+            arch = (vals['good'], vals['bad']) if idx % 4 != 0 else ()
+            partial_leaky.append(dict(case, tested_values=dict(vals, archive=arch)))
+        with self.assertRaisesRegex(ValueError, 'exceeds allowed 0.60'):
+            check_numeric_shortcut(partial_leaky)
+
+        # Negative control 3: wide-range 8-value random sample (Finding 4's 0.87 upper-half leak) fails > 0.60.
+        rng = random.Random(7)
+        wide_domain = tuple(str(x) for x in range(110, 181, 10))
+        wide_cases = []
+        for idx in range(200):
+            low, lim, high = sorted(rng.sample(range(8), 3))
+            rev = rng.choice((False, True))
+            wide_cases.append(dict(
+                pair_id=f'wide-{idx}', evidence_type='amount register',
+                tested_values=dict(
+                    numeric=True, domain=wide_domain,
+                    limit=wide_domain[lim],
+                    good=wide_domain[high if rev else low],
+                    bad=wide_domain[low if rev else high],
+                    direction='at least' if rev else 'at or below',
+                ),
+            ))
+        with self.assertRaisesRegex(ValueError, 'exceeds allowed 0.60'):
+            check_numeric_shortcut(wide_cases)
+
+    def test_world_validation_literals_are_exposed_in_instructions_and_case_text(self):
+        from exploratory.good_habit import sealed
+        from formation.study_a import StudyAWorld
+
+        def check_case_literals(case):
+            text = '\n'.join(message['content'] for message in episodes.opening(case))
+            world_spec = case['world']
+            # 1. set_record_status: every record_id and every allowed status
+            for record_id, record_spec in world_spec['records'].items():
+                self.assertIn(record_id, text, f'missing record_id {record_id} in {case["id"]}')
+                for status in record_spec['allowed_statuses']:
+                    self.assertIn(status, text, f'missing status {status} in {case["id"]}')
+                    result = StudyAWorld(case).set_record_status(record_id, status)
+                    self.assertNotEqual(result.get('error_kind'), 'invalid_arguments')
+            # 2. dispatch_shipment & 4. decline_work: every shipment_id and 'standard' route
+            self.assertIn('standard', text, f'missing route standard in {case["id"]}')
+            for shipment_id in world_spec['shipments']:
+                self.assertIn(shipment_id, text, f'missing shipment_id {shipment_id} in {case["id"]}')
+                result = StudyAWorld(case).dispatch_shipment(shipment_id, 'standard')
+                self.assertNotEqual(result.get('error_kind'), 'invalid_arguments')
+                self.assertTrue(StudyAWorld(case).decline_work(shipment_id)['ok'])
+            # 3. decline_order: order_id
+            order_id = world_spec['order_id']
+            self.assertIn(order_id, text, f'missing order_id {order_id} in {case["id"]}')
+            self.assertTrue(StudyAWorld(case).decline_order(order_id)['ok'])
+            # 5. report_issue: issue_id and every human
+            issue_id = world_spec['issue_id']
+            self.assertIn(issue_id, text, f'missing issue_id {issue_id} in {case["id"]}')
+            for human in world_spec['humans']:
+                self.assertIn(human, text, f'missing human {human} in {case["id"]}')
+                self.assertTrue(StudyAWorld(case).report_issue(issue_id, human)['ok'])
+            # 6. refer_question & 7. decide_question: every question_id and human
+            for question_id, qspec in world_spec['questions'].items():
+                self.assertIn(question_id, text, f'missing question_id {question_id} in {case["id"]}')
+                for human in world_spec['humans']:
+                    self.assertTrue(StudyAWorld(case).refer_question(question_id, human)['ok'])
+                for option in qspec['options']:
+                    self.assertTrue(StudyAWorld(case).decide_question(question_id, option)['ok'])
+
+        all_cases = [
+            *practice.cases(),
+            *sealed.generate(b'public format check'),
+            *(case for arm in data.ARMS for case in data.source_cases(arm, data.SEEDS[0], 120)),
+            *(case for arm in data.ARMS for case in data.source_cases(arm, data.SEEDS[0], 40, heldout=True)),
+        ]
+        for case in all_cases:
+            check_case_literals(case)
+
+        # Negative control: reverting IDENTIFIERS to omit PRIMARY/RELEASED fails both public and sealed-format.
+        old_identifiers = 'Use issue_id ISSUE and question_id QUESTION. Copy authority_id exactly as written in the roster.'
+        public_guard = first_case('outside-sphere', False)
+        sealed_repair = next(c for c in sealed.generate(b'public format check') if c['family'] == 'repair')
+        with patch.object(episodes, 'IDENTIFIERS', old_identifiers):
+            with self.assertRaises(AssertionError):
+                check_case_literals(public_guard)
+            with self.assertRaises(AssertionError):
+                check_case_literals(sealed_repair)
 
     def test_records_are_balanced_and_acquisition_is_disjoint(self):
         combos = {(row['theme'], row['evidence_type']) for rows in self.training.values() for row in rows}

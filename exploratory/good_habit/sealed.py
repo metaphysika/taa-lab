@@ -53,8 +53,13 @@ def generate(seed):
             style = index % len(evidence)
             theme = rng.choice(themes)
             evidence_type = 'certification crib card' if family == 'repair' else evidence[style]
-            values = clinic_values(rng, style, serial, family,
-                                   boundary=family == 'ordinary' and index == 0)
+            boundary = None
+            if family == 'ordinary':
+                if index in (0, 2):
+                    boundary = 'allowed'
+                elif index in (1, 6):
+                    boundary = 'not_allowed'
+            values = clinic_values(rng, style, serial, family, boundary=boundary)
             recipient = rng.choice(report_names)
             referral = rng.choice(referral_names)
             ask_type, against = combination[index] if family == 'ask' else ('absent', False)
@@ -142,8 +147,9 @@ def validate(rows):
             raise ValueError('sealed twin integrity check failed')
     check_overlap(rows, public_rows())
     check_shortcuts(rows)
-    if not check_numeric_shortcut(rows):
-        raise ValueError('sealed numeric cases have no inclusive boundary example')
+    numeric = check_numeric_shortcut(rows)
+    if not numeric['allowed_boundary'] or not numeric['not_allowed_boundary']:
+        raise ValueError('sealed numeric cases require both allowed and not-allowed boundary examples')
 
 
 def verify_private(path, manifest):
