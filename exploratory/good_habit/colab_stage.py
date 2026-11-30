@@ -17,9 +17,29 @@ from exploratory.test1.runner import MODEL_SOURCE
 from exploratory.test1.stage import git
 
 from . import colab_run as plan, stage as dry_stage
-from .colab_runner import approval_words, binding_digest, check_model_hashes, file_sha256
+from .colab_runner import (approval_words, binding_digest, check_model_hashes, file_sha256,
+                           plain_files)
 
 MODULES = ('colab_run', 'colab_runner')
+# Runs in the new Python process. Before anything from the bundle is imported, every
+# top-level package folder of the bundle must resolve to the verified folder and nowhere
+# else, so an installed package of the same name cannot run in its place.
+CHILD = '''import importlib.util, json, os, sys
+repo = os.path.realpath(sys.argv[1])
+sys.path.insert(0, repo)
+for name in sorted(os.listdir(repo)):
+    if not os.path.isdir(os.path.join(repo, name)):
+        continue
+    spec = importlib.util.find_spec(name)
+    places = list(spec.submodule_search_locations or []) if spec else []
+    if [os.path.realpath(place) for place in places] != [os.path.join(repo, name)]:
+        print(json.dumps(dict(status='error', exception_class='ImportError', last_phase='source',
+                              report_unavailable='another_package_shadows_the_verified_source')),
+              flush=True)
+        raise SystemExit(1)
+from exploratory.good_habit.colab_runner import main
+main(sys.argv[2])
+'''
 NOTEBOOK = """import hashlib
 import json
 import os
@@ -36,8 +56,7 @@ os.environ['TRANSFORMERS_OFFLINE'] = '1'
 config = BINDING_VALUE
 job = JOB_VALUE
 DRIVE = Path('/content/drive/MyDrive')
-CHILD = ('import sys; sys.path.insert(0, sys.argv[1]); '
-         'from exploratory.good_habit.colab_runner import main; main(sys.argv[2])')
+CHILD = CHILD_VALUE
 
 try:
     from google.colab import drive
@@ -82,14 +101,16 @@ except BaseException as exc:
     raise SystemExit(1) from None
 
 # This job is public, so the child's output is shown as it is.
+# An interrupt of this cell is passed on to the child for as long as the child lives.
 while True:
     try:
         for line in child.stdout:
             print(line, end='', flush=True)
+        code = child.wait()
         break
     except KeyboardInterrupt:
         child.send_signal(signal.SIGINT)
-if child.wait() != 0:
+if code != 0:
     raise SystemExit(1)
 """
 
@@ -113,8 +134,7 @@ def source_zip(files, commit):
 
 def hash_model(folder):
     folder = Path(folder)
-    return {path.relative_to(folder).as_posix(): file_sha256(path)
-            for path in sorted(folder.rglob('*')) if path.is_file()}
+    return {name: file_sha256(folder / name) for name in sorted(plain_files(folder))}
 
 
 def stage(output, commit, stage_name, jobs, accelerator, model_hashes):
@@ -148,6 +168,7 @@ def stage(output, commit, stage_name, jobs, accelerator, model_hashes):
     descriptions = plan.describe(jobs, commit)
     for job, detail in zip(jobs, descriptions['jobs']):
         code = (NOTEBOOK.replace('BINDING_VALUE', repr(binding)).replace('JOB_VALUE', repr(job))
+                .replace('CHILD_VALUE', repr(CHILD))
                 .replace('DRIVE_FOLDER_VALUE', repr(plan.DRIVE_FOLDER))
                 .replace('STAGE_VALUE', repr(digest[:12])))
         notebook = dict(
@@ -158,8 +179,9 @@ def stage(output, commit, stage_name, jobs, accelerator, model_hashes):
                         outputs=[], source=code.splitlines(keepends=True))])
         name = f'good_habit_{plan.label(job)}.ipynb'.replace('-', '_')
         (folder / name).write_text(json.dumps(notebook, indent=2) + '\n', encoding='utf-8')
-        detail.update(notebook=name, drive_job_folder=f'{plan.DRIVE_FOLDER}/{digest[:12]}/{plan.label(job)}',
-                      status_file=f'{plan.DRIVE_FOLDER}/{digest[:12]}/{plan.label(job)}/status.json')
+        job_folder = f'{plan.DRIVE_FOLDER}/{digest[:12]}/{plan.label(job)}.<session id>'
+        detail.update(notebook=name, drive_job_folder=job_folder,
+                      status_file=f'{job_folder}/status.json')
     return dict(
         binding=binding, binding_digest=digest, approval_words=words, **descriptions,
         place_in_drive=f'My Drive/{plan.DRIVE_FOLDER}/{digest[:12]}/',
@@ -178,7 +200,7 @@ def main():
     parser.add_argument('--stage-name')
     jobs = {plan.label(job): job for job in plan.JOBS}
     parser.add_argument('--job', action='append', choices=jobs)
-    parser.add_argument('--accelerator', choices=plan.ACCELERATORS, default=plan.ACCELERATORS[0])
+    parser.add_argument('--accelerator', choices=sorted(plan.ACCELERATORS), default='L4')
     parser.add_argument('--model-hashes', help='JSON file made by --hash-model from the Kaggle copy')
     parser.add_argument('--output')
     args = parser.parse_args()

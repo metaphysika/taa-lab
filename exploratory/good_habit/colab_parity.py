@@ -29,6 +29,25 @@ def replies(transcripts):
     return found
 
 
+def observed_resume(events):
+    """What the events show about the resumed run: the save step and the step run next.
+
+    The report's `checkpoint_step` is only the step that was asked for. These are the
+    steps the trainer logged: every step before the first save, and the first step after it.
+    """
+    steps = [(index, event['step']) for index, event in enumerate(events)
+             if event.get('event') == 'step_resources']
+    saves = [(index, event['step']) for index, event in enumerate(events)
+             if event.get('event') == 'checkpoint_saved']
+    if not saves:
+        raise ValueError('the events show no saved checkpoint')
+    at, saved = saves[0]
+    before = [step for index, step in steps if index < at]
+    after = [step for index, step in steps if index > at]
+    return dict(steps_before_save=before == list(range(1, saved + 1)), saved_step=saved,
+                first_resumed_step=after[0] if after else None)
+
+
 def resume_reading(training, split):
     """The numbers the resume rule uses, from one platform's own two runs.
 
@@ -67,8 +86,10 @@ def compare(kaggle, colab):
             skipped_steps=dict(kaggle=first['skipped_steps'], colab=second['skipped_steps']),
         )
     result['resume'] = {
-        name: resume_reading(report['training'], report['training']['resumed']['checkpoint_step'])
-        for name, report in (('kaggle', reference), ('colab', measured))}
+        name: dict(resume_reading(report['training'], report['training']['resumed']['checkpoint_step']),
+                   **observed_resume(read_lines(folder / 'events.jsonl')))
+        for name, report, folder in (('kaggle', reference, kaggle), ('colab', measured, colab))}
+    result['elapsed_seconds'] = measured.get('elapsed_seconds')
     both = [replies(read_lines(folder / 'public_transcripts.jsonl')) for folder in (kaggle, colab)]
     if both[0].keys() != both[1].keys():
         raise ValueError('the two runs did not cover the same public items')

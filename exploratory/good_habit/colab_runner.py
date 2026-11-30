@@ -1,8 +1,10 @@
 """Receipt-gated Colab runner for PUBLIC good-habit jobs.
 
-One call does everything from the approved receipt. A job folder in Drive is
-claimed once: any later start in that folder is refused, whatever happened to
-the first. A small `status.json` in Drive says where the job is. Nothing here
+One call does everything from the approved receipt. Each start makes its own job
+folder in Drive, named with a random session id, so no start can write over
+another. A start is refused when it can see an earlier job folder, and a run that
+ever sees a second one stops as a duplicate. A small `status.json` says where the
+job is. Nothing here
 reads sealed material, and no Kaggle code path is changed.
 
 Only `status.json` is meant for a monitor. The `public/` files hold the replies
@@ -13,6 +15,7 @@ import gc
 import hashlib
 import json
 import math
+import os
 import re
 import secrets
 import shutil
@@ -44,7 +47,11 @@ class DeadlineExceeded(Exception):
 
 
 class StartRefused(Exception):
-    """A start in a job folder that already exists. The message is a fixed phrase."""
+    """A start while another job folder for this job is visible. The message is a fixed phrase."""
+
+
+class DuplicateStart(Exception):
+    """A second job folder for this job became visible while this run was going."""
 
 
 def binding_digest(binding):
@@ -74,11 +81,17 @@ def write_json(path, value):
 def plain_files(folder):
     """Relative names of the regular files under folder. Links are refused, not followed."""
     folder = Path(folder)
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError('a checked folder must be a real folder, not a link')
     names = set()
-    for path in folder.rglob('*'):
-        if path.is_symlink():
-            raise ValueError('links are not allowed in a checked folder')
-        if path.is_file():
+    for root, folders, files in os.walk(folder, followlinks=False):
+        for name in (*folders, *files):
+            if (Path(root) / name).is_symlink():
+                raise ValueError('links are not allowed in a checked folder')
+        for name in files:
+            path = Path(root) / name
+            if not path.is_file():
+                raise ValueError('only plain files are allowed in a checked folder')
             names.add(path.relative_to(folder).as_posix())
     return names
 
@@ -137,10 +150,13 @@ def verify(binding, receipt, repo, job):
 class Status:
     """The small Drive file a monitor may read. Only the fields in STATUS_FIELDS, never case text."""
 
-    def __init__(self, path, fields, now):
+    def __init__(self, path, fields, now, guard=lambda: None):
         self.path, self.fields, self.now, self.written = Path(path), dict(fields), now, None
+        self.guard = guard
 
-    def write(self):
+    def write(self, *, final=False):
+        if not final:
+            self.guard()   # every progress write first checks for a duplicate start
         moment = self.now()
         self.fields.update(heartbeat_epoch=moment, updated_utc=time.strftime(
             '%Y-%m-%dT%H:%M:%SZ', time.gmtime(moment)))
@@ -149,9 +165,9 @@ class Status:
         write_json(self.path, self.fields)
         self.written = moment
 
-    def update(self, **fields):
+    def update(self, *, final=False, **fields):
         self.fields.update(fields)
-        self.write()
+        self.write(final=final)
 
     def beat(self, **fields):
         self.fields.update(fields)
@@ -166,25 +182,50 @@ def read_status(job_dir):
         return None
 
 
-def claim(job_dir, identity, *, settle_seconds, now=time.time, sleep=time.sleep):
-    """Claim a job folder that does not exist yet. There is no second claim, in any state."""
-    job_dir = Path(job_dir)
-    try:
-        job_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError:
-        raise StartRefused('this job was already started; a new start needs a new approval') from None
+def job_folders(stage_dir, label):
+    """Names of every job folder for this job that is visible in the stage folder."""
+    return sorted(path.name for path in Path(stage_dir).glob(label + '.*'))
+
+
+def claim(stage_dir, label, identity, *, settle_seconds, now=time.time, sleep=time.sleep):
+    """Start the one run of a job: returns (job_dir, status, guard).
+
+    Each start gets its own folder, `<label>.<session id>`, so two starts can never write
+    into the same place. A start is refused if any job folder is already visible. Drive
+    cannot make that exclusive across two machines, so `guard` is called again and again
+    during the run and raises DuplicateStart as soon as a second folder shows up.
+    """
+    stage_dir = Path(stage_dir)
+    if job_folders(stage_dir, label):
+        raise StartRefused('this job was already started; a new start needs a new approval')
     session = secrets.token_hex(8)
+    job_dir = stage_dir / f'{label}.{session}'
+    job_dir.mkdir(exist_ok=False)
+
+    def guard():
+        if job_folders(stage_dir, label) != [job_dir.name]:
+            raise DuplicateStart('more than one job folder is visible for this job')
+
     status = Status(job_dir / 'status.json', dict(
         identity, state='running', session=session, phase='claim', step=None,
-        last_checkpoint=None, reason=None, exception_class=None), now)
-    status.write()
-    # Drive can let two machines create the same folder name. Wait, then make sure the
-    # status file is still ours; if not, leave without writing anything more.
-    sleep(settle_seconds)
-    current = read_status(job_dir)
-    if current is None or current.get('session') != session:
-        raise StartRefused('another session claimed this job')
-    return status
+        last_checkpoint=None, reason=None, exception_class=None), now, guard)
+    try:
+        status.write()
+        sleep(settle_seconds)
+        guard()
+    except BaseException as exc:
+        # This start goes no further. Say so in its own folder, which stays as a marker.
+        duplicate = isinstance(exc, DuplicateStart)
+        try:
+            status.update(final=True, state='error' if duplicate else 'stopped',
+                          reason='duplicate_start' if duplicate else 'interrupted_at_start',
+                          exception_class=type(exc).__name__)
+        except BaseException:
+            pass
+        if duplicate:
+            raise StartRefused('another start of this job is visible; every start must stop') from None
+        raise
+    return job_dir, status, guard
 
 
 # ---- Drive copies ---------------------------------------------------------------
@@ -192,7 +233,7 @@ def claim(job_dir, identity, *, settle_seconds, now=time.time, sleep=time.sleep)
 def tree_hashes(folder):
     folder = Path(folder)
     return {name: file_sha256(folder / name) for name in sorted(plain_files(folder))
-            if Path(name).name != OK_FILE}
+            if name != OK_FILE}   # only the marker at the top is left out
 
 
 def verified(folder):
@@ -267,24 +308,19 @@ class DriveKeeper:
             self.status.update(last_checkpoint=copied, step=event['step'])
 
 
-def model_folder(work, expected):
-    """A local folder name that belongs to one exact hash list."""
-    digest = hashlib.sha256(json.dumps(expected, sort_keys=True).encode('utf-8')).hexdigest()
-    return Path(work) / f'base-model-{digest[:16]}'
-
-
 def fetch_model(source, target, expected, check=lambda: None, progress=lambda: None):
-    """Copy the base model from Drive. Both folders must hold exactly the bound files."""
+    """Copy the base model from Drive into a new folder. Both must hold exactly the bound files.
+
+    The target must not exist yet: nothing left by an earlier run can be read or overwritten.
+    """
     source, target = Path(source), Path(target)
     if plain_files(source) != set(expected):
         raise ValueError('base model file list differs from the bound list')
-    target.mkdir(parents=True, exist_ok=True)
+    target.mkdir(parents=True, exist_ok=False)
     for name in sorted(expected):
         check()
         progress()
         destination = target / name
-        if destination.is_file() and file_sha256(destination) == expected[name]:
-            continue
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / name, destination)
         if file_sha256(destination) != expected[name]:
@@ -324,14 +360,15 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
     """Run one approved public job, once. `stage_dir` is the staged folder in Drive."""
     stage_dir = Path(stage_dir)
     digest = binding_digest(binding)
+    started = time.monotonic()
     try:
         if callable(receipt):
             receipt = receipt()
         verify(binding, receipt, Path(repo), job)
-        job_dir = stage_dir / plan.label(job)
-        status = claim(
-            job_dir, dict(job=plan.label(job), binding_digest=digest,
-                          repo_commit=binding['repo_commit'], route=binding['route']),
+        job_dir, status, guard = claim(
+            stage_dir, plan.label(job),
+            dict(job=plan.label(job), binding_digest=digest,
+                 repo_commit=binding['repo_commit'], route=binding['route']),
             settle_seconds=binding['settings']['dropped_tab']['settle_seconds'],
             now=now, sleep=sleep)
     except BaseException as exc:
@@ -342,9 +379,9 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                               report_unavailable='job_not_started')), flush=True)
         raise
 
-    # From here on this process owns the job folder, and it was empty when claimed.
+    # This process made job_dir itself, under a random name, so nothing in it is anyone else's.
     public = job_dir / 'public'
-    report = dict(status='running', job=job, route=binding['route'],
+    report = dict(status='running', job=job, route=binding['route'], session=job_dir.suffix[1:],
                   binding_digest=digest, repo_commit=binding['repo_commit'])
     last_phase = 'output'
 
@@ -395,9 +432,13 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                 retain=lambda event: append('public_transcripts.jsonl', event),
                 retain_counts=publish, check=check)
             report.update(result)
+            guard()   # a run that can see a second start is never marked complete
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline', last_phase=last_phase)
+    except DuplicateStart as exc:
+        record_error(exc, reason='duplicate_start')
+        raise
     except KeyboardInterrupt as exc:
         record_error(exc, state='stopped', reason='interrupted')
         raise
@@ -405,6 +446,7 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
         record_error(exc)
         raise
     finally:
+        report['elapsed_seconds'] = time.monotonic() - started
         # The report is written first. If it cannot be written, the status must not say complete.
         try:
             contents = save_report()
@@ -414,17 +456,23 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
             report['report_unavailable'] = 'report_write_failed'
             contents = json.dumps(report) + '\n'
         try:
-            status.update(state=report['status'], phase=last_phase, reason=report.get('reason'),
+            status.update(final=True, state=report['status'], phase=last_phase,
+                          reason=report.get('reason'),
                           exception_class=report.get('exception_class'))
         except BaseException:
-            # The job folder exists, so no later start is possible even with a stale status.
+            # report.json is the authority. The stale status still blocks any later start.
+            report['status_unavailable'] = 'status_write_failed'
             contents += json.dumps(dict(status_unavailable='status_write_failed')) + '\n'
         print(contents, end='', flush=True)
     return report
 
 
 def main(launch_file):
-    """Entry point of the clean child process the notebook starts. Exit 0 only when complete."""
+    """Entry point of the clean child process the notebook starts.
+
+    Exit 0 only when the job is complete and both the report and the status were written;
+    3 when it is complete but a final write failed; 1 otherwise.
+    """
     try:
         launch = json.loads(Path(launch_file).read_bytes())
         stage_dir = Path(launch['stage_dir'])
@@ -434,10 +482,18 @@ def main(launch_file):
     except BaseException:
         # run_staged already printed its report or refusal. No traceback, no message.
         raise SystemExit(1) from None
-    raise SystemExit(0 if report['status'] == 'complete' else 1)
+    if report['status'] != 'complete':
+        raise SystemExit(1)
+    raise SystemExit(3 if 'status_unavailable' in report or 'report_unavailable' in report else 0)
 
 
 # ---- the real Colab backend (never called offline) ------------------------------
+
+def check_gpu(count, name, allowed):
+    """Exactly one GPU, and its full device name must be on the approved list (no near matches)."""
+    if count != 1 or name not in allowed:
+        raise ValueError('exactly one GPU with an approved device name is required')
+
 
 def install_stack(run=None, wheel_root=WHEEL_ROOT):
     """Install the Kaggle-pinned versions and stage the pinned wheel where core.install_wheels looks."""
@@ -528,9 +584,7 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
     import torch
     import transformers
 
-    wanted = binding['route']['accelerator']
-    if torch.cuda.device_count() != 1 or wanted not in torch.cuda.get_device_name(0):
-        raise ValueError('exactly one GPU of the approved type is required')
+    check_gpu(torch.cuda.device_count(), torch.cuda.get_device_name(0), binding['settings']['gpu_names'])
     record = environment(binding)
     write_json(job_dir / 'public' / 'environment.json', record)
     retain_event(dict(event='preflight_ok', packages=packages, gpu=record['gpu']))
@@ -538,8 +592,8 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
                             ('gpu', 'gpu_memory_bytes', 'nvidia_smi', 'cuda', 'torch', 'pinned')})
 
     set_phase('model')
-    path = fetch_model(model_dir, model_folder(Path(local).parent, binding['model_sha256']),
-                       binding['model_sha256'], check, status.beat)
+    path = fetch_model(model_dir, Path(local) / 'base-model', binding['model_sha256'], check,
+                       status.beat)
     tokenizer = transformers.AutoTokenizer.from_pretrained(path, local_files_only=True,
                                                            trust_remote_code=False)
     folders = dict(resumed=Path(local) / 'resumed', uninterrupted=Path(local) / 'uninterrupted')

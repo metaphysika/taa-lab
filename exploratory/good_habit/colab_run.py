@@ -15,7 +15,9 @@ from .data import SEEDS
 from .training import CHECKPOINT_STEPS
 
 PLATFORM = 'Colab'
-ACCELERATORS = ('L4',)
+# The approved type and the exact device names that count as it. A substring test would
+# also accept an L40 or L40S.
+ACCELERATORS = {'L4': ['NVIDIA L4']}
 DRIVE_FOLDER = 'taa-good-habit-colab'
 MODEL_FOLDER = 'models/gemma-3-12b-it'
 PARITY = 'colab-parity'
@@ -39,18 +41,24 @@ KAGGLE_REFERENCE = dict(
     accelerator='NvidiaTeslaT4', torch=TORCH_BUILD,
     seconds_per_training_step=37.1, peak_allocated_bytes=9_250_000_000,
 )
-# Fixed before any Colab run. A job folder in Drive is claimed once. The runner
-# never starts a job a second time, whatever state it is in: a heartbeat can
-# show that progress stopped, but cannot prove the old runtime has ended.
+# Fixed before any Colab run. Every start makes its own job folder, named with a
+# random session id, so no start can write over another. A start is refused when it
+# can see any earlier job folder, and a run that sees a second folder at any time
+# stops as a duplicate. Drive cannot give a claim that is exclusive across two
+# machines, so the plan does not promise one.
 DROPPED_TAB = dict(
     action='stop',
     looks_dropped=('status.json says "running" and its heartbeat is older than stale_seconds; '
                    'this is a sign for a person, and the runner never acts on it'),
-    reading=('A job is started once per approval. If the tab or runtime drops, the job stops '
-             'there: its files are kept, the runner refuses any further start in that folder, '
-             'and Claude goes to Chris. A new start needs a new approval, which makes a new '
-             'folder. Resuming from a Drive checkpoint is not built and needs its own design, '
-             'a test that restores from the Drive copy, and review.'),
+    reading=('A job is started once per approval. If the tab or runtime drops, nobody starts '
+             'it again: its files are kept, the runner refuses a further start while it can '
+             'see the first job folder, and Claude goes to Chris. A dropped tab does not prove '
+             'the old runtime stopped, so a person confirms it was deleted before any new '
+             'approval. A new start needs a new approval, which makes a new stage folder. '
+             'Resuming from a Drive checkpoint is not built and needs its own design, a test '
+             'that restores from the Drive copy, and review.'),
+    duplicate_start=('If two job folders for one job are ever visible, every run that sees '
+                     'both stops with reason duplicate_start and none may be read as complete.'),
 )
 
 
@@ -69,7 +77,8 @@ def settings(accelerator):
     if accelerator not in ACCELERATORS:
         raise ValueError('unplanned Colab accelerator')
     return dict(
-        platform=PLATFORM, accelerator=accelerator, visible_gpus=1, internet=True,
+        platform=PLATFORM, accelerator=accelerator, gpu_names=ACCELERATORS[accelerator],
+        visible_gpus=1, internet=True,
         hub_offline=True, stack=STACK, wheels=WHEELS, torch_index=TORCH_INDEX,
         torch_build=TORCH_BUILD, torch_cuda=TORCH_CUDA,
         sealed_material=False,
@@ -93,13 +102,15 @@ def describe(jobs, commit):
         plan.append(dict(
             job, time_limit_seconds=TIME_LIMITS[kind], estimated_gpu_hours=ESTIMATED_HOURS[kind],
             steps=[
-                'Refuse to start if this job folder already exists in Drive (one start per approval).',
+                'Refuse to start if any job folder for this job is visible in Drive (one start per '
+                'approval); stop as a duplicate if a second one ever appears.',
                 'Verify the receipt, the Colab route, the source hashes, and the settings.',
                 'Install the pinned packages, then check versions, the exact torch build, and '
                 'package-internals hashes.',
-                'Require exactly one GPU of the approved type; record GPU, driver, CUDA, and packages.',
-                'Copy the base model from Drive into a fresh folder; the files must match the '
-                'bound hash list exactly, with nothing extra.',
+                'Require exactly one GPU whose name is on the approved list; record GPU, driver, CUDA, '
+                'and packages.',
+                'Copy the base model from Drive into a new empty folder; the files must match the '
+                'bound hash list exactly, with nothing extra and no links.',
                 'Run the Kaggle dry-run sequence: untrained public practice and probe; 30-step '
                 'toy training saved at step 15, reloaded, and continued; the same 30 steps '
                 'unbroken; compare the two adapters; toy adapter on 12 public episodes.',

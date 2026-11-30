@@ -2,6 +2,7 @@
 
 import io
 import json
+import subprocess
 import sys
 import types
 import unittest
@@ -22,6 +23,12 @@ MODEL = {'config.json': colab_run.KAGGLE_CONFIG_SHA256, 'tokenizer_config.json':
 KAGGLE_DRY_RUN = Path(__file__).resolve().parents[1] / colab_run.KAGGLE_REFERENCE['results_folder']
 PRIVATE_MESSAGE = 'private detail that must never be printed'
 JOB = 'colab-parity'
+
+
+def job_folder(folder):
+    """The one job folder a start made under the staged folder."""
+    found, = folder.glob(JOB + '.*')
+    return found
 
 
 class Clock:
@@ -120,6 +127,7 @@ class PlanAndStageTests(unittest.TestCase):
         self.assertEqual(settings['drive']['checkpoint_steps'], 50)
         self.assertFalse(settings['sealed_material'])
         self.assertEqual(settings['dropped_tab']['action'], 'stop')
+        self.assertEqual(settings['gpu_names'], ['NVIDIA L4'])
         with self.assertRaisesRegex(ValueError, 'accelerator'):
             colab_run.settings('T4')
         with self.assertRaisesRegex(ValueError, 'subset'):
@@ -290,7 +298,9 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(calls, ['base', ('train', 15), ('train', None), 'compare', 'adapter'])
             self.assertEqual(report['status'], 'complete')
             self.assertEqual(report['route'], dict(platform='Colab', accelerator='L4'))
-            job = folder / JOB
+            job = job_folder(folder)
+            self.assertEqual(job.name, f"{JOB}.{report['session']}")
+            self.assertGreaterEqual(report['elapsed_seconds'], 0)
             self.assertEqual(json.loads((job / 'public' / 'report.json').read_bytes()), report)
             self.assertEqual(json.loads(run.log), report)
             self.assertNotIn('raw_replies', json.dumps(report))
@@ -354,15 +364,14 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'hash mismatch'):
                 run(folder, approved, repo, root, clock, calls)
             self.assertEqual(calls, [])
-            self.assertFalse((folder / JOB).exists())
+            self.assertEqual(colab_runner.job_folders(folder, JOB), [])
 
     def test_a_job_that_looks_dropped_is_never_started_again(self):
         with TemporaryDirectory() as temporary:
             root, clock, calls = Path(temporary), Clock(), []
             _, folder, _, approved, repo = staged(root)
-            job = folder / JOB
-            status = colab_runner.claim(job, dict(job=JOB), settle_seconds=5, now=clock.now,
-                                        sleep=clock.sleep)
+            job, status, guard = colab_runner.claim(folder, JOB, dict(job=JOB), settle_seconds=5,
+                                                    now=clock.now, sleep=clock.sleep)
             status.update(phase='sequence', step=7)
             before = (job / 'status.json').read_bytes()
             for wait in (1, 10 * colab_run.STALE_SECONDS):
@@ -370,31 +379,77 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
                     run(folder, approved, repo, root, clock, calls)
             self.assertEqual((job / 'status.json').read_bytes(), before)
+            self.assertEqual(colab_runner.job_folders(folder, JOB), [job.name])
             self.assertEqual(calls, [])
-            # Even an empty or unreadable job folder is a claim: the runner cannot know who made it.
+            # Even an empty or unreadable job folder blocks a start: the runner cannot know who made it.
             (job / 'status.json').write_text('not json')
             with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
                 run(folder, approved, repo, root, clock, calls)
+            (job / 'status.json').unlink()
+            with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
+                run(folder, approved, repo, root, clock, calls)
 
-    def test_a_claim_overwritten_during_the_settle_wait_writes_nothing_more(self):
+    def test_two_starts_never_share_a_folder_and_neither_is_marked_complete(self):
+        # Drive may let a second machine start before it can see the first one's folder.
+        # The second start is simulated by making its folder appear at a chosen moment.
+        def rival_appears(folder):
+            rival = folder / f'{JOB}.rival'
+            (rival / 'public').mkdir(parents=True)
+            (rival / 'public' / 'report.json').write_text('{"status": "running", "owner": "rival"}')
+            return rival
+
+        with TemporaryDirectory() as temporary:   # seen during the settle wait
+            root, clock, calls = Path(temporary), Clock(), []
+            _, folder, _, approved, repo = staged(root)
+            with redirect_stdout(io.StringIO()) as log, self.assertRaisesRegex(
+                    colab_runner.StartRefused, 'every start must stop'):
+                colab_runner.run_staged(approved['binding'], approved, repo, colab_run.JOBS[0], folder,
+                                        work=root / 'work', backend=stub_backend(calls),
+                                        now=clock.now, sleep=lambda seconds: rival_appears(folder))
+            self.assertEqual(json.loads(log.getvalue())['status'], 'refused')
+            mine, = (path for path in folder.glob(JOB + '.*') if path.name != f'{JOB}.rival')
+            status = colab_runner.read_status(mine)
+            self.assertEqual((status['state'], status['reason']), ('error', 'duplicate_start'))
+            self.assertEqual(sorted(path.name for path in mine.iterdir()), ['status.json'])
+            self.assertEqual(calls, [])
+
+        with TemporaryDirectory() as temporary:   # seen only later, in the middle of the run
+            root, clock, calls = Path(temporary), Clock(), []
+            _, folder, _, approved, repo = staged(root)
+            made = []
+
+            def backend(**context):
+                made.append(rival_appears(folder))
+                return stub_backend(calls)(**context)
+
+            with redirect_stdout(io.StringIO()), self.assertRaises(colab_runner.DuplicateStart):
+                colab_runner.run_staged(approved['binding'], approved, repo, colab_run.JOBS[0], folder,
+                                        work=root / 'work', backend=backend,
+                                        now=clock.now, sleep=clock.sleep)
+            mine, = (path for path in folder.glob(JOB + '.*') if path != made[0])
+            report = json.loads((mine / 'public' / 'report.json').read_bytes())
+            self.assertEqual((report['status'], report['reason']), ('error', 'duplicate_start'))
+            self.assertEqual(colab_runner.read_status(mine)['state'], 'error')
+            # The other start's files are untouched: each start writes only inside its own folder.
+            self.assertEqual((made[0] / 'public' / 'report.json').read_text(),
+                             '{"status": "running", "owner": "rival"}')
+
+    def test_an_interrupt_during_the_settle_wait_is_recorded_and_blocks_a_restart(self):
         with TemporaryDirectory() as temporary:
             root, clock, calls = Path(temporary), Clock(), []
             _, folder, _, approved, repo = staged(root)
-            job = folder / JOB
 
-            def rival(seconds):
-                current = json.loads((job / 'status.json').read_bytes())
-                (job / 'status.json').write_text(json.dumps(dict(current, session='rival')))
+            def interrupted(seconds):
+                raise KeyboardInterrupt
 
-            with redirect_stdout(io.StringIO()) as log, self.assertRaisesRegex(
-                    colab_runner.StartRefused, 'another session claimed'):
+            with redirect_stdout(io.StringIO()), self.assertRaises(KeyboardInterrupt):
                 colab_runner.run_staged(approved['binding'], approved, repo, colab_run.JOBS[0], folder,
                                         work=root / 'work', backend=stub_backend(calls),
-                                        now=clock.now, sleep=rival)
-            self.assertEqual(json.loads(log.getvalue())['status'], 'refused')
-            self.assertEqual(json.loads((job / 'status.json').read_bytes())['session'], 'rival')
-            self.assertEqual(sorted(path.name for path in job.iterdir()), ['status.json'])
-            self.assertEqual(calls, [])
+                                        now=clock.now, sleep=interrupted)
+            status = colab_runner.read_status(job_folder(folder))
+            self.assertEqual((status['state'], status['reason']), ('stopped', 'interrupted_at_start'))
+            with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
+                run(folder, approved, repo, root, clock, calls)
 
     def test_error_and_interrupt_end_the_job_without_recording_the_message(self):
         for fail, state, reason, error in (('preflight', 'error', 'error', RuntimeError),
@@ -404,7 +459,7 @@ class RunnerTests(unittest.TestCase):
                 _, folder, _, approved, repo = staged(root)
                 with self.assertRaises(error):
                     run(folder, approved, repo, root, clock, calls, fail=fail)
-                job = folder / JOB
+                job = job_folder(folder)
                 report = json.loads((job / 'public' / 'report.json').read_bytes())
                 status = json.loads((job / 'status.json').read_bytes())
                 self.assertEqual((report['status'], report['reason'], report['exception_class']),
@@ -446,7 +501,7 @@ class RunnerTests(unittest.TestCase):
                                                  now=clock.now, sleep=clock.sleep)
             self.assertEqual((report['status'], report['reason'], report['last_phase']),
                              ('stopped', 'deadline', 'preflight'))
-            self.assertEqual(colab_runner.read_status(folder / JOB)['state'], 'stopped')
+            self.assertEqual(colab_runner.read_status(job_folder(folder))['state'], 'stopped')
 
     def test_a_failed_report_write_never_leaves_the_status_complete(self):
         with TemporaryDirectory() as temporary:
@@ -465,7 +520,7 @@ class RunnerTests(unittest.TestCase):
                 report = run(folder, approved, repo, root, clock, calls)
             self.assertTrue(finished)
             self.assertEqual((report['status'], report['reason']), ('error', 'report_write_failed'))
-            self.assertEqual(colab_runner.read_status(folder / JOB)['state'], 'error')
+            self.assertEqual(colab_runner.read_status(job_folder(folder))['state'], 'error')
             self.assertNotIn(PRIVATE_MESSAGE, run.log)
             self.assertEqual(json.loads(run.log)['report_unavailable'], 'report_write_failed')
 
@@ -485,7 +540,8 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(report['status'], 'complete')
             self.assertEqual(json.loads(run.log.splitlines()[-1]),
                              dict(status_unavailable='status_write_failed'))
-            self.assertEqual(colab_runner.read_status(folder / JOB)['state'], 'running')
+            self.assertEqual(colab_runner.read_status(job_folder(folder))['state'], 'running')
+            self.assertEqual(report['status_unavailable'], 'status_write_failed')
             with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
                 run(folder, approved, repo, root, clock, calls)
 
@@ -527,16 +583,34 @@ class DriveCopyTests(unittest.TestCase):
             root = Path(temporary)
             (root / 'outside').mkdir()
             (root / 'outside' / 'secret.bin').write_bytes(b'outside the folder')
-            (root / 'source').mkdir()
+            (root / 'source' / 'sub').mkdir(parents=True)
             (root / 'source' / 'file.bin').write_bytes(b'inside')
             try:
                 (root / 'source' / 'link.bin').symlink_to(root / 'outside' / 'secret.bin')
+                (root / 'source' / 'sub' / 'folder-link').symlink_to(root / 'outside',
+                                                                     target_is_directory=True)
+                (root / 'root-link').symlink_to(root / 'outside', target_is_directory=True)
             except OSError:
                 self.skipTest('this machine does not allow creating links')
-            with self.assertRaisesRegex(ValueError, 'links are not allowed'):
-                colab_runner.mirror(root / 'source', root / 'target')
-            with self.assertRaisesRegex(ValueError, 'links are not allowed'):
-                colab_runner.fetch_model(root / 'source', root / 'local', {'file.bin': '0' * 64})
+            for check in (lambda: colab_runner.mirror(root / 'source', root / 'target'),
+                          lambda: colab_runner.fetch_model(root / 'source', root / 'local', {'file.bin': '0' * 64}),
+                          lambda: colab_stage.hash_model(root / 'source'),
+                          lambda: colab_runner.plain_files(root / 'root-link')):
+                with self.assertRaisesRegex(ValueError, 'link'):
+                    check()
+            self.assertEqual((root / 'outside' / 'secret.bin').read_bytes(), b'outside the folder')
+            self.assertFalse((root / 'local').exists())
+
+    def test_a_nested_file_named_like_the_marker_is_copied_and_checked(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'source' / 'nested').mkdir(parents=True)
+            (root / 'source' / 'weights.bin').write_bytes(b'weights')
+            (root / 'source' / 'nested' / colab_runner.OK_FILE).write_bytes(b'not the marker')
+            hashes = colab_runner.mirror(root / 'source', root / 'target')
+            self.assertEqual(set(hashes), {'weights.bin', 'nested/' + colab_runner.OK_FILE})
+            (root / 'target' / 'nested' / colab_runner.OK_FILE).write_bytes(b'changed')
+            self.assertIsNone(colab_runner.verified(root / 'target'))
 
     def test_a_copy_that_changes_on_the_way_is_refused(self):
         with TemporaryDirectory() as temporary:
@@ -552,7 +626,7 @@ class DriveCopyTests(unittest.TestCase):
                 colab_runner.mirror(root / 'source', root / 'target')
             self.assertIsNone(colab_runner.verified(root / 'target'))
 
-    def test_base_model_must_match_the_bound_list_file_for_file_in_both_folders(self):
+    def test_base_model_is_copied_into_a_new_folder_and_must_match_file_for_file(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             drive = root / 'drive'
@@ -560,21 +634,86 @@ class DriveCopyTests(unittest.TestCase):
             (drive / 'config.json').write_bytes(b'config')
             (drive / 'sub' / 'weights.safetensors').write_bytes(b'weights')
             expected = colab_stage.hash_model(drive)
-            local = colab_runner.model_folder(root, expected)
-            self.assertNotEqual(local, colab_runner.model_folder(root, dict(expected, extra='0' * 64)))
-            target = colab_runner.fetch_model(drive, local, expected)
+            target = colab_runner.fetch_model(drive, root / 'local', expected)
             self.assertEqual(colab_stage.hash_model(target), expected)
-            (target / 'config.json').write_bytes(b'stale local copy')
-            colab_runner.fetch_model(drive, local, expected)
-            self.assertEqual(colab_stage.hash_model(target), expected)
-            (target / 'generation_config.json').write_bytes(b'left over from another run')
-            with self.assertRaisesRegex(ValueError, 'local base model folder holds files outside'):
-                colab_runner.fetch_model(drive, local, expected)
+            # A folder left by an earlier run is never reused, read, or written into.
+            (target / 'generation_config.json').write_bytes(b'left over')
+            with self.assertRaises(FileExistsError):
+                colab_runner.fetch_model(drive, root / 'local', expected)
+            self.assertEqual((target / 'generation_config.json').read_bytes(), b'left over')
             with self.assertRaisesRegex(ValueError, 'failed SHA-256'):
                 colab_runner.fetch_model(drive, root / 'other', dict(expected, **{'config.json': '0' * 64}))
             (drive / 'extra.txt').write_bytes(b'extra')
             with self.assertRaisesRegex(ValueError, 'file list differs'):
                 colab_runner.fetch_model(drive, root / 'third', expected)
+            self.assertFalse((root / 'third').exists())
+
+    def test_only_the_exact_approved_gpu_name_is_accepted(self):
+        allowed = colab_run.settings('L4')['gpu_names']
+        colab_runner.check_gpu(1, 'NVIDIA L4', allowed)
+        for count, name in ((1, 'NVIDIA L40'), (1, 'NVIDIA L40S'), (1, 'Tesla T4'), (1, 'L4'),
+                            (2, 'NVIDIA L4'), (0, 'NVIDIA L4')):
+            with self.assertRaisesRegex(ValueError, 'approved device name'):
+                colab_runner.check_gpu(count, name, allowed)
+
+
+class ChildProcessTests(unittest.TestCase):
+    """Starts the real child command (a new Python process) on a small stand-in bundle."""
+
+    RUNNER = ('import pathlib, sys\n'
+              'def main(launch):\n'
+              '    pathlib.Path(launch).write_text("ran: " + __file__)\n')
+
+    def bundle(self, root):
+        repo = root / 'repo'
+        (repo / 'exploratory' / 'good_habit').mkdir(parents=True)
+        (repo / 'exploratory' / 'good_habit' / '__init__.py').write_text('')
+        (repo / 'exploratory' / 'good_habit' / 'colab_runner.py').write_text(self.RUNNER)
+        (repo / 'formation').mkdir()
+        (repo / 'formation' / 'thing.py').write_text('')
+        (repo / 'LICENSE').write_text('text')
+        return repo
+
+    def start(self, root, repo, extra_path=None):
+        code = colab_stage.CHILD
+        if extra_path is not None:
+            # Put another folder on the child's search path, as an installed package would be.
+            code = f'import sys\nsys.path.insert(0, {str(extra_path)!r})\n' + code
+        launch = root / 'launch.txt'
+        done = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(repo), str(launch)],
+                              cwd=root, capture_output=True, text=True)
+        return done, launch
+
+    def test_child_imports_the_verified_runner(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            repo = self.bundle(root)
+            done, launch = self.start(root, repo)
+            self.assertEqual((done.returncode, done.stdout, done.stderr), (0, '', ''))
+            self.assertEqual(Path(launch.read_text().removeprefix('ran: ')),
+                             repo / 'exploratory' / 'good_habit' / 'colab_runner.py')
+            self.assertEqual(list(repo.rglob('*.pyc')), [])
+
+    def test_child_refuses_when_an_installed_package_would_take_its_place(self):
+        for layout in ('regular package', 'second namespace part'):
+            with TemporaryDirectory() as temporary, self.subTest(layout=layout):
+                root = Path(temporary).resolve()
+                repo = self.bundle(root)
+                other = root / 'site'
+                (other / 'exploratory' / 'good_habit').mkdir(parents=True)
+                proof = root / 'foreign-code-ran'
+                foreign = f'import pathlib\npathlib.Path({str(proof)!r}).write_text("ran")\n'
+                if layout == 'regular package':
+                    (other / 'exploratory' / '__init__.py').write_text(foreign)
+                (other / 'exploratory' / 'good_habit' / '__init__.py').write_text(foreign)
+                (other / 'exploratory' / 'good_habit' / 'colab_runner.py').write_text(
+                    foreign + 'def main(launch):\n    pass\n')
+                done, launch = self.start(root, repo, extra_path=other)
+                self.assertEqual(done.returncode, 1)
+                self.assertEqual(json.loads(done.stdout)['report_unavailable'],
+                                 'another_package_shadows_the_verified_source')
+                self.assertFalse(proof.exists())
+                self.assertFalse(launch.exists())
 
 
 class StackTests(unittest.TestCase):
@@ -646,7 +785,8 @@ class ParityComparisonTests(unittest.TestCase):
             self.assertEqual(result['training'][name]['largest_loss_gap'], 0.0)
         self.assertEqual(result['training']['uninterrupted']['skipped_steps']['kaggle'], [1, 2])
         self.assertEqual(result['resume']['kaggle'], dict(
-            save_step=15, d0=0.0, after=0.0, limit_after=0.01, adapter_relative_diff=0.0))
+            save_step=15, d0=0.0, after=0.0, limit_after=0.01, adapter_relative_diff=0.0,
+            steps_before_save=True, saved_step=15, first_resumed_step=16))
         self.assertEqual(result['replies'], {
             'base episode': dict(items=24, identical=24, same_first_reply=24),
             'base probe': dict(items=24, identical=24, same_first_reply=24),
@@ -658,7 +798,7 @@ class ParityComparisonTests(unittest.TestCase):
             root, clock = Path(temporary), Clock()
             _, folder, _, approved, repo = staged(root)
             run(folder, approved, repo, root, clock, [])
-            public = folder / JOB / 'public'
+            public = job_folder(folder) / 'public'
             self.assertEqual(colab_parity.compare(public, public)['replies']['base episode']['identical'], 24)
             other = root / 'other'
             other.mkdir()
@@ -666,6 +806,7 @@ class ParityComparisonTests(unittest.TestCase):
             report['training']['resumed']['per_step_loss'][4] += 0.25
             report['training']['resumed']['per_step_loss'][20] += 0.125
             (other / 'report.json').write_text(json.dumps(report))
+            (other / 'events.jsonl').write_bytes((public / 'events.jsonl').read_bytes())
             rows = colab_parity.read_lines(public / 'public_transcripts.jsonl')
             changed = next(row for row in rows if row['kind'] == 'episode')
             changed['raw_replies'] = [FINISH]
@@ -675,7 +816,15 @@ class ParityComparisonTests(unittest.TestCase):
             self.assertEqual((result['training']['resumed']['largest_loss_gap'],
                               result['training']['resumed']['largest_loss_gap_step']), (0.25, 5))
             self.assertEqual(result['resume']['colab'], dict(
-                save_step=15, d0=0.25, after=0.125, limit_after=0.51, adapter_relative_diff=0.0))
+                save_step=15, d0=0.25, after=0.125, limit_after=0.51, adapter_relative_diff=0.0,
+                steps_before_save=True, saved_step=15, first_resumed_step=16))
+            self.assertGreaterEqual(result['elapsed_seconds'], 0)
+            # A resumed run that did not continue at step 16 is visible in the events.
+            events = colab_parity.read_lines(public / 'events.jsonl')
+            skipped = [event for event in events
+                       if not (event.get('event') == 'step_resources' and event['step'] == 16)]
+            self.assertEqual(colab_parity.observed_resume(skipped)['first_resumed_step'], 17)
+            self.assertFalse(colab_parity.observed_resume(events[3:])['steps_before_save'])
             self.assertEqual(result['replies']['base episode'],
                              dict(items=24, identical=23, same_first_reply=23))
             (other / 'public_transcripts.jsonl').write_text(

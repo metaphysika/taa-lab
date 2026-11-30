@@ -1,6 +1,6 @@
 # Good-habit test: sealed custody on Google Colab, design for review (2026-11-30)
 
-**Status after review (2026-11-30): Astra, ACCEPT WITH CHANGES** (`ASTRA_GOOD_HABIT_COLAB_REVIEW_2026-11-30.md`, finding 11). The changes are made below: **option A is the design; option B is not available** as written. Chris has not yet accepted this design.
+**Status after re-review (2026-11-30): Astra, ACCEPT** at `8262fe19` (`ASTRA_GOOD_HABIT_COLAB_REREVIEW_2026-11-30.md`). First review: **ACCEPT WITH CHANGES** (`ASTRA_GOOD_HABIT_COLAB_REVIEW_2026-11-30.md`, finding 11). The changes are made below: **option A is the design; option B is not available** as written. Chris has not yet accepted this design.
 
 Written by Claude (Colab preparation thread). A design only. **No code that reads sealed files on Colab exists, and none is written until this design is reviewed** (Astra or a fresh Fable session) and Chris accepts it. The author has not opened any sealed file.
 
@@ -58,7 +58,7 @@ Colab does **training only**, on public data, and saves adapters to Drive. **Eve
 1. **Chris:** accept option A as the custody design? Option B is ruled out by review; if Kaggle hours bind, a stage waits for the next week.
 2. **Reviewer (answered: no, see finding 11):** is one symmetric key per stage enough, or should outputs be encrypted to a public key so that the Colab side can write sealed output without being able to read it back?
 3. **Reviewer (answered: not acceptable, see finding 11):** is "reviewed code makes no network call" acceptable given that Colab cannot cut the network, or does that alone rule out option B?
-4. **Chris:** may Sol's key file be handed to you through T3's private secret card instead of a file you open?
+4. **(Historical; no longer a question, since option A needs no key.)** **Chris:** may Sol's key file be handed to you through T3's private secret card instead of a file you open?
 
 ## 6. Checked, and not checked
 
