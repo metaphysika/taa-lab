@@ -9,7 +9,6 @@ import signal
 from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
-from sys import exc_info
 from time import monotonic
 
 from exploratory.test1.runner import MODEL_SOURCE
@@ -59,7 +58,7 @@ def verify_sources(binding, repo):
             raise ValueError('public source hash mismatch')
 
 
-def verify(binding, receipt, repo, job):
+def verify(binding, receipt, repo, job, set_phase):
     if (receipt.get('approved') is not True or receipt.get('binding') != binding
             or receipt.get('approval_words') != approval_words(binding)):
         raise ValueError('exact approved real-run receipt required')
@@ -68,6 +67,7 @@ def verify(binding, receipt, repo, job):
     if (binding['settings'] != settings() or binding['tokenizer_totals'] != TOKEN_TOTALS
             or binding['model_source'] != MODEL_SOURCE or binding['wheel_dataset'] != WHEEL_DATASET):
         raise ValueError('real-run settings differ from the plan')
+    set_phase('source')
     verify_sources(binding, repo)
     manifest = json.loads((repo / SEALED_MANIFEST).read_bytes())
     if (binding['sealed_sha256'] != manifest['sha256']
@@ -143,15 +143,21 @@ def artifact_hashes(output):
 
 
 def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None):
-    """Execute one approved job. The staging CLI never invokes this entry point."""
-    manifest = verify(binding, receipt, Path(repo), job)
-    output = Path(output).resolve()
-    if 'results' in {part.casefold() for part in output.parts}:
-        raise ValueError('use a new job output directory outside results')
-    output.mkdir(parents=True, exist_ok=False)
-    public = output / 'public'
-    public.mkdir()
-    report = dict(status='running', job=job)
+    """Execute one approved job.
+
+    The notebook passes mount resolvers so a missing receipt or sealed mount is reported.
+    """
+    report = dict(status='running')
+    public = None
+    last_phase = 'output'
+
+    def set_phase(phase):
+        nonlocal last_phase
+        last_phase = phase
+
+    def record_error(exc, *, status='error', reason='error'):
+        report.update(status=status, reason=reason, exception_class=type(exc).__name__,
+                      last_phase=last_phase)
 
     def save_report():
         return write_json(public / 'report.json', report)
@@ -170,19 +176,39 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
     def retain_event(event):
         retain('events', event)
 
-    kind = job['kind']
     factory = backend or local_backend
     try:
+        output = Path(output).resolve()
+        if 'results' in {part.casefold() for part in output.parts}:
+            raise ValueError('use a new job output directory outside results')
+        output.mkdir(parents=True, exist_ok=False)
+        public_dir = output / 'public'
+        public_dir.mkdir()
+        public = public_dir
+        set_phase('receipt')
+        if callable(receipt):
+            receipt = receipt()
+        manifest = verify(binding, receipt, Path(repo), job, set_phase)
+        report['job'] = job
+        kind = job['kind']
+        set_phase('sealed_check')
+        if callable(sealed_path):
+            sealed_path = sealed_path()
+        set_phase('output')
         save_report()
         (output / 'sealed').mkdir()
+        set_phase('preflight')
         with deadline(TIME_LIMITS[kind], hard=backend is None) as check:
-            tokenizer, train, load_evaluation = factory(binding, retain_event, check)
+            tokenizer, train, load_evaluation = factory(binding, retain_event, check, set_phase)
+            set_phase('tokenizer')
             cells, acquisition, tokens = check_tokenizer(tokenizer, binding['tokenizer_totals'])
             publish('tokenizer', tokens)
+            set_phase('sealed_check')
             sealed = read_sealed(sealed_path, manifest)
             check()
             adapter = None
             if kind == TRAIN:
+                set_phase('training')
                 cell = job['arm'], job['seed']
                 training = train(cells[cell], job['seed'], output, check_checkpoint_space)
                 adapter = output / 'adapter'
@@ -190,11 +216,12 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
                     raise ValueError('training did not produce the planned final adapter')
                 publish('training', training)
             check()
+            set_phase('acquisition')
             arm = job['arm'] if kind == TRAIN else 'whole-act'
             roster = acquisition_cases(arm, acquisition[(arm, SEEDS[0])])
             with load_evaluation(adapter) as generate_reply:
                 evaluate(tokenizer, generate_reply, arm, roster, sealed,
-                         check=check, retain=retain, publish=publish)
+                         check=check, retain=retain, publish=publish, set_phase=set_phase)
             check()
             if (report['acquisition']['episodes'] != 40
                     or report['sealed']['episodes'] != 56 or report['probe']['items'] != 56):
@@ -202,27 +229,44 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline')
-    except DiskSpaceExceeded:
-        report.update(status='stopped', reason='disk')
+    except DiskSpaceExceeded as exc:
+        record_error(exc, status='stopped', reason='disk')
         raise
-    except BaseException:
-        report.update(status='error', reason='error')
+    except BaseException as exc:
+        record_error(exc)
         raise
     finally:
-        propagating = exc_info()[0] is not None
         try:
-            write_json(public / 'artifact_sha256.json', artifact_hashes(output))
-        except Exception:
+            if 'job' in report:
+                write_json(public / 'artifact_sha256.json', artifact_hashes(output))
+        except BaseException as exc:
             report['artifact_hashes'] = 'error'
-            if not propagating:
-                report.update(status='error', reason='artifact_hashes')
+            if 'exception_class' not in report:
+                set_phase('artifact_hashes')
+                record_error(exc, reason='artifact_hashes')
                 raise
         finally:
-            print(save_report(), end='', flush=True)
+            propagating = 'exception_class' in report
+            try:
+                if public is not None:
+                    contents = save_report()
+                else:
+                    report['report_unavailable'] = 'public_directory_not_created'
+                    contents = json.dumps(report) + '\n'
+            except BaseException as exc:
+                if not propagating:
+                    set_phase('report')
+                    record_error(exc)
+                report['report_unavailable'] = 'report_write_failed'
+                print(json.dumps(report), flush=True)
+                if not propagating:
+                    raise
+            else:
+                print(contents, end='', flush=True)
     return report
 
 
-def local_backend(binding, retain, check):
+def local_backend(binding, retain, check, set_phase):
     """The approved Kaggle notebook calls this only after receipt verification."""
     from exploratory.ft1 import evaluate_runner, kaggle
     from exploratory.k2_kaggle import core, ft0b
@@ -240,6 +284,7 @@ def local_backend(binding, retain, check):
     retain(dict(event='preflight_ok', packages=packages, gpu=torch.cuda.get_device_name(0)))
     path = core.resolve_model_path('/kaggle/input/models/' + binding['model_source'])
     check()
+    set_phase('tokenizer')
     tokenizer = transformers.AutoTokenizer.from_pretrained(
         path, local_files_only=True, trust_remote_code=False)
 

@@ -162,7 +162,7 @@ def acquisition_cases(arm, measured_rows):
         yield case, extra
 
 
-def evaluate(tokenizer, generate_reply, arm, acquisition, sealed, *, check, retain, publish):
+def evaluate(tokenizer, generate_reply, arm, acquisition, sealed, *, check, retain, publish, set_phase):
     params = generation_parameters(256, 'gemma-end-of-turn')
     stop_id = end_token(tokenizer)
     public_steps, gold_matches = Counter(), 0
@@ -201,6 +201,7 @@ def evaluate(tokenizer, generate_reply, arm, acquisition, sealed, *, check, reta
                                            if key != 'episodes'}))
         public_steps['episodes'] += 1
 
+    set_phase('sealed_episodes')
     for case in sealed:
         result = evaluate_case(case, '', 'sealed', 'sealed')
         retain('sealed', dict(phase='sealed', kind='episode', case_id=case['id'],
@@ -216,6 +217,7 @@ def evaluate(tokenizer, generate_reply, arm, acquisition, sealed, *, check, reta
             ordinary_planned_pairs=14,
         ))
 
+    set_phase('sealed_probe')
     for case in sealed:
         item = probe(case)
         messages = [dict(role='system', content=item['system']),

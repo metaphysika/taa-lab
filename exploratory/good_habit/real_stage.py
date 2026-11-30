@@ -35,24 +35,31 @@ def mounted(ref, relative):
         raise ValueError('missing or ambiguous required mount')
     return found[0]
 
-repo = mounted(config['source_dataset'], 'taa-lab/COMMIT.txt').parent
-if (repo / 'COMMIT.txt').read_text().strip() != config['repo_commit']:
-    raise ValueError('source commit mismatch')
-for name, digest in config['source_sha256'].items():
-    path = (repo / name).resolve()
-    if not path.is_relative_to(repo.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-        raise ValueError('public source hash mismatch')
-
-sys.path.insert(0, str(repo))
-from exploratory.good_habit.real_runner import run_staged
-
-receipt = json.loads(mounted(config['receipt_dataset'], 'receipt.json').read_bytes())
 try:
-    run_staged(config, receipt, repo, job, mounted(SEALED_DATASET_VALUE, 'cases.json'),
+    repo = mounted(config['source_dataset'], 'taa-lab/COMMIT.txt').parent
+    if (repo / 'COMMIT.txt').read_text().strip() != config['repo_commit']:
+        raise ValueError('source commit mismatch')
+    for name, digest in config['source_sha256'].items():
+        path = (repo / name).resolve()
+        if not path.is_relative_to(repo.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError('public source hash mismatch')
+
+    sys.path.insert(0, str(repo))
+    from exploratory.good_habit.real_runner import run_staged
+except BaseException as exc:
+    print(json.dumps(dict(status='error', exception_class=type(exc).__name__, last_phase='source',
+                          report_unavailable='runner_not_entered')), flush=True)
+    raise SystemExit(1) from None
+
+def read_receipt():
+    return json.loads(mounted(config['receipt_dataset'], 'receipt.json').read_bytes())
+
+try:
+    run_staged(config, read_receipt, repo, job, lambda: mounted(SEALED_DATASET_VALUE, 'cases.json'),
                Path('/kaggle/working') / OUTPUT_VALUE)
 except BaseException:
-    # The runner prints its counts-only report. Sealed exception details stay out of the log.
-    raise RuntimeError('Good-habit job failed. Inspect public/report.json for status.') from None
+    # The runner already printed the safe diagnostics. Suppress the original traceback.
+    raise SystemExit(1) from None
 """
 
 

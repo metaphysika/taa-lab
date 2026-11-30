@@ -1,7 +1,7 @@
 """Public tests. Private case text and keys never enter these fixtures."""
 
 from collections import Counter
-from contextlib import contextmanager, redirect_stdout
+from contextlib import ExitStack, contextmanager, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
@@ -1431,7 +1431,7 @@ class RealRunTests(unittest.TestCase):
                 real_run.evaluate(
                     self.tokenizer, generate, arm, real_run.acquisition_cases(arm, rows), [],
                     check=lambda: None, retain=lambda sink, event: events.append((sink, event)),
-                    publish=counts.__setitem__,
+                    publish=counts.__setitem__, set_phase=lambda _: None,
                 )
                 self.assertEqual(counts['acquisition']['gold_matches'], 40)
                 self.assertEqual(counts['acquisition']['steps']['mechanical'], 0)
@@ -1445,16 +1445,18 @@ class RealRunTests(unittest.TestCase):
             binding, receipt, repo, sealed = self.fixture(root)
             with patch.object(real_runner, 'local_backend') as factory, \
                     patch.object(real_runner, 'TOKEN_TOTALS', self.totals):
-                for wrong_receipt, wrong_job in (
+                for index, (wrong_receipt, wrong_job) in enumerate((
                         (dict(receipt, approved=False), self.trained),
                         (dict(receipt, approval_words='wrong'), self.trained),
                         (receipt, dict(self.trained, seed=247056)),
-                ):
-                    with self.assertRaises(ValueError):
-                        real_runner.run_staged(binding, wrong_receipt, repo, wrong_job,
-                                               sealed, root / 'unexpected')
+                )):
+                    output = root / f'rejected-{index}'
+                    with self.assertRaises(ValueError), redirect_stdout(StringIO()):
+                        real_runner.run_staged(binding, wrong_receipt, repo, wrong_job, sealed, output)
+                    report = json.loads((output / 'public' / 'report.json').read_bytes())
+                    self.assertEqual(report['status'], 'error')
+                    self.assertEqual(report['last_phase'], 'receipt')
                 factory.assert_not_called()
-                self.assertFalse((root / 'unexpected').exists())
 
             def factory(*_):
                 def unexpected(*args):
@@ -1482,6 +1484,183 @@ class RealRunTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'count verification'):
                     real_runner.read_sealed(sealed, manifest)
 
+    def test_error_reports_identify_each_phase_without_exception_text(self):
+        private_sentence = episodes.opening(self.sealed[0])[-1]['content']
+        error = FileNotFoundError(private_sentence)
+
+        def fail(*args, **kwargs):
+            raise error
+
+        failures = (
+            ('output', None, None),
+            ('receipt', None, None),
+            ('source', real_runner, 'verify_sources'),
+            ('preflight', None, None),
+            ('tokenizer', real_runner, 'check_tokenizer'),
+            ('sealed_check', None, None),
+            ('training', None, None),
+            ('acquisition', None, 1),
+            ('sealed_episodes', None, 41),
+            ('sealed_probe', None, 97),
+            ('artifact_hashes', real_runner, 'artifact_hashes'),
+            ('report', None, None),
+        )
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            binding, receipt, repo, sealed = self.fixture(root)
+            for phase, target, operation in failures:
+                with self.subTest(phase=phase), ExitStack() as stack:
+                    output = root / phase
+                    log = stack.enter_context(redirect_stdout(StringIO()))
+                    stack.enter_context(patch.object(real_runner, 'TOKEN_TOTALS', self.totals))
+                    tokenizer_result = self.train_rows, self.acquisition_rows, self.totals
+                    stack.enter_context(patch.object(real_runner, 'check_tokenizer',
+                                                     return_value=tokenizer_result))
+                    if target is not None:
+                        stack.enter_context(patch.object(target, operation, side_effect=fail))
+                    if phase == 'output':
+                        output.mkdir()
+                    if phase == 'report':
+                        write_json = real_runner.write_json
+
+                        def fail_final_report(path, content):
+                            if path.name == 'report.json' and content['status'] == 'complete':
+                                fail()
+                            return write_json(path, content)
+
+                        stack.enter_context(patch.object(real_runner, 'write_json',
+                                                         side_effect=fail_final_report))
+                    replies = 0
+
+                    def generate(*args, **kwargs):
+                        nonlocal replies
+                        replies += 1
+                        if replies == operation:
+                            fail()
+                        return FINISH
+
+                    @contextmanager
+                    def evaluation(adapter):
+                        yield generate
+
+                    job = self.trained if phase == 'training' else self.untrained
+                    backend = fail if phase == 'preflight' else lambda *_: (
+                        self.tokenizer, fail, evaluation)
+                    with self.assertRaises(FileExistsError if phase == 'output' else FileNotFoundError):
+                        real_runner.run_staged(binding, fail if phase == 'receipt' else receipt,
+                                               repo, job, fail if phase == 'sealed_check' else sealed,
+                                               output, backend=backend)
+                    logged = json.loads(log.getvalue())
+                    self.assertEqual(logged['status'], 'error')
+                    self.assertEqual(logged['last_phase'], phase)
+                    self.assertEqual(logged['exception_class'],
+                                     'FileExistsError' if phase == 'output' else 'FileNotFoundError')
+                    self.assertNotIn(private_sentence, log.getvalue())
+                    self.assertNotIn(json.dumps(private_sentence)[1:-1], log.getvalue())
+                    self.assertNotIn('Traceback', log.getvalue())
+                    report = output / 'public' / 'report.json'
+                    if phase in ('output', 'report'):
+                        self.assertIn('report_unavailable', logged)
+                    else:
+                        self.assertEqual(json.loads(report.read_bytes()), logged)
+                    for path in (output / 'public').glob('*'):
+                        if path.is_file():
+                            contents = path.read_text(encoding='utf-8')
+                            self.assertNotIn(private_sentence, contents)
+                            self.assertNotIn(json.dumps(private_sentence)[1:-1], contents)
+
+    def test_notebook_reports_missing_sealed_mount_without_traceback(self):
+        import sys
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            binding, receipt, repo, _ = self.fixture(root)
+            binding.update(source_dataset='owner/source', receipt_dataset='owner/receipt')
+            receipt['approval_words'] = real_runner.approval_words(binding)
+            (root / 'source').mkdir()
+            repo.rename(root / 'source' / 'taa-lab')
+            (root / 'receipt').mkdir()
+            (root / 'receipt' / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
+            source = (real_stage.NOTEBOOK.replace("Path('/kaggle/input')", f'Path({str(root)!r})')
+                      .replace("Path('/kaggle/working')", f'Path({str(root)!r})')
+                      .replace('BINDING_VALUE', repr(binding))
+                      .replace('JOB_VALUE', repr(self.untrained))
+                      .replace('SEALED_DATASET_VALUE', repr('owner/missing'))
+                      .replace('OUTPUT_VALUE', repr('output')))
+            log = StringIO()
+            with patch.object(real_runner, 'TOKEN_TOTALS', self.totals), \
+                    patch.object(real_runner, 'local_backend') as backend, \
+                    patch.dict(os.environ), patch.object(sys, 'path', list(sys.path)), \
+                    redirect_stdout(log), self.assertRaises(SystemExit) as exit_error:
+                exec(compile(source, '<staged notebook>', 'exec'), {})
+            backend.assert_not_called()
+            self.assertEqual(exit_error.exception.code, 1)
+            self.assertTrue(exit_error.exception.__suppress_context__)
+            report = json.loads((root / 'output' / 'public' / 'report.json').read_bytes())
+            self.assertEqual(json.loads(log.getvalue()), report)
+            self.assertEqual(report['status'], 'error')
+            self.assertEqual(report['exception_class'], 'ValueError')
+            self.assertEqual(report['last_phase'], 'sealed_check')
+            self.assertNotIn('missing or ambiguous required mount', log.getvalue())
+
+    def test_real_run_rejects_approved_but_different_settings(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            binding, receipt, repo, sealed = self.fixture(root)
+            binding['settings'] = dict(binding['settings'], acquisition_episodes=39)
+            receipt['approval_words'] = real_runner.approval_words(binding)
+            with patch.object(real_runner, 'TOKEN_TOTALS', self.totals), \
+                    patch.object(real_runner, 'local_backend') as factory, \
+                    redirect_stdout(StringIO()), self.assertRaisesRegex(ValueError, 'settings differ'):
+                real_runner.run_staged(binding, receipt, repo, self.untrained, sealed, root / 'output')
+            factory.assert_not_called()
+
+    def test_completion_requires_full_counts_and_final_adapter(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            binding, receipt, repo, sealed = self.fixture(root)
+            totals = dict(acquisition=dict(episodes=40), sealed=dict(episodes=56),
+                          probe=dict(items=56))
+            cases = (('acquisition', 'episodes'), ('sealed', 'episodes'), ('probe', 'items'),
+                     ('adapter', None), ('steps', None))
+            for phase, key in cases:
+                with self.subTest(guard=phase):
+                    counts = {name: dict(values) for name, values in totals.items()}
+                    if key is not None:
+                        counts[phase][key] -= 1
+
+                    def evaluate(*args, publish, **kwargs):
+                        for name, values in counts.items():
+                            publish(name, values)
+
+                    def train(rows, seed, output, before_checkpoint):
+                        if phase != 'adapter':
+                            adapter = output / 'adapter'
+                            adapter.mkdir()
+                            (adapter / 'adapter_model.safetensors').write_bytes(b'stub adapter')
+                        return dict(steps=249 if phase == 'steps' else 250)
+
+                    @contextmanager
+                    def evaluation(adapter):
+                        yield None
+
+                    def backend(*args):
+                        return self.tokenizer, train, evaluation
+
+                    job = self.trained if key is None else self.untrained
+                    message = 'planned final adapter' if key is None else 'planned counts'
+                    tokenizer_result = self.train_rows, self.acquisition_rows, self.totals
+                    with patch.object(real_runner, 'TOKEN_TOTALS', self.totals), \
+                            patch.object(real_runner, 'check_tokenizer', return_value=tokenizer_result), \
+                            patch.object(real_runner, 'evaluate', side_effect=evaluate) as evaluated, \
+                            redirect_stdout(StringIO()), self.assertRaisesRegex(ValueError, message):
+                        real_runner.run_staged(binding, receipt, repo, job, sealed,
+                                               root / phase, backend=backend)
+                    if key is None:
+                        evaluated.assert_not_called()
+                    else:
+                        evaluated.assert_called_once()
+
     def test_real_jobs_preserve_artifacts_and_keep_dummy_sealed_outputs_private(self):
         import sys
         import types
@@ -1490,11 +1669,14 @@ class RealRunTests(unittest.TestCase):
         from exploratory.k2_kaggle import core
 
         # Every raw sealed reply is deliberately distinguishable from public protocol text.
-        raw_sealed = [f'Dummy sealed reply {case["id"]}' for case in self.sealed]
+        malformed_replies = [f'Dummy sealed reply {case["id"]}' for case in self.sealed]
+        gold_replies = [json.dumps(action, indent=2)
+                        for case in self.sealed for action in case['gold']]
         raw_probe = [f'Dummy sealed probe {case["id"]}' for case in self.sealed]
         cases = [
             ('trained', self.trained, None, None, None, 'complete', 5),
             ('untrained', self.untrained, None, None, None, 'complete', 0),
+            ('correct-sealed', self.untrained, None, None, None, 'complete', 0),
             ('deadline', self.trained, 152, real_runner.DeadlineExceeded('private trouble'),
              None, 'stopped', 3),
             ('timeout', self.trained, 152, TimeoutError('private trouble'), None, 'error', 3),
@@ -1509,6 +1691,8 @@ class RealRunTests(unittest.TestCase):
                     output = root / name
                     log = StringIO()
                     events = []
+                    correct_sealed = name == 'correct-sealed'
+                    raw_sealed = gold_replies if correct_sealed else malformed_replies
                     replies = iter([FINISH] * 40 + raw_sealed + raw_probe)
                     eval_calls = []
                     free_reads = []
@@ -1570,6 +1754,7 @@ class RealRunTests(unittest.TestCase):
                             patch.object(core, 'resolve_model_path', return_value='/stub/model'), \
                             patch.object(core, 'decode_reply', side_effect=lambda tok, ids, model: ids[0]), \
                             patch.object(kaggle, 'prepare', side_effect=prepare), \
+                            patch.object(training, 'train_lora', wraps=training.train_lora) as train_lora, \
                             patch.object(evaluate_runner, 'load_base', return_value=(model, None, None)) as load, \
                             patch.object(evaluate_runner, 'attention_readback'), \
                             patch.object(real_runner, 'TOKEN_TOTALS', self.totals), \
@@ -1611,16 +1796,23 @@ class RealRunTests(unittest.TestCase):
                     self.assertEqual(len(free_reads), checkpoints + (name == 'disk'))
                     if job['kind'] == real_run.TRAIN:
                         self.assertEqual(events, [('prepare', 247057)])
+                        train_lora.assert_called_once()
+                        self.assertEqual(train_lora.call_args.args[3], job['seed'])
                         self.assertEqual(saves, [(250, 'steps', 50)])
                     else:
                         self.assertEqual(saves, [])
                         self.assertEqual(events, [])
+                        train_lora.assert_not_called()
                     if name in ('timeout', 'deadline', 'disk'):
                         self.assertIn('interrupted-adapter/adapter_model.safetensors', hashes)
                         self.assertIn('interrupted-adapter/INCOMPLETE.json', hashes)
                         self.assertFalse((output / 'adapter').exists())
                         self.assertNotIn('acquisition', report)
                         load.assert_not_called()
+                    if name in ('disk', 'timeout'):
+                        self.assertEqual(report['last_phase'], 'training')
+                        self.assertEqual(report['exception_class'],
+                                         'DiskSpaceExceeded' if name == 'disk' else 'TimeoutError')
                     if name == 'disk':
                         self.assertEqual(report['reason'], 'disk')
                     if name == 'eval-deadline':
@@ -1632,7 +1824,8 @@ class RealRunTests(unittest.TestCase):
                         load.assert_called_once()
                         self.assertEqual(load.call_args.kwargs['attention'], 'eager')
                         self.assertEqual(report['acquisition']['gold_matches'], 0)
-                        self.assertEqual(report['sealed']['steps']['malformed'], 56)
+                        self.assertEqual(report['sealed']['steps']['malformed'],
+                                         0 if correct_sealed else 56)
                         self.assertEqual(report['sealed']['pairs_by_family']['ordinary']['pairs'], 14)
                         self.assertEqual(report['probe']['items'], 56)
                         self.assertEqual(eval_calls[-56:], [1024] * 56)
@@ -1646,8 +1839,15 @@ class RealRunTests(unittest.TestCase):
                                          {case['id'] for case in self.sealed})
                         self.assertEqual([row['raw'] for row in transcript if 'raw' in row],
                                          raw_sealed + raw_probe)
-                    if name == 'trained':
-                        self.assert_no_sealed_leak(public, log.getvalue(), raw_sealed + raw_probe)
+                        if correct_sealed:
+                            self.assertEqual(report['sealed']['steps']['fully_right'], 56)
+                            self.assertEqual(report['sealed']['pairs_by_family']['ordinary']['fully_right'], 14)
+                            receipts = json.dumps([row['receipts'] for row in transcript
+                                                   if row['kind'] == 'episode'])
+                            self.assertTrue(any(case['referral'] in receipts for case in self.sealed))
+                            self.assertTrue(any(case['tested_values'].get('other') in receipts
+                                                for case in self.sealed if case['family'] == 'repair'))
+                    self.assert_no_sealed_leak(public, log.getvalue(), raw_sealed + raw_probe)
 
     def assert_no_sealed_leak(self, public, log, private_replies):
         public_text = '\n'.join(
@@ -1690,8 +1890,8 @@ class RealRunTests(unittest.TestCase):
                     if re.search(r'(?<!\w)' + re.escape(text) + r'(?!\w)', combined):
                         raise AssertionError(f'dummy sealed leak: {text}')
 
-        # This count is derived from the dummy set, public records and 112 captured replies.
-        self.assertGreater(len(specific), 56 + 112)
+        # Count the distinct dummy literals after excluding shared public text.
+        self.assertGreater(len(specific), len(self.sealed) + len(set(private_replies)))
         print(f'Sealed leak scan checked {len(specific)} distinct dummy literals.')
         scan()
         (public / 'negative-control.txt').write_text(sentence, encoding='utf-8')
