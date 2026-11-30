@@ -15450,3 +15450,13 @@ Chris's words (2026-11-30, Chris in Central time), verbatim: "Approve seed 2 CPU
 **Launch values.** `--actual-total-usd 0 --available-credit-usd 3.78`, approval receipt "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", billing attestation quoting the screenshot. From the LF launch checkout `C:\t\s2run` with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; `--preflight-only` first.
 
 **Expected.** CPU PASS (data counts, order hashes, tokenizer, two-step CPU rehearsal), about $0.23. Wrong if the stage reports anything but PASS; then stop for Chris, no relaunch.
+
+## 2026-11-30 — Seed 2 CPU stage at c3a8bf05: PASS (exploratory, about $0.23 charge)
+
+Run once under Chris's approval above. App `ap-DgKoo7UYEJADEABPjsGRkB`, call `fc-01M8PDVRTSWZB5HD41ADE3PW2C`, submitted 2026-11-30 14:31:08 UTC from the LF launch checkout `C:\t\s2run` on the Windows PC. The launcher printed "SUBMITTED"; the local submission record says SUBMITTED; the app stopped by 14:32:40 UTC. Evidence: `results/2026-11-30 v0.24.120 gemma4-31b-none r1 seed2-cpu c3a8bf05/` (the Modal evidence Volume's `cpu/` folder, the local attempt and submission records, the launch log, and `MANIFEST.sha256` for every file; three large rehearsal binaries are kept locally only, with their hashes in the manifest).
+
+**Result.** `cpu/report.json` status **PASS** at commit `c3a8bf05`; no GPU, no weights download, no generation; 2 CPU rehearsal training steps; software wall 61 s. Packages vllm 0.31.0, transformers 5.10.4, torch 2.13.0, huggingface-hub 1.31.0, peft 0.21.2, accelerate 1.15.0, nvidia-ml-py 13.580.82 (image canary passed). Model `google/gemma-4-31B-it` at `842da379…`. Each arm 2,000 examples: contrary 326,496 tokens (54,488 supervised, max 171), neutral 298,272 (54,848, max 150), virtue 363,524 (91,516, max 190; format check only, no virtue arm is trained). Budget Dict `cpu/closed` and `cpu/pass` are PASS. `cpu/report.json` SHA-256 `e5edcd4e586e558af0b72c565ebc595ade04ef9c23a2f0e740cc7e68891dc12e`, equal to the Dict's `report_sha256`; this is the value the pair stage binds as `--previous-report-sha256`.
+
+**Prediction** (PASS): met. Actual cost is the dashboard figure, to be read by Chris; the reservation was $0.228528.
+
+**Next step and owner.** Pair training plus learning check (reservation $9.678, cap $10) needs Chris's separate approval at the same commit, with a fresh dashboard reading. It cannot fit this cycle's $3.78 headroom, so it waits for the December 1 credit. Claude is waiting on Chris.
