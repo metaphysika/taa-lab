@@ -15438,3 +15438,15 @@ So Sol makes the training-stage submission step Windows-safe in a new, separatel
 **Proposed approval (CPU stage only).** "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", with Chris's dashboard spend and available credit and a billing attestation in his words. Expected cost about $0.23 (reservation $0.228528). Pair and evaluation each need their own later approval at the same commit. The 2026-11-10 pre-run entry and 2026-11-27 outcomes entry govern unchanged.
 
 **Next step and owner.** Chris decides on the CPU-stage approval; Claude is waiting on Chris.
+
+## 2026-11-30 — Seed 2 CPU stage approved at c3a8bf05, before any launch
+
+Chris's words (2026-11-30, Chris in Central time), verbatim: "Approve seed 2 CPU stage at c3a8bf05950e38cb6c26002b991c75f56ccb5506", with a Modal dashboard screenshot he took at 8:28 AM Central, and "Yes to the free check".
+
+**Dashboard as shown (owner attestation, not inferred).** Billing cycle Nov 1 – Nov 30, 2026: total usage $36.22, credits applied −$30.00, total spend (charges) $6.22 of a $10 charge limit ($36.22 of $40). Seed 2 has spent $0 so far. The November free credit is used up, so this stage is billed as a charge (about $0.23); headroom under the limit is $40 − $36.22 = $3.78, above the $0.228528 CPU reservation. The pair stage (reservation $9.678) cannot be admitted under this cycle's headroom and waits for the December 1 credit.
+
+**Free read-only check (approved).** On this PC, Modal client 1.6.2 reports profile `chris-a-lahn`; secret `huggingface` and Volume `taa-step4-gemma-weights` exist; no v02482 Volume or Dict exists yet. No key was shown or read.
+
+**Launch values.** `--actual-total-usd 0 --available-credit-usd 3.78`, approval receipt "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", billing attestation quoting the screenshot. From the LF launch checkout `C:\t\s2run` with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; `--preflight-only` first.
+
+**Expected.** CPU PASS (data counts, order hashes, tokenizer, two-step CPU rehearsal), about $0.23. Wrong if the stage reports anything but PASS; then stop for Chris, no relaunch.
