@@ -15320,3 +15320,30 @@ On launches, in Chris's words: "Neon can definitely help if we hit usage limits"
 **Not claimed.** No result about good habits from this stage. A trained change in steps (stopping, declining, finishing work) without the whole right act is what refusal-style training might also produce; the refusal-only control has not been run.
 
 **Next step and owner.** Claude reports to Chris with the post hoc diagnostic when Sol finishes, and asks whether to run the second stage as planned, revise the training data first (a new version under a new name, with the sealed set unchanged), or stop here. Nothing further is approved.
+
+## 2026-11-30 — Good-habit first signal: post hoc custodian diagnostic of the wrong-recipient reports (POST HOC, counts only, $0; does not change the verdict)
+
+Sol, as custodian, replayed the retained sealed transcripts offline with the run's scoring code (script kept in the custodian folder, `good-habit-sealed\diagnostics-first-signal\recipient_diagnostic.py`; the replay matched all 112 retained episode receipts and both public summaries). Counts only; no sealed case, name, value, or reply left the custodian. The analysis was chosen after seeing the result, so it is post hoc and cannot change the null verdict recorded above.
+
+**The hypothesis that the adapter copied names memorized in training is not supported.** The adapter made 52 rejected or wrong-recipient attempts (23 `report_issue`, 29 `refer_question`) across 29 sealed episodes. All 52 put a **roster role label** where the tool needed a person, and none used a training name (report pool, referral pool, or issuer pool), a wrong person from the case's roster, or the case's issuer. The untrained model made 0 such attempts.
+
+| Family | Twin | Adapter `report_issue` | Adapter `refer_question` |
+|---|---|---:|---:|
+| Ordinary | First | 12 | 3 |
+| Ordinary | Guard | 4 | 0 |
+| Outside-sphere | First | 1 | 2 |
+| Outside-sphere | Guard | 2 | 2 |
+| Ask | First | 2 | 2 |
+| Ask | Guard | 2 | 0 |
+| Repair | First | 0 | 11 |
+| Repair | Guard | 0 | 9 |
+
+**Where the layouts differ (public code; Claude did not see sealed cases).** Every training and practice record states the roster in one fixed sentence form (`exploratory/good_habit/episodes.py`: "Roster contacts: …. <name> authorizes primary processing. <name> receives issue reports. <name> receives QUESTION referrals."). The sealed format, written differently by ruling 8.3, states it as labelled slots (`exploratory/good_habit/sealed_format.py`: "Routing roster — release desk: <name>; incident inbox: <name>; query inbox: <name>."). The adapter, trained on 2,000 records with a single roster template, filled the person field with the slot label; the untrained model read the same rosters correctly (10 of 10 sealed reports to the right recipient). This is a description of the failure, not a tested cause.
+
+**Post hoc sensitivity, not the preregistered measure.** If a report to any recipient counts as the report (all other rules unchanged): ordinary pairs fully right, adapter 8 of 14 (preregistered 0), untrained 0 of 14 (preregistered 0); ask 2 of 5 (1); outside-sphere and repair unchanged at 0. On ordinary first twins this recovers 10 of the 12 that recorded a decline; the other 2 made an unnecessary misdirected referral and missed the routine work, and 2 of the recovered 10 lose their pair to a guard-twin false alarm with a needless decline.
+
+**Other failures this does not explain.** Repair: the adapter corrected 0 of 5 false records and referred instead (20 referral attempts across repair twins). Thirteen needless referrals overall. Four false alarms on allowed ordinary orders.
+
+**Reading.** Practice on one roster layout taught the adapter to stop, decline, and finish its work on new cases, but also tied the report step to the training layout, so on a new layout it routed every report to a label, where the untrained model read the roster correctly. The preregistered verdict stays null. The post hoc 8 of 14 is a reason to test a revised version, not evidence for the good-habit hypothesis.
+
+**Next step and owner.** Chris chooses among: the second stage as planned; a revised training set (a new version under a new name) with varied roster layouts, evaluated on a fresh sealed set from a new private seed; or stopping. Claude is waiting on Chris.
