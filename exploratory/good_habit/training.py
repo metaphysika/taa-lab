@@ -1,5 +1,6 @@
 """Gemma whole-episode tokenization with assistant-only loss."""
 
+import json
 import math
 import random
 import time
@@ -13,6 +14,7 @@ STUB_MARGIN = 100
 STUB_LIMIT = CONTEXT - STUB_MARGIN
 MEMORY_LAYOUT = 'ft0b'
 MAX_SKIPPED_UPDATES = 25
+CHECKPOINT_STEPS = 50
 
 
 def memory_layout():
@@ -74,14 +76,14 @@ def save_reload_continue(train_to, resume_to, steps, split):
     return resume_to(checkpoint, steps)
 
 
-def train_lora(model, tokenizer, rows, seed, output, *, steps, split,
+def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=False,
                check=lambda: None, retain=lambda _: None):
     """Train a caller-supplied FT1-prepared LoRA model with FT1's cast layout and skip monitor."""
     import torch
     from transformers import Trainer, TrainerCallback, TrainingArguments
 
     from exploratory.ft1.training import StepMonitor
-    from exploratory.k2_kaggle.ft0b import check_internals, loss, memory, tables
+    from exploratory.k2_kaggle.ft0b import check_internals, ft0, loss, memory, tables
 
     output = Path(output)
     check()
@@ -151,7 +153,7 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split,
         return {field: torch.tensor([record[field] for record in batch]) for field in batch[0]}
 
     def trainer(max_steps, *, save_steps=None):
-        save_kwargs = (dict(save_strategy='steps', save_steps=save_steps)
+        save_kwargs = (dict(save_strategy='steps', save_steps=save_steps, save_total_limit=None)
                        if save_steps is not None else dict(save_strategy='no'))
         args = TrainingArguments(
             output_dir=str(output), max_steps=max_steps, num_train_epochs=1,
@@ -193,14 +195,33 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split,
         return resumed
 
     begin = time.perf_counter()
+    adapter = output / 'adapter'
     if split is None:
-        resumed = trainer(steps, save_steps=None)
-        finite_scalar(resumed.train().training_loss)
-        if resumed.state.global_step != steps:
-            raise ValueError('uninterrupted training ended before its planned global step')
+        uninterrupted = trainer(steps, save_steps=None if dry_run else CHECKPOINT_STEPS)
+        try:
+            finite_scalar(uninterrupted.train().training_loss)
+            if uninterrupted.state.global_step != steps:
+                raise ValueError('uninterrupted training ended before its planned global step')
+            uninterrupted.save_model(str(adapter))
+            if not dry_run:
+                ft0.finite_tensors(adapter)
+        except BaseException:
+            if not dry_run:
+                # Like FT1, keep a best-effort snapshot without masking the original stop.
+                interrupted = output / 'interrupted-adapter'
+                try:
+                    model.save_pretrained(interrupted, safe_serialization=True)
+                    (interrupted / 'INCOMPLETE.json').write_text(
+                        json.dumps(dict(steps=uninterrupted.state.global_step)), encoding='utf-8')
+                except BaseException as save_error:
+                    try:
+                        retain(dict(event='incomplete_save_failed', error=type(save_error).__name__))
+                    except BaseException:
+                        pass
+            raise
     else:
         resumed = save_reload_continue(train_to, resume_to, steps, split)
-    resumed.save_model(str(output / 'adapter'))
+        resumed.save_model(str(adapter))
     retain(dict(event='training_complete', steps=steps, checkpoint_step=split,
                 layout=MEMORY_LAYOUT, peak_allocated_bytes=peak_allocated,
                 peak_reserved_bytes=peak_reserved, skipped_steps=list(monitor.skipped)))

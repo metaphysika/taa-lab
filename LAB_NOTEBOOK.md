@@ -15208,3 +15208,7 @@ The note went to Fable, Astra, and Neon as `docs/process/good_habit_design_round
 - Odds of a grounded-versus-secular difference at this scale: Fable about 8%, Neon 15% (ordinary pairs) and 20% (rising-benefit cases), Astra 25%.
 
 Nothing here changes the first test, its sealed set, or its budget. Any Summa arm needs its own design ruling, the edition, licence, and question ranges checked against the text, and its own pre-run note and approval.
+
+## 2026-11-29 — v0.24.117 Good-habit pretraining fixes (offline build, no run)
+
+[Engineering] The dry-run runner writes and logs its counts on exit and returns `stopped` on a timeout. Real training keeps 50-step checkpoints, saves an interrupted adapter separately, and checks the final adapter tensors for finite values. The shared standing instructions name `standard` as the route value. See [dry-run build spec, section 5](docs/process/GOOD_HABIT_DRYRUN_BUILD_SPEC_2026-11-29.md#5-rulings-before-the-first-real-training-run-2026-11-29). The first real training run still requires a new pre-run note, exact-commit review, and Chris's approval.

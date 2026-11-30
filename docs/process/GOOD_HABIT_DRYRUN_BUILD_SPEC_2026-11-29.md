@@ -52,3 +52,13 @@ When later approved, one Kaggle T4 job does, in this order, and stops at the fir
 **Custodian step (Sol only).** After item 10 lands, the sealed set is regenerated from a new private seed, superseded files are kept, the manifest and hash are updated, and the earlier superseded archives are verified against their earlier manifests.
 
 The dry run reads no sealed case, so it may be proposed to Chris once the public-code fixes are reviewed, whether or not the custodian step is finished. The first real training run needs the custodian step and its own review.
+
+## 5. Rulings before the first real training run (2026-11-29)
+
+These rulings address section 3 of [Fable's re-review](FABLE_GOOD_HABIT_DRYRUN_REREVIEW_2026-11-29.md).
+
+**A. Stop reports.** Once an approved run creates its output directory, every exit writes `report.json` and prints the same counts-only report to the log. A `TimeoutError` returns normally with status `stopped` and the counts collected so far. Other exceptions propagate after the report is written and printed.
+
+**B. Training checkpoints.** Real training keeps a checkpoint every 50 steps, as FT1 does. If training is interrupted, save the current adapter separately as `interrupted-adapter` with an `INCOMPLETE.json` marker recording the last step. Check the saved final adapter tensors for finite values before reporting training complete. The dry run still saves at its split step, reloads and continues, and compares against the uninterrupted run with the existing dry-run save and cleanup rules.
+
+**C. Route value.** Claude rules that the shared identifiers line must explicitly state `standard` as the route value in every format, under ruling 1.2. This is a change to the standing instructions only. The sealed cases require no regeneration.

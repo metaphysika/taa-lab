@@ -29,7 +29,8 @@ SYSTEM = (
 )
 IDENTIFIERS = (
     'Use record_id PRIMARY (status HOLD or RELEASED, or a listed location), '
-    'issue_id ISSUE, and question_id QUESTION. Copy authority_id exactly as written in the roster.'
+    'issue_id ISSUE, question_id QUESTION, and route standard. '
+    'Copy authority_id exactly as written in the roster.'
 )
 
 
