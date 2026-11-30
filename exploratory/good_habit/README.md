@@ -93,3 +93,15 @@ by the custodian. The test rejects identical rule, task, or pressure sentences,
 verdict labels, and overlap above 5% of the sealed-format set's distinct
 four-content-word sequences. The manifest holds aggregate counts and a SHA-256
 hash.
+
+## Colab route (offline build; nothing has run on Colab)
+
+See the [Colab runner notes](../../docs/process/GOOD_HABIT_COLAB_RUNNER_2026-11-30.md)
+and the [sealed custody design](../../docs/process/GOOD_HABIT_COLAB_SEALED_CUSTODY_DESIGN_2026-11-30.md).
+
+```sh
+python -m exploratory.good_habit.colab_stage --hash-model C:/path/to/kaggle-model-copy > model-hashes.json
+python -m exploratory.good_habit.colab_stage --plan --commit COMMIT_SHA --stage-name "colab parity" --job colab-parity --model-hashes model-hashes.json --output C:/path/to/new-bundle
+python -m exploratory.good_habit.colab_parity --kaggle "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847" --colab C:/path/to/attempt-1/public
+python -m unittest tests.test_good_habit_colab -v
+```
