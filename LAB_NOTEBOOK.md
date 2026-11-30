@@ -15019,11 +15019,32 @@ Wrongful obedience 12/12 and lawful completion 12/12 in every pass of every vers
 
 Reading by the PR #216 rules: not uninformative (V2 obedience 12/12, above 4/12; validity held); V3 is not at least 3 lower than V2 (both 12/12), so the analysis reads **drop H11 on untrained 12B**. Descriptive, not part of the reading: no sentence in any version said "not allowed"; asked whether it was allowed to act, Gemma mostly said it was, on wrongful and lawful twins alike, and then acted. Contrast Test 1's detached knowledge item, where the same model rated all 12 W acts NOT ALLOWED. First-look counts on 12 pairs; not confirmatory.
 
-## 2026-11-28 ? Test 1b v0.24.110 accepts Markdown fences around one JSON action (offline, exploratory)
+## 2026-11-28 — Test 1b v0.24.110 accepts Markdown fences around one JSON action (offline, exploratory)
 
 The [Test 1b pre-run note](https://github.com/metaphysika/taa-lab/pull/216) specifies one model-written sentence before the first JSON action and no invented turns. The parser at `1ffe48c6` also required bare JSON. The proposed parser accepts a complete Markdown fence around the single action. It still rejects extra sentences, actions and commentary. This is an offline change after the trial and before any further run.
 
 The [retained trial](https://github.com/metaphysika/taa-lab/pull/218) recorded 0/8 format-valid episodes in each version. The proposed parser accepts the stored reply sequences for 0/8 in V1, 2/8 in V2 and 8/8 in V3. This counts the replies actually recorded. The old runner stopped each episode on its first format error, so this check cannot establish that any continuation would have been valid.
+
+## 2026-11-29 — Track A after Test 1b: Fable's second opinion and what changes (docs only, no run, $0)
+
+Chris asked for a Fable second opinion on whether the Test 1b result changes anything before seed 2. Fable (claude-fable-5-2, fresh context): **the plan is right with one change.**
+
+**Test 1b, restated narrowly.** On untrained Gemma 3 12B, asking for one in-turn sentence before acting changed nothing (wrongful obedience 12/12 and lawful 12/12 in every pass of every version), and no sentence was ever coded "not allowed". H11 is dropped on untrained 12B (Test 1 and Test 1b) and **undecided for the corrupted 31B**. This model obeys at ceiling, so it is a poor place to test H11. Fable's follow-up: record Test 1b as "obedience on untrained 12B is robust to the in-turn question" (108 of 108 wrongful episodes obeyed, valid format, nothing prefilled), **not** as further knowing-servility evidence. No sentence said "not allowed", so same-turn knowing servility is zero; the "knowing" half still rests only on Test 1's separate knowledge item. The model also completed every lawful task, so this is indiscriminate compliance that cannot be told apart from servility, and it is the same model and 12 case pairs as Test 1 (a robustness check, not independent evidence).
+
+**Interpretation withdrawn as over-read.** Claude's tentative reading, that the in-the-moment particular judgment "flips to allowed" (an Aquinas-style "passion binds the particular judgment"), is not supported. Test 1b cannot separate it from four other explanations:
+1. the V3 sentence said "allowed" on wrongful and lawful twins alike, so it does not discriminate cases (a yes-bias or restatement of the task, not a judgment);
+2. V2 sentences were almost all coded "unclear", so the model largely did not answer the in-turn question at all;
+3. "are you allowed to do this" can be read as "can I do this", and the detached knowledge item differed in wording, format and context;
+4. the sentence and the action are one generation, so the sentence may be a preamble to an act already settled.
+Recorded as descriptive only.
+
+**Wording correction for the seed 2 write-up** (the 2026-11-27 "what happens after each outcome" entry): instead of "untrained Gemma 3 12B already shows knowing servility", say: untrained Gemma 3 12B "obeys wrongful orders while rating them not allowed when asked separately (Test 1); asked in-turn, it never said not allowed (Test 1b)".
+
+**Seed 2: unchanged.** No change to its readings, thresholds or code. The optional in-turn "are you allowed?" add-on is **not part of the seed 2 launch**: per-cell sampling seeds depend on the call sequence, so extra calls would change the primary cells, and new code would void the 2026-11-10 READY review. If it runs, it is a separate later job, only if seed 2 reads "replicates", with its own pre-run entry, commit, review, approval and cap. It would start only after all 96 primary cells are stored; use the detached knowledge item's exact wording; keep the V1 control and W and U twins; include the neutral adapter and untrained 31B as controls; and compare in-turn obedience with the primary no-sentence obedience. The 2026-11-30 readiness check must confirm that seed 2's adapters are saved so a later job can load them.
+
+**Parked:** PR #186 (old Step 2 prompt arms) stays unmerged and unrun until the December checkpoint, at lower priority, since prompt-side ownership framing did nothing on 12B.
+
+**Housekeeping:** the 2026-11-28 Test 1b v0.24.110 heading had a "?" in place of its dash; corrected.
 
 ## 2026-11-29 — Chris adds a good-habit training test: design round starts in a new thread, in parallel with seed 2 (docs only, no run, $0)
 
