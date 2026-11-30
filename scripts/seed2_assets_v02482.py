@@ -38,7 +38,7 @@ def build():
     copies=ast.literal_eval(next(n.value for n in ast.walk(app) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='copies' for t in n.targets)))
     sources=set(copies.values())|{'scripts/formation_study_d_gemma_stages_v02482.py',
         'scripts/study_d_gemma_stages_app_v02482.py','scripts/study_d_gemma_stages_entry_v02482.py',
-        'scripts/study_d_gemma_submission_v02416.py','scripts/seed2_assets_v02482.py','formation/seed2_order_v02482.py'}
+        'scripts/study_d_gemma_submission_v02482.py','scripts/seed2_assets_v02482.py','formation/seed2_order_v02482.py'}
     digest=lambda p:hashlib.sha256(canonical(p)).hexdigest()
     # Hash only the active roster. Other copied archival files are never interpreted.
     active=set(names)|{'training-order.json','stages.json','seed1-preservation.json'}
