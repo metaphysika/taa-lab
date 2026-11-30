@@ -15271,3 +15271,11 @@ A job that is not complete stops the stage: no next job, and Claude goes to Chri
 "Approve the good-habit first signal at 143bc0d8472cf84b689c633719bc37ed2b21cd3c with binding e7c6910d37d0615ee22203c09303b137a8fbfc74c1a186fb2108f59d84f0f3f8."
 
 **Next step and owner.** Chris is asked for the sentence above. Claude is waiting on Chris.
+
+## 2026-11-29 — Good-habit first signal approved at 143bc0d8, before any launch
+
+Chris approved, in these exact words (2026-11-29, Chris in Central time): "Approve the good-habit first signal at 143bc0d8472cf84b689c633719bc37ed2b21cd3c with binding e7c6910d37d0615ee22203c09303b137a8fbfc74c1a186fb2108f59d84f0f3f8."
+
+Claude checked it character for character against the `approval_words` printed by `real_stage --plan` at `143bc0d8` (owner `metaphysika`, stage name "first signal", jobs untrained then whole-act-247056): identical. This approves one launch of each of the two jobs, in that order, on free Kaggle, $0, as described in the pre-run note above (gate, entry check, reading rules, and expectations unchanged). The next job launches only if the previous job's `public/report.json` says `status == "complete"`; otherwise the stage stops for Chris. No rerun under this approval. The second stage needs its own pre-run note and approval.
+
+On launches, in Chris's words: "Neon can definitely help if we hit usage limits". So if Sol hits a usage limit, Neon may stage and push the two kernels and download `public/` outputs. Sol alone runs the custodian check, uploads the sealed dataset, and downloads `sealed/`.
