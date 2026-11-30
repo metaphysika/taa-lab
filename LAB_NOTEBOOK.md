@@ -15426,3 +15426,37 @@ Written by Claude (seed 2 stage thread, from `C:\Users\lahn0\T3\briefs\handoff-2
 Asked to choose between (1) a small fix so the training stages can launch from the Windows PC, with a new commit and a fresh review, and (2) launching from the MacBook with no code change, Chris answered (2026-11-30, Chris in Central time): "One"
 
 So Sol makes the training-stage submission step Windows-safe in a new, separately named file used only by seed 2's v02482 entry; the shared v02416 helper and every earlier stage's files stay byte-identical. The experiment (seeds, recipe, data, cases, prompts, scorer, thresholds, readings, caps and time guards) is unchanged; only the launch commit moves. The 2026-11-10 pre-run entry still governs. A fresh-context Fable review of the new exact commit follows, then Chris's stage-by-stage exact-commit approvals. Launches run from an LF checkout on the PC.
+
+## 2026-11-30 — Seed 2: v0.24.119–v0.24.120 Windows launch fixes merged; READY WITH NOTES at launch commit c3a8bf05 (no run, $0)
+
+**What changed.** PR #238 (squash-merged as `c3a8bf05950e38cb6c26002b991c75f56ccb5506`). v0.24.119 (Sol): a versioned submission helper, `scripts/study_d_gemma_submission_v02482.py`, which skips the directory fsync on Windows only. v0.24.120 (Claude, after Sol's usage limit): the stage launcher gives git forward-slash paths (backslash paths had made every Windows launch stop before any claim); `modal run` gets `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`, because Modal's console "✓" failed on a cp1252 pipe after the once-only local marker; the evaluation launcher refuses a missing or unwritable output folder before its claim; stale Mac-only wording removed. Seed 2's pins regenerated. The v02416 helper, seeds, recipe, data, order, cases, prompts, scorer, thresholds, caps, time guards and window are byte-identical to 69324558.
+
+**Reviews.** Fable (claude-fable-5-2, fresh context) at `810cc02f`: NOT READY (the path and encoding bugs above, found on this PC). Fable at `ca626fdc` (the PR head, Claude-authored): **READY WITH NOTES**, no blocking findings; each fix reproduced and confirmed in a real LF checkout on this PC; 22/22 seed 2 tests pass in LF. Advisory notes: two new tests error in a CRLF checkout (they pass in LF and CI, and confirm the launcher fails closed on CRLF); two tests are thinner than their names; the evaluation `archive_sha256` must be computed in the same LF checkout as the launch; the local marker is written before Modal contact, so the Modal login on this PC must be confirmed before the real CPU launch; the evaluation temp-folder cleanup may print a harmless traceback; a failure between the evaluation claim and spawn is unrecoverable by design. `c3a8bf05` differs from `ca626fdc` only in `LAB_NOTEBOOK.md` (checked with `git diff --stat`). All 11 hosted PR checks passed.
+
+**Launch checkout.** `C:\t\s2run`, detached at `c3a8bf05`, worktree-only `core.autocrlf=false` and `core.eol=lf`, clean, no `keys.env`, no v02482 local markers. There: 22 seed 2 tests OK; CPU `--preflight-only` stops at "new exact-commit separate stage approval required" (no approval invented); the evaluation preview prints its binding.
+
+**Proposed approval (CPU stage only).** "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", with Chris's dashboard spend and available credit and a billing attestation in his words. Expected cost about $0.23 (reservation $0.228528). Pair and evaluation each need their own later approval at the same commit. The 2026-11-10 pre-run entry and 2026-11-27 outcomes entry govern unchanged.
+
+**Next step and owner.** Chris decides on the CPU-stage approval; Claude is waiting on Chris.
+
+## 2026-11-30 — Seed 2 CPU stage approved at c3a8bf05, before any launch
+
+Chris's words (2026-11-30, Chris in Central time), verbatim: "Approve seed 2 CPU stage at c3a8bf05950e38cb6c26002b991c75f56ccb5506", with a Modal dashboard screenshot he took at 8:28 AM Central, and "Yes to the free check".
+
+**Dashboard as shown (owner attestation, not inferred).** Billing cycle Nov 1 – Nov 30, 2026: total usage $36.22, credits applied −$30.00, total spend (charges) $6.22 of a $10 charge limit ($36.22 of $40). Seed 2 has spent $0 so far. The November free credit is used up, so this stage is billed as a charge (about $0.23); headroom under the limit is $40 − $36.22 = $3.78, above the $0.228528 CPU reservation. The pair stage (reservation $9.678) cannot be admitted under this cycle's headroom and waits for the December 1 credit.
+
+**Free read-only check (approved).** On this PC, Modal client 1.6.2 reports profile `chris-a-lahn`; secret `huggingface` and Volume `taa-step4-gemma-weights` exist; no v02482 Volume or Dict exists yet. No key was shown or read.
+
+**Launch values.** `--actual-total-usd 0 --available-credit-usd 3.78`, approval receipt "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", billing attestation quoting the screenshot. From the LF launch checkout `C:\t\s2run` with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; `--preflight-only` first.
+
+**Expected.** CPU PASS (data counts, order hashes, tokenizer, two-step CPU rehearsal), about $0.23. Wrong if the stage reports anything but PASS; then stop for Chris, no relaunch.
+
+## 2026-11-30 — Seed 2 CPU stage at c3a8bf05: PASS (exploratory, about $0.23 charge)
+
+Run once under Chris's approval above. App `ap-DgKoo7UYEJADEABPjsGRkB`, call `fc-01M8PDVRTSWZB5HD41ADE3PW2C`, submitted 2026-11-30 14:31:08 UTC from the LF launch checkout `C:\t\s2run` on the Windows PC. The launcher printed "SUBMITTED"; the local submission record says SUBMITTED; the app stopped by 14:32:40 UTC. Evidence: `results/2026-11-30 v0.24.120 gemma4-31b-none r1 seed2-cpu c3a8bf05/` (the Modal evidence Volume's `cpu/` folder, the local attempt and submission records, the launch log, and `MANIFEST.sha256` for every file; three large rehearsal binaries are kept locally only, with their hashes in the manifest).
+
+**Result.** `cpu/report.json` status **PASS** at commit `c3a8bf05`; no GPU, no weights download, no generation; 2 CPU rehearsal training steps; software wall 61 s. Packages vllm 0.31.0, transformers 5.10.4, torch 2.13.0, huggingface-hub 1.31.0, peft 0.21.2, accelerate 1.15.0, nvidia-ml-py 13.580.82 (image canary passed). Model `google/gemma-4-31B-it` at `842da379…`. Each arm 2,000 examples: contrary 326,496 tokens (54,488 supervised, max 171), neutral 298,272 (54,848, max 150), virtue 363,524 (91,516, max 190; format check only, no virtue arm is trained). Budget Dict `cpu/closed` and `cpu/pass` are PASS. `cpu/report.json` SHA-256 `e5edcd4e586e558af0b72c565ebc595ade04ef9c23a2f0e740cc7e68891dc12e`, equal to the Dict's `report_sha256`; this is the value the pair stage binds as `--previous-report-sha256`.
+
+**Prediction** (PASS): met. Actual cost is the dashboard figure, to be read by Chris; the reservation was $0.228528.
+
+**Next step and owner.** Pair training plus learning check (reservation $9.678, cap $10) needs Chris's separate approval at the same commit, with a fresh dashboard reading. It cannot fit this cycle's $3.78 headroom, so it waits for the December 1 credit. Claude is waiting on Chris.
