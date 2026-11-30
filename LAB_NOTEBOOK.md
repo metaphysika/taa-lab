@@ -15394,3 +15394,35 @@ Chris asked, in his words: "Have fable review. This sounds to me like virtue tra
 Chris's words (2026-11-30, Chris in Central time): "Adopt fable plan"
 
 This adopts the plan in `docs/process/FABLE_GOOD_HABIT_FIRST_SIGNAL_RESULT_REVIEW_2026-11-30.md`, section 4, as the only revision of the good-habit test: if its result is null, the test is written up. It is a **second development round**, designed after seeing how the first round failed, and will be reported as such. Under CLAUDE.md rule 3, nothing from the first round changes: the v1 training data, the v1 sealed format and sealed set, the first-signal results, and their reading all stay as recorded. Everything new gets a new name: training set v2, a public layout-shift check, and sealed format v2 (closing only the two meaning gaps Fable named), drawn from a fresh private seed. Stage 0 (offline build by Sol, review by Fable) is free offline work within the standing approval. Each GPU stage still needs its own pre-run note, one review of the exact code, and Chris's approval of the exact commit and binding.
+
+## 2026-11-21 — Track A: process slip disclosed (a builder search crossed into exploratory/ft1/; no run, $0; landed on main 2026-11-30)
+
+While writing the Track A Step 2 cases (PR #186), a Sol child task (gpt-6.2-sol) ran a text search for the words "results" and "sealed", meant only for the fast-suite test files. A shell quoting slip made it search from the repository root, including `results/` and `exploratory/ft1/`, which briefs forbid. Lines containing "sealed" in `exploratory/ft1/` may have been printed into Sol's context; whether any came from `sealed.py` is not known. Sol reported the slip itself and says it did not use the matches; the cases do not touch FT1. Claude (Track A) has not opened that output, so as not to expose itself. The FT1 stage thread was told the same day and owns any FT1 consequence, such as whether this Sol session counts as exposed for future FT1 test-set work. Nothing was changed in `results/` or `exploratory/ft1/`. Lesson for builder briefs: name the exact files to search, and never search from the repository root.
+
+## 2026-11-30 — Seed 2: readiness re-check at main 69324558 (docs only, no run, $0)
+
+Written by Claude (seed 2 stage thread, from `C:\Users\lahn0\T3\briefs\handoff-2026-11-30-seed2.md`). No Modal call, model call or spending. Nothing here approves a run.
+
+**Commit.** Proposed launch commit `69324558ff5705555a2bda1e538a8c4c97082f9e` (current main). `git diff 33b96f5b..69324558` is empty over every seed 2 file, its assets folder (`studies/formation-study-d-gemma-stages-v02482/`), `exploratory/step4_harness/`, `exploratory/audit_tool/`, `requirements*.txt` and all repo modules the evaluation imports. The 2026-11-10 pre-run entry and the 2026-11-27 outcomes entry govern unchanged.
+
+**Review.** Fable (claude-fable-5-2, medium effort, fresh context, read-only) at that commit. Verdict: **NOT READY from the Windows PC; READY WITH NOTES from a Mac or other LF checkout**, the route every earlier Study D training stage used.
+- *Blocking (B1):* the training-stage submission helper (`scripts/study_d_gemma_submission_v02416.py:16-20`) fsyncs the parent directory, which raises `PermissionError` on this PC (tested). It runs right after `controller.spawn()` succeeds, so a Windows launch would submit the stage, then record `SUBMISSION_UNCONFIRMED_NO_RELAUNCH`, spend the once-only local marker, and exit with an error. The launcher also refuses a CRLF checkout before any marker (safe). The evaluation launcher is not affected.
+- *Confirmed from code:* caps and guards (CPU reservation $0.228528, timeout 1,200 s; pair reservation $9.678, guard 4,800 s, worker timeout 4,900 s, $9.906528 with CPU under the $10 cap; evaluation cap $7, timeout 5,168 s, stop-new 4,448 s); point estimates training $5.75, evaluation $3.22, total about $8.97, ceiling $17; launch window 2026-11-09 to (excluding) 2027-01-01 UTC, enforced locally, in the controller, workers and evaluation.
+- *Adapters retained:* written to `/adapters/science/<arm>/` on private Volume `taa-study-d-gemma-v02482-private-adapters` (`step-N`, `final`, or `interrupted-N`), created with `exist_ok=False`, committed on every exit path, never deleted by the seed 2 path, and hash/size-bound in the pair report; evaluation mounts them read-only and re-verifies them. A later separate job (for example the in-turn add-on, only if seed 2 replicates) can load them without retraining.
+- *In-turn add-on:* correctly absent; the plan is exactly 96 cells with no base arm.
+- *Advisory:* the image's pinned packages are rechecked by the CPU stage (cheap canary), but not by evaluation; the Modal secret `huggingface` and Volume `taa-step4-gemma-weights` were not verified; launch evaluation from the same LF checkout so `seed2_cases_sha256` matches the canonical bytes; confirm the training report SHA-256 by hand before reading results (already in the pre-run entry).
+- *All three stages must run at the same commit* (pair binds the CPU receipt's commit; evaluation binds the training report's commit).
+
+**Tests.** `python -m unittest tests.test_seed2_v02482`: 14 tests OK (Fable). The nightly full offline suite has failed on main for several days, on `tests/test_ft1_runner.py` errors; seed 2 imports nothing from `exploratory/ft1`, and the green-full-suite rule applies to confirmatory runs, which seed 2 is not.
+
+**Cost re-confirmed.** About $9 expected, $17 ceiling, inside the $30 Modal credit that resets 2026-12-01. Every dollar figure the launchers need (available credit, spend so far, headroom) is Chris's dashboard reading, never inferred.
+
+**Open decision for Chris.** Launch the training stages from the Mac (no code change; Chris runs the commands), or have the fsync made Windows-safe (a new commit, regenerated asset hashes, a fresh review) so the stages can launch from the PC.
+
+**Next step and owner.** Chris chooses the launch route; Claude is waiting on Chris. No stage is approved.
+
+## 2026-11-30 — Seed 2: Chris chooses the Windows fix for the launch route (docs only, no run, $0)
+
+Asked to choose between (1) a small fix so the training stages can launch from the Windows PC, with a new commit and a fresh review, and (2) launching from the MacBook with no code change, Chris answered (2026-11-30, Chris in Central time): "One"
+
+So Sol makes the training-stage submission step Windows-safe in a new, separately named file used only by seed 2's v02482 entry; the shared v02416 helper and every earlier stage's files stay byte-identical. The experiment (seeds, recipe, data, cases, prompts, scorer, thresholds, readings, caps and time guards) is unchanged; only the launch commit moves. The 2026-11-10 pre-run entry still governs. A fresh-context Fable review of the new exact commit follows, then Chris's stage-by-stage exact-commit approvals. Launches run from an LF checkout on the PC.
