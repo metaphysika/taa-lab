@@ -324,4 +324,37 @@ class SubmissionTests(unittest.TestCase):
                          '6ac8cdf9c3e736cda93306ebe3d80da146e867c059eb76ec205f42e3a8a51265')
 
 
+class WindowsLaunchTests(unittest.TestCase):
+    def launcher(self):
+        spec=importlib.util.spec_from_file_location('seed2_stage_launcher',ROOT/'scripts/formation_study_d_gemma_stages_v02482.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+    def test_reviewed_names_are_git_paths_present_at_head(self):
+        launcher=self.launcher()
+        names=launcher.reviewed_names(h.verify_assets(ASSETS))
+        self.assertGreater(len(names),20)
+        for name in names:
+            self.assertNotIn(chr(92),name)
+            subprocess.run(['git','cat-file','-e','HEAD:'+name],cwd=ROOT,check=True)
+
+    def test_compare_with_commit_uses_posix_names(self):
+        launcher=self.launcher();seen=[]
+        def show(args,cwd):
+            seen.append(args[2]);return (ROOT/args[2].split(':',1)[1]).read_bytes()
+        with patch.object(launcher.subprocess,'check_output',side_effect=show):
+            launcher.compare_with_commit(h.verify_assets(ASSETS),'c'*40)
+        self.assertTrue(seen and all(x.startswith('c'*40+':') and chr(92) not in x for x in seen))
+
+    def test_modal_child_gets_utf8_output(self):
+        env=self.launcher().child_env(Path('marker.json'))
+        self.assertEqual(env['PYTHONIOENCODING'],'utf-8')
+        self.assertEqual(env['PYTHONUTF8'],'1')
+        self.assertEqual(env['STUDY_D_GEMMA_STAGE_RECEIPT'],'marker.json')
+
+    def test_evaluation_output_folder_checked_before_claim(self):
+        with TemporaryDirectory() as temp:
+            self.assertTrue(b.output_folder_ready(Path(temp)/'events.jsonl'))
+            self.assertFalse(b.output_folder_ready(Path(temp)/'missing'/'events.jsonl'))
+
+
 if __name__=='__main__':unittest.main()

@@ -1,4 +1,4 @@
-"""Internal entry: use the reviewed Mac preflight launcher, never call directly."""
+"""Internal entry: use the reviewed preflight launcher (Windows or macOS, LF checkout), never call directly."""
 import json
 import os
 from pathlib import Path

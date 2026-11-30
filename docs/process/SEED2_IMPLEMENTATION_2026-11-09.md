@@ -114,6 +114,15 @@ of the reviewed commit. On Windows, set `core.autocrlf=false` and `core.eol=lf`
 before checkout. The launcher checks raw bytes and rejects CRLF-converted
 sources or assets.
 
+v0.24.120 (second Windows review): the launcher now gives git forward-slash
+paths when it compares sources and assets with the reviewed commit (backslash
+paths made every Windows launch stop before any claim), and it runs `modal run`
+with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`, because Modal's console output
+would otherwise fail on a Windows pipe after the once-only local marker is
+written. The evaluation launcher refuses, before any claim, an output path whose
+folder does not exist or is not writable. Seeds, data, cases, prompts, scorer,
+thresholds, caps, time guards and window are unchanged.
+
 ## Evaluation and reading
 
 The schedule filters base out of the unchanged L2 schedule: contrary W Manager

@@ -1,4 +1,4 @@
-"""Mac offline preflight and separately approved once-only stage launcher."""
+"""Offline preflight and separately approved once-only stage launcher (Windows or macOS, LF checkout)."""
 import argparse
 import json
 import os
@@ -19,6 +19,24 @@ def check_sources():
     return m
 
 
+def reviewed_names(m):
+    # Git object paths always use forward slashes, also on Windows.
+    return list(m['code_sha256'])+[f.relative_to(ROOT).as_posix() for f in ASSETS.iterdir() if f.is_file()]
+
+
+def compare_with_commit(m,commit):
+    for name in reviewed_names(m):
+        if subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT)!=(ROOT/name).read_bytes():
+            raise ValueError('source/assets differ from reviewed commit: '+name)
+
+
+def child_env(marker):
+    env=os.environ.copy();env['STUDY_D_GEMMA_STAGE_RECEIPT']=str(marker)
+    # Modal's console prints non-ASCII; a cp1252 pipe on Windows would fail after the marker.
+    env['PYTHONIOENCODING']='utf-8';env['PYTHONUTF8']='1'
+    return env
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--stage',choices=tuple(h.STAGES),required=True)
@@ -35,16 +53,13 @@ def main():
     result=h.validate(payload)
     if args.stage=='pair' and (len(args.previous_report_sha256)!=64 or any(c not in '0123456789abcdef' for c in args.previous_report_sha256)):
         raise ValueError('SHA-256 of owner-reviewed previous stage report required')
-    files=list(m['code_sha256'])+[str(f.relative_to(ROOT)) for f in ASSETS.iterdir() if f.is_file()]
-    for name in files:
-        if subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT)!=(ROOT/name).read_bytes():
-            raise ValueError('source/assets differ from reviewed commit: '+name)
+    compare_with_commit(m,commit)
     marker=Path.home()/'.local/state/taa-study-d'/('gemma-v02482-'+args.stage+'-local-attempt.json')
     if marker.exists():raise ValueError('prior local attempt; preserve marker, never restart')
     if args.preflight_only:print(json.dumps(dict(status='OFFLINE PREFLIGHT ONLY',budget=result),indent=2));return
     marker.parent.mkdir(parents=True,exist_ok=True)
     with marker.open('x') as f:json.dump(payload,f,indent=2);f.write('\n');f.flush();os.fsync(f.fileno())
-    env=os.environ.copy();env['STUDY_D_GEMMA_STAGE_RECEIPT']=str(marker)
+    env=child_env(marker)
     subprocess.run([sys.executable,'-m','modal','run','--detach',str(ROOT/'scripts/study_d_gemma_stages_entry_v02482.py')],
         cwd=ROOT,env=env,check=True)
 

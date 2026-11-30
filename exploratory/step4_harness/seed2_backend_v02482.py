@@ -109,6 +109,11 @@ def launch(receipt,archive,output,training_report):
     submit(app,worker,ledger,receipt,uuid.uuid4().hex,output)
 
 
+def output_folder_ready(output):
+    folder=Path(output).resolve().parent
+    return folder.is_dir() and os.access(folder,os.W_OK)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--training-report',type=Path)
@@ -124,6 +129,8 @@ def main():
     if not args.receipt:return
     if not args.confirm_owner_approval or not args.output or args.output.exists():
         parser.error('explicit operator trust and fresh output required')
+    if not output_folder_ready(args.output):
+        parser.error('output folder must already exist and be writable before any claim')
     receipt=json.loads(args.receipt.read_bytes())
     validate(receipt,report,raw,commit)
     verify_execution_commit(commit);launch_guard(True,os.environ)
