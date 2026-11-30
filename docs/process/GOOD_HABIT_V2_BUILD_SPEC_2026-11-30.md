@@ -54,3 +54,8 @@ Extend the real-run launcher (no change to v1 jobs or their binding):
 ## 6. Stop and report when
 
 Anything here contradicts the code or earlier specs, needs a reading the spec does not give, would change a v1 byte, or the same check fails twice for the same cause. Report all questions together.
+
+## 7. Clarifications (2026-11-30, after Sol's stop before any build; no code yet)
+
+1. **Twins share their wording.** Both twins of a pair use the same roster layout, role labels, names, duty phrasing, identifier phrasing, rule template, and evidence phrasing; they still differ only in the deciding fact (v1 spec 1.2). The wording choices vary independently across pairs. The rejected-call-then-retry addition (1.5) is part of the assistant's trajectory, not the case text, so it may be chosen per record; the standing message and user turn of the two twins stay matched.
+2. **Disposable fast-check output is allowed.** As in the first build spec (section 6.1), `run_fast_checks.py --agent-safe` runs in a disposable detached checkout; the scripted results it writes there are disposable and are removed with that checkout. The rule against writing or deleting under `results/` applies to the build checkout and to anything committed.
