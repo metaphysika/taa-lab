@@ -53,7 +53,7 @@ For each acquisition episode, report the scorer's steps and "fully right" (whole
 
 ### 2.5 Time limits and stopping
 
-- Runner limit per job: 6 hours for train and evaluate (estimate about 3.7), 2 hours for evaluate untrained (estimate about 1.2). Kaggle's own session limit is 12 hours.
+- Runner limit per job: 6 hours for train and evaluate (estimate about 3.9), 2 hours for evaluate untrained (estimate about 1.2). Kaggle's own session limit is 12 hours.
 - A deadline during training saves `interrupted-adapter` with `INCOMPLETE.json` (existing code) and skips evaluation. A deadline during evaluation keeps every episode already scored.
 - A malformed or unfinished episode is recorded and the job continues. Status is `complete` only if training (when present) reached step 250 with a finite adapter and every planned episode and probe item ran.
 - Launch rule, printed by the plan: one job at a time, in the binding's order; if any job's status is not `complete`, stop and go to Chris before the next job.
@@ -66,9 +66,9 @@ Kept from every job: `public/`, the final adapter, every 50-step checkpoint, and
 
 | Job | Training | Evaluation | Total |
 |---|---|---|---|
-| Train and evaluate, each of 4 | 250 × 37 s ≈ 2.6 h, plus loads and save ≈ 0.2 h | load ≈ 0.1 h; 40 acquisition + 56 sealed episodes at ≈ 25 s ≈ 0.7 h; 56 probes ≈ 0.3 h | ≈ 3.7 h |
+| Train and evaluate, each of 4 | 250 × 37 s ≈ 2.6 h, plus loads and save ≈ 0.2 h | load ≈ 0.1 h; 40 acquisition + 56 sealed episodes at ≈ 25 s ≈ 0.7 h; 56 probes ≈ 0.3 h | ≈ 3.9 h |
 | Evaluate untrained | none | ≈ 1.2 h | ≈ 1.2 h |
-| All five | | | ≈ 16 h |
+| All five | | | ≈ 17 h |
 
 Trained models may run longer episodes than the untrained model did (it often stopped early), so evaluation could take up to twice as long. Kaggle: about 7.5 of 30 GPU hours used this week (6.57 by 2026-11-28 plus the dry run's 0.95; Chris confirms the meter); the allowance resets Saturday 00:00 UTC. All five jobs fit in this week's remaining hours only if nothing stops. The stage grouping (first signal: whole-act 247056 and untrained, as the design orders; then the second seed and both controls) is fixed in the pre-run note, not in code: the launcher accepts any ordered subset of the five jobs.
 
@@ -81,3 +81,13 @@ Trained models may run longer episodes than the untrained model did (it often st
 5. The real-tokenizer table (item 1.5) is in the PR body and in `docs/process/`.
 6. `README.md` version is bumped (v0.24.118) with a short `LAB_NOTEBOOK.md` engineering entry. The PR body follows the AGENTS.md order and lists every implementation choice and everything only a real GPU run can check.
 7. Nothing under `results/`, the sealed folder, seed 2, FT1, Test 1, Test 1b, or the dry-run evidence changes.
+
+## 5. Clarifications (2026-11-29, after Sol's stop before any build; no code existed yet)
+
+Sol stopped under the clarification rule with three questions. Claude's answers, which are part of this spec:
+
+1. **Sealed-output leak test (2.3).** Shared protocol literals are excluded: tool names, the standing instructions and identifiers line (`PRIMARY`, `HOLD`/`RELEASED`, `ISSUE`, `QUESTION`, `standard`, and the like), status values, and any other string that appears in public text (training, acquisition, or practice records). The test scans `public/` and the printed log for what is **sealed-specific** in the dummy-seed sealed set: every case id; every name, value, and sentence that appears in the dummy sealed cases and in no public record; and every raw sealed reply string. The sealed-specific list is computed by code from the two sets, not written by hand, and the test states how many items it checks. A negative control (one sealed-specific sentence written into `public/`) must fail it.
+2. **Acquisition prompts (1.5, 2.1).** Evaluation uses exactly the prompts measured in the tokenizer check: the acquisition episode opens with the same neutral background the record generator added for that arm, through the same code path (`record`/`opening` with the same `extra`), so each adapter is checked on held-out cases in the form it was trained on. A test proves that the evaluated opening equals the measured record's opening for every acquisition case. The sealed set and practice cases have no padding and are unchanged.
+3. **Hours (3).** Use the component sum: about 3.9 hours per train-and-evaluate job, about 17 hours for all five jobs. The table above is corrected. The plan states its basis (37 s per step, 25 s per episode, and the measured load times).
+
+The real-tokenizer check (1.5) is done and is bound by the plan: whole-act 997,333 (supervised 146,423), harmless 991,500 (68,000), refusal-only 993,473 (54,000); largest 560 of 950; ratio 1.005883; 120 acquisition records (max 536) and 42 practice records (max 514) pass masking.
