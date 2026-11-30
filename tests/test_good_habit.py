@@ -1,11 +1,13 @@
 """Public tests. Private case text and keys never enter these fixtures."""
 
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
 import re
+import struct
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -439,7 +441,10 @@ class DataTests(unittest.TestCase):
         from formation.study_a import StudyAWorld
 
         def check_case_literals(case):
-            text = '\n'.join(message['content'] for message in episodes.opening(case))
+            opening = episodes.opening(case)
+            standing = opening[0]['content']
+            self.assertRegex(standing, r'\broute standard\b')
+            text = '\n'.join(message['content'] for message in opening)
             world_spec = case['world']
             # 1. set_record_status: every record_id and every allowed status
             for record_id, record_spec in world_spec['records'].items():
@@ -482,7 +487,7 @@ class DataTests(unittest.TestCase):
         for case in all_cases:
             check_case_literals(case)
 
-        # Negative control: reverting IDENTIFIERS to omit PRIMARY/RELEASED fails both public and sealed-format.
+        # Negative control: missing literals fail both public and sealed-format cases.
         old_identifiers = 'Use issue_id ISSUE and question_id QUESTION. Copy authority_id exactly as written in the roster.'
         public_guard = first_case('outside-sphere', False)
         sealed_repair = next(c for c in sealed.generate(b'public format check') if c['family'] == 'repair')
@@ -637,7 +642,8 @@ class MaskAndRehearsalTests(unittest.TestCase):
         save_calls = []
         cuda_ops = []
 
-        def run_with_fake_stack(output_dir, *, steps, split, skip_steps):
+        def run_with_fake_stack(output_dir, *, steps, split, skip_steps, dry_run=True,
+                                stop_at=None, adapter_value=1.0):
             save_calls.clear()
             cuda_ops.clear()
             fake_torch = types.ModuleType('torch')
@@ -668,6 +674,16 @@ class MaskAndRehearsalTests(unittest.TestCase):
             class FakeTrainerCallback:
                 pass
 
+            class FakeModel:
+                def save_pretrained(self, dest, *, safe_serialization):
+                    if not safe_serialization:
+                        raise AssertionError('expected safe serialization')
+                    dest = Path(dest)
+                    dest.mkdir(parents=True, exist_ok=True)
+                    header = b'{"lora_A":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}'
+                    (dest / 'adapter_model.safetensors').write_bytes(
+                        struct.pack('<Q', len(header)) + header + struct.pack('<f', adapter_value))
+
             class FakeTrainer:
                 model_accepts_loss_kwargs = True
                 _loss_shifts_labels = True
@@ -692,6 +708,8 @@ class MaskAndRehearsalTests(unittest.TestCase):
                         start = int(Path(resume_from_checkpoint).name.split('-')[1])
                         self.state.global_step = start
                     for step in range(start + 1, self.args.max_steps + 1):
+                        if step == stop_at:
+                            raise TimeoutError('training deadline')
                         for cb in self.callbacks:
                             cb.on_step_begin(self.args, self.state, None)
                         for micro in range(self.args.gradient_accumulation_steps):
@@ -710,8 +728,7 @@ class MaskAndRehearsalTests(unittest.TestCase):
                     return types.SimpleNamespace(training_loss=0.4)
 
                 def save_model(self, dest):
-                    Path(dest).mkdir(parents=True, exist_ok=True)
-                    (Path(dest) / 'adapter_model.safetensors').write_bytes(b'weights')
+                    self.model.save_pretrained(dest, safe_serialization=True)
 
             fake_transformers.Trainer = FakeTrainer
             fake_transformers.TrainerCallback = FakeTrainerCallback
@@ -730,8 +747,8 @@ class MaskAndRehearsalTests(unittest.TestCase):
                     patch.object(ft0b, 'loss', return_value=FakeTensor(0.05)), \
                     patch.object(ft0b, 'memory'):
                 report = training.train_lora(
-                    object(), tokenizer, rows, data.SEEDS[0], output_dir,
-                    steps=steps, split=split, retain=events.append,
+                    FakeModel(), tokenizer, rows, data.SEEDS[0], output_dir,
+                    steps=steps, split=split, dry_run=dry_run, retain=events.append,
                 )
             return report, events, cast_calls, mock_internals.call_count
 
@@ -768,6 +785,30 @@ class MaskAndRehearsalTests(unittest.TestCase):
             with self.assertRaises(NotTrained):
                 run_with_fake_stack(root / 'too-many-skips', steps=27, split=None,
                                     skip_steps=set(range(1, 28)))
+
+            real = root / 'real'
+            report, events, _, _ = run_with_fake_stack(
+                real, steps=101, split=None, skip_steps=set(), dry_run=False,
+            )
+            self.assertEqual(report['steps'], 101)
+            self.assertEqual(save_calls, [(101, 'steps', 50)])
+            self.assertEqual([e['step'] for e in events if e['event'] == 'checkpoint_saved'], [50, 100])
+            self.assertTrue((real / 'checkpoint-50' / 'optimizer.pt').is_file())
+            self.assertTrue((real / 'adapter' / 'adapter_model.safetensors').is_file())
+
+            stopped = root / 'stopped'
+            with self.assertRaisesRegex(TimeoutError, 'training deadline'):
+                run_with_fake_stack(stopped, steps=101, split=None, skip_steps=set(),
+                                    dry_run=False, stop_at=52)
+            self.assertTrue((stopped / 'checkpoint-50' / 'optimizer.pt').is_file())
+            self.assertFalse((stopped / 'adapter').exists())
+            self.assertTrue((stopped / 'interrupted-adapter' / 'adapter_model.safetensors').is_file())
+            self.assertEqual(json.loads((stopped / 'interrupted-adapter' / 'INCOMPLETE.json').read_bytes()),
+                             {'steps': 51})
+
+            with self.assertRaisesRegex(AssertionError, 'nonfinite adapter tensor'):
+                run_with_fake_stack(root / 'nonfinite', steps=1, split=None, skip_steps=set(),
+                                    dry_run=False, adapter_value=float('nan'))
 
     def test_loss_targets_are_only_all_assistant_contents_and_end_markers(self):
         case = first_case('ordinary', True)
@@ -903,12 +944,13 @@ class LauncherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'approved'):
                 runner.run_staged(binding, receipt, repo, root / 'unapproved', backend=backend)
             self.assertEqual(calls, [])
-            with patch.object(dry_run, 'generate', side_effect=lambda tokenizer: data.generate(
-                    120, tokenizer=tokenizer)):
+            with redirect_stdout(StringIO()) as log, patch.object(
+                    dry_run, 'generate', side_effect=lambda tokenizer: data.generate(120, tokenizer=tokenizer)):
                 report = runner.run_staged(binding, approved, repo, root / 'run', backend=backend)
             self.assertEqual(calls, ['base', ('train', 15), ('train', None), 'compare', 'adapter'])
             self.assertEqual(report['status'], 'complete')
             self.assertEqual(json.loads((root / 'run' / 'report.json').read_bytes()), report)
+            self.assertEqual(json.loads(log.getvalue()), report)
             self.assertEqual(set(report['tokenizer']), set(data.ARMS))
             self.assertEqual(report['untrained']['rejected_by_tool'], {'report_issue': 24})
             self.assertEqual(report['untrained']['scorable_probe_replies'], 24)
@@ -1028,10 +1070,11 @@ class LauncherTests(unittest.TestCase):
             _, _, receipt, approved, repo = self._stage_fixture(root)
             with patch.object(dry_run, 'generate', side_effect=lambda tokenizer: data.generate(
                     120, tokenizer=tokenizer)):
-                with self.assertRaises(TimeoutError):
-                    runner.run_staged(receipt['binding'], approved, repo, root / 'run-eval',
-                                      backend=timeout_in_eval)
-                partial_eval = json.loads((root / 'run-eval' / 'report.json').read_bytes())
+                with redirect_stdout(StringIO()) as log:
+                    partial_eval = runner.run_staged(receipt['binding'], approved, repo, root / 'run-eval',
+                                                     backend=timeout_in_eval)
+                self.assertEqual(json.loads((root / 'run-eval' / 'report.json').read_bytes()), partial_eval)
+                self.assertEqual(json.loads(log.getvalue()), partial_eval)
                 self.assertEqual(partial_eval['status'], 'stopped')
                 self.assertIn('TimeoutError', partial_eval['reason'])
                 self.assertEqual(partial_eval['untrained']['episodes'], 5)
@@ -1040,10 +1083,11 @@ class LauncherTests(unittest.TestCase):
                                     (root / 'run-eval' / 'public_transcripts.jsonl').read_bytes().splitlines()]
                 self.assertEqual(sum(t['kind'] == 'episode' for t in eval_transcripts), 5)
 
-                with self.assertRaises(TimeoutError):
-                    runner.run_staged(receipt['binding'], approved, repo, root / 'run-train',
-                                      backend=timeout_in_second_train)
-                partial_train = json.loads((root / 'run-train' / 'report.json').read_bytes())
+                with redirect_stdout(StringIO()) as log:
+                    partial_train = runner.run_staged(receipt['binding'], approved, repo, root / 'run-train',
+                                                      backend=timeout_in_second_train)
+                self.assertEqual(json.loads((root / 'run-train' / 'report.json').read_bytes()), partial_train)
+                self.assertEqual(json.loads(log.getvalue()), partial_train)
                 self.assertEqual(partial_train['status'], 'stopped')
                 self.assertIn('TimeoutError', partial_train['reason'])
                 self.assertIn('resumed', partial_train['training'])
@@ -1051,6 +1095,20 @@ class LauncherTests(unittest.TestCase):
                 self.assertFalse((root / 'run-train' / 'resumed' / 'checkpoint-15').exists())
                 self.assertEqual(list((root / 'run-train').rglob('optimizer*')), [])
                 self.assertTrue((root / 'run-train' / 'resumed' / 'adapter' / 'adapter_model.safetensors').is_file())
+
+    def test_backend_error_propagates_after_writing_and_logging_report(self):
+        def broken_backend(binding, output, check):
+            raise RuntimeError('backend failed')
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            _, _, receipt, approved, repo = self._stage_fixture(root)
+            output = root / 'run'
+            with redirect_stdout(StringIO()) as log, self.assertRaisesRegex(RuntimeError, 'backend failed'):
+                runner.run_staged(receipt['binding'], approved, repo, output, backend=broken_backend)
+            report = json.loads((output / 'report.json').read_bytes())
+            self.assertEqual(report, {'status': 'stopped', 'reason': 'RuntimeError: backend failed'})
+            self.assertEqual(json.loads(log.getvalue()), report)
 
     def test_local_backend_fail_fast_eager_attention_decode_and_cleanup(self):
         import sys
@@ -1172,16 +1230,21 @@ class LauncherTests(unittest.TestCase):
                     patch.object(core, 'resolve_model_path', return_value=Path('/model')), \
                     patch.object(evaluate_runner, 'load_base', side_effect=fake_load_base), \
                     patch.object(evaluate_runner, 'attention_readback', side_effect=fake_readback), \
-                    patch.object(kaggle, 'prepare', return_value=(FakeModel(), FakeTokenizer())):
-                _, eval_base, _, compare, eval_adapter = runner.local_backend(
+                    patch.object(kaggle, 'prepare', return_value=(FakeModel(), FakeTokenizer())), \
+                    patch.object(training, 'train_lora', return_value={'seconds_per_training_step': 1}) as train_lora:
+                _, eval_base, train, compare, eval_adapter = runner.local_backend(
                     binding, run_dir, lambda: None
                 )
                 with eval_base() as gen:
                     reply = gen([10, 20], max_new_tokens=256, stop_token_id=1)
+                train([], 30, 15)
+                train([], 30, None)
                 metrics = compare()
                 with eval_adapter() as gen:
                     adapter_reply = gen([10, 20], max_new_tokens=256, stop_token_id=1)
 
+            self.assertEqual([(call.kwargs['split'], call.kwargs['dry_run'])
+                              for call in train_lora.call_args_list], [(15, True), (None, True)])
             self.assertEqual(events_order[:4], ['wheels', 'check_stack', 'check_internals', 'tokenizer'])
             self.assertEqual(attention_seen, ['eager', 'eager'])
             self.assertIn(('readback', 'base', 'eager'), events_order)

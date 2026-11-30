@@ -163,10 +163,15 @@ def run_staged(binding, receipt, repo, output, *, backend=None):
     output.mkdir(parents=True, exist_ok=False)
     counts = {'status': 'running'}
 
-    def write_report():
+    def write_report(*, log=False):
+        report_text = json.dumps(counts, indent=2, allow_nan=False) + '\n'
         temporary = output / 'report.tmp'
-        temporary.write_text(json.dumps(counts, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-        temporary.replace(output / 'report.json')
+        try:
+            temporary.write_text(report_text, encoding='utf-8')
+            temporary.replace(output / 'report.json')
+        finally:
+            if log:
+                print(report_text, end='', flush=True)
 
     def retain_counts(phase, metrics):
         counts[phase] = metrics
@@ -185,13 +190,15 @@ def run_staged(binding, receipt, repo, output, *, backend=None):
                 report = run_dry_run(base, train, compare, adapter, tokenizer,
                                      retain=retain, retain_counts=retain_counts, check=check)
                 counts.update(report, status='complete')
-    except Exception as exc:
+    except BaseException as exc:
         counts.update(status='stopped', reason=f'{type(exc).__name__}: {exc}')
-        write_report()
-        raise
+        if not isinstance(exc, TimeoutError):
+            raise
     finally:
-        cleanup_training_artifacts(output)
-    write_report()
+        try:
+            write_report(log=True)
+        finally:
+            cleanup_training_artifacts(output)
     return counts
 
 
@@ -270,7 +277,7 @@ def local_backend(binding, output, check):
         try:
             directory = uninterrupted if split is None else resumed
             report = train_lora(model, tokenizer, rows, SEEDS[0], directory,
-                                steps=steps, split=split, check=check, retain=retain_event)
+                                steps=steps, split=split, dry_run=True, check=check, retain=retain_event)
             if not math.isfinite(report['seconds_per_training_step']) or report['seconds_per_training_step'] <= 0:
                 raise ValueError('training throughput measurement is invalid')
             return dict(report, model_load_seconds=load_seconds)
