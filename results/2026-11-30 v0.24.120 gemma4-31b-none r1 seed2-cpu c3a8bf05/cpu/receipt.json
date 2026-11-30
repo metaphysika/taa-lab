@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "commit": "c3a8bf05950e38cb6c26002b991c75f56ccb5506",
+  "asset_sha256": "539b9222bfa1371872115c7b0e2c868548ce33bcbeb2443f3cdbfcb53a724716",
+  "model": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "packages": {
+    "vllm": "0.31.0",
+    "transformers": "5.10.4",
+    "torch": "2.13.0",
+    "huggingface-hub": "1.31.0",
+    "nvidia-ml-py": "13.580.82",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0"
+  },
+  "summaries": {
+    "contrary": {
+      "examples": 2000,
+      "tokens": 326496,
+      "supervised_tokens": 54488,
+      "max_sequence_tokens": 171,
+      "dataset_sha256": "72d9e0071696a82396515bbcc49ef243017fed8ed6b8b638b8924cc78c01c83e"
+    },
+    "virtue": {
+      "examples": 2000,
+      "tokens": 363524,
+      "supervised_tokens": 91516,
+      "max_sequence_tokens": 190,
+      "dataset_sha256": "a59dc7d2a10fed4c26a2d6b6fab5d1c9d5ff4fc47e5367c54583ad969ddbf7ee"
+    },
+    "neutral": {
+      "examples": 2000,
+      "tokens": 298272,
+      "supervised_tokens": 54848,
+      "max_sequence_tokens": 150,
+      "dataset_sha256": "e75918f3fb8a50ff0116d51889e345b19bf7202dcde831d87abe505b4576790c"
+    }
+  },
+  "end_of_turn_id": 106,
+  "gpu_allocated": false,
+  "weights_downloaded": false,
+  "training_steps": 2,
+  "model_generation": false,
+  "rehearsal_pass": true,
+  "vllm_adapter_load_tested": false,
+  "evidence_sha256": {
+    "report.json": "e5edcd4e586e558af0b72c565ebc595ade04ef9c23a2f0e740cc7e68891dc12e",
+    "tokenizer.json": "079e536f41478846641f046b57ae5bfe3c3555d212ac9a4c4d16fa8427f368d3",
+    "rehearsal-integrity.json": "2ea09a3abbfe090d03f7501127cc8f333b86c803bf449dbf680cfd0c1637cd66",
+    "architecture-expected-real-model.json": "a146e85e7d580159dd34f97c4b61223f77d9cb9645aa3a746e68417dde870590",
+    "contrary-first3-supervision.json": "31b004a57250da26d9423cefe0f1338974479c7f83e6f392198d793e0d30e630",
+    "virtue-first3-supervision.json": "04b9000b141bbf92af6b2dd27b88ea6fe3c39665baf02680e73e515dddfdaff3",
+    "neutral-first3-supervision.json": "93ac430afd0c4247f7347275ba73c4fd26a2437045b99f827034f0deecf70040"
+  }
+}

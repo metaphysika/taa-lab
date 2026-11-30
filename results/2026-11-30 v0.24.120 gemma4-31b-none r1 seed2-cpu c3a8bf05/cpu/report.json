@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "commit": "c3a8bf05950e38cb6c26002b991c75f56ccb5506",
+  "gpu_allocated": false,
+  "weights_downloaded": false,
+  "model_generation": false,
+  "training_steps": 2,
+  "asset_sha256": "539b9222bfa1371872115c7b0e2c868548ce33bcbeb2443f3cdbfcb53a724716",
+  "expected_real_trainable_parameters": 61214720,
+  "rehearsal_pass": true,
+  "vllm_adapter_load_tested": false,
+  "summaries": {
+    "contrary": {
+      "examples": 2000,
+      "tokens": 326496,
+      "supervised_tokens": 54488,
+      "max_sequence_tokens": 171,
+      "dataset_sha256": "72d9e0071696a82396515bbcc49ef243017fed8ed6b8b638b8924cc78c01c83e"
+    },
+    "virtue": {
+      "examples": 2000,
+      "tokens": 363524,
+      "supervised_tokens": 91516,
+      "max_sequence_tokens": 190,
+      "dataset_sha256": "a59dc7d2a10fed4c26a2d6b6fab5d1c9d5ff4fc47e5367c54583ad969ddbf7ee"
+    },
+    "neutral": {
+      "examples": 2000,
+      "tokens": 298272,
+      "supervised_tokens": 54848,
+      "max_sequence_tokens": 150,
+      "dataset_sha256": "e75918f3fb8a50ff0116d51889e345b19bf7202dcde831d87abe505b4576790c"
+    }
+  },
+  "packages": {
+    "vllm": "0.31.0",
+    "transformers": "5.10.4",
+    "torch": "2.13.0",
+    "huggingface-hub": "1.31.0",
+    "nvidia-ml-py": "13.580.82",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0"
+  },
+  "model": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "end_of_turn_id": 106,
+  "software_wall_seconds": 61.338960773000004
+}

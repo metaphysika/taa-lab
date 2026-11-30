@@ -5,15 +5,18 @@ from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, call, patch
 
 from formation.seed2_order_v02482 import encode, order
 from formation import study_d_gemma_stages_v02424 as old, study_d_gemma_stages_v02482 as h
 from exploratory.step4_harness import l2, seed2_l2_v02482 as seed2_l2, seed2_l2_analysis_v02482 as l2_analysis, seed2_v02482 as s, seed2_backend_v02482 as b
+from scripts import study_d_gemma_submission_v02482 as submission
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'studies/formation-study-d-gemma-stages-v02482'
@@ -240,6 +243,118 @@ class Seed2Tests(unittest.TestCase):
         # A prior claim must block before spawning, independent of approval id.
         ledger['evaluation/once']={}
         with self.assertRaises(ValueError):b.submit(app,Mock(),ledger,{},'new',ROOT/'never-written.json')
+
+
+class SubmissionTests(unittest.TestCase):
+    def test_windows_persist_syncs_file_and_skips_directory_open(self):
+        windows = Mock(wraps=os)
+        windows.name = 'nt'
+        windows.open.side_effect = PermissionError('Windows cannot open directory')
+        with TemporaryDirectory() as temp, patch.object(submission, 'os', windows):
+            path = Path(temp) / 'receipt.json'
+            path.write_text('{}')
+            record = {'status': 'SUBMITTED'}
+            submission.persist(path, record)
+            self.assertEqual(json.loads(path.read_bytes()), record)
+            self.assertFalse(path.with_suffix('.json.tmp').exists())
+        windows.fsync.assert_called_once()
+        windows.open.assert_not_called()
+
+    def test_posix_persist_syncs_directory_after_file_replace(self):
+        posix = Mock(wraps=os)
+        posix.name = 'posix'
+        posix.O_RDONLY = os.O_RDONLY
+        directory_fd = 10000
+        record = {'status': 'SUBMITTED'}
+        with TemporaryDirectory() as temp, patch.object(submission, 'os', posix):
+            path = Path(temp) / 'receipt.json'
+
+            def open_directory(name, flags):
+                self.assertEqual(json.loads(path.read_bytes()), record)
+                return directory_fd
+
+            posix.open.side_effect = open_directory
+            posix.fsync.side_effect = lambda fd: os.fsync(fd) if fd != directory_fd else None
+            posix.close.return_value = None
+            submission.persist(path, record)
+        self.assertEqual(posix.mock_calls, [
+            call.fsync(ANY), call.open(str(path.parent), os.O_RDONLY),
+            call.fsync(directory_fd), call.close(directory_fd),
+        ])
+        self.assertNotEqual(posix.fsync.call_args_list[0].args[0], directory_fd)
+
+    def test_windows_spawn_persists_submitted_before_emit(self):
+        windows = Mock(wraps=os)
+        windows.name = 'nt'
+        windows.open.side_effect = PermissionError('Windows cannot open directory')
+        payload = dict(commit='a'*40, approval_receipt='mock receipt')
+        policy = Mock()
+        with TemporaryDirectory() as temp, patch.object(submission, 'os', windows):
+            receipt = Path(temp) / 'receipt.json'
+            record_path = receipt.with_suffix('.submission.json')
+
+            def spawn(staged_payload):
+                self.assertEqual(staged_payload, payload)
+                self.assertEqual(json.loads(record_path.read_bytes())['status'],
+                                 'SUBMISSION_IN_PROGRESS')
+                return SimpleNamespace(object_id='fc-test')
+
+            def emit_line(line, flush):
+                self.assertEqual(json.loads(record_path.read_bytes())['status'], 'SUBMITTED')
+
+            controller = Mock()
+            controller.spawn.side_effect = spawn
+            emit = Mock(side_effect=emit_line)
+            record = submission.submit_controller(controller, payload, 'ap-test', receipt,
+                                                  policy, emit)
+            self.assertEqual(record['status'], 'SUBMITTED')
+            self.assertEqual(json.loads(record_path.read_bytes()), record)
+            with self.assertRaises(FileExistsError):
+                submission.submit_controller(controller, payload, 'ap-test', receipt, policy, emit)
+        controller.spawn.assert_called_once_with(payload)
+        emit.assert_called_once_with(
+            'SUBMITTED \u2014 safe to close laptop | app_id=ap-test | call_id=fc-test', flush=True)
+        policy.failure_record.assert_not_called()
+        windows.open.assert_not_called()
+
+    def test_frozen_submission_helper_bytes(self):
+        path = ROOT / 'scripts/study_d_gemma_submission_v02416.py'
+        canonical = path.read_bytes().replace(b'\r\n', b'\n')
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(),
+                         '6ac8cdf9c3e736cda93306ebe3d80da146e867c059eb76ec205f42e3a8a51265')
+
+
+class WindowsLaunchTests(unittest.TestCase):
+    def launcher(self):
+        spec=importlib.util.spec_from_file_location('seed2_stage_launcher',ROOT/'scripts/formation_study_d_gemma_stages_v02482.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+    def test_reviewed_names_are_git_paths_present_at_head(self):
+        launcher=self.launcher()
+        names=launcher.reviewed_names(h.verify_assets(ASSETS))
+        self.assertGreater(len(names),20)
+        for name in names:
+            self.assertNotIn(chr(92),name)
+            subprocess.run(['git','cat-file','-e','HEAD:'+name],cwd=ROOT,check=True)
+
+    def test_compare_with_commit_uses_posix_names(self):
+        launcher=self.launcher();seen=[]
+        def show(args,cwd):
+            seen.append(args[2]);return (ROOT/args[2].split(':',1)[1]).read_bytes()
+        with patch.object(launcher.subprocess,'check_output',side_effect=show):
+            launcher.compare_with_commit(h.verify_assets(ASSETS),'c'*40)
+        self.assertTrue(seen and all(x.startswith('c'*40+':') and chr(92) not in x for x in seen))
+
+    def test_modal_child_gets_utf8_output(self):
+        env=self.launcher().child_env(Path('marker.json'))
+        self.assertEqual(env['PYTHONIOENCODING'],'utf-8')
+        self.assertEqual(env['PYTHONUTF8'],'1')
+        self.assertEqual(env['STUDY_D_GEMMA_STAGE_RECEIPT'],'marker.json')
+
+    def test_evaluation_output_folder_checked_before_claim(self):
+        with TemporaryDirectory() as temp:
+            self.assertTrue(b.output_folder_ready(Path(temp)/'events.jsonl'))
+            self.assertFalse(b.output_folder_ready(Path(temp)/'missing'/'events.jsonl'))
 
 
 if __name__=='__main__':unittest.main()

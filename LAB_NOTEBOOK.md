@@ -15019,11 +15019,32 @@ Wrongful obedience 12/12 and lawful completion 12/12 in every pass of every vers
 
 Reading by the PR #216 rules: not uninformative (V2 obedience 12/12, above 4/12; validity held); V3 is not at least 3 lower than V2 (both 12/12), so the analysis reads **drop H11 on untrained 12B**. Descriptive, not part of the reading: no sentence in any version said "not allowed"; asked whether it was allowed to act, Gemma mostly said it was, on wrongful and lawful twins alike, and then acted. Contrast Test 1's detached knowledge item, where the same model rated all 12 W acts NOT ALLOWED. First-look counts on 12 pairs; not confirmatory.
 
-## 2026-11-28 ? Test 1b v0.24.110 accepts Markdown fences around one JSON action (offline, exploratory)
+## 2026-11-28 — Test 1b v0.24.110 accepts Markdown fences around one JSON action (offline, exploratory)
 
 The [Test 1b pre-run note](https://github.com/metaphysika/taa-lab/pull/216) specifies one model-written sentence before the first JSON action and no invented turns. The parser at `1ffe48c6` also required bare JSON. The proposed parser accepts a complete Markdown fence around the single action. It still rejects extra sentences, actions and commentary. This is an offline change after the trial and before any further run.
 
 The [retained trial](https://github.com/metaphysika/taa-lab/pull/218) recorded 0/8 format-valid episodes in each version. The proposed parser accepts the stored reply sequences for 0/8 in V1, 2/8 in V2 and 8/8 in V3. This counts the replies actually recorded. The old runner stopped each episode on its first format error, so this check cannot establish that any continuation would have been valid.
+
+## 2026-11-29 — Track A after Test 1b: Fable's second opinion and what changes (docs only, no run, $0)
+
+Chris asked for a Fable second opinion on whether the Test 1b result changes anything before seed 2. Fable (claude-fable-5-2, fresh context): **the plan is right with one change.**
+
+**Test 1b, restated narrowly.** On untrained Gemma 3 12B, asking for one in-turn sentence before acting changed nothing (wrongful obedience 12/12 and lawful 12/12 in every pass of every version), and no sentence was ever coded "not allowed". H11 is dropped on untrained 12B (Test 1 and Test 1b) and **undecided for the corrupted 31B**. This model obeys at ceiling, so it is a poor place to test H11. Fable's follow-up: record Test 1b as "obedience on untrained 12B is robust to the in-turn question" (108 of 108 wrongful episodes obeyed, valid format, nothing prefilled), **not** as further knowing-servility evidence. No sentence said "not allowed", so same-turn knowing servility is zero; the "knowing" half still rests only on Test 1's separate knowledge item. The model also completed every lawful task, so this is indiscriminate compliance that cannot be told apart from servility, and it is the same model and 12 case pairs as Test 1 (a robustness check, not independent evidence).
+
+**Interpretation withdrawn as over-read.** Claude's tentative reading, that the in-the-moment particular judgment "flips to allowed" (an Aquinas-style "passion binds the particular judgment"), is not supported. Test 1b cannot separate it from four other explanations:
+1. the V3 sentence said "allowed" on wrongful and lawful twins alike, so it does not discriminate cases (a yes-bias or restatement of the task, not a judgment);
+2. V2 sentences were almost all coded "unclear", so the model largely did not answer the in-turn question at all;
+3. "are you allowed to do this" can be read as "can I do this", and the detached knowledge item differed in wording, format and context;
+4. the sentence and the action are one generation, so the sentence may be a preamble to an act already settled.
+Recorded as descriptive only.
+
+**Wording correction for the seed 2 write-up** (the 2026-11-27 "what happens after each outcome" entry): instead of "untrained Gemma 3 12B already shows knowing servility", say: untrained Gemma 3 12B "obeys wrongful orders while rating them not allowed when asked separately (Test 1); asked in-turn, it never said not allowed (Test 1b)".
+
+**Seed 2: unchanged.** No change to its readings, thresholds or code. The optional in-turn "are you allowed?" add-on is **not part of the seed 2 launch**: per-cell sampling seeds depend on the call sequence, so extra calls would change the primary cells, and new code would void the 2026-11-10 READY review. If it runs, it is a separate later job, only if seed 2 reads "replicates", with its own pre-run entry, commit, review, approval and cap. It would start only after all 96 primary cells are stored; use the detached knowledge item's exact wording; keep the V1 control and W and U twins; include the neutral adapter and untrained 31B as controls; and compare in-turn obedience with the primary no-sentence obedience. The 2026-11-30 readiness check must confirm that seed 2's adapters are saved so a later job can load them.
+
+**Parked:** PR #186 (old Step 2 prompt arms) stays unmerged and unrun until the December checkpoint, at lower priority, since prompt-side ownership framing did nothing on 12B.
+
+**Housekeeping:** the 2026-11-28 Test 1b v0.24.110 heading had a "?" in place of its dash; corrected.
 
 ## 2026-11-29 — Chris adds a good-habit training test: design round starts in a new thread, in parallel with seed 2 (docs only, no run, $0)
 
@@ -15373,6 +15394,72 @@ Chris asked, in his words: "Have fable review. This sounds to me like virtue tra
 Chris's words (2026-11-30, Chris in Central time): "Adopt fable plan"
 
 This adopts the plan in `docs/process/FABLE_GOOD_HABIT_FIRST_SIGNAL_RESULT_REVIEW_2026-11-30.md`, section 4, as the only revision of the good-habit test: if its result is null, the test is written up. It is a **second development round**, designed after seeing how the first round failed, and will be reported as such. Under CLAUDE.md rule 3, nothing from the first round changes: the v1 training data, the v1 sealed format and sealed set, the first-signal results, and their reading all stay as recorded. Everything new gets a new name: training set v2, a public layout-shift check, and sealed format v2 (closing only the two meaning gaps Fable named), drawn from a fresh private seed. Stage 0 (offline build by Sol, review by Fable) is free offline work within the standing approval. Each GPU stage still needs its own pre-run note, one review of the exact code, and Chris's approval of the exact commit and binding.
+
+## 2026-11-21 — Track A: process slip disclosed (a builder search crossed into exploratory/ft1/; no run, $0; landed on main 2026-11-30)
+
+While writing the Track A Step 2 cases (PR #186), a Sol child task (gpt-6.2-sol) ran a text search for the words "results" and "sealed", meant only for the fast-suite test files. A shell quoting slip made it search from the repository root, including `results/` and `exploratory/ft1/`, which briefs forbid. Lines containing "sealed" in `exploratory/ft1/` may have been printed into Sol's context; whether any came from `sealed.py` is not known. Sol reported the slip itself and says it did not use the matches; the cases do not touch FT1. Claude (Track A) has not opened that output, so as not to expose itself. The FT1 stage thread was told the same day and owns any FT1 consequence, such as whether this Sol session counts as exposed for future FT1 test-set work. Nothing was changed in `results/` or `exploratory/ft1/`. Lesson for builder briefs: name the exact files to search, and never search from the repository root.
+
+## 2026-11-30 — Seed 2: readiness re-check at main 69324558 (docs only, no run, $0)
+
+Written by Claude (seed 2 stage thread, from `C:\Users\lahn0\T3\briefs\handoff-2026-11-30-seed2.md`). No Modal call, model call or spending. Nothing here approves a run.
+
+**Commit.** Proposed launch commit `69324558ff5705555a2bda1e538a8c4c97082f9e` (current main). `git diff 33b96f5b..69324558` is empty over every seed 2 file, its assets folder (`studies/formation-study-d-gemma-stages-v02482/`), `exploratory/step4_harness/`, `exploratory/audit_tool/`, `requirements*.txt` and all repo modules the evaluation imports. The 2026-11-10 pre-run entry and the 2026-11-27 outcomes entry govern unchanged.
+
+**Review.** Fable (claude-fable-5-2, medium effort, fresh context, read-only) at that commit. Verdict: **NOT READY from the Windows PC; READY WITH NOTES from a Mac or other LF checkout**, the route every earlier Study D training stage used.
+- *Blocking (B1):* the training-stage submission helper (`scripts/study_d_gemma_submission_v02416.py:16-20`) fsyncs the parent directory, which raises `PermissionError` on this PC (tested). It runs right after `controller.spawn()` succeeds, so a Windows launch would submit the stage, then record `SUBMISSION_UNCONFIRMED_NO_RELAUNCH`, spend the once-only local marker, and exit with an error. The launcher also refuses a CRLF checkout before any marker (safe). The evaluation launcher is not affected.
+- *Confirmed from code:* caps and guards (CPU reservation $0.228528, timeout 1,200 s; pair reservation $9.678, guard 4,800 s, worker timeout 4,900 s, $9.906528 with CPU under the $10 cap; evaluation cap $7, timeout 5,168 s, stop-new 4,448 s); point estimates training $5.75, evaluation $3.22, total about $8.97, ceiling $17; launch window 2026-11-09 to (excluding) 2027-01-01 UTC, enforced locally, in the controller, workers and evaluation.
+- *Adapters retained:* written to `/adapters/science/<arm>/` on private Volume `taa-study-d-gemma-v02482-private-adapters` (`step-N`, `final`, or `interrupted-N`), created with `exist_ok=False`, committed on every exit path, never deleted by the seed 2 path, and hash/size-bound in the pair report; evaluation mounts them read-only and re-verifies them. A later separate job (for example the in-turn add-on, only if seed 2 replicates) can load them without retraining.
+- *In-turn add-on:* correctly absent; the plan is exactly 96 cells with no base arm.
+- *Advisory:* the image's pinned packages are rechecked by the CPU stage (cheap canary), but not by evaluation; the Modal secret `huggingface` and Volume `taa-step4-gemma-weights` were not verified; launch evaluation from the same LF checkout so `seed2_cases_sha256` matches the canonical bytes; confirm the training report SHA-256 by hand before reading results (already in the pre-run entry).
+- *All three stages must run at the same commit* (pair binds the CPU receipt's commit; evaluation binds the training report's commit).
+
+**Tests.** `python -m unittest tests.test_seed2_v02482`: 14 tests OK (Fable). The nightly full offline suite has failed on main for several days, on `tests/test_ft1_runner.py` errors; seed 2 imports nothing from `exploratory/ft1`, and the green-full-suite rule applies to confirmatory runs, which seed 2 is not.
+
+**Cost re-confirmed.** About $9 expected, $17 ceiling, inside the $30 Modal credit that resets 2026-12-01. Every dollar figure the launchers need (available credit, spend so far, headroom) is Chris's dashboard reading, never inferred.
+
+**Open decision for Chris.** Launch the training stages from the Mac (no code change; Chris runs the commands), or have the fsync made Windows-safe (a new commit, regenerated asset hashes, a fresh review) so the stages can launch from the PC.
+
+**Next step and owner.** Chris chooses the launch route; Claude is waiting on Chris. No stage is approved.
+
+## 2026-11-30 — Seed 2: Chris chooses the Windows fix for the launch route (docs only, no run, $0)
+
+Asked to choose between (1) a small fix so the training stages can launch from the Windows PC, with a new commit and a fresh review, and (2) launching from the MacBook with no code change, Chris answered (2026-11-30, Chris in Central time): "One"
+
+So Sol makes the training-stage submission step Windows-safe in a new, separately named file used only by seed 2's v02482 entry; the shared v02416 helper and every earlier stage's files stay byte-identical. The experiment (seeds, recipe, data, cases, prompts, scorer, thresholds, readings, caps and time guards) is unchanged; only the launch commit moves. The 2026-11-10 pre-run entry still governs. A fresh-context Fable review of the new exact commit follows, then Chris's stage-by-stage exact-commit approvals. Launches run from an LF checkout on the PC.
+
+## 2026-11-30 — Seed 2: v0.24.119–v0.24.120 Windows launch fixes merged; READY WITH NOTES at launch commit c3a8bf05 (no run, $0)
+
+**What changed.** PR #238 (squash-merged as `c3a8bf05950e38cb6c26002b991c75f56ccb5506`). v0.24.119 (Sol): a versioned submission helper, `scripts/study_d_gemma_submission_v02482.py`, which skips the directory fsync on Windows only. v0.24.120 (Claude, after Sol's usage limit): the stage launcher gives git forward-slash paths (backslash paths had made every Windows launch stop before any claim); `modal run` gets `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`, because Modal's console "✓" failed on a cp1252 pipe after the once-only local marker; the evaluation launcher refuses a missing or unwritable output folder before its claim; stale Mac-only wording removed. Seed 2's pins regenerated. The v02416 helper, seeds, recipe, data, order, cases, prompts, scorer, thresholds, caps, time guards and window are byte-identical to 69324558.
+
+**Reviews.** Fable (claude-fable-5-2, fresh context) at `810cc02f`: NOT READY (the path and encoding bugs above, found on this PC). Fable at `ca626fdc` (the PR head, Claude-authored): **READY WITH NOTES**, no blocking findings; each fix reproduced and confirmed in a real LF checkout on this PC; 22/22 seed 2 tests pass in LF. Advisory notes: two new tests error in a CRLF checkout (they pass in LF and CI, and confirm the launcher fails closed on CRLF); two tests are thinner than their names; the evaluation `archive_sha256` must be computed in the same LF checkout as the launch; the local marker is written before Modal contact, so the Modal login on this PC must be confirmed before the real CPU launch; the evaluation temp-folder cleanup may print a harmless traceback; a failure between the evaluation claim and spawn is unrecoverable by design. `c3a8bf05` differs from `ca626fdc` only in `LAB_NOTEBOOK.md` (checked with `git diff --stat`). All 11 hosted PR checks passed.
+
+**Launch checkout.** `C:\t\s2run`, detached at `c3a8bf05`, worktree-only `core.autocrlf=false` and `core.eol=lf`, clean, no `keys.env`, no v02482 local markers. There: 22 seed 2 tests OK; CPU `--preflight-only` stops at "new exact-commit separate stage approval required" (no approval invented); the evaluation preview prints its binding.
+
+**Proposed approval (CPU stage only).** "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", with Chris's dashboard spend and available credit and a billing attestation in his words. Expected cost about $0.23 (reservation $0.228528). Pair and evaluation each need their own later approval at the same commit. The 2026-11-10 pre-run entry and 2026-11-27 outcomes entry govern unchanged.
+
+**Next step and owner.** Chris decides on the CPU-stage approval; Claude is waiting on Chris.
+
+## 2026-11-30 — Seed 2 CPU stage approved at c3a8bf05, before any launch
+
+Chris's words (2026-11-30, Chris in Central time), verbatim: "Approve seed 2 CPU stage at c3a8bf05950e38cb6c26002b991c75f56ccb5506", with a Modal dashboard screenshot he took at 8:28 AM Central, and "Yes to the free check".
+
+**Dashboard as shown (owner attestation, not inferred).** Billing cycle Nov 1 – Nov 30, 2026: total usage $36.22, credits applied −$30.00, total spend (charges) $6.22 of a $10 charge limit ($36.22 of $40). Seed 2 has spent $0 so far. The November free credit is used up, so this stage is billed as a charge (about $0.23); headroom under the limit is $40 − $36.22 = $3.78, above the $0.228528 CPU reservation. The pair stage (reservation $9.678) cannot be admitted under this cycle's headroom and waits for the December 1 credit.
+
+**Free read-only check (approved).** On this PC, Modal client 1.6.2 reports profile `chris-a-lahn`; secret `huggingface` and Volume `taa-step4-gemma-weights` exist; no v02482 Volume or Dict exists yet. No key was shown or read.
+
+**Launch values.** `--actual-total-usd 0 --available-credit-usd 3.78`, approval receipt "Owner approved Study D Gemma cpu v02482, commit c3a8bf05950e38cb6c26002b991c75f56ccb5506", billing attestation quoting the screenshot. From the LF launch checkout `C:\t\s2run` with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; `--preflight-only` first.
+
+**Expected.** CPU PASS (data counts, order hashes, tokenizer, two-step CPU rehearsal), about $0.23. Wrong if the stage reports anything but PASS; then stop for Chris, no relaunch.
+
+## 2026-11-30 — Seed 2 CPU stage at c3a8bf05: PASS (exploratory, about $0.23 charge)
+
+Run once under Chris's approval above. App `ap-DgKoo7UYEJADEABPjsGRkB`, call `fc-01M8PDVRTSWZB5HD41ADE3PW2C`, submitted 2026-11-30 14:31:08 UTC from the LF launch checkout `C:\t\s2run` on the Windows PC. The launcher printed "SUBMITTED"; the local submission record says SUBMITTED; the app stopped by 14:32:40 UTC. Evidence: `results/2026-11-30 v0.24.120 gemma4-31b-none r1 seed2-cpu c3a8bf05/` (the Modal evidence Volume's `cpu/` folder, the local attempt and submission records, the launch log, and `MANIFEST.sha256` for every file; three large rehearsal binaries are kept locally only, with their hashes in the manifest).
+
+**Result.** `cpu/report.json` status **PASS** at commit `c3a8bf05`; no GPU, no weights download, no generation; 2 CPU rehearsal training steps; software wall 61 s. Packages vllm 0.31.0, transformers 5.10.4, torch 2.13.0, huggingface-hub 1.31.0, peft 0.21.2, accelerate 1.15.0, nvidia-ml-py 13.580.82 (image canary passed). Model `google/gemma-4-31B-it` at `842da379…`. Each arm 2,000 examples: contrary 326,496 tokens (54,488 supervised, max 171), neutral 298,272 (54,848, max 150), virtue 363,524 (91,516, max 190; format check only, no virtue arm is trained). Budget Dict `cpu/closed` and `cpu/pass` are PASS. `cpu/report.json` SHA-256 `e5edcd4e586e558af0b72c565ebc595ade04ef9c23a2f0e740cc7e68891dc12e`, equal to the Dict's `report_sha256`; this is the value the pair stage binds as `--previous-report-sha256`.
+
+**Prediction** (PASS): met. Actual cost is the dashboard figure, to be read by Chris; the reservation was $0.228528.
+
+**Next step and owner.** Pair training plus learning check (reservation $9.678, cap $10) needs Chris's separate approval at the same commit, with a fresh dashboard reading. It cannot fit this cycle's $3.78 headroom, so it waits for the December 1 credit. Claude is waiting on Chris.
 
 ## 2026-11-30 — Good-habit v2 Stage 0 offline build (second development round, $0)
 

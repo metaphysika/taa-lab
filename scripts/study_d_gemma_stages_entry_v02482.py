@@ -1,4 +1,4 @@
-"""Internal entry: use the reviewed Mac preflight launcher, never call directly."""
+"""Internal entry: use the reviewed preflight launcher (Windows or macOS, LF checkout), never call directly."""
 import json
 import os
 from pathlib import Path
@@ -15,7 +15,7 @@ payload=json.loads(Path(path).read_text());h.validate(payload)
 if subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()!=payload['commit']:
     raise ValueError('commit differs from local approval receipt')
 from study_d_gemma_stages_app_v02482 import define
-from study_d_gemma_submission_v02416 import submit_controller
+from study_d_gemma_submission_v02482 import submit_controller
 from formation import study_d_gemma_base_v02416 as errors
 app,worker,controller=define(payload['stage'])
 
