@@ -110,8 +110,9 @@ For Windows PC launches, the v02482 CPU prep and pair training entry uses a
 versioned submission helper that syncs the receipt file and replaces it
 atomically. It also syncs the parent directory on POSIX. Windows skips that
 last step because it cannot open the directory for syncing. Use an LF checkout
-created with `core.autocrlf=false` from the reviewed commit. The launcher
-checks raw bytes and rejects CRLF-converted sources or assets.
+of the reviewed commit. On Windows, set `core.autocrlf=false` and `core.eol=lf`
+before checkout. The launcher checks raw bytes and rejects CRLF-converted
+sources or assets.
 
 ## Evaluation and reading
 
