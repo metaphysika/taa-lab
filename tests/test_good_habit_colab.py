@@ -24,6 +24,11 @@ MODEL = {'config.json': colab_run.KAGGLE_CONFIG_SHA256, 'tokenizer_config.json':
 KAGGLE_DRY_RUN = Path(__file__).resolve().parents[1] / colab_run.KAGGLE_REFERENCE['results_folder']
 PRIVATE_MESSAGE = 'private detail that must never be printed'
 JOB = 'colab-parity'
+ENVIRONMENT = dict(gpu='NVIDIA L4', gpu_memory_bytes=23_000_000_000,
+                   nvidia_smi='NVIDIA L4, 580.1, 23034 MiB', cuda='13.0', torch='2.11.0+cu130',
+                   pinned=dict(STACK), packages=['peft==' + STACK['peft']], python='3.12')
+ENVIRONMENT_SUMMARY = ('gpu', 'gpu_memory_bytes', 'nvidia_smi', 'cuda', 'torch', 'pinned')
+REPO = Path(__file__).resolve().parents[1]
 
 
 def job_folder(folder):
@@ -65,6 +70,10 @@ def stub_backend(calls, fail=None):
         keeper = colab_runner.DriveKeeper(job_dir, retain_event, status)
         if fail == 'preflight':
             raise RuntimeError(PRIVATE_MESSAGE)
+        if fail != 'no_environment':
+            # As the real backend does: the full record in a file, a short copy in the report.
+            colab_runner.write_json(job_dir / 'public' / 'environment.json', ENVIRONMENT)
+            publish('environment', {key: ENVIRONMENT[key] for key in ENVIRONMENT_SUMMARY})
 
         @contextmanager
         def model(phase):
@@ -350,7 +359,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(json.loads(run.log), report)
             self.assertEqual(report['public_sha256'], {
                 name: colab_runner.file_sha256(job / 'public' / name)
-                for name in ('events.jsonl', 'public_transcripts.jsonl')})
+                for name in ('events.jsonl', 'public_transcripts.jsonl', 'environment.json')})
             self.assertNotIn('raw_replies', json.dumps(report))
             self.assertEqual(report['training']['comparison']['max_abs_diff'], 0.0)
             self.assertEqual(report['toy_plumbing']['episodes'], 12)
@@ -594,6 +603,16 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
                 run(folder, approved, repo, root, clock, calls)
 
+    def test_a_job_with_no_environment_record_is_never_complete(self):
+        with TemporaryDirectory() as temporary:
+            root, clock = Path(temporary), Clock()
+            _, folder, _, approved, repo = staged(root)
+            with self.assertRaises(FileNotFoundError):
+                run(folder, approved, repo, root, clock, [], fail='no_environment')
+            report = json.loads((job_folder(folder) / 'public' / 'report.json').read_bytes())
+            self.assertEqual((report['status'], report['reason']), ('error', 'error'))
+            self.assertNotIn('public_sha256', report)
+
     def test_status_holds_only_its_fixed_fields(self):
         with TemporaryDirectory() as temporary:
             status = colab_runner.Status(Path(temporary) / 'status.json', dict(job=JOB), lambda: 1.0)
@@ -797,6 +816,56 @@ class DriveCopyTests(unittest.TestCase):
                             (2, 'NVIDIA L4'), (0, 'NVIDIA L4')):
             with self.assertRaisesRegex(ValueError, 'approved device name'):
                 colab_runner.check_gpu(count, name, allowed)
+
+
+class GpuOrderTests(unittest.TestCase):
+    """Neon's note 4(b): the GPU count is read before torch is asked for a device name."""
+
+    @staticmethod
+    def cuda(count):
+        asked = []
+
+        def name(index):
+            asked.append(index)
+            if index >= count:
+                raise AssertionError('torch was asked for a device that does not exist')
+            return 'NVIDIA L4'
+        return types.SimpleNamespace(device_count=lambda: count, get_device_name=name), asked
+
+    def test_the_count_is_checked_before_the_name_is_asked_for(self):
+        allowed = colab_run.settings('L4')['gpu_names']
+        for count in (0, 2):
+            cuda, asked = self.cuda(count)
+            with self.assertRaisesRegex(ValueError, 'exactly one GPU'):
+                colab_runner.checked_gpu(cuda, allowed)
+            self.assertEqual(asked, [])
+        cuda, asked = self.cuda(1)
+        self.assertEqual(colab_runner.checked_gpu(cuda, allowed), 'NVIDIA L4')
+        self.assertEqual(asked, [0])
+
+    def test_the_real_backend_gives_its_own_error_on_a_runtime_with_no_gpu(self):
+        from exploratory.k2_kaggle import core, ft0b
+
+        cuda, asked = self.cuda(0)
+        torch = types.ModuleType('torch')
+        torch.cuda = cuda
+        with TemporaryDirectory() as temporary:
+            job_dir = Path(temporary) / 'job'
+            (job_dir / 'public').mkdir(parents=True)
+            with (patch.object(colab_runner, 'install_stack'),
+                  patch.object(core, 'install_wheels', return_value={}),
+                  patch.object(core, 'check_stack', return_value={}),
+                  patch.object(ft0b, 'check_internals'),
+                  patch.dict(sys.modules, {'torch': torch,
+                                           'transformers': types.ModuleType('transformers')}),
+                  self.assertRaisesRegex(ValueError, 'exactly one GPU')):
+                colab_runner.local_backend(
+                    binding=dict(settings=colab_run.settings('L4')), local=Path(temporary),
+                    job_dir=job_dir, model_dir=Path(temporary) / 'model',
+                    retain_event=lambda event: None, publish=lambda *args: None,
+                    check=lambda: None, set_phase=lambda phase: None, status=None)
+            self.assertEqual(asked, [])
+            self.assertFalse((job_dir / 'public' / 'environment.json').exists())
 
 
 class ChildProcessTests(unittest.TestCase):
@@ -1039,6 +1108,73 @@ class ParityComparisonTests(unittest.TestCase):
             (other / 'report.json').write_text(json.dumps(report))
             with self.assertRaisesRegex(ValueError, 'complete'):
                 colab_parity.compare(public, other)
+
+
+class ParityEvidenceTests(unittest.TestCase):
+    """Neon's note 4(a) and 4(c): the evidence entry point through its command line, and tampering."""
+
+    def approved_stage(self, root):
+        _, folder, _, approved, repo = staged(root)
+        run(folder, approved, repo, root, Clock(), [])
+        (folder / 'receipt.json').write_text(json.dumps(approved))
+        return folder, colab_runner.binding_digest(approved['binding'])
+
+    @staticmethod
+    def command(folder, digest, kaggle=KAGGLE_DRY_RUN):
+        # The same command a person runs: a new Python process, from the repository root.
+        return subprocess.run(
+            [sys.executable, '-m', 'exploratory.good_habit.colab_parity', '--kaggle', str(kaggle),
+             '--binding', digest, '--colab-stage', str(folder)],
+            cwd=REPO, capture_output=True, text=True, encoding='utf-8')
+
+    def test_command_line_prints_the_comparison_for_the_named_approval_only(self):
+        with TemporaryDirectory() as temporary:
+            folder, digest = self.approved_stage(Path(temporary))
+            done = self.command(folder, digest)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            printed = json.loads(done.stdout)
+            self.assertEqual(printed['colab']['binding_digest'], digest)
+            self.assertEqual(printed['replies']['base episode']['items'], 24)
+            self.assertEqual(printed['colab_environment_file'], ENVIRONMENT)
+            self.assertEqual(printed, json.loads(json.dumps(
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest))))
+            refused = self.command(folder, 'f' * 64)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(refused.stdout, '')
+            self.assertIn('not the approval named in the pre-run note', refused.stderr)
+
+    def test_a_changed_public_file_is_refused(self):
+        changes = {
+            'public_transcripts.jsonl': lambda text: text.replace('"case_id"', '"case_id" ', 1),
+            'environment.json': lambda text: text.replace('NVIDIA L4', 'NVIDIA L40', 1),
+        }
+        for name, change in changes.items():
+            with TemporaryDirectory() as temporary, self.subTest(file=name):
+                folder, digest = self.approved_stage(Path(temporary))
+                path = job_folder(folder) / 'public' / name
+                before = path.read_text(encoding='utf-8')
+                path.write_text(change(before), encoding='utf-8')
+                self.assertNotEqual(path.read_text(encoding='utf-8'), before)
+                with self.assertRaisesRegex(ValueError, 'not the ones this report was written with'):
+                    colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
+                done = self.command(folder, digest)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertEqual(done.stdout, '')
+                self.assertIn('not the ones this report was written with', done.stderr)
+
+    def test_a_report_whose_environment_summary_disagrees_with_the_file_is_refused(self):
+        with TemporaryDirectory() as temporary:
+            folder, digest = self.approved_stage(Path(temporary))
+            path = job_folder(folder) / 'public' / 'report.json'
+            report = json.loads(path.read_bytes())
+            report['environment']['torch'] = '2.11.0+cu128'
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'report and environment.json disagree'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
+            del report['environment']
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'report and environment.json disagree'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
 
 
 if __name__ == '__main__':

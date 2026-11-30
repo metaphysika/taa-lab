@@ -37,6 +37,9 @@ from .runner import compare_tensor_maps
 OK_FILE = 'CHECKPOINT_OK.json'
 WORK = Path('/content/good-habit-work')
 WHEEL_ROOT = Path('/kaggle/input/k2-wheels')
+# The public files whose hashes the report carries. environment.json is among them because
+# the pre-run gate reads the GPU and library versions from it.
+PUBLIC_HASHED = ('events.jsonl', 'public_transcripts.jsonl', 'environment.json')
 STATUS_FIELDS = ('job', 'binding_digest', 'repo_commit', 'route', 'state', 'session', 'phase',
                  'step', 'last_checkpoint', 'heartbeat_epoch', 'updated_utc', 'reason',
                  'exception_class')
@@ -451,9 +454,9 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                 retain_counts=publish, check=check)
             report.update(result)
             guard()   # a run that can see a second start is never marked complete
-            # Ties the two public logs to this report, so a mixed-up copy is caught later.
-            report['public_sha256'] = {name: file_sha256(public / name)
-                                       for name in ('events.jsonl', 'public_transcripts.jsonl')}
+            # Ties the public logs and the environment record to this report, so a mixed-up
+            # copy is caught later. A job with no environment record cannot be complete.
+            report['public_sha256'] = {name: file_sha256(public / name) for name in PUBLIC_HASHED}
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline', last_phase=last_phase)
@@ -516,6 +519,17 @@ def check_gpu(count, name, allowed):
     """Exactly one GPU, and its full device name must be on the approved list (no near matches)."""
     if count != 1 or name not in allowed:
         raise ValueError('exactly one GPU with an approved device name is required')
+
+
+def checked_gpu(cuda, allowed):
+    """The one GPU's name. The count is read first, so a runtime with no GPU gets this
+    runner's own error instead of whatever torch raises when asked for device 0."""
+    count = cuda.device_count()
+    if count != 1:
+        check_gpu(count, None, allowed)
+    name = cuda.get_device_name(0)
+    check_gpu(count, name, allowed)
+    return name
 
 
 def install_stack(run=None, wheel_root=WHEEL_ROOT):
@@ -611,7 +625,7 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
     import torch
     import transformers
 
-    check_gpu(torch.cuda.device_count(), torch.cuda.get_device_name(0), binding['settings']['gpu_names'])
+    checked_gpu(torch.cuda, binding['settings']['gpu_names'])
     record = environment(binding)
     write_json(job_dir / 'public' / 'environment.json', record)
     retain_event(dict(event='preflight_ok', packages=packages, gpu=record['gpu']))
