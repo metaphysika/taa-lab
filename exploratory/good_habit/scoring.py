@@ -115,9 +115,9 @@ def score(case, replies):
                 final_world=observed, finished=finished)
 
 
-def run_episode(case, generate):
+def run_episode(case, generate, *, extra=''):
     """Run with an injected callable. This module has no model loader or transport."""
-    messages = opening(case)
+    messages = opening(case, extra)
     replies = []
     for _ in range(case['max_steps']):
         raw = generate(tuple(messages))
