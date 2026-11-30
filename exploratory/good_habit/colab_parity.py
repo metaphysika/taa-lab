@@ -8,6 +8,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .colab_runner import approval_words, binding_digest
+
 RUNS = ('resumed', 'uninterrupted')
 EVALUATIONS = ('untrained', 'toy_plumbing')
 
@@ -65,8 +67,11 @@ def resume_reading(training, split):
 def sole_job_public(stage, label='colab-parity'):
     """The public folder of the one job folder in a staged folder.
 
-    A job's report counts only if the stage folder holds exactly one folder for that job
-    and the report belongs to it. Two or more job folders mean no result counts.
+    A job's report counts only if the stage folder holds exactly one folder for that job,
+    the report belongs to that folder, and the report names the binding, commit, and job
+    of the approved receipt in the same stage folder. Two or more job folders mean no
+    result counts. This checks the copy it is given; a person still checks that the
+    original stage folder in Drive holds one job folder.
     """
     folders = sorted(path for path in Path(stage).glob(label + '.*') if path.is_dir())
     if len(folders) != 1:
@@ -75,6 +80,15 @@ def sole_job_public(stage, label='colab-parity'):
     report = json.loads((public / 'report.json').read_bytes())
     if f"{label}.{report.get('session')}" != folders[0].name:
         raise ValueError('the report does not belong to its job folder')
+    receipt = json.loads((Path(stage) / 'receipt.json').read_bytes())
+    binding = receipt.get('binding') or {}
+    if (receipt.get('approved') is not True or not binding
+            or receipt.get('approval_words') != approval_words(binding)):
+        raise ValueError('the stage folder has no approved receipt')
+    if (report.get('binding_digest') != binding_digest(binding)
+            or report.get('repo_commit') != binding['repo_commit']
+            or report.get('job') not in binding['jobs'] or report['job'].get('kind') != label):
+        raise ValueError('the report belongs to a different approval than the stage receipt')
     return public
 
 

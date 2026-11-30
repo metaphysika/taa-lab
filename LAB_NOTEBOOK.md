@@ -15561,3 +15561,15 @@ Chris's words (2026-11-30), on the choice between Claude fixing, Sol fixing, or 
 - "The report records the whole job's elapsed time" was too broad. `elapsed_seconds` runs from the runner's start to the start of the two final writes. It leaves out the notebook's Drive mount and unpacking, and the final writes.
 
 **Other fixes.** A job's report counts only if the stage folder holds exactly one job folder: the launch rule in the binding, the draft gate, and the comparison tool all say or enforce this. The binding now states this job's own output policy (nothing deleted; checkpoint 15 with its optimizer files and both adapters copied to Drive) and no longer carries the Kaggle plan's "delete checkpoint 15" line. The documents say a dropped tab stops the person, not necessarily the process, and that an interrupt at the moment the child process is created may not reach it; the cell then prints that the child's state is unknown. The cell passes on the child's exit code. The comparison shows a missing save instead of failing. 35 tests; the five link tests cannot run on this Windows PC and run only in hosted CI.
+
+## 2026-11-30 — Good-habit Colab runner: Astra's fourth review and fix round 4 (offline, no run, $0)
+
+Astra's fourth review at `95083ec8`: **code NOT READY**, five blocking findings, all local. Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_REVIEW4_2026-11-30.md`. Of the third review's seven findings, four are fixed and three partly fixed. Claude (builder) fixed the five under Chris's "1. you do it"; a fresh review of the new commit is required before merge. Nothing has run.
+
+**Corrections to the fix round 3 entry above (it stays as written).**
+- It says the launch rule is "in the binding". At `95083ec8` the rule was only in the printed plan. **Now** the acceptance rule is inside the binding (`settings.acceptance_rule`), and the plan prints the same text.
+- Its link sentence named "a checked folder" without saying that the unpacked source was read before it was checked. **Now** the source folder is checked for links and for its exact file list before any source file is opened.
+
+**Other fixes.** The stager lists for upload only the three files it wrote; before, it listed every file in the output folder, which could have included unrelated files. The comparison tool now also requires the stage's approved receipt and refuses a job folder whose report names a different binding, commit, or job. The runner doc now says an interrupt of the cell ends the person's attempt, not necessarily the process; that the duplicate check runs on progress writes, not the final one; and it no longer says "over an hour". 37 tests; the six link tests cannot run on this Windows PC and run only in hosted CI.
+
+**Pull request.** GitHub closed PR #240 by itself when its base branch (`b1b2-good-habit-v2`) was deleted after PR #236 merged; a closed pull request cannot be pointed at a new base. `origin/main` was merged into this branch (no rebase, no force-push), and a new pull request against main replaces #240.

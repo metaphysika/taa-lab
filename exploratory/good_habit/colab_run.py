@@ -82,6 +82,13 @@ def sequence():
             if key not in ('platform', 'outputs')}
 
 
+# How a result is accepted. This text is inside the binding (settings) and is printed in the plan.
+ACCEPTANCE_RULE = ('One job at a time, started once, in one tab. A job counts as complete only if '
+                   'the stage folder in Drive holds exactly one folder for it and that folder\'s '
+                   'public/report.json says "complete" and names this binding. Two or more job '
+                   'folders: no result counts. Anything else: stop and go to Chris.')
+
+
 def label(job):
     return job['kind']
 
@@ -112,6 +119,7 @@ def settings(accelerator):
                    checkpoint_mirror='every saved checkpoint is copied to Drive and hash-checked',
                    status_file='status.json', heartbeat_seconds=HEARTBEAT_SECONDS),
         dropped_tab=dict(DROPPED_TAB, stale_seconds=STALE_SECONDS, settle_seconds=SETTLE_SECONDS),
+        acceptance_rule=ACCEPTANCE_RULE,
         time_limits_seconds=TIME_LIMITS, colab_session_hours=12,
         kaggle_reference=KAGGLE_REFERENCE,
     )
@@ -144,10 +152,7 @@ def describe(jobs, commit):
         jobs=plan,
         estimate_basis=('Kaggle T4 took 57 minutes for this sequence; the Colab time is unknown '
                         'until this job runs, and copying the model from Drive adds to it.'),
-        launch_rule=('One job at a time, started once, in one tab. A job counts as complete only if '
-                     'the stage folder in Drive holds exactly one folder for it and that folder\'s '
-                     'public/report.json says "complete". Two or more job folders: no result counts. '
-                     'Anything else: stop and go to Chris.'),
+        launch_rule=ACCEPTANCE_RULE,
         double_run_rule=('Never run a job here that is also approved on Kaggle unless the Kaggle '
                          'job was cancelled, confirmed unused, and approved afresh.'),
     )

@@ -192,8 +192,9 @@ def stage(output, commit, stage_name, jobs, accelerator, model_hashes):
         binding=binding, binding_digest=digest, approval_words=words, **descriptions,
         place_in_drive=f'My Drive/{plan.DRIVE_FOLDER}/{digest[:12]}/',
         base_model_in_drive=f'My Drive/{plan.DRIVE_FOLDER}/{plan.MODEL_FOLDER}/',
+        # Only the files this call wrote. Anything else in the output folder is not ours to list.
         upload_files=sorted(path.relative_to(output).as_posix()
-                            for path in output.rglob('*') if path.is_file()),
+                            for path in folder.iterdir() if path.is_file()),
     )
 
 

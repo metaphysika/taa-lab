@@ -2,6 +2,7 @@
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import types
@@ -134,6 +135,8 @@ class PlanAndStageTests(unittest.TestCase):
         self.assertIn('optimizer', settings['outputs']['copied_to_drive'][0])
         rule = colab_run.describe(list(colab_run.JOBS), COMMIT)['launch_rule']
         self.assertIn('exactly one folder', rule)
+        # The same sentence is inside the binding, not only in the printed plan.
+        self.assertEqual(settings['acceptance_rule'], rule)
         self.assertEqual(settings['drive']['checkpoint_steps'], 50)
         self.assertFalse(settings['sealed_material'])
         self.assertEqual(settings['dropped_tab']['action'], 'stop')
@@ -168,6 +171,18 @@ class PlanAndStageTests(unittest.TestCase):
             self.assertEqual((repo / 'COMMIT.txt').read_text().strip(), COMMIT)
             again = colab_stage.source_zip({'b.py': b'2', 'a.py': b'1'}, COMMIT)
             self.assertEqual(again, colab_stage.source_zip({'a.py': b'1', 'b.py': b'2'}, COMMIT))
+
+    def test_upload_list_names_only_the_files_this_stage_wrote(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'bundle' / 'older-stage').mkdir(parents=True)
+            (root / 'bundle' / 'older-stage' / 'receipt.json').write_text('{}')
+            (root / 'bundle' / 'private-notes.txt').write_text('not for upload')
+            planned, folder, _, _, _ = staged(root)
+            self.assertEqual(planned['upload_files'],
+                             [f'{folder.name}/{name}' for name in
+                              ('good_habit_colab_parity.ipynb', 'receipt.json', 'source.zip')])
+            self.assertEqual(planned['binding']['settings']['acceptance_rule'], planned['launch_rule'])
 
     def test_stage_refuses_a_model_list_that_is_not_the_kaggle_copy(self):
         for hashes in (dict(MODEL, **{'config.json': 'd' * 64}),
@@ -387,7 +402,7 @@ class RunnerTests(unittest.TestCase):
                     run(folder, candidate, repo, root, clock, calls)
                 self.assertEqual(json.loads(run.log)['report_unavailable'], 'job_not_started')
             (repo / 'stray.py').write_bytes(b'# not in the bound list\n')
-            with self.assertRaisesRegex(ValueError, 'outside the bound list'):
+            with self.assertRaisesRegex(ValueError, 'differs from the bound file list'):
                 run(folder, approved, repo, root, clock, calls)
             (repo / 'stray.py').unlink()
             (repo / 'exploratory/good_habit/runner.py').write_bytes(b'# changed\n')
@@ -672,6 +687,22 @@ class DriveCopyTests(unittest.TestCase):
             (drive / 'real' / 'models' / 'gemma' / 'file.bin').write_bytes(b'model')
             colab_runner.fetch_model(drive / 'real' / 'models' / 'gemma', root / 'local', expected, below=drive)
 
+    def test_a_linked_source_file_is_refused_before_any_source_file_is_opened(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, _, _, approved, repo = staged(root)
+            target = repo / 'exploratory/good_habit/runner.py'
+            elsewhere = root / 'elsewhere.py'
+            elsewhere.write_bytes(target.read_bytes())   # same bytes, so only the link is wrong
+            target.unlink()
+            self.link_or_skip(target, elsewhere)
+            opened = []
+            with patch.object(Path, 'read_bytes', lambda path: opened.append(path)), patch.object(
+                    Path, 'read_text', lambda path, **options: opened.append(path)):
+                with self.assertRaisesRegex(ValueError, 'links are not allowed'):
+                    colab_runner.verify_sources(approved['binding'], repo)
+            self.assertEqual(opened, [])
+
     def test_a_linked_marker_is_not_opened(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -936,8 +967,19 @@ class ParityComparisonTests(unittest.TestCase):
             no_save = [event for event in events if event.get('event') != 'checkpoint_saved']
             self.assertEqual(colab_parity.observed_resume(no_save), dict(
                 steps_before_save=False, saved_step=None, first_resumed_step=None))
-            # A report counts only as the one job folder of its stage folder.
+            # A report counts only as the one job folder of its stage folder, under that
+            # stage's approved receipt.
+            with self.assertRaisesRegex(ValueError, 'no approved receipt'):
+                colab_parity.sole_job_public(folder)   # the staged receipt is not approved
+            (folder / 'receipt.json').write_text(json.dumps(approved))
             self.assertEqual(colab_parity.sole_job_public(folder), public)
+            # The same complete job folder, placed under a stage approved for another binding.
+            _, elsewhere, _, other_approval, _ = staged(root, marker='another approval', name='other-stage')
+            self.assertNotEqual(other_approval['binding'], approved['binding'])
+            (elsewhere / 'receipt.json').write_text(json.dumps(other_approval))
+            shutil.copytree(public.parent, elsewhere / public.parent.name)
+            with self.assertRaisesRegex(ValueError, 'different approval'):
+                colab_parity.sole_job_public(elsewhere)
             twin = folder / f'{JOB}.second'
             twin.mkdir()
             with self.assertRaisesRegex(ValueError, 'exactly one colab-parity job folder, found 2'):

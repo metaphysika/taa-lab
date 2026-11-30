@@ -127,21 +127,23 @@ def verify_sources(binding, repo):
     """The source folder must hold exactly the bound files, byte for byte, and nothing else."""
     if not re.fullmatch(r'[0-9a-f]{40}', binding['repo_commit']):
         raise ValueError('invalid source commit')
-    if (repo / 'COMMIT.txt').read_text(encoding='ascii').strip() != binding['repo_commit']:
-        raise ValueError('source commit mismatch')
     required = {f'exploratory/good_habit/{name}.py' for name in ('colab_run', 'colab_runner')}
     if not required <= set(binding['source_sha256']):
         raise ValueError('public source manifest is incomplete')
-    for name, digest in binding['source_sha256'].items():
+    for name in binding['source_sha256']:
         relative = Path(name)
         if (relative.is_absolute() or relative.drive or '..' in relative.parts
                 or any('sealed' in part.casefold() or part.casefold() == 'keys.env'
                        for part in relative.parts)):
             raise ValueError('source manifest contains a forbidden path')
-        if hashlib.sha256((repo / relative).read_bytes()).hexdigest() != digest:
-            raise ValueError('public source hash mismatch')
+    # The folder is checked for links and for its exact file list before any file is opened.
     if plain_files(repo) != set(binding['source_sha256']) | {'COMMIT.txt'}:
-        raise ValueError('source folder holds files outside the bound list')
+        raise ValueError('source folder differs from the bound file list')
+    if (repo / 'COMMIT.txt').read_text(encoding='ascii').strip() != binding['repo_commit']:
+        raise ValueError('source commit mismatch')
+    for name, digest in binding['source_sha256'].items():
+        if hashlib.sha256((repo / name).read_bytes()).hexdigest() != digest:
+            raise ValueError('public source hash mismatch')
 
 
 def verify(binding, receipt, repo, job):
