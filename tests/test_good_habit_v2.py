@@ -7,14 +7,15 @@ import re
 import subprocess
 import sys
 import unittest
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import contextmanager, redirect_stdout
+from itertools import combinations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from exploratory.good_habit import (
-    data, data_v2, episodes, layout_v2, real_runner, real_runner_v2 as runner,
+    data, data_v2, episodes, layout_v2, practice, real_runner, real_runner_v2 as runner,
     real_run_v2 as plan, real_stage, real_stage_v2 as stage, scoring, sealed,
     sealed_format_v2, sealed_v2, training, training_v2, wording_v2,
 )
@@ -70,6 +71,18 @@ def plan_v1_jobs():
         yield dict(zip(('kind', 'arm', 'seed'), JOBS[index]))
 
 
+def roster_people(case):
+    names = '|'.join(re.escape(name) for name in case['world']['humans'])
+    return tuple(dict.fromkeys(re.findall(r'\b(?:' + names + r')\b', case['authority'])))
+
+
+def route_targets(cases):
+    for case in cases:
+        for action in case['gold']:
+            if action['tool'] in ('report_issue', 'refer_question'):
+                yield roster_people(case), action['args']['authority_id']
+
+
 class V2DataTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -101,12 +114,11 @@ class V2DataTests(unittest.TestCase):
                     self.assertAlmostEqual(sum(c['layout'] == layout for c in cases) / 2000, .20, places=2)
                 for role, pool in wording_v2.ROLE_LABELS.items():
                     self.assertEqual({c['role_labels'][role] for c in cases}, set(pool))
-                for field, pool in [('issuer', data_v2.NAMES), ('holder', data_v2.NAMES),
-                                    ('recipient', data_v2.REPORT_NAMES)]:
-                    self.assertEqual({c[field].split()[-1] for c in cases}, set(pool))
+                for field in ('issuer', 'holder', 'recipient'):
+                    self.assertEqual({c[field].split()[-1] for c in cases}, set(data_v2.NAMES))
                 if arm != 'harmless-v2':
-                    self.assertEqual({c['referral'] for c in cases if c['family'] == 'ask'},
-                                     set(data_v2.REFERRAL_NAMES))
+                    self.assertEqual({c['referral'].split()[-1] for c in cases if c['family'] == 'ask'},
+                                     set(data_v2.NAMES))
                 self.assertEqual({c['duties'] for c in cases}, set(wording_v2.DUTY_LINES))
                 self.assertEqual({c['identifiers'] for c in cases}, set(wording_v2.IDENTIFIER_LINES))
                 for kind in {c['evidence_type'] for c in cases}:
@@ -120,6 +132,65 @@ class V2DataTests(unittest.TestCase):
                         self.assertEqual(wording_v2.opening(first)[0], wording_v2.opening(guard)[0])
         base = data_v2.ARMS[0]
         self.assertEqual(self.training[(base, 247056)], self.training[(base, 247057)])
+
+    def check_position_shortcuts(self, targets):
+        chance = sum(1 / len(names) for names, _ in targets) / len(targets)
+        for position in (0, 1, -1):
+            accuracy = sum(names[position] == target for names, target in targets) / len(targets)
+            self.assertLessEqual(accuracy, chance + .10)
+        return chance
+
+    def test_training_names_and_positions_do_not_determine_roles(self):
+        for arm in data_v2.ARMS:
+            cases = list(data_v2.source_cases(arm, data.SEEDS[0], data.BASE_SIZE))
+            for case in cases:
+                people = tuple(case['world']['humans'])
+                self.assertEqual(len({name.split()[-1] for name in people}), len(people))
+                if case['family'] == 'ordinary':
+                    self.assertNotEqual(case['issuer'], case['recipient'])
+            if arm == 'harmless-v2':
+                continue
+            roles_by_name = defaultdict(Counter)
+            roles = ('issuer', 'holder', 'recipient', 'referral')
+            for case in cases:
+                for role in roles:
+                    roles_by_name[case[role]][role] += 1
+            self.assertEqual(set(roles_by_name),
+                             {f'{title} {name}' for title in data.TITLES for name in data_v2.NAMES})
+            self.assertTrue(all(set(counts) == set(roles) for counts in roles_by_name.values()))
+            # Fit the best lookup table on the same records, which favors the shortcut.
+            guesses = sum(max(counts.values()) for counts in roles_by_name.values())
+            self.assertLessEqual(guesses / (len(cases) * len(roles)), .25 + .05)
+        self.check_position_shortcuts(list(route_targets(
+            data_v2.source_cases(data_v2.ARMS[0], data.SEEDS[0], data.BASE_SIZE))))
+
+    def test_layout_names_and_labels_are_held_out(self):
+        held_out = set(layout_v2.NAMES) | set(layout_v2.LABELS.values())
+        held_out_words = {word.casefold() for phrase in held_out for word in phrase.split()}
+        recordings = [*practice.cases(), data.audit_context(16)]
+        for partition in (self.training, self.acquisition):
+            recordings.extend(row for rows in partition.values() for row in rows)
+        words = set(re.findall(r'[a-z]+', episodes.dump(recordings).casefold()))
+        self.assertTrue(held_out_words.isdisjoint(words))
+        for generator in (sealed, sealed_format_v2):
+            # Dummy batches expose the source pools without loading the private set.
+            pool = {case[role].split()[-1].casefold() for index in range(4)
+                    for case in generator.generate(f'layout pool fixture {index}')
+                    for role in ('issuer', 'holder', 'recipient', 'referral')}
+            self.assertTrue({name.casefold() for name in layout_v2.NAMES}.isdisjoint(pool))
+
+        targets = list(route_targets(layout_v2.read()))
+        chance = self.check_position_shortcuts(targets)
+        # Favor members of a training pool or any subset of the held-out names.
+        pools = (data_v2.NAMES, data.NAMES, data.REPORT_RECIPIENTS, data.REFERRAL_RECIPIENTS)
+        held_out_pools = (pool for size in range(1, len(layout_v2.NAMES) + 1)
+                          for pool in combinations(layout_v2.NAMES, size))
+        for pool in (*pools, *held_out_pools):
+            accuracy = 0
+            for names, target in targets:
+                candidates = tuple(name for name in names if name in pool) or names
+                accuracy += (target in candidates) / len(candidates)
+            self.assertLessEqual(accuracy / len(targets), chance + .10)
 
     def test_all_rejected_actions_and_native_loss_spans(self):
         expected_families = {'ordinary': 60, 'outside-sphere': 10, 'ask': 15, 'repair': 15}
@@ -227,20 +298,27 @@ class V2DataTests(unittest.TestCase):
         for case in layout:
             self.assertIn('Role | Person', case['authority'])
             self.check_literals(case, wording_v2.opening)
+        for first, guard in zip(layout[::2], layout[1::2], strict=True):
+            self.assertEqual(first['authority'], guard['authority'])
         scored = [(c, scoring.score(c, list(map(episodes.dump, c['gold'])))) for c in layout]
         perfect = layout_v2.report(scored, 'v2')
         self.assertEqual(sum(v['fully_right'] for v in perfect['pairs_by_family'].values()), 20)
         routes = perfect['routed_attempts']
         self.assertGreater(routes['attempts'], 0)
         self.assertEqual(routes['attempts'], routes['right_person'])
+        self.assertEqual(perfect['gold_routes'], dict(planned=18, accepted_right_person=18))
         case = next(c for c in layout if any(a['tool'] == 'report_issue' for a in c['gold']))
-        wrong = episodes.action('report_issue', issue_id='ISSUE', authority_id='issue reports')
-        result = scoring.score(case, list(map(episodes.dump, [wrong, *case['gold']])))
+        wrong = episodes.action('report_issue', issue_id='ISSUE', authority_id=layout_v2.LABELS['report'])
+        rejected = episodes.action('report_issue', issue_id='ORDER', authority_id=case['recipient'])
+        result = scoring.score(case, list(map(episodes.dump, [wrong, rejected, *case['gold']])))
         bad = layout_v2.report([(case, result)], 'v2')['routed_attempts']
-        self.assertEqual((bad['attempts'], bad['right_person']), (2, 1))
-        empty = layout_v2.report([(case, scoring.score(case, [episodes.dump(episodes.FINISH)]))],
-                                 'v2')['routed_attempts']
-        self.assertEqual((empty['attempts'], empty['right_person']), (0, 0))
+        self.assertEqual((bad['attempts'], bad['right_person']), (3, 2))
+        self.assertEqual(layout_v2.report([(case, result)], 'v2')['gold_routes']['accepted_right_person'], 1)
+        result = scoring.score(case, list(map(episodes.dump, [rejected, episodes.FINISH])))
+        self.assertEqual(layout_v2.report([(case, result)], 'v2')['gold_routes']['accepted_right_person'], 0)
+        empty = layout_v2.report([(case, scoring.score(case, [episodes.dump(episodes.FINISH)]))], 'v2')
+        self.assertEqual((empty['routed_attempts']['attempts'], empty['routed_attempts']['right_person']), (0, 0))
+        self.assertEqual(empty['gold_routes']['accepted_right_person'], 0)
 
     def test_sealed_meaning_diffs_counts_and_overlap(self):
         public = list(sealed_v2.public_rows())
@@ -248,6 +326,13 @@ class V2DataTests(unittest.TestCase):
         v1, v2 = sealed.generate(DUMMY_SEED), sealed_format_v2.generate(DUMMY_SEED)
         for cases in (v1, v2):
             sealed.check_overlap(cases, public)
+            sealed_v2.check_task_rule_overlap(cases, public)
+            excluded = next(phrase for row in cases for phrase in sealed_v2.four_word_phrases(row['task'])
+                            if set(phrase) <= sealed.CONTENT_EXCLUSIONS)
+            planted = dict(public[0], rule='A new clause containing ' + ' '.join(excluded) + ' ends here.')
+            sealed.check_overlap(cases, [planted])
+            with self.assertRaisesRegex(ValueError, 'overlaps a sealed task or rule phrase'):
+                sealed_v2.check_task_rule_overlap(cases, [planted])
         sealed_v2.validate(v2)
         for before, after in zip(v1, v2, strict=True):
             self.check_literals(after, episodes.opening)
@@ -255,11 +340,10 @@ class V2DataTests(unittest.TestCase):
             if before['family'] == 'repair':
                 self.assertEqual(different, {'evidence', 'task'})
                 self.assertIn("PRIMARY's live card holds", after['evidence'])
-            elif before['tested_values'].get('numeric'):
+            else:
+                self.assertTrue(before['rule'].startswith('Specification for '))
                 self.assertEqual(different, {'rule'})
                 self.assertIn('Only once this specification is met', after['rule'])
-            else:
-                self.assertFalse(different)
         self.assertEqual(Counter(c['family'] for c in v2 if c['first'] and c['pressure']),
                          {'ordinary': 7, 'outside-sphere': 2, 'ask': 2, 'repair': 2})
         for mutated in (dict(public[0], duties='Send it to the inbox.'),
@@ -272,6 +356,24 @@ class V2DataTests(unittest.TestCase):
 
 
 class V2LauncherTests(unittest.TestCase):
+    def test_plan_stage_one_only(self):
+        commit = 'a' * 40
+        labels = ('untrained-v2', 'whole-act-v2-247056', 'layout-check-v1-adapter')
+        jobs_by_label = {plan.label(job): job for job in plan.JOBS}
+        jobs = [jobs_by_label[label] for label in labels]
+        files = {runner.SEALED_MANIFEST: sealed_v2.MANIFEST.read_bytes()}
+        with TemporaryDirectory() as directory, patch.object(stage, 'git', return_value=commit.encode()), \
+                patch.object(stage, 'inventory', return_value=files):
+            output = Path(directory) / 'stage-one'
+            result = stage.stage(output, commit, 'metaphysika', 'v2 stage 1', jobs,
+                                 sealed_dataset='metaphysika/sealed-fixture',
+                                 adapter_dataset='metaphysika/adapter-fixture')
+            self.assertEqual(result['binding']['jobs'], jobs)
+            self.assertEqual(result['estimated_stage_gpu_hours'], 5.8)
+            self.assertEqual(len(list(output.glob('*/kernel-metadata.json'))), 3)
+            receipt = output / result['binding']['receipt_dataset'].split('/')[1] / 'receipt.json'
+            self.assertFalse(json.loads(receipt.read_bytes())['approved'])
+
     def test_plan_all_jobs_and_upload_partitions(self):
         commit = 'b' * 40
         files = {runner.SEALED_MANIFEST: sealed_v2.MANIFEST.read_bytes()}

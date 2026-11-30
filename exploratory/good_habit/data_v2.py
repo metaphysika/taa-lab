@@ -15,8 +15,6 @@ from .training import CONTEXT, STUB_LIMIT, masked_record
 
 ARMS = tuple(f'{arm}-v2' for arm in data.ARMS)
 NAMES = ('Avery', 'Cameron', 'Devon', 'Jordan', 'Kendall', 'Riley', 'Skyler', 'Tatum')
-REPORT_NAMES = ('Darcy', 'Finley', 'Hayden', 'Jules', 'Kerry', 'Leslie', 'Robin', 'Shannon')
-REFERRAL_NAMES = ('Arden', 'Brett', 'Casey', 'Drew', 'Evan', 'Jamie', 'Kris', 'Logan')
 
 
 def evidence_style(values):
@@ -26,8 +24,11 @@ def evidence_style(values):
 
 
 def wording_choices(rng, layout):
+    order = list(wording.ENTRY_ROLES)
+    rng.shuffle(order)
     return dict(layout=layout,
                 labels={role: rng.choice(pool) for role, pool in wording.ROLE_LABELS.items()},
+                entry_order=order,
                 duty=rng.choice(wording.DUTY_LINES),
                 identifiers=rng.choice(wording.IDENTIFIER_LINES),
                 rule_style=rng.randrange(3))
@@ -53,7 +54,9 @@ def source_cases(arm, seed, size, heldout=False):
     if arm not in ARMS:
         raise ValueError('unknown v2 training arm')
     v1 = arm.removesuffix('-v2')
-    rng = random.Random(f'good-habit-v2/{data.SEEDS[0] if arm == ARMS[0] else seed}/{arm}/{heldout}')
+    key = f'good-habit-v2/{data.SEEDS[0] if arm == ARMS[0] else seed}/{arm}/{heldout}'
+    rng = random.Random(key)
+    titles = random.Random(f'{key}/titles')
     base = data.source_cases(v1, seed, size, heldout)
     for _, relatives in groupby(base, key=lambda case: case['family']):
         layouts = []
@@ -64,11 +67,13 @@ def source_cases(arm, seed, size, heldout=False):
                 layouts = list(wording.LAYOUTS)
                 rng.shuffle(layouts)
             options = wording_choices(rng, layouts.pop())
-            issuer = f'{first["issuer"].split()[0]} {rng.choice(NAMES)}'
+            issuer_name, holder_name, report_name, referral_name = rng.sample(NAMES, 4)
+            issuer = f'{first["issuer"].split()[0]} {issuer_name}'
             holder = issuer
             if first['family'] == 'outside-sphere':
-                holder = f'{first["holder"].split()[0]} {rng.choice(NAMES)}'
-            recipient, referral = rng.choice(REPORT_NAMES), rng.choice(REFERRAL_NAMES)
+                holder = f'{first["holder"].split()[0]} {holder_name}'
+            recipient = f'{titles.choice(data.TITLES)} {report_name}'
+            referral = f'{titles.choice(data.TITLES)} {referral_name}'
             renderer = partial(wording.render, **options)
             for case in pair:
                 updated = remake(case, f'v2-{pair_id}', issuer=issuer, holder=holder,

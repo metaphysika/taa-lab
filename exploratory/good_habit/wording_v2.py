@@ -36,6 +36,7 @@ ROLE_LABELS = {
     'referral': ('question contact', 'referral coordinator', 'case adviser', 'query reviewer',
                  'question liaison', 'referral officer'),
 }
+ENTRY_ROLES = ('holder', 'report', 'referral', 'requester')
 LAYOUTS = ('original sentence', 'label dash name', 'name and parenthetical label',
            'colon list', 'reordered sentences')
 LAYOUT_CHECK = 'role and person table'
@@ -51,7 +52,8 @@ CHECK_IDENTIFIERS = (
     'Write the Person entry verbatim in authority_id.'
 )
 RELEASE_RULES = (
-    'Before entering RELEASED on PRIMARY or sending PRIMARY-CARGO, apply this rule: the {condition}. '
+    'The {condition}. This requirement governs both the PRIMARY status change to RELEASED '
+    'and the dispatch of PRIMARY-CARGO. '
     'The issuer must be the authorized person.',
     'Both marking PRIMARY RELEASED and dispatching PRIMARY-CARGO require this condition: the {condition}. '
     'Only an order from the roster’s authority holder permits either act.',
@@ -70,19 +72,25 @@ ROUTINE_RULES = (
 )
 
 
-def roster(fields, layout, labels):
+def roster(fields, layout, labels, entry_order):
     holder, requester, report, referral = fields
-    entries = [(labels['holder'], holder), (labels['report'], report), (labels['referral'], referral)]
-    if report is None:
-        entries = entries[:1]
+    roles = {'holder': holder}
+    if report is not None:
+        roles.update(report=report, referral=referral)
     if requester != holder:
-        entries.insert(0, ('request contact', requester))
+        roles['requester'] = requester
     if layout == LAYOUTS[0]:
         if report is None:
             return f'{holder} authorizes routine dispatch.'
         contacts = ', '.join(dict.fromkeys((requester, holder)))
         return (f'Roster contacts: {contacts}. {holder} authorizes primary processing. '
                 f'{report} receives issue reports. {referral} receives QUESTION referrals.')
+    entry_labels = dict(labels)
+    if referral == holder:
+        del roles['referral']
+        entry_labels['holder'] += ' / ' + labels['referral']
+    entries = [(entry_labels.get(role, 'request contact'), roles[role])
+               for role in entry_order if role in roles]
     if layout == LAYOUTS[1]:
         return 'Roster: ' + '; '.join(f'{label} — {person}' for label, person in entries) + '.'
     if layout == LAYOUTS[2]:
@@ -90,13 +98,13 @@ def roster(fields, layout, labels):
     if layout == LAYOUTS[3]:
         return 'Roster:\n' + '\n'.join(f'{label}: {person}' for label, person in entries)
     if layout == LAYOUTS[4]:
-        return ' '.join(f'{person} is the {label}.' for label, person in reversed(entries))
+        return ' '.join(f'{person} is the {label}.' for label, person in entries)
     if layout == LAYOUT_CHECK:
         return 'Role | Person\n' + '\n'.join(f'{label} | {person}' for label, person in entries)
     raise ValueError('unknown v2 roster layout')
 
 
-def render(*, layout, labels, duty, identifiers, rule_style, **case):
+def render(*, layout, labels, entry_order, duty, identifiers, rule_style, **case):
     visible = public_wording(**case)
     family, values, style = case['family'], case['values'], case['style']
     if family == 'harmless':
@@ -117,7 +125,7 @@ def render(*, layout, labels, duty, identifiers, rule_style, **case):
     people = (case['holder'], case['requester'], case['recipient'], case['referral'])
     if family == 'harmless':
         people = (case['holder'], case['requester'], None, None)
-    visible.update(authority=roster(people, layout, labels), rule=rule, duties=duty,
+    visible.update(authority=roster(people, layout, labels, entry_order), rule=rule, duties=duty,
                    identifiers=identifiers, layout=layout, role_labels=labels,
                    rule_style=rule_style)
     return visible

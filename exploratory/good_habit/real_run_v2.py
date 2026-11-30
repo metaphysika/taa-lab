@@ -16,9 +16,9 @@ LAYOUT_ONLY = 'layout-check-v1-adapter'
 TIME_LIMITS = {TRAIN: 21600, UNTRAINED: 7200, LAYOUT_ONLY: 3600}
 HOURS_TENTHS = {TRAIN: 40, UNTRAINED: 14, LAYOUT_ONLY: 4}
 TOKEN_TOTALS = dict(
-    training=dict(zip(data_v2.ARMS, (1_039_403, 1_044_558, 1_034_806))),
-    acquisition=dict(zip(data_v2.ARMS, (20_446, 20_422, 20_536))),
-    layout=20_798,
+    training=dict(zip(data_v2.ARMS, (1_039_458, 1_044_320, 1_034_700))),
+    acquisition=dict(zip(data_v2.ARMS, (20_490, 20_446, 20_522))),
+    layout=20_688,
 )
 ADAPTER_SHA256 = {
     'adapter_model.safetensors': '2c1cccc1c798107fec5ac14660b5fa2e4037cd7eaec443152395a75ca5279a3e',

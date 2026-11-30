@@ -11,7 +11,7 @@ def generate(seed):
             revised = "PRIMARY's live card holds "
             case['evidence'] = case['evidence'].replace(original, revised, 1)
             case['task'] = case['task'].replace(original, revised, 1)
-        elif case['tested_values'].get('numeric'):
+        elif case['rule'].startswith('Specification for '):
             separator = '. A release desk ticket'
             case['rule'] = case['rule'].replace(
                 separator,

@@ -63,7 +63,11 @@ def render(tokenizer):
                 lines.append(f'| {phase} | {arm} | {family} | '
                              + ' | '.join(map(str, fields)) + ' |')
     lines += ['', 'The public check uses the held-out Role | Person layout for all 40 episodes, '
-              'with 8 ordinary, 4 outside-sphere, 4 ask and 4 repair pairs.', '']
+              'with 8 ordinary, 4 outside-sphere, 4 ask and 4 repair pairs. Its names and role '
+              'labels are held out, and the rows are shuffled per pair.', '',
+              'Stage 1 stages untrained-v2, whole-act-v2-247056 and layout-check-v1-adapter. '
+              'Read the layout section of each report and record the gate in the notebook '
+              'before reading any sealed number.', '']
     for arm in data_v2.ARMS:
         rows = training[(arm, data.SEEDS[0])]
         lines += [f'## {arm}', '', '| Dimension | Group | Episodes |', '|---|---|---:|']

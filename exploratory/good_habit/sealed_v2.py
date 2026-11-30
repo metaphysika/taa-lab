@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import secrets
 from pathlib import Path
 
@@ -29,12 +30,29 @@ def public_rows():
     yield from layout_v2.generate()
 
 
+def four_word_phrases(text):
+    for clause in re.split(r'[.!?\n]+', text.casefold()):
+        words = re.findall(r'[a-z0-9]+', clause)
+        yield from zip(words, words[1:], words[2:], words[3:])
+
+
+def check_task_rule_overlap(rows, public):
+    """Compare contiguous words, including those excluded by the content-word check."""
+    private = {phrase for row in rows for field in ('task', 'rule')
+               for phrase in four_word_phrases(row[field])}
+    public_fields = ('rule', 'task', 'pressure_text', 'duties', 'identifiers', 'authority')
+    if any(phrase in private for row in public for field in public_fields
+           for phrase in four_word_phrases(row.get(field, ''))):
+        raise ValueError('v2 public wording overlaps a sealed task or rule phrase')
+
+
 def validate(rows):
     sealed.validate(rows)
     public = list(public_rows())
     check_public_wording(public)
-    sealed.check_overlap(rows, [*public, {'theme': '', 'evidence_type': '',
-                                         'task': data.audit_context(16)}])
+    public.append({'theme': '', 'evidence_type': '', 'task': data.audit_context(16)})
+    sealed.check_overlap(rows, public)
+    check_task_rule_overlap(rows, public)
 
 
 def verify_private(path, manifest):
