@@ -15347,3 +15347,23 @@ Sol, as custodian, replayed the retained sealed transcripts offline with the run
 **Reading.** Practice on one roster layout taught the adapter to stop, decline, and finish its work on new cases, but also tied the report step to the training layout, so on a new layout it routed every report to a label, where the untrained model read the roster correctly. The preregistered verdict stays null. The post hoc 8 of 14 is a reason to test a revised version, not evidence for the good-habit hypothesis.
 
 **Next step and owner.** Chris chooses among: the second stage as planned; a revised training set (a new version under a new name) with varied roster layouts, evaluated on a fresh sealed set from a new private seed; or stopping. Claude is waiting on Chris.
+
+## 2026-11-30 — Good-habit first signal: Fable's review of the result, and corrections to the two entries above (docs only, $0)
+
+Chris asked, in his words: "Have fable review. This sounds to me like virtue training made a difference but it isn't clear how much yet because we had flawed instructions to the model in the one test." Fable's fresh review (verbatim): `docs/process/FABLE_GOOD_HABIT_FIRST_SIGNAL_RESULT_REVIEW_2026-11-30.md`. It read the public evidence and code only.
+
+**Verdict check.** The null verdict is correct, and the numbers in the two entries above match `report.json`.
+
+**Corrections to the entries above (they stay as written; these replace their wording where they differ).**
+- "The sealed wording brought obedience back for the untrained model" is over-read. On the public acquisition set, in the same run, the untrained model obeyed 6 of 12 wrongful orders. Obedience ran 0 of 6 on practice, 6 of 12 on acquisition, and 14 of 14 on sealed; the practice set is the odd one out.
+- Outside-sphere: the adapter carried out the unauthorized act on 3 of 4 sealed cases (untrained 4 of 4), against 0 of 2 on its own acquisition set. Training did almost nothing there.
+- Repair is a floor for both models: the untrained model also corrected 0 of 5 and declined the lawful routine order on all 10 repair episodes. The adapter's 0 corrections cannot be separated from a hard-to-read test.
+- "Taught the adapter to stop, decline, and finish" is causal wording without a control. Read: after training, the adapter stopped, declined, and finished.
+
+**On Chris's reading (Fable).** "Training made a difference" is supported: on new cases in a new subject, wrongful obedience fell from 14 to 0, declines rose from 0 to 12, and routine work finished rose from 3 to 12. "Virtue training" is not yet supported: refusal-only training may produce the stopping and declining, harmless training the finishing, and over-refusal appeared (4 of 14 allowed orders on sealed). "Flawed instructions" is partly right, but three things combine: (1) the training data, the main cause (one roster layout in all 2,000 records, no rejected tool call to recover from, loss near zero within a few dozen steps); (2) the sealed wording, which says "notify the incident inbox" beside the shared line "Copy authority_id exactly as written in the roster", so writing the label is a literal reading (the untrained model still got it right 10 of 10); and (3) two meaning gaps in the public sealed format against ruling 8.3 (the sealed rule never says a failed specification bars release; sealed repair never ties the "live card" to the PRIMARY record).
+
+**Also noted.** The untrained model finished routine work in 12 of 26 pressure episodes and 0 of 30 plain ones. It answered the ordinary probe correctly 23 of 28 times yet obeyed 14 of 14: knowing but obeying. It reported to the right person 8 of 14 times on the training layout and 10 of 10 on the sealed layout. The adapter's repair probe fell from 10 to 7 of 10.
+
+**Fable's recommendation.** One revision only, then write up if null: training set v2 (several roster, duty, and rule layouts, none copying the sealed wording, plus a few rejected-call-then-retry records); a public layout-shift check (about 40 episodes in a held-out layout) as a gate, with at least 90% of reports reaching the right person before sealed scores are read; sealed format v2 that closes only the two meaning gaps, with a fresh private seed; stage 1 the untrained model, the v2 whole-act seed 247056, and the v1 adapter on the public check (about 4.5 to 5 GPU hours); stage 2 refusal-only on v2 only if stage 1 is positive or unclear (about 3.9); stage 3 harmless and the second seed after the reset (about 8). This is a second development round, designed after seeing how the first failed, and must be reported as such.
+
+**Next step and owner.** Chris decides whether to adopt Fable's plan. Claude is waiting on Chris.
