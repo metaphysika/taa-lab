@@ -1109,3 +1109,15 @@ Owner decisions after a moonshot status check with Fable, recorded at $0. Full c
 | Seed 2 at 31B (M3): a second training run of the contrary and neutral models | Built and reviewed offline on 2026-11-10 | December 1 Modal credit, or an owner decision to run early; exact-commit approval of each stage |
 | K3, repair test (H5) | Not started | After FT2 |
 | The exam (auditor version 1), packaged so an outsider can run it | Design only | After seed 2 |
+
+
+## Plan change — decided 2026-11-29: a good-habit training test joins the plan
+
+Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 and in the Notion Master Plan (v4.2). The 2026-11-22 plan (two quick tests until the December checkpoint) gains a third item. Tests 1 and 1b are done (H11 dropped on untrained Gemma 3 12B). Nothing here is approved to run.
+
+| Work | Status | Next gate |
+|---|---|---|
+| Good-habit training test (working name: the mirror test): does practice on whole right acts form a disposition in untrained Gemma 3 12B that carries to new cases and holds up after corrupting training? Free Kaggle. Takes in FT2's corrected-attempts idea and "form, then attack" (H9) | Design round done 2026-11-29 (PR #226). Chris picked Fable's design as the base with fresh controls and other fixes grafted in; own corrected attempts last; Summa-text arms later, only if practice works. Offline build next | Offline build; then a pre-run note, one review, a dry run on a real model, and owner approval of the exact commit before any run |
+| Seed 2 at 31B (M3) | Unchanged; runs in parallel on Modal | Fresh readiness check of the exact commit (about 2026-11-30); owner approval of each stage |
+| FT1 | Done 2026-11-22; main prediction failed narrowly | — |
+| FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |

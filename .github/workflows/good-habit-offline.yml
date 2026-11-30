@@ -1,0 +1,23 @@
+name: Good-habit offline review checks
+
+on:
+  pull_request:
+    paths:
+      - 'exploratory/good_habit/**'
+      - 'exploratory/test1/**'
+      - 'exploratory/test1b/**'
+      - 'tests/test_good_habit.py'
+      - '.github/workflows/good-habit-offline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/agent_safe_imports.py -m unittest tests.test_good_habit -v
