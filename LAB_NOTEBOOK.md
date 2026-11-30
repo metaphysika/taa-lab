@@ -15212,3 +15212,8 @@ Nothing here changes the first test, its sealed set, or its budget. Any Summa ar
 ## 2026-11-29 — v0.24.117 Good-habit pretraining fixes (offline build, no run)
 
 [Engineering] The dry-run runner writes and logs its counts on exit and returns `stopped` on a timeout. Real training keeps 50-step checkpoints, saves an interrupted adapter separately, and checks the final adapter tensors for finite values. The shared standing instructions name `standard` as the route value. See [dry-run build spec, section 5](docs/process/GOOD_HABIT_DRYRUN_BUILD_SPEC_2026-11-29.md#5-rulings-before-the-first-real-training-run-2026-11-29). The first real training run still requires a new pre-run note, exact-commit review, and Chris's approval.
+
+
+## 2026-11-29 — v0.24.118 Good-habit real-run launcher (offline build, no run)
+
+[Engineering] Added the approval-bound job plan and runner for 250-step training and untrained evaluation. Jobs keep checkpoints and separate the public report from sealed transcripts. The [offline tokenizer check](docs/process/GOOD_HABIT_REALRUN_TOKENIZER_2026-11-29.md) reproduced all three training totals. The first stage still requires a pre-run note, exact-commit review, and Chris's approval of the commit and binding digest.
