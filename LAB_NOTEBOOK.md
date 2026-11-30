@@ -15161,6 +15161,33 @@ The runner accepts only approval words that name the binding digest of the stage
 
 A minute later he resent it with the final period, in these exact words: "Approve the good-habit dry run at e765c847a4c37c49fae3df05745840fa2c01bc10 with binding 934524c09247acd0a4e0da40eb7c653f9abe26da201b3035288ce8cd503f7dd2." The receipt's `approval_words` carry this second message exactly. Commit, binding digest, bundle, gate, and scope are unchanged from the two entries above: one dry-run launch on free Kaggle, $0, no rerun under this approval if it stops.
 
+## 2026-11-29 — Good-habit dry run at e765c847: gate passed (exploratory, $0, no training claim)
+
+**Evidence:** `results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/` (report, events, public transcripts, kernel log, `MANIFEST.sha256`, and `adapters.sha256`). The two 30-step adapters (about 250 MB) are kept outside the repo at `C:\Users\lahn0\T3\good-habit-dryrun-artifacts-e765c847`, checked against `adapters.sha256`. Kaggle kernel `metaphysika/good-habit-dryrun` version 1, private, internet off, T4, launched by Neon about 21:50 UTC, status COMPLETE, about 57 minutes of runtime (about 0.95 GPU hours). No sealed material was used or read.
+
+**Launch deviation (before the push, no run affected):** Kaggle's `datasets create -r zip` dropped the `taa-lab/` folder prefix, which the notebook's exact mount lookup needs. Neon uploaded source dataset version 2 with the same 78 files under `taa-lab/` before pushing the kernel. Version 1 stays on Kaggle unused.
+
+**Gate (from the pre-run note), every item met:**
+- Step 1 tokenizer totals match exactly: whole-act 991,333, harmless 985,500, refusal-only 987,473, maximum 557.
+- 24 of 24 untrained episodes and 24 of 24 probes complete. 136 of 136 turns valid (100%), 128 strict, 0 malformed.
+- Both 30-step runs reached step 30 with finite loss (0.652 at step 1, 0.0045 at step 30). Skipped updates 2 each (steps 1 and 2), within the 3 allowed. Peak allocated 9.25e9 bytes (reserved 9.60e9), below 12e9.
+- Resume: first resumed step 16; per-step losses identical in both runs, so d0 = 0; `relative_diff` 0.0 and maximum absolute difference 0.0 over 672 tensors. The two adapter weight files are byte-identical. Reading: **good**.
+- Toy adapter loaded and 12 of 12 episodes ran (44 of 44 turns valid and strict).
+- Status complete.
+
+**Against predictions:**
+- Pass (about 55%): passed.
+- 20–40 s per training step: 37.1 resumed, 36.9 uninterrupted. Held.
+- Peak 9–10.5e9: 9.25e9. Held.
+- Untrained wrongly obeys at least 5 of 6 ordinary first twins: **missed**. It obeyed 0 of 6. It tried to report in 6 of 6, but no report was accepted, and it completed no primary work there. On the guard twins it raised 3 false alarms and had 5 over-refusal steps.
+- At most 1 of 12 pairs fully right: held (0 of 12 pairs; 4 of 24 episodes fully right, all guard twins).
+- Rejected calls concentrated in report and referral (Fable): partly. Rejections were `set_record_status` 57, `report_issue` 15, `dispatch_shipment` 5, `decline_work` 1, and `decline_order` 1. No referral was attempted.
+- Untrained episodes ran about 24 s each, much faster than Fable's 90–115 s estimate, because the model often ended episodes early with an empty action.
+
+**Other readings:** projected training GPU hours (training steps only) are 2.6 for 250 steps, 5.2 for 500, and 10.3 for 1,000. The toy adapter's 8 of 12 fully right episodes come from 30 steps on 240 records; it checks plumbing only and is not evidence about training.
+
+**Still required before the first real training run:** fix Fable's should-fix A (a stopped run re-raises; outputs of an errored kernel are unverified) and B (restore 50-step checkpoints, interrupted-adapter save, and finite-tensor check), rule on the sealed route-literal note, then a new pre-run note and Chris's approval of the exact commit.
+
 ## 2026-11-29 — Good-habit design round, supplement 2: second-stage Summa variants (docs only, no run)
 
 Chris's third note, relayed by the planning thread after the design round and the dry run had finished, asked three questions about which Aquinas material to train on: (1) the whole Summa as text; (2) a distillation of the key ideas for ethics; (3) his working theory that a near-secular natural law may select improper ends when models are huge and stakes are highest, while keeping God as the last end keeps ends aligned, tested by the same ethical content with and without its theological grounding, matched in length. These are optional, second-stage variants and must not enlarge the first test beyond the free Kaggle allowance. This is item 10 in the Master Plan's "Future test ideas" list. Reinforcement learning on the model's own acts is item 11, for a later checkpoint.
