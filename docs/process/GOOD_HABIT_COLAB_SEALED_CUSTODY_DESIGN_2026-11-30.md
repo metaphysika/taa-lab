@@ -1,5 +1,7 @@
 # Good-habit test: sealed custody on Google Colab, design for review (2026-11-30)
 
+**Status after review (2026-11-30): Astra, ACCEPT WITH CHANGES** (`ASTRA_GOOD_HABIT_COLAB_REVIEW_2026-11-30.md`, finding 11). The changes are made below: **option A is the design; option B is not available** as written. Chris has not yet accepted this design.
+
 Written by Claude (Colab preparation thread). A design only. **No code that reads sealed files on Colab exists, and none is written until this design is reviewed** (Astra or a fresh Fable session) and Chris accepts it. The author has not opened any sealed file.
 
 ## 1. What custody protects, and how Kaggle does it today
@@ -20,18 +22,18 @@ On Kaggle this holds because: the kernel has no internet; the sealed file is a p
 
 ## 3. Two options
 
-### Option A (recommended first): sealed material never goes to Colab
+### Option A (the design): sealed material never goes to Colab
 
 Colab does **training only**, on public data, and saves adapters to Drive. **Every sealed evaluation stays on Kaggle**, under the custody that already works, as evaluation-only jobs that load a Colab-trained adapter from a private Kaggle dataset bound by hash (the same mechanism as v2's `layout-check-v1-adapter` job).
 
-- **Same-hardware rule:** every model in one comparison is trained on Colab and evaluated on Kaggle. A model trained on Kaggle is never compared head to head with one trained on Colab; where a baseline adapter is needed, it is retrained on Colab.
+- **Same-hardware rule, bound for each phase (Astra):** "Colab" and "Kaggle" do not name hardware. Each comparison binds one training GPU type for every trained arm (for example Colab L4) and one evaluation GPU type for every arm, including the untrained model (for example Kaggle T4), in its approval. A model trained on one GPU type is never compared head to head with one trained on another; where a baseline adapter is needed, it is retrained on the bound training hardware.
 - **Cost:** an evaluation-only job is about 1.2 to 1.4 Kaggle GPU hours per model, against about 4.0 for train-and-evaluate. Stage 3 (corruption) would need about 9 evaluations, roughly 11 to 13 Kaggle hours, inside one week's 30. Training, the larger share, moves to Colab.
 - **New custody surface: none.** Adapters are not sealed (round 1's adapters are already kept outside the custodian folder). Public acquisition and layout checks can run on Colab or Kaggle.
-- **Limit:** if a stage needs more sealed evaluations than Kaggle's week allows, it waits or uses option B.
+- **Limit:** if a stage needs more sealed evaluations than Kaggle's week allows, it waits for the next week.
 
-### Option B: sealed evaluation on Colab, encrypted at rest and in transit
+### Option B: sealed evaluation on Colab, encrypted at rest and in transit. NOT AVAILABLE
 
-Use only if option A's Kaggle hours bind. Every item below is required.
+**Ruled out by review.** Astra found two faults that the items below do not cure. (1) One shared key does not keep outputs for Sol alone: Chris handles it, the notebook can fetch it, and a runtime holding it can read earlier outputs. (2) A runtime with internet holds the key and the plain text together, and reviewed code, offline flags, and switching off the AI panel do not prove that libraries, another cell, or an agent cannot read or send them; copying a key through a browser also puts it on a clipboard or a screen. If option B is ever reopened it needs a new design with, at least, separate input credentials, outputs encrypted to Sol's public key in numbered chunks tied to the run and phase, and a real answer to the network and AI-feature questions. The original text is kept below as the record of what was reviewed.
 
 1. **Who stages.** Sol, on this PC, encrypts the sealed case file into `cases.enc` with a fresh random key for that stage (authenticated encryption from the `cryptography` package; the standard library has none). The plain file never leaves the custodian folder. The binding names the plain file's SHA-256 (as now) and the encrypted file's SHA-256.
 2. **Where files live, and who can read them.** Only `cases.enc` goes to Drive (`taa-good-habit-colab/<binding>/sealed-in/`). Without the key it is unreadable to Chris's browsing, to Drive's AI features, and to Claude's Drive connector. **The key never goes to Drive, the repo, a notebook cell, Notion, or a chat.**
@@ -53,9 +55,9 @@ Use only if option A's Kaggle hours bind. Every item below is required.
 
 ## 5. Questions for the reviewer and for Chris
 
-1. **Chris:** option A first, with option B built only if Kaggle hours bind? (My recommendation.)
-2. **Reviewer:** is one symmetric key per stage enough, or should outputs be encrypted to a public key so that the Colab side can write sealed output without being able to read it back?
-3. **Reviewer:** is "reviewed code makes no network call" acceptable given that Colab cannot cut the network, or does that alone rule out option B?
+1. **Chris:** accept option A as the custody design? Option B is ruled out by review; if Kaggle hours bind, a stage waits for the next week.
+2. **Reviewer (answered: no, see finding 11):** is one symmetric key per stage enough, or should outputs be encrypted to a public key so that the Colab side can write sealed output without being able to read it back?
+3. **Reviewer (answered: not acceptable, see finding 11):** is "reviewed code makes no network call" acceptable given that Colab cannot cut the network, or does that alone rule out option B?
 4. **Chris:** may Sol's key file be handed to you through T3's private secret card instead of a file you open?
 
 ## 6. Checked, and not checked

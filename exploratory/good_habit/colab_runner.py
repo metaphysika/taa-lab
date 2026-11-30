@@ -1,9 +1,12 @@
-"""Receipt-gated Colab runner for public good-habit jobs.
+"""Receipt-gated Colab runner for PUBLIC good-habit jobs.
 
-One call does everything from the approved receipt. It is safe to start twice:
-a second start is refused unless the dropped-tab rule in the binding allows it.
-A small `status.json` in Drive says where the job is. Nothing here reads sealed
-material, and no Kaggle code path is changed.
+One call does everything from the approved receipt. A job folder in Drive is
+claimed once: any later start in that folder is refused, whatever happened to
+the first. A small `status.json` in Drive says where the job is. Nothing here
+reads sealed material, and no Kaggle code path is changed.
+
+Only `status.json` is meant for a monitor. The `public/` files hold the replies
+to public practice cases; this runner must not be reused for sealed cases.
 """
 
 import gc
@@ -14,6 +17,8 @@ import re
 import secrets
 import shutil
 import signal
+import sys
+import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -29,7 +34,9 @@ from .runner import compare_tensor_maps
 OK_FILE = 'CHECKPOINT_OK.json'
 WORK = Path('/content/good-habit-work')
 WHEEL_ROOT = Path('/kaggle/input/k2-wheels')
-FINISHED = ('complete', 'stopped', 'error')
+STATUS_FIELDS = ('job', 'binding_digest', 'repo_commit', 'route', 'state', 'session', 'phase',
+                 'step', 'last_checkpoint', 'heartbeat_epoch', 'updated_utc', 'reason',
+                 'exception_class')
 
 
 class DeadlineExceeded(Exception):
@@ -37,7 +44,7 @@ class DeadlineExceeded(Exception):
 
 
 class StartRefused(Exception):
-    """A second start that the dropped-tab rule does not allow. The message is a fixed phrase."""
+    """A start in a job folder that already exists. The message is a fixed phrase."""
 
 
 def binding_digest(binding):
@@ -64,6 +71,18 @@ def write_json(path, value):
     return contents
 
 
+def plain_files(folder):
+    """Relative names of the regular files under folder. Links are refused, not followed."""
+    folder = Path(folder)
+    names = set()
+    for path in folder.rglob('*'):
+        if path.is_symlink():
+            raise ValueError('links are not allowed in a checked folder')
+        if path.is_file():
+            names.add(path.relative_to(folder).as_posix())
+    return names
+
+
 # ---- approval and source checks -------------------------------------------------
 
 def check_model_hashes(hashes):
@@ -77,6 +96,7 @@ def check_model_hashes(hashes):
 
 
 def verify_sources(binding, repo):
+    """The source folder must hold exactly the bound files, byte for byte, and nothing else."""
     if not re.fullmatch(r'[0-9a-f]{40}', binding['repo_commit']):
         raise ValueError('invalid source commit')
     if (repo / 'COMMIT.txt').read_text(encoding='ascii').strip() != binding['repo_commit']:
@@ -92,6 +112,8 @@ def verify_sources(binding, repo):
             raise ValueError('source manifest contains a forbidden path')
         if hashlib.sha256((repo / relative).read_bytes()).hexdigest() != digest:
             raise ValueError('public source hash mismatch')
+    if plain_files(repo) != set(binding['source_sha256']) | {'COMMIT.txt'}:
+        raise ValueError('source folder holds files outside the bound list')
 
 
 def verify(binding, receipt, repo, job):
@@ -110,10 +132,10 @@ def verify(binding, receipt, repo, job):
     verify_sources(binding, Path(repo))
 
 
-# ---- status file and start guard ------------------------------------------------
+# ---- status file and the single claim -------------------------------------------
 
 class Status:
-    """The small Drive file that T3 or Grok Bot may read. Never holds case text or replies."""
+    """The small Drive file a monitor may read. Only the fields in STATUS_FIELDS, never case text."""
 
     def __init__(self, path, fields, now):
         self.path, self.fields, self.now, self.written = Path(path), dict(fields), now, None
@@ -122,6 +144,8 @@ class Status:
         moment = self.now()
         self.fields.update(heartbeat_epoch=moment, updated_utc=time.strftime(
             '%Y-%m-%dT%H:%M:%SZ', time.gmtime(moment)))
+        if set(self.fields) - set(STATUS_FIELDS):
+            raise ValueError('status.json may hold only its fixed fields')
         write_json(self.path, self.fields)
         self.written = moment
 
@@ -136,57 +160,54 @@ class Status:
 
 
 def read_status(job_dir):
-    path = Path(job_dir) / 'status.json'
-    return json.loads(path.read_bytes()) if path.is_file() else None
+    try:
+        return json.loads((Path(job_dir) / 'status.json').read_bytes())
+    except (OSError, ValueError):
+        return None
 
 
-def claim(job_dir, rule, *, stale_seconds, settle_seconds, identity, now=time.time, sleep=time.sleep):
-    """Decide whether this start may proceed, and claim the attempt. Returns (attempt, Status)."""
+def claim(job_dir, identity, *, settle_seconds, now=time.time, sleep=time.sleep):
+    """Claim a job folder that does not exist yet. There is no second claim, in any state."""
     job_dir = Path(job_dir)
-    previous = read_status(job_dir)
-    attempt = 1
-    if previous is not None:
-        if previous['state'] in FINISHED:
-            raise StartRefused('this job already ended as ' + previous['state'])
-        if previous['state'] != 'running':
-            raise StartRefused('status.json is not readable as a job state')
-        if now() - previous['heartbeat_epoch'] < stale_seconds:
-            raise StartRefused('another session is running this job')
-        if rule['action'] != 'restart' or previous['attempt'] >= rule['max_attempts']:
-            raise StartRefused('the dropped-tab rule allows no further start')
-        attempt = previous['attempt'] + 1
-        with (job_dir / 'attempts.jsonl').open('a', encoding='utf-8') as stream:
-            stream.write(json.dumps(dict(outcome='dropped', last_status=previous)) + '\n')
-    job_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        job_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        raise StartRefused('this job was already started; a new start needs a new approval') from None
     session = secrets.token_hex(8)
     status = Status(job_dir / 'status.json', dict(
-        identity, state='running', attempt=attempt, session=session, phase='claim',
-        step=None, last_checkpoint=None), now)
+        identity, state='running', session=session, phase='claim', step=None,
+        last_checkpoint=None, reason=None, exception_class=None), now)
     status.write()
+    # Drive can let two machines create the same folder name. Wait, then make sure the
+    # status file is still ours; if not, leave without writing anything more.
     sleep(settle_seconds)
-    if read_status(job_dir).get('session') != session:
+    current = read_status(job_dir)
+    if current is None or current.get('session') != session:
         raise StartRefused('another session claimed this job')
-    return attempt, status
+    return status
 
 
 # ---- Drive copies ---------------------------------------------------------------
 
 def tree_hashes(folder):
     folder = Path(folder)
-    return {path.relative_to(folder).as_posix(): file_sha256(path)
-            for path in sorted(folder.rglob('*')) if path.is_file() and path.name != OK_FILE}
+    return {name: file_sha256(folder / name) for name in sorted(plain_files(folder))
+            if Path(name).name != OK_FILE}
 
 
 def verified(folder):
-    """Return the hash list of a complete Drive copy, or None if it is missing or damaged."""
+    """Return the hash list of a complete Drive copy, or None if it is missing or damaged.
+
+    This shows the copy is whole. It does not show that training can resume from it.
+    """
     marker = Path(folder) / OK_FILE
     if not marker.is_file():
         return None
     try:
         expected = json.loads(marker.read_bytes())['files']
+        return expected if expected and tree_hashes(folder) == expected else None
     except (ValueError, KeyError, TypeError):
         return None
-    return expected if expected and tree_hashes(folder) == expected else None
 
 
 def mirror(source, target):
@@ -223,8 +244,8 @@ def latest_checkpoint(folder):
 class DriveKeeper:
     """Copies each saved checkpoint and adapter of the current training run to Drive."""
 
-    def __init__(self, attempt_dir, retain_event, status):
-        self.attempt_dir, self.retain_event, self.status = Path(attempt_dir), retain_event, status
+    def __init__(self, job_dir, retain_event, status):
+        self.job_dir, self.retain_event, self.status = Path(job_dir), retain_event, status
         self.name = self.folder = None
 
     def start(self, name, folder):
@@ -232,8 +253,10 @@ class DriveKeeper:
 
     def keep(self, source, kind):
         relative = Path(kind) / self.name / Path(source).name
-        hashes = mirror(source, self.attempt_dir / relative)
-        self.retain_event(dict(event='drive_copy', path=relative.as_posix(), files=len(hashes)))
+        started = time.perf_counter()
+        hashes = mirror(source, self.job_dir / relative)
+        self.retain_event(dict(event='drive_copy', path=relative.as_posix(), files=len(hashes),
+                               seconds=time.perf_counter() - started))
         return relative.as_posix()
 
     def event(self, event):
@@ -244,12 +267,18 @@ class DriveKeeper:
             self.status.update(last_checkpoint=copied, step=event['step'])
 
 
+def model_folder(work, expected):
+    """A local folder name that belongs to one exact hash list."""
+    digest = hashlib.sha256(json.dumps(expected, sort_keys=True).encode('utf-8')).hexdigest()
+    return Path(work) / f'base-model-{digest[:16]}'
+
+
 def fetch_model(source, target, expected, check=lambda: None, progress=lambda: None):
-    """Copy the base model from Drive to local disk; every file must match the bound hash list."""
+    """Copy the base model from Drive. Both folders must hold exactly the bound files."""
     source, target = Path(source), Path(target)
-    names = {path.relative_to(source).as_posix() for path in source.rglob('*') if path.is_file()}
-    if names != set(expected):
+    if plain_files(source) != set(expected):
         raise ValueError('base model file list differs from the bound list')
+    target.mkdir(parents=True, exist_ok=True)
     for name in sorted(expected):
         check()
         progress()
@@ -260,6 +289,8 @@ def fetch_model(source, target, expected, check=lambda: None, progress=lambda: N
         shutil.copyfile(source / name, destination)
         if file_sha256(destination) != expected[name]:
             raise ValueError('base model file failed SHA-256 verification')
+    if plain_files(target) != set(expected):
+        raise ValueError('local base model folder holds files outside the bound list')
     return target
 
 
@@ -290,20 +321,19 @@ def deadline(seconds, *, hard):
 
 def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=None,
                now=time.time, sleep=time.sleep):
-    """Run one approved public job. `stage_dir` is the staged folder in Drive."""
+    """Run one approved public job, once. `stage_dir` is the staged folder in Drive."""
     stage_dir = Path(stage_dir)
     digest = binding_digest(binding)
     try:
         if callable(receipt):
             receipt = receipt()
         verify(binding, receipt, Path(repo), job)
-        rule = binding['settings']['dropped_tab']
         job_dir = stage_dir / plan.label(job)
-        attempt, status = claim(
-            job_dir, rule['by_job'][job['kind']], stale_seconds=rule['stale_seconds'],
-            settle_seconds=rule['settle_seconds'], now=now, sleep=sleep,
-            identity=dict(job=plan.label(job), binding_digest=digest,
-                          repo_commit=binding['repo_commit'], route=binding['route']))
+        status = claim(
+            job_dir, dict(job=plan.label(job), binding_digest=digest,
+                          repo_commit=binding['repo_commit'], route=binding['route']),
+            settle_seconds=binding['settings']['dropped_tab']['settle_seconds'],
+            now=now, sleep=sleep)
     except BaseException as exc:
         refused = isinstance(exc, StartRefused)
         print(json.dumps(dict(status='refused' if refused else 'error',
@@ -312,9 +342,9 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                               report_unavailable='job_not_started')), flush=True)
         raise
 
-    attempt_dir = job_dir / f'attempt-{attempt}'
-    public = attempt_dir / 'public'
-    report = dict(status='running', job=job, attempt=attempt, route=binding['route'],
+    # From here on this process owns the job folder, and it was empty when claimed.
+    public = job_dir / 'public'
+    report = dict(status='running', job=job, route=binding['route'],
                   binding_digest=digest, repo_commit=binding['repo_commit'])
     last_phase = 'output'
 
@@ -347,16 +377,16 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                       last_phase=last_phase)
 
     try:
-        public.mkdir(parents=True, exist_ok=False)
-        local = Path(work) / f'{digest[:12]}-{plan.label(job)}-attempt-{attempt}'
-        local.mkdir(parents=True, exist_ok=False)
+        public.mkdir()
         save_report()
+        Path(work).mkdir(parents=True, exist_ok=True)
+        local = Path(tempfile.mkdtemp(prefix=f'{digest[:12]}-{plan.label(job)}-', dir=work))
         with deadline(binding['settings']['time_limits_seconds'][job['kind']],
                       hard=backend is None) as check:
             set_phase('preflight')
             factory = backend or local_backend
             tokenizer, base, train, compare, adapter = factory(
-                binding=binding, local=local, attempt_dir=attempt_dir,
+                binding=binding, local=local, job_dir=job_dir,
                 model_dir=stage_dir.parent / plan.MODEL_FOLDER, retain_event=retain_event,
                 publish=publish, check=check, set_phase=set_phase, status=status)
             set_phase('sequence')
@@ -375,18 +405,36 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
         record_error(exc)
         raise
     finally:
+        # The report is written first. If it cannot be written, the status must not say complete.
         try:
             contents = save_report()
         except BaseException:
+            if report['status'] in ('running', 'complete'):
+                report.update(status='error', reason='report_write_failed', last_phase=last_phase)
             report['report_unavailable'] = 'report_write_failed'
             contents = json.dumps(report) + '\n'
         try:
-            status.update(state=report['status'], phase=last_phase,
-                          reason=report.get('reason'),
+            status.update(state=report['status'], phase=last_phase, reason=report.get('reason'),
                           exception_class=report.get('exception_class'))
-        finally:
-            print(contents, end='', flush=True)
+        except BaseException:
+            # The job folder exists, so no later start is possible even with a stale status.
+            contents += json.dumps(dict(status_unavailable='status_write_failed')) + '\n'
+        print(contents, end='', flush=True)
     return report
+
+
+def main(launch_file):
+    """Entry point of the clean child process the notebook starts. Exit 0 only when complete."""
+    try:
+        launch = json.loads(Path(launch_file).read_bytes())
+        stage_dir = Path(launch['stage_dir'])
+        report = run_staged(launch['binding'],
+                            lambda: json.loads((stage_dir / 'receipt.json').read_bytes()),
+                            launch['repo'], launch['job'], stage_dir)
+    except BaseException:
+        # run_staged already printed its report or refusal. No traceback, no message.
+        raise SystemExit(1) from None
+    raise SystemExit(0 if report['status'] == 'complete' else 1)
 
 
 # ---- the real Colab backend (never called offline) ------------------------------
@@ -395,24 +443,27 @@ def install_stack(run=None, wheel_root=WHEEL_ROOT):
     """Install the Kaggle-pinned versions and stage the pinned wheel where core.install_wheels looks."""
     import importlib
     import subprocess
-    import sys
     from importlib.metadata import PackageNotFoundError, version
 
     run = run or subprocess.run
 
     def installed(name):
         try:
-            return version(name).split('+')[0]
+            return version(name)
         except PackageNotFoundError:
             return None
 
     pip = [sys.executable, '-m', 'pip']
-    if installed('torch') != STACK['torch']:
-        run([*pip, 'install', f"torch=={STACK['torch']}", '--index-url', plan.TORCH_INDEX], check=True)
+    if installed('torch') != plan.TORCH_BUILD:
+        run([*pip, 'install', f'torch=={plan.TORCH_BUILD}', '--index-url', plan.TORCH_INDEX],
+            check=True)
     needed = [f'{name}=={STACK[name]}' for name in ('transformers', 'peft', 'accelerate')
               if installed(name) != STACK[name]]
     if needed:
-        run([*pip, 'install', *needed], check=True)
+        # The constraint makes pip fail loudly instead of replacing the pinned torch build.
+        constraint = Path(tempfile.mkdtemp(prefix='taa-pins-')) / 'constraints.txt'
+        constraint.write_text(f'torch=={plan.TORCH_BUILD}\n', encoding='ascii')
+        run([*pip, 'install', *needed, '--constraint', str(constraint)], check=True)
     wheel_root = Path(wheel_root)
     wheel_root.mkdir(parents=True, exist_ok=True)
     for name in WHEELS:
@@ -428,7 +479,6 @@ def environment(binding, run=None):
     """GPU, driver, library versions, and commit, for public/environment.json."""
     import platform
     import subprocess
-    import sys
     from importlib.metadata import distributions, version
 
     import torch
@@ -436,6 +486,10 @@ def environment(binding, run=None):
     run = run or subprocess.run
     query = run(['nvidia-smi', '--query-gpu=name,driver_version,memory.total',
                  '--format=csv,noheader'], capture_output=True, text=True, check=False)
+    if query.returncode != 0 or not query.stdout.strip():
+        raise ValueError('the GPU driver record is unavailable')
+    if torch.__version__ != plan.TORCH_BUILD or torch.version.cuda != plan.TORCH_CUDA:
+        raise ValueError('the imported torch build differs from the Kaggle build')
     packages = sorted({f"{item.metadata['Name']}=={item.version}" for item in distributions()
                        if item.metadata['Name']})
     return dict(
@@ -443,7 +497,7 @@ def environment(binding, run=None):
         binding_digest=binding_digest(binding),
         gpu=torch.cuda.get_device_name(0), visible_gpus=torch.cuda.device_count(),
         gpu_memory_bytes=torch.cuda.get_device_properties(0).total_memory,
-        nvidia_smi=query.stdout.strip() if query.returncode == 0 else None,
+        nvidia_smi=query.stdout.strip(),
         cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(), torch=torch.__version__,
         python=sys.version, os=platform.platform(),
         pinned={name: version(name) for name in STACK},
@@ -451,14 +505,14 @@ def environment(binding, run=None):
     )
 
 
-def local_backend(*, binding, local, attempt_dir, model_dir, retain_event, publish, check,
+def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, check,
                   set_phase, status):
     """The Colab counterpart of runner.local_backend. Called only after the receipt is verified.
 
     Model loading, training, and generation go through the same functions as on Kaggle
     (ft1.kaggle.prepare, evaluate_runner.load_base, training.train_lora). The differences are
-    the GPU check, where the model and wheel come from, and that checkpoints are copied to
-    Drive and kept.
+    the GPU and torch-build checks, where the model and wheel come from, and that checkpoints
+    are copied to Drive and kept.
     """
     set_phase('stack')
     install_stack()
@@ -478,18 +532,18 @@ def local_backend(*, binding, local, attempt_dir, model_dir, retain_event, publi
     if torch.cuda.device_count() != 1 or wanted not in torch.cuda.get_device_name(0):
         raise ValueError('exactly one GPU of the approved type is required')
     record = environment(binding)
-    write_json(attempt_dir / 'public' / 'environment.json', record)
+    write_json(job_dir / 'public' / 'environment.json', record)
     retain_event(dict(event='preflight_ok', packages=packages, gpu=record['gpu']))
     publish('environment', {key: record[key] for key in
                             ('gpu', 'gpu_memory_bytes', 'nvidia_smi', 'cuda', 'torch', 'pinned')})
 
     set_phase('model')
-    path = fetch_model(model_dir, Path(local).parent / 'base-model', binding['model_sha256'], check,
-                       status.beat)
+    path = fetch_model(model_dir, model_folder(Path(local).parent, binding['model_sha256']),
+                       binding['model_sha256'], check, status.beat)
     tokenizer = transformers.AutoTokenizer.from_pretrained(path, local_files_only=True,
                                                            trust_remote_code=False)
     folders = dict(resumed=Path(local) / 'resumed', uninterrupted=Path(local) / 'uninterrupted')
-    keeper = DriveKeeper(attempt_dir, retain_event, status)
+    keeper = DriveKeeper(job_dir, retain_event, status)
 
     @contextmanager
     def evaluation(adapter_path=None):

@@ -20,11 +20,26 @@ def replies(transcripts):
     """Raw reply sequences by (phase, case), from the episode and probe rows."""
     found = {}
     for row in transcripts:
-        if row['kind'] == 'episode':
-            found[(row['phase'], row['case_id'], 'episode')] = row['raw_replies']
-        elif row['kind'] == 'probe':
-            found[(row['phase'], row['case_id'], 'probe')] = [row['raw']]
+        if row['kind'] not in ('episode', 'probe'):
+            continue
+        key = (row['phase'], row['case_id'], row['kind'])
+        if key in found:
+            raise ValueError('a public item appears twice in one transcript file')
+        found[key] = row['raw_replies'] if row['kind'] == 'episode' else [row['raw']]
     return found
+
+
+def resume_reading(training, split):
+    """The numbers the resume rule uses, from one platform's own two runs.
+
+    d0 is the largest per-step loss gap between the resumed and the unbroken run
+    before the save point; `after` is the largest gap from the first resumed step on.
+    """
+    gaps = [abs(a - b) for a, b in zip(training['resumed']['per_step_loss'],
+                                       training['uninterrupted']['per_step_loss'], strict=True)]
+    return dict(save_step=split, d0=max(gaps[:split]), after=max(gaps[split:]),
+                limit_after=2 * max(gaps[:split]) + 0.01,
+                adapter_relative_diff=training['comparison']['relative_diff'])
 
 
 def compare(kaggle, colab):
@@ -51,8 +66,9 @@ def compare(kaggle, colab):
                                       colab=second['peak_allocated_bytes']),
             skipped_steps=dict(kaggle=first['skipped_steps'], colab=second['skipped_steps']),
         )
-    result['colab_resume_comparison'] = measured['training']['comparison']
-    result['kaggle_resume_comparison'] = reference['training']['comparison']
+    result['resume'] = {
+        name: resume_reading(report['training'], report['training']['resumed']['checkpoint_step'])
+        for name, report in (('kaggle', reference), ('colab', measured))}
     both = [replies(read_lines(folder / 'public_transcripts.jsonl')) for folder in (kaggle, colab)]
     if both[0].keys() != both[1].keys():
         raise ValueError('the two runs did not cover the same public items')

@@ -23,7 +23,10 @@ MODULES = ('colab_run', 'colab_runner')
 NOTEBOOK = """import hashlib
 import json
 import os
+import signal
+import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -32,35 +35,62 @@ os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
 config = BINDING_VALUE
 job = JOB_VALUE
+DRIVE = Path('/content/drive/MyDrive')
+CHILD = ('import sys; sys.path.insert(0, sys.argv[1]); '
+         'from exploratory.good_habit.colab_runner import main; main(sys.argv[2])')
 
 try:
     from google.colab import drive
     drive.mount('/content/drive')
-    stage = Path('/content/drive/MyDrive') / DRIVE_FOLDER_VALUE / STAGE_VALUE
-    repo = Path('/content') / ('taa-lab-' + config['repo_commit'][:12])
-    wanted = set(config['source_sha256']) | {'COMMIT.txt'}
+    stage = DRIVE / DRIVE_FOLDER_VALUE / STAGE_VALUE
+    receipt = json.loads((stage / 'receipt.json').read_bytes())
+    if receipt.get('approved') is not True or receipt.get('binding') != config:
+        raise ValueError('an approved receipt for this exact binding is required')
+    wanted = dict(config['source_sha256'])
+    wanted['COMMIT.txt'] = hashlib.sha256((config['repo_commit'] + chr(10)).encode('ascii')).hexdigest()
+    files = {}
     with zipfile.ZipFile(stage / 'source.zip') as archive:
-        if set(archive.namelist()) != wanted:
+        entries = archive.infolist()
+        names = [entry.filename for entry in entries]
+        if len(names) != len(set(names)) or set(names) != set(wanted):
             raise ValueError('source archive file list mismatch')
-        archive.extractall(repo)
-    if (repo / 'COMMIT.txt').read_text().strip() != config['repo_commit']:
-        raise ValueError('source commit mismatch')
-    for name, digest in config['source_sha256'].items():
-        path = (repo / name).resolve()
-        if not path.is_relative_to(repo.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            raise ValueError('public source hash mismatch')
-    sys.path.insert(0, str(repo))
-    from exploratory.good_habit.colab_runner import run_staged
+        for entry in entries:
+            name = entry.filename
+            kind = (entry.external_attr >> 16) & 0o170000
+            if (entry.is_dir() or name.startswith('/') or chr(92) in name or ':' in name
+                    or '..' in name.split('/') or kind not in (0, 0o100000)):
+                raise ValueError('source archive entry is not a plain file')
+            raw = archive.read(entry)
+            if hashlib.sha256(raw).hexdigest() != wanted[name]:
+                raise ValueError('public source hash mismatch')
+            files[name] = raw
+    # A new folder every time, holding only verified bytes, run by a new Python process:
+    # nothing from an earlier bundle or from this notebook's memory can be imported.
+    fresh = Path(tempfile.mkdtemp(prefix='taa-lab-'))
+    repo = fresh / 'repo'
+    for name, raw in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    launch = fresh / 'launch.json'
+    launch.write_text(json.dumps(dict(binding=config, job=job, repo=str(repo), stage_dir=str(stage))))
+    child = subprocess.Popen([sys.executable, '-I', '-B', '-c', CHILD, str(repo), str(launch)],
+                             cwd=str(fresh), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 except BaseException as exc:
     print(json.dumps(dict(status='error', exception_class=type(exc).__name__, last_phase='source',
                           report_unavailable='runner_not_entered')), flush=True)
     raise SystemExit(1) from None
 
-try:
-    run_staged(config, lambda: json.loads((stage / 'receipt.json').read_bytes()), repo, job, stage)
-except BaseException:
-    # The runner already printed its report or refusal. Suppress the traceback.
-    raise SystemExit(1) from None
+# This job is public, so the child's output is shown as it is.
+while True:
+    try:
+        for line in child.stdout:
+            print(line, end='', flush=True)
+        break
+    except KeyboardInterrupt:
+        child.send_signal(signal.SIGINT)
+if child.wait() != 0:
+    raise SystemExit(1)
 """
 
 

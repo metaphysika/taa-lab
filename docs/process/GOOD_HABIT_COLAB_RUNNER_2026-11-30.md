@@ -6,11 +6,11 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 
 | File | What it does |
 |---|---|
-| `exploratory/good_habit/colab_run.py` | The plan: the Colab route (one L4), the Kaggle version pins, the Drive layout, the time limit, and the dropped-tab rule. All of it is inside the binding that Chris approves. |
-| `exploratory/good_habit/colab_runner.py` | The runner: start guard, `status.json`, receipt and source checks, pinned install, GPU and environment record, base-model hash check, checkpoint copies to Drive, and the public report. |
+| `exploratory/good_habit/colab_run.py` | The plan: the Colab route (one L4), the Kaggle version pins and exact torch build, the Drive layout, the time limit, and the dropped-tab rule. All of it is inside the binding that Chris approves. |
+| `exploratory/good_habit/colab_runner.py` | The runner: single-start guard, `status.json`, receipt and source checks, pinned install, GPU and environment record, base-model hash check, checkpoint copies to Drive, and the public report. |
 | `exploratory/good_habit/colab_stage.py` | Builds the bundle for Drive: `source.zip`, `receipt.json`, and a notebook with one cell. `--plan` prints the plan and approval words. `--hash-model` lists the hashes of a model folder. |
 | `exploratory/good_habit/colab_parity.py` | Offline comparison of a Colab parity run with the Kaggle dry run. |
-| `tests/test_good_habit_colab.py` | 16 offline tests with stubs. |
+| `tests/test_good_habit_colab.py` | 24 offline tests with stubs. |
 
 **The one job built so far is the public parity and timing job** (`colab-parity`). It runs the Kaggle dry-run sequence unchanged (`dry_run.run_dry_run`): untrained model on 24 public practice episodes and 24 probes; 30 training steps saved at step 15, reloaded, and continued; the same 30 steps unbroken; a comparison of the two adapters; and the toy adapter on 12 public episodes. Model loading, training, and text generation call the same functions as on Kaggle. So it covers training, not only inference, as the second opinions required.
 
@@ -18,7 +18,7 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 
 ### How the Kaggle setup is matched
 
-- **Library versions:** the runner installs the exact Kaggle pins (`transformers 5.20.2`, `peft 0.21.2`, `accelerate 1.15.0`, `torch 2.11.0` from the CUDA 13.0 index, `bitsandbytes 0.50.2`), then runs the same two checks the Kaggle jobs run: the version check and the hash check of four library source files. The `bitsandbytes` wheel is checked against the same SHA-256 that Kaggle uses.
+- **Library versions:** the runner installs the exact Kaggle pins (`transformers 5.20.2`, `peft 0.21.2`, `accelerate 1.15.0`, torch build `2.11.0+cu130`, `bitsandbytes 0.50.2`), then runs the same two checks the Kaggle jobs run: the version check and the hash check of four library source files. The `bitsandbytes` wheel is checked against the same SHA-256 that Kaggle uses.
 - **Base model:** every file is checked against a hash list bound in the approval. The list must come from the Kaggle copy, and its `config.json` hash must equal the one the Kaggle dry run recorded (`39172c41…`). See section 3: the full list does not exist yet.
 - **GPU:** exactly one GPU whose name contains the approved type (`L4`). Anything else stops the job before a model loads.
 - **Recorded:** GPU name and memory, driver (`nvidia-smi`), CUDA, cuDNN, Python, every installed package, the commit, and the binding digest (`public/environment.json`).
@@ -30,32 +30,39 @@ My Drive/taa-good-habit-colab/
   models/gemma-3-12b-it/            base model (placed once)
   <binding first 12 characters>/    the staged bundle
     source.zip  receipt.json  good_habit_colab_parity.ipynb
-    colab-parity/
-      status.json                   small, safe to read
-      attempts.jsonl                one line per dropped attempt
-      attempt-1/public/             report.json, events.jsonl, public_transcripts.jsonl, environment.json
-      attempt-1/checkpoints/…       each with CHECKPOINT_OK.json (hash list, written last)
-      attempt-1/adapters/…
+    colab-parity/                   created by the one start; its existence blocks any other start
+      status.json                   the only file meant for a monitor
+      public/                       report.json, events.jsonl, public_transcripts.jsonl, environment.json
+      checkpoints/…                 each with CHECKPOINT_OK.json (hash list, written last)
+      adapters/…
 ```
 
-`status.json` holds: job, binding digest, commit, route, state (`running`, `complete`, `stopped`, or `error`), attempt, phase, training step, last checkpoint copied, heartbeat time, and, after a failure, a fixed reason word and the error's class name. It never holds case text or model replies.
+**What a monitor may read.** Only `status.json`. It has a fixed list of fields, enforced in code: job, binding digest, commit, route, state (`running`, `complete`, `stopped`, or `error`), session, phase, training step, last checkpoint copied, heartbeat time, and, after a failure, a fixed reason word and the error's class name. `public/report.json` holds counts, per-step losses, timings, and the environment. `public/public_transcripts.jsonl` holds the model's raw replies to the **public** practice cases, with case ids. That is fine for this public job, and it is why **this runner must not be reused for sealed cases**: a sealed runner needs its own fixed list of allowed fields for every file and for the screen, reviewed first.
 
-### The dropped-tab rule (fixed before any Colab run)
+### One start per approval, and the dropped-tab rule (fixed before any Colab run)
 
-- **Dropped means only this:** `status.json` still says `running` and its heartbeat is more than 20 minutes old.
-- **A second start is refused** if the job ended (`complete`, `stopped`, or `error`), or if the heartbeat is fresh (another session is alive). A refused start changes nothing.
-- **Parity job:** after a drop, the cell may be started **once more, from the beginning** (attempt 2). The dropped attempt's files are kept and listed in `attempts.jsonl`. A second drop stops the job for Chris.
-- **Later training jobs (declared now, built with those jobs):** continue from the newest Drive checkpoint whose every file matches its hash list, otherwise stop; the report marks the job as resumed. This is allowed only if the parity job shows that a saved-and-reloaded run matches an unbroken one on the Colab GPU. The checkpoint copy and "newest good checkpoint" code is built and tested; the resumed-training entry point is not.
-- A stop by the time limit, by Chris interrupting the cell, or by an error is not a drop. It ends the job, as on Kaggle: no rerun under the same approval.
+- **The runner starts a job once.** The start creates the job folder in Drive. If that folder already exists, in any state, the start is refused and nothing is written. This holds for a finished job, a failed job, and a job that looks dropped.
+- **Dropped tab: the job stops.** If the tab or runtime drops, the files are kept as they are, and Claude goes to Chris. A new start needs a new approval, which makes a new folder (a new stage name gives a new binding).
+- **Why not restart automatically (Astra's blocking finding 1).** The first build restarted once when the heartbeat was 20 minutes old. A quiet runtime can still be alive (a long install, a 24 GB copy, a slow model load), and then two runs would write over each other. A heartbeat shows that progress stopped; it cannot prove the old runtime ended.
+- **The heartbeat is for people.** If `status.json` says `running` and its heartbeat is more than 20 minutes old, the job probably dropped. The runner never acts on this.
+- **Two tabs at once.** Drive can let two machines create a folder with the same name, so after claiming, the runner waits 5 seconds and checks that `status.json` still carries its own session id; if not, it leaves without writing more. This narrows the gap; it does not close it. The run book's rule, one tab only, is what prevents it.
+- **Resuming from a Drive checkpoint is not built.** Checkpoints are copied to Drive with hash lists, and the code can find the newest whole copy. That shows a copy is complete, not that training can continue from it. Before any resume is allowed, a later build must restore from the Drive copy in a real run and compare it with an unbroken run, and get its own review.
+- A stop by the time limit, by Chris interrupting the cell, or by an error also ends the job, as on Kaggle: no rerun under the same approval.
+
+### How the notebook cell starts the job (Astra's blocking finding 3)
+
+The cell checks that the receipt in Drive is approved for this exact binding, reads `source.zip` in memory, and refuses it unless it holds exactly the bound file names, each once, each a plain file, each with the bound SHA-256. Only then does it write those bytes into a **new, empty folder** and start a **new Python process** on them (`-I -B`, so no stray path or cached file is used). The runner in that process checks the full receipt and that the folder holds the bound files and nothing else. So code from an earlier bundle, or code already loaded in the notebook, cannot run.
 
 ### Design choices I made (for the reviewer and Chris to overrule)
 
 1. The parity job reuses the dry-run sequence whole, not a new sequence, so the comparison is like for like.
 2. Kaggle paths are matched by placing the pinned wheel under `/kaggle/input/k2-wheels` on the Colab machine, so the unchanged Kaggle loaders find and hash-check it. The alternative was to copy about 60 lines of loader code.
-3. The Colab backend's `evaluation` and `train` wrappers are a near copy of `runner.local_backend` (about 50 lines), because that function requires a T4. Its differences: GPU check, model source, checkpoints copied and kept.
+3. The Colab backend's `evaluation` and `train` wrappers are a near copy of `runner.local_backend` (about 50 lines), because that function requires a T4. Its differences: the GPU and torch-build checks, the model source, and checkpoints copied and kept.
 4. Approval words name the route: `Approve the good-habit <stage> on Colab L4 at <commit> with binding <digest>.`
 5. Only `L4` is in the plan. A100 or G4 would be added by name later.
-6. Resuming real training needs one new optional argument on `train_lora` (a Kaggle-path file) or a Colab copy of it. I left that decision for the stage 3 build.
+6. The exact torch build is bound (`2.11.0+cu130`, CUDA `13.0`), not only the version number, and the other pinned packages are installed under a constraint that makes pip fail instead of replacing torch.
+7. The base model is copied into a local folder named after its hash list, and both the Drive folder and the local folder must hold exactly the bound files. Links are refused.
+8. The child process's output is shown in the cell as it is (pip output included), because this job is public.
 
 ## 2. Automation: what I found (read-only research, no sign-in, no run)
 
@@ -70,7 +77,7 @@ My Drive/taa-good-habit-colab/
 
 **My recommendation.** Try route A first: it is the only one that may remove the open-tab limit. It needs one sign-in from Chris, which is a key-handling change, so it waits for him. A read-only first step (`get_subscription` and `list_runtime_specs`) spends no units and answers the unknowns. If A does not fit Chris's plan, use B from this PC; D is the fallback.
 
-**The runner already suits all four routes:** one cell does everything from the approved receipt, a second start is refused or handled by the dropped-tab rule, and progress is read from `status.json`.
+**The runner already suits all four routes:** one cell does everything from the approved receipt, a second start is always refused, and progress is read from `status.json`.
 
 **Reading `status.json` from T3.** This PC has no Google Drive for desktop. This session does have a Google Drive connector, which could read `status.json` (and place the small bundle files) if it is linked to the same Google account. I did not try it: it would list Chris's private files. Chris decides.
 
@@ -82,10 +89,10 @@ My Drive/taa-good-habit-colab/
 2. In Chrome, open Drive, go to `taa-good-habit-colab/<binding>/`, and open the notebook with Colab.
 3. Runtime menu → Change runtime type → GPU **L4** → Save. If L4 is not offered, stop and tell Claude.
 4. Runtime → Run all. When asked, allow Drive access for Chris's account (Chris may need to click this consent himself the first time).
-5. Keep the tab open and the PC awake. Do not open a second copy of the notebook.
+5. Keep the tab open and the PC awake. Never open a second copy or a second tab of the notebook: one start only.
 6. Every 10 minutes read `colab-parity/status.json` in Drive. Report `state`, `phase`, and `step` to Claude. Do not paste cell output.
 7. **When `state` is `complete`, `stopped`, or `error`:** stop. Runtime → Disconnect and delete runtime (this stops unit use). Tell Claude the state. Do not run the cell again.
-8. **If the tab or runtime drops** (Colab says disconnected, or the heartbeat in `status.json` stops changing): wait until the heartbeat is more than 20 minutes old, then run the cell **once**. If it prints `refused`, or drops again, stop and tell Claude.
+8. **If the tab or runtime drops** (Colab says disconnected, or the heartbeat in `status.json` stops changing for 20 minutes): stop. Do **not** run the cell again; it would be refused. Runtime → Disconnect and delete runtime, then tell Claude.
 9. Never change the runtime type mid-job, never use a terminal, SSH, or any tunnel.
 
 ## 3. Owner decisions needed before the parity job can be staged
@@ -98,40 +105,73 @@ My Drive/taa-good-habit-colab/
 
 ## 4. Parity and timing job: PRE-RUN note, DRAFT (not in force until copied into `LAB_NOTEBOOK.md` with the final commit and binding, reviewed, and approved)
 
-**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units, at most about 5. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`).
+**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units, at most about 5. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`), using `colab_parity`.
 
-**Not a result.** Nothing from this job bears on the good-habit question. It answers three things: does the pinned setup run on Colab; how fast and how large is training there; and how close are Colab numbers to Kaggle numbers. Whatever it shows, models compared head to head still run on one platform.
+**Not a result.** Nothing from this job bears on the good-habit question. It answers three things: does the pinned setup run on Colab; how fast and how large is training there; and how close are Colab numbers to Kaggle numbers. Whatever it shows, models compared head to head still run on one kind of hardware.
 
 **Gate (all must hold for "parity job passed").**
-- `public/report.json` says `complete`; `environment.json` shows one L4 and the five pinned versions.
+- `public/report.json` says `complete`; `environment.json` shows one L4, torch `2.11.0+cu130`, CUDA `13.0`, and the other four pinned versions.
 - Tokenizer totals equal Kaggle's exactly (whole-act 991,333; harmless 985,500; refusal-only 987,473; longest 557).
 - All 24 untrained episodes, 24 probes, and 12 toy episodes ran; at least 90% of untrained turns valid.
 - Both training runs reach step 30 with finite loss and at most 3 skipped updates each.
 - All three Drive copies (checkpoint 15 and both adapters) have a matching hash list.
 
-**Reading rules (fixed here; the code applies none).**
-- **Resume on Colab** (decides whether later jobs may resume after a dropped tab): the Kaggle dry-run rule. Good if the first resumed step is 16, the largest loss gap over steps 16–30 is at most 2 × d0 + 0.01, and the adapters' relative difference is at most 0.05. Above 0.15: Colab training jobs do not resume; a dropped job stops.
-- **Training parity with Kaggle:** good if step 1 loss is within 0.01 of Kaggle's 0.652, the largest per-step gap in the unbroken run is at most 0.05, and the same steps are skipped. Between 0.05 and 0.15, or different skipped steps: unclear; read the loss table. Above 0.15: poor.
-- **Inference parity with Kaggle** (untrained model, greedy decoding): good if at least 20 of 24 episodes have identical reply sequences and every step count differs by at most 1. From 14 to 19: unclear. Under 14: poor. The toy adapter's episodes are reported and not judged, because they depend on the training path.
-- **If training or inference parity is poor:** Colab still may be used, but only for comparisons run wholly on Colab, and that is said wherever a Colab number appears.
+**Reading rules.** Fixed here; the code applies none. Each reading has three grades. **Poor** is checked first: any one poor condition makes it poor. Otherwise it is **good** only if every good condition holds. **Everything else is unclear.** So no outcome is left without a grade.
 
-**Expected, and what would prove it wrong.**
-- The job completes on the first attempt: about 50%. Likeliest failures, in order: the pinned install (whether `torch 2.11.0` for CUDA 13.0 installs cleanly on Colab's Python, and whether the library-internals hashes match); copying 24 GB from Drive; the tab dropping.
-- Seconds per training step: 12 to 25 (Kaggle T4: 37). Wrong if above 37.
-- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Wrong if above 12e9.
-- Resume on Colab: good, with identical adapters, as on Kaggle. Wrong if the relative difference is above 0.05.
-- Training parity: unclear is as likely as good. Kaggle skipped updates 1 and 2 (fp16); if the L4 skips differently, the two paths separate from the start.
-- Inference parity: 18 to 24 of 24 episodes identical. Wrong if under 14.
-- Untrained practice episodes about 10 to 20 seconds each (Kaggle 24).
+*Resume on Colab* (the Kaggle dry-run rule, from Colab's own two runs; `colab_parity` prints these numbers). d0 is the largest per-step loss gap between the resumed and the unbroken run over steps 1–15. "After" is the largest such gap over steps 16–30. The adapter difference is `relative_diff` in the report.
+- Poor: the adapter difference is above 0.15, or the first resumed step is not 16.
+- Good: after ≤ 2 × d0 + 0.01, and the adapter difference ≤ 0.05.
+- This grade describes resume from the **local** checkpoint only. It does not allow resuming from Drive, which is not built.
 
-**Dropped tab.** As in section 1: one restart from the beginning; a second drop stops the job.
+*Training parity with Kaggle* (the unbroken run against Kaggle's unbroken run).
+- Poor: any per-step loss gap above 0.15.
+- Good: the step 1 gap ≤ 0.01 (Kaggle's step 1 loss is 0.652025), every per-step gap ≤ 0.05, and the same steps are skipped (Kaggle skipped steps 1 and 2).
+
+*Inference parity with Kaggle* (untrained model, greedy decoding, 24 episodes; a "step count" is one entry of the report's `steps` table for the untrained model).
+- Poor: fewer than 14 episodes with identical reply sequences, or any step count differing by more than 3.
+- Good: at least 20 identical episodes, and every step count within 1.
+- The toy adapter's episodes and the probes are reported and not graded.
+
+*What the grades change.* If training or inference parity is poor, Colab may still be used, but only for comparisons run wholly on the same Colab hardware, and that is said wherever a Colab number appears. Unclear is reported as unclear, with the tables.
+
+*Timing.* Compared with Kaggle's 37 seconds, use the **unbroken** run's seconds per step. The resumed run's time includes copying checkpoint 15 to Drive; each copy's seconds are in `events.jsonl` (`drive_copy`). End-to-end time is reported separately.
+
+**Forecasts (ranges I expect; a miss is recorded as a miss even when the result is better than Kaggle's).**
+- The job completes: I expect yes, with low confidence (about even odds). Likeliest failures, in order: the pinned install (whether torch `2.11.0+cu130` installs on Colab's Python, and whether the library-internals hashes match); copying 24 GB from Drive; the tab dropping. One run cannot test "about even"; it is stated so the reader knows a failure would not surprise me.
+- Seconds per training step, unbroken run: 12 to 25. Outside that range is a miss.
+- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Outside is a miss.
+- Resume on Colab: good, with identical adapters. Anything else is a miss.
+- Training parity: unclear or good. Poor is a miss.
+- Inference parity: 18 to 24 of 24 episodes identical. Fewer is a miss.
+- Untrained practice episodes: 10 to 20 seconds each (Kaggle 24). Outside is a miss.
+
+**Dropped tab.** The job stops. No restart under this approval.
 
 **Double-run check.** This job is not approved or queued on Kaggle. The Kaggle dry run is finished evidence and is only read.
+
+**Model hash list.** The list made from the Kaggle copy is committed with the approval evidence, so the binding's list can be checked against it later.
 
 **Process.** One review of the exact commit by Astra or a fresh Fable session (the builder does not review). Chris approves the exact commit and binding in the route-naming words that `colab_stage --plan` prints.
 
 ## 5. Checked, and not checked
 
-**Checked (offline).** The 16 new tests: the plan binds the Kaggle pins and the route; staging writes one folder and a notebook that compiles; receipts with the wrong words, route, job, settings, model list, source list, or commit are refused before anything is written; a complete run writes the report, status, and three hash-checked copies, and refuses a second start; the dropped-tab rule allows one restart and keeps the dropped attempt; two simultaneous starts leave one owner; errors and interrupts end the job without printing the error message; damaged or partial Drive copies are not trusted; the base model must match file for file; the installer asks only for the pins; and the comparison reads the real Kaggle dry-run evidence.
+**Checked (offline, 24 tests, stubs).**
+- The plan binds the Kaggle pins, the exact torch build, and the route; staging writes one folder and a notebook that compiles.
+- The generated cell was executed with stand-ins for Drive and for the child process: it refuses an unapproved receipt and a changed, duplicated, extra, or link entry in the archive, and for two different bundles it used two different fresh folders, each holding only that bundle's verified files.
+- Receipts with the wrong words, route, job, settings, torch build, model list, source list, or commit, and a source folder with a changed or extra file, are refused before anything is written.
+- A complete run (stub model and trainer) writes the report, the status, and three hash-checked copies; any later start is refused and changes no file, including when the job looks dropped or the status file is unreadable.
+- A claim overwritten during the settle wait writes nothing more. This simulates one overwritten claim; it does not run two real sessions.
+- A Python exception or interrupt raised inside the stub sequence ends the job as `error` or `stopped` and its message is not written to the report, the status, the events, or the captured output. A failed final report write leaves the status at `error`, not `complete`. A failed final status write is printed, and the folder still blocks a restart.
+- Damaged, partial, or extra-file Drive copies are not trusted; links are refused (this test is skipped on Windows, where links cannot be created, and runs in hosted CI).
+- The base model must match the bound list file for file in both the Drive folder and the local folder.
+- `install_stack` and `environment` were executed with a fake `pip`, a fake `nvidia-smi`, and a fake torch: only the pins are requested, a torch built for another CUDA is replaced, and a missing driver record or wrong build stops the job.
+- The comparison reads the real Kaggle dry-run evidence, rejects a duplicated transcript row, and computes the resume numbers.
 
-**Not checked (needs a real Colab run).** The pinned install on Colab; the real backend (`local_backend`, `install_stack`, `environment`), which no offline test executes; Drive copy speed and reliability; the alarm-based time limit inside a Colab cell; that the heartbeat stays fresh through a long model load (longest silent stretch on Kaggle was about 4 minutes; the stale line is 20); real hours and units.
+**Not checked.**
+- Anything in a real Colab session: the pinned install and whether pip resolves it; `local_backend` (no offline test executes it); Drive copy speed and reliability; real hours and units.
+- The notebook cell with real Drive, a real child process, and real output relay; an interrupt of a real Colab cell reaching the child; a runtime that is killed outright (no code runs then, so the status stays `running`).
+- The alarm-based time limit in the child process: it needs the main thread on Linux, can be delayed while native code runs, and replaces any timer the process already had.
+- Two real sessions starting at once on Drive.
+- Restoring training from a Drive checkpoint copy, and the 50-step checkpoint rhythm (the parity job saves once, at step 15).
+- The full hash list of the Kaggle base model (only `config.json` is independently known until the Kaggle copy is hashed).
+- Colab's current terms, plan eligibility, and AI features beyond Google's public pages.
