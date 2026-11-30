@@ -15420,3 +15420,9 @@ Written by Claude (seed 2 stage thread, from `C:\Users\lahn0\T3\briefs\handoff-2
 **Open decision for Chris.** Launch the training stages from the Mac (no code change; Chris runs the commands), or have the fsync made Windows-safe (a new commit, regenerated asset hashes, a fresh review) so the stages can launch from the PC.
 
 **Next step and owner.** Chris chooses the launch route; Claude is waiting on Chris. No stage is approved.
+
+## 2026-11-30 — Seed 2: Chris chooses the Windows fix for the launch route (docs only, no run, $0)
+
+Asked to choose between (1) a small fix so the training stages can launch from the Windows PC, with a new commit and a fresh review, and (2) launching from the MacBook with no code change, Chris answered (2026-11-30, Chris in Central time): "One"
+
+So Sol makes the training-stage submission step Windows-safe in a new, separately named file used only by seed 2's v02482 entry; the shared v02416 helper and every earlier stage's files stay byte-identical. The experiment (seeds, recipe, data, cases, prompts, scorer, thresholds, readings, caps and time guards) is unchanged; only the launch commit moves. The 2026-11-10 pre-run entry still governs. A fresh-context Fable review of the new exact commit follows, then Chris's stage-by-stage exact-commit approvals. Launches run from an LF checkout on the PC.
