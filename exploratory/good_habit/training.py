@@ -77,8 +77,11 @@ def save_reload_continue(train_to, resume_to, steps, split):
 
 
 def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=False,
-               check=lambda: None, retain=lambda _: None):
+               check=lambda: None, retain=lambda _: None, before_checkpoint=None):
     """Train a caller-supplied FT1-prepared LoRA model with FT1's cast layout and skip monitor."""
+    if not dry_run and split is not None:
+        raise ValueError('real training cannot use a dry-run split')
+
     import torch
     from transformers import Trainer, TrainerCallback, TrainingArguments
 
@@ -117,6 +120,12 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=Fa
 
         def _get_train_sampler(self, *args, **kwargs):
             return torch.utils.data.SequentialSampler(self.train_dataset)
+
+    class CheckpointGuardTrainer(WholeEpisodeTrainer):
+        def _save_checkpoint(self, model, trial):
+            check()
+            before_checkpoint()
+            return super()._save_checkpoint(model, trial)
 
     class Log(TrainerCallback):
         def on_step_begin(self, args, state, control, **kwargs):
@@ -165,8 +174,9 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=Fa
             gradient_checkpointing=True, remove_unused_columns=False,
             logging_steps=1, report_to=[], **save_kwargs,
         )
-        instance = WholeEpisodeTrainer(model=model, args=args, train_dataset=records,
-                                       data_collator=collate, callbacks=[Log()])
+        trainer_class = WholeEpisodeTrainer if before_checkpoint is None else CheckpointGuardTrainer
+        instance = trainer_class(model=model, args=args, train_dataset=records,
+                                 data_collator=collate, callbacks=[Log()])
         if not instance.model_accepts_loss_kwargs or not instance._loss_shifts_labels:
             raise ValueError('unsupported Trainer normalization')
         if len(records) >= settings['accumulation']:
