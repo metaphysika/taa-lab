@@ -7,6 +7,7 @@ on:
       - 'exploratory/test1/**'
       - 'exploratory/test1b/**'
       - 'tests/test_good_habit.py'
+      - 'tests/test_good_habit_v2.py'
       - '.github/workflows/good-habit-offline.yml'
 
 permissions:
@@ -17,7 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python scripts/agent_safe_imports.py -m unittest tests.test_good_habit -v
+      - run: python scripts/agent_safe_imports.py -m unittest tests.test_good_habit tests.test_good_habit_v2 -v
