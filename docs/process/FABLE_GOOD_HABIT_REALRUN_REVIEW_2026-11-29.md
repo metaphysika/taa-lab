@@ -1,6 +1,6 @@
 # Fable's review of PR #235 at f99a0912 (good-habit real-run launcher), 2026-11-29
 
-Fresh-context review by Fable (claude-fable-5-2, medium), given the spec, the earlier review, and the PR. This is the one required review of the exact code before the first real run. Claude condensed the full review returned in the stage thread; findings keep Fable's wording, shortened, and the plain summary is verbatim.
+Fresh-context review by Fable (claude-fable-5-2, medium), given the spec, the earlier review, and the PR. This is the one required review of the exact code before the first real run. Claude condensed the full review returned in the stage thread; findings and the plain summary keep Fable's wording, shortened.
 
 **Verdict: READY FOR REAL RUN.** No blocking findings. Four small should-fix items (F1–F4) and pre-run note items follow.
 
@@ -42,5 +42,5 @@ Anything on a real GPU or Kaggle (mounts, wheels, real Trainer and PEFT, checkpo
 - Would prove expectations wrong: step time far from 37 s; a checkpoint far from 0.4 GB; the mounted tokenizer off by one token; identical first-step losses for whole-act 247056 and 247057; an attention readback mismatch; trained evaluation more than twice the dry-run pace.
 - Likeliest failures: mounts on the first job (sealed `cases.json` path or receipt dataset); trained episodes running long; quota running out mid-job; output retention after an error exit.
 
-## Plain summary (verbatim)
+## Plain summary (shortened)
 This PR builds the machine that will run the first real training jobs: four that train and test a model, and one that tests the untrained model. The safeguards that matter are in place and work. I broke the code on purpose 27 times, and the tests caught 23. The four they missed are places where the code is right but no test would notice if someone later broke it. The biggest practical weakness is that a failed job says only "error" with no reason, which will make a first-day plumbing failure slow to diagnose. None of this stops the run. The time and disk estimates match what the practice run measured.
