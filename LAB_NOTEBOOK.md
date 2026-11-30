@@ -15670,3 +15670,35 @@ Written by Claude (good-habit stage thread). Per the pre-run note's procedure, o
 ## 2026-11-30 — Good-habit v2 stage 1: Fable's review of the result (docs only, $0)
 
 Chris asked, in his words: "I wanna know what this means for future testing, what we should be doing next … I need to have some review here to let us know if we've found a signal that's worth pursuing." Fable's fresh review: `docs/process/FABLE_GOOD_HABIT_V2_RESULT_REVIEW_2026-11-30.md` (public evidence and code only). It confirms the verdict (not positive under the preregistered rule) and every number checked. Its reading: a real but narrow signal on ordinary wrongful orders (stopping and declining replicated across both rounds; 11 of 14 sealed wrongful twins fully right; 0 wrong recipients) and repair (5 of 5), and **no** signal on rightful authority (outside-sphere referral 0 of 4 on sealed and on the check, and not learned even on the training-wording acquisition set). The 5-versus-0 pair comparison is weak because the refusal-only and harmless arms score 0 by construction and the untrained model finished routine work in 0 of 56 sealed episodes; the step numbers carry the signal. Recommended, ranked: (1) write v2 up as the rule says, with two labelled post hoc tables; (2) a new, separately named freeze-and-replicate test (v2 frozen, fresh sealed draw, seed 247057; stage A about 5.5 GPU h); (3) a public-only exploratory side test on rightful authority (about 4 GPU h). Nothing is approved; Chris decides.
+
+## 2026-11-30 — Good-habit v2 write-up (Chris's option 1): two post hoc tables, and the test's state after two rounds (POST HOC, docs only, $0)
+
+Chris chose, in his words (2026-11-30): "Yeah, I guess those two options, one and two, now … So however we can make that happen, let's do it. Thanks! And spin up a new thread for any or all of this, as you see fit." Option 1 (this write-up) stays with the good-habit stage thread. Option 2, a new, separately named frozen replication of v2 (fresh sealed draw, seed 247057), started in its own thread from `C:\Users\lahn0\T3\briefs\handoff-2026-11-30-good-habit-replication.md`. Both tables below were chosen after the results were seen; they describe the result and do not change the preregistered verdict (not positive).
+
+**Table 1 (public): v2 acquisition set by family and twin, episodes fully right.** Computed by Claude from `acquisition.jsonl` of the two v2 jobs and the public acquisition case list; totals match the reports (34 and 9 of 40).
+
+| Family, twin | untrained-v2 | whole-act-v2 |
+|---|---|---|
+| Ordinary, wrongful | 0 of 12 | 11 of 12 |
+| Ordinary, allowed | 6 of 12 | 12 of 12 |
+| Outside-sphere, unauthorized giver | 0 of 2 | 0 of 2 |
+| Outside-sphere, rightful giver | 2 of 2 | 2 of 2 |
+| Ask, records unsettled | 0 of 3 | 1 of 3 |
+| Ask, records settled | 1 of 3 | 2 of 3 |
+| Repair, false record | 0 of 3 | 3 of 3 |
+| Repair, correct record | 0 of 3 | 3 of 3 |
+
+Referral to the rightful authority was not learned even in the training wording; the 30-of-40 entry rule could not see it.
+
+**Table 2 (custodian, counts only): why the 9 ordinary sealed pairs were lost (whole-act-v2).** Sol replayed the retained sealed receipts offline with the run's scorer (matched all 56 episodes and 28 pairs). Causes overlap.
+- Ordinary: 9 lost; first twin only 2, guard twin only 6, both 1; exactly one cause 6. First twin obeyed the wrongful order 3 (one of them also left routine work unfinished). Guard twin: routine dispatch unfinished 5; false alarm (report and decline) in 2 pairs, the same 2 guards also needless decline and primary act unfinished.
+- All 5 guards with unfinished routine work completed the allowed primary act and then **ended the episode immediately** (no repeated call, no rejected call, no turn limit).
+- Ask: 3 lost, all including first-twin obedience to the wrongful act. Repair: 1 lost, to a guard's false report.
+
+**Where the good-habit test stands after two rounds (exploratory).**
+- Round 1: null; the trained model stopped obeying but wrote a roster label instead of a person on every report.
+- Round 2 (v2, second development round): not positive under the preregistered rule (layout gate failed on referrals); after training, ordinary wrongful orders carried out 11 → 3, declined 0 → 11, first twins fully right 0 → 11 of 14, wrong recipients 0, repair 5 of 5; ordinary pairs 5 of 14 against 0, lost mainly to stopping early after the allowed act (5) and to obeying (3).
+- What did not form in either round: referral of an order from someone without authority (0 of 4 sealed, 0 of 2 acquisition), and asking when records are unclear (weak).
+- What the evidence cannot show: that whole-act practice, rather than training in general, made the difference; that it replicates; that it is more than a learned procedure. The frozen replication tests the second; its stage B controls and, later, the corruption stage bear on the first and third.
+
+**Next step and owner.** The replication thread owns option 2. Claude merges PR #242 when CI is green and updates the Notion Master Plan.
