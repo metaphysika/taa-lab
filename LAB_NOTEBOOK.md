@@ -15424,3 +15424,9 @@ Greedy decoding, episode cap 256, probe cap 1,024, eager attention for evaluatio
 "Approve the good-habit v2 stage 1 at 75bfc08f54a7bfd72a95143287c16ef7132e5431 with binding 549e47494809b4b21c9cbe100ba3426b02ffe1b560a31e04e0fedc96860c3e68."
 
 **Next step and owner.** Chris is asked for the sentence above. Claude is waiting on Chris.
+
+## 2026-11-30 — Good-habit v2 stage 1 approved at 75bfc08f, before any launch
+
+Chris approved, in these exact words (2026-11-30, Chris in Central time): "Approve the good-habit v2 stage 1 at 75bfc08f54a7bfd72a95143287c16ef7132e5431 with binding 549e47494809b4b21c9cbe100ba3426b02ffe1b560a31e04e0fedc96860c3e68."
+
+Claude checked it character for character against `required_approval_words` in the staged receipt (owner `metaphysika`, stage name "v2 stage 1", jobs untrained-v2, whole-act-v2-247056, layout-check-v1-adapter): identical. This approves one launch of each of the three jobs, in that order, on free Kaggle, $0, as described in the pre-run note above (gates, reading procedure, and expectations unchanged). The next job launches only if the previous job's `public/report.json` says `status == "complete"`; otherwise the stage stops for Chris. No rerun under this approval. Launch waits for every hosted check on `75bfc08f` to pass. Neon may push kernels and download public outputs if Sol hits a usage limit (Chris, 2026-11-29); Sol alone handles sealed material.
