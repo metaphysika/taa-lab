@@ -49,7 +49,8 @@ KAGGLE_REFERENCE = dict(
 DROPPED_TAB = dict(
     action='stop',
     looks_dropped=('status.json says "running" and its heartbeat is older than stale_seconds; '
-                   'this is a sign for a person, and the runner never acts on it'),
+                   'this is a sign for a person, and the runner never acts on it. A dropped tab '
+                   'stops the person, not necessarily the process: it may still be training'),
     reading=('A job is started once per approval. If the tab or runtime drops, nobody starts '
              'it again: its files are kept, the runner refuses a further start while it can '
              'see the first job folder, and Claude goes to Chris. A dropped tab does not prove '
@@ -60,6 +61,25 @@ DROPPED_TAB = dict(
     duplicate_start=('If two job folders for one job are ever visible, every run that sees '
                      'both stops with reason duplicate_start and none may be read as complete.'),
 )
+
+
+# What this job keeps. The Kaggle dry run deleted checkpoint 15 and its optimizer files
+# after the comparison; this job deletes nothing.
+OUTPUTS = dict(
+    deleted='nothing',
+    copied_to_drive=['checkpoints/resumed/checkpoint-15 (every file the trainer saved, including '
+                     'optimizer, scheduler, scaler, and random-state files)',
+                     'adapters/resumed/adapter', 'adapters/uninterrupted/adapter'],
+    each_copy='hash-checked, with a CHECKPOINT_OK.json list written last',
+    left_on_the_colab_machine='the local training folders and the base-model copy, until the '
+                              'runtime is deleted',
+)
+
+
+def sequence():
+    """The Kaggle dry-run plan without the two lines that describe Kaggle itself."""
+    return {key: value for key, value in dry_run.plan().items()
+            if key not in ('platform', 'outputs')}
 
 
 def label(job):
@@ -82,9 +102,11 @@ def settings(accelerator):
         hub_offline=True, stack=STACK, wheels=WHEELS, torch_index=TORCH_INDEX,
         torch_build=TORCH_BUILD, torch_cuda=TORCH_CUDA,
         sealed_material=False,
-        sequence=dry_run.plan(),
-        sequence_note=('The Kaggle dry-run sequence, unchanged; its "platform" line names '
-                       'where the sequence was first run, not this route.'),
+        sequence=sequence(),
+        sequence_note=('The steps and settings of the Kaggle dry run, unchanged. The Kaggle plan\'s '
+                       'own "platform" and "outputs" lines are left out, because they describe '
+                       'Kaggle; this route and what this job keeps are stated in this binding.'),
+        outputs=OUTPUTS,
         drive=dict(folder=DRIVE_FOLDER, model_folder=MODEL_FOLDER,
                    checkpoint_steps=CHECKPOINT_STEPS,
                    checkpoint_mirror='every saved checkpoint is copied to Drive and hash-checked',
@@ -122,8 +144,10 @@ def describe(jobs, commit):
         jobs=plan,
         estimate_basis=('Kaggle T4 took 57 minutes for this sequence; the Colab time is unknown '
                         'until this job runs, and copying the model from Drive adds to it.'),
-        launch_rule=('One job at a time, started once, in one tab. Judge a job only by its public/report.json status. '
-                     'If it is not "complete", stop and go to Chris.'),
+        launch_rule=('One job at a time, started once, in one tab. A job counts as complete only if '
+                     'the stage folder in Drive holds exactly one folder for it and that folder\'s '
+                     'public/report.json says "complete". Two or more job folders: no result counts. '
+                     'Anything else: stop and go to Chris.'),
         double_run_rule=('Never run a job here that is also approved on Kaggle unless the Kaggle '
                          'job was cancelled, confirmed unused, and approved afresh.'),
     )

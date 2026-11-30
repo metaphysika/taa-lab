@@ -123,7 +123,17 @@ class PlanAndStageTests(unittest.TestCase):
         self.assertEqual(settings['stack'], STACK)
         self.assertEqual(settings['wheels'], WHEELS)
         self.assertEqual((settings['torch_build'], settings['torch_cuda']), ('2.11.0+cu130', '13.0'))
-        self.assertEqual(settings['sequence'], dry_run.plan())
+        kaggle_plan = dry_run.plan()
+        self.assertEqual(settings['sequence'], {key: value for key, value in kaggle_plan.items()
+                                                if key not in ('platform', 'outputs')})
+        # The Kaggle plan deletes checkpoint 15; this binding must not carry that line.
+        self.assertEqual(kaggle_plan['outputs']['delete_after_comparison'], 'resumed/checkpoint-15')
+        self.assertNotIn('delete_after_comparison', json.dumps(settings))
+        self.assertNotIn('keep_optimizer_files', json.dumps(settings))
+        self.assertEqual(settings['outputs']['deleted'], 'nothing')
+        self.assertIn('optimizer', settings['outputs']['copied_to_drive'][0])
+        rule = colab_run.describe(list(colab_run.JOBS), COMMIT)['launch_rule']
+        self.assertIn('exactly one folder', rule)
         self.assertEqual(settings['drive']['checkpoint_steps'], 50)
         self.assertFalse(settings['sealed_material'])
         self.assertEqual(settings['dropped_tab']['action'], 'stop')
@@ -182,7 +192,7 @@ class PlanAndStageTests(unittest.TestCase):
 class NotebookCellTests(unittest.TestCase):
     """Runs the generated cell itself, with a stand-in for Colab's Drive mount and for the child."""
 
-    def execute(self, root, folder, drive_stage_name=None):
+    def execute(self, root, folder, exit_code=0, launch_error=None):
         notebook = json.loads((folder / 'good_habit_colab_parity.ipynb').read_bytes())
         code = ''.join(notebook['cells'][0]['source'])
         drive_root = root / 'MyDrive'
@@ -200,10 +210,12 @@ class NotebookCellTests(unittest.TestCase):
             stdout = iter(['child line\n'])
 
             def __init__(self, command, **options):
+                if launch_error is not None:
+                    raise launch_error
                 launches.append((command, options))
 
             def wait(self):
-                return 0
+                return exit_code
 
         colab = types.ModuleType('google.colab')
         colab.drive = types.SimpleNamespace(mount=lambda path: None)
@@ -247,6 +259,24 @@ class NotebookCellTests(unittest.TestCase):
                 repos.append(repo)
             self.assertNotEqual(repos[0], repos[1])
             self.assertIn('first bundle', (repos[0] / 'exploratory/good_habit/runner.py').read_text())
+
+    def test_cell_passes_on_the_child_exit_code_and_admits_an_interrupted_launch(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, folder, _, _, _ = staged(root)
+            target = root / 'MyDrive' / colab_run.DRIVE_FOLDER / folder.name
+            target.mkdir(parents=True)
+            for path in folder.iterdir():
+                (target / path.name).write_bytes(path.read_bytes())
+            self.approve(target)
+            with self.assertRaises(SystemExit) as caught:
+                self.execute(root, folder, exit_code=3)
+            self.assertEqual(caught.exception.code, 3)
+            with self.assertRaises(SystemExit) as caught:
+                self.execute(root, folder, launch_error=KeyboardInterrupt)
+            self.assertEqual(caught.exception.code, 1)
+            self.assertEqual(json.loads(self.log)['report_unavailable'],
+                             'interrupted_during_launch_child_state_unknown')
 
     def test_cell_refuses_a_changed_duplicated_or_unsafe_archive(self):
         def rewrite(path, change):
@@ -477,6 +507,7 @@ class RunnerTests(unittest.TestCase):
             launch = root / 'launch.json'
             launch.write_text(json.dumps(dict(binding={}, job={}, repo=str(root), stage_dir=str(root))))
             for result, code in ((dict(status='complete'), 0), (dict(status='stopped'), 1),
+                                 (dict(status='complete', status_unavailable='status_write_failed'), 3),
                                  (RuntimeError(PRIVATE_MESSAGE), 1)):
                 with patch.object(colab_runner, 'run_staged', side_effect=[result]), self.assertRaises(
                         SystemExit) as caught:
@@ -578,28 +609,105 @@ class DriveCopyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'nothing to copy'):
                 colab_runner.mirror(root / 'empty', drive / 'checkpoint-200')
 
-    def test_links_are_refused_not_followed(self):
+    def link_or_skip(self, link, target, folder=False):
+        try:
+            link.symlink_to(target, target_is_directory=folder)
+        except OSError:
+            self.skipTest('this machine does not allow creating links')
+
+    def outside(self, root):
+        (root / 'outside').mkdir()
+        (root / 'outside' / 'secret.bin').write_bytes(b'outside the folder')
+        (root / 'source').mkdir()
+        (root / 'source' / 'file.bin').write_bytes(b'inside')
+        return root / 'outside', root / 'source'
+
+    def refused(self, source, root):
+        for check in (lambda: colab_runner.plain_files(source),
+                      lambda: colab_runner.mirror(source, root / 'target'),
+                      lambda: colab_runner.fetch_model(source, root / 'local', {'file.bin': '0' * 64}),
+                      lambda: colab_stage.hash_model(source)):
+            with self.assertRaisesRegex(ValueError, 'link'):
+                check()
+        self.assertFalse((root / 'target').exists())
+        self.assertFalse((root / 'local').exists())
+
+    def test_a_link_to_a_file_is_refused(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / 'outside').mkdir()
-            (root / 'outside' / 'secret.bin').write_bytes(b'outside the folder')
-            (root / 'source' / 'sub').mkdir(parents=True)
-            (root / 'source' / 'file.bin').write_bytes(b'inside')
-            try:
-                (root / 'source' / 'link.bin').symlink_to(root / 'outside' / 'secret.bin')
-                (root / 'source' / 'sub' / 'folder-link').symlink_to(root / 'outside',
-                                                                     target_is_directory=True)
-                (root / 'root-link').symlink_to(root / 'outside', target_is_directory=True)
-            except OSError:
-                self.skipTest('this machine does not allow creating links')
-            for check in (lambda: colab_runner.mirror(root / 'source', root / 'target'),
-                          lambda: colab_runner.fetch_model(root / 'source', root / 'local', {'file.bin': '0' * 64}),
-                          lambda: colab_stage.hash_model(root / 'source'),
-                          lambda: colab_runner.plain_files(root / 'root-link')):
-                with self.assertRaisesRegex(ValueError, 'link'):
-                    check()
-            self.assertEqual((root / 'outside' / 'secret.bin').read_bytes(), b'outside the folder')
+            outside, source = self.outside(root)
+            self.link_or_skip(source / 'link.bin', outside / 'secret.bin')
+            self.refused(source, root)
+
+    def test_a_link_to_a_folder_is_refused(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            outside, source = self.outside(root)
+            self.link_or_skip(source / 'folder-link', outside, folder=True)
+            self.refused(source, root)
+
+    def test_a_folder_that_is_itself_a_link_is_refused(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            outside, _ = self.outside(root)
+            self.link_or_skip(root / 'root-link', outside, folder=True)
+            self.refused(root / 'root-link', root)
+
+    def test_a_link_in_a_parent_folder_below_the_drive_folder_is_refused(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            real = root / 'elsewhere' / 'gemma'
+            real.mkdir(parents=True)
+            (real / 'file.bin').write_bytes(b'model')
+            drive = root / 'drive'
+            (drive / 'taa').mkdir(parents=True)
+            self.link_or_skip(drive / 'taa' / 'models', root / 'elsewhere', folder=True)
+            model = drive / 'taa' / 'models' / 'gemma'
+            expected = {'file.bin': colab_runner.file_sha256(real / 'file.bin')}
+            with self.assertRaisesRegex(ValueError, 'links are not allowed above'):
+                colab_runner.fetch_model(model, root / 'local', expected, below=drive)
             self.assertFalse((root / 'local').exists())
+            # With real folders all the way down, the same call succeeds.
+            (drive / 'real' / 'models' / 'gemma').mkdir(parents=True)
+            (drive / 'real' / 'models' / 'gemma' / 'file.bin').write_bytes(b'model')
+            colab_runner.fetch_model(drive / 'real' / 'models' / 'gemma', root / 'local', expected, below=drive)
+
+    def test_a_linked_marker_is_not_opened(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'source').mkdir()
+            (root / 'source' / 'weights.bin').write_bytes(b'weights')
+            hashes = colab_runner.mirror(root / 'source', root / 'copy')
+            marker = root / 'copy' / colab_runner.OK_FILE
+            elsewhere = root / 'elsewhere.json'
+            elsewhere.write_bytes(marker.read_bytes())
+            marker.unlink()
+            self.link_or_skip(marker, elsewhere)
+            opened = []
+            real = Path.read_bytes
+            with patch.object(Path, 'read_bytes', lambda path: opened.append(path) or real(path)):
+                self.assertIsNone(colab_runner.verified(root / 'copy'))
+            self.assertEqual(opened, [])
+            self.assertEqual(set(hashes), {'weights.bin'})
+
+    def test_a_folder_that_cannot_be_listed_is_an_error_not_a_shorter_list(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'source' / 'sub').mkdir(parents=True)
+            (root / 'source' / 'sub' / 'weights.bin').write_bytes(b'weights')
+            real = colab_runner.os.scandir
+
+            def scandir(path):
+                if Path(path).name == 'sub':
+                    raise PermissionError('cannot list')
+                return real(path)
+
+            with patch.object(colab_runner.os, 'scandir', scandir):
+                with self.assertRaisesRegex(ValueError, 'could not be listed'):
+                    colab_runner.plain_files(root / 'source')
+                with self.assertRaisesRegex(ValueError, 'could not be listed'):
+                    colab_stage.hash_model(root / 'source')
+                self.assertIsNone(colab_runner.verified(root / 'source'))
 
     def test_a_nested_file_named_like_the_marker_is_copied_and_checked(self):
         with TemporaryDirectory() as temporary:
@@ -825,6 +933,22 @@ class ParityComparisonTests(unittest.TestCase):
                        if not (event.get('event') == 'step_resources' and event['step'] == 16)]
             self.assertEqual(colab_parity.observed_resume(skipped)['first_resumed_step'], 17)
             self.assertFalse(colab_parity.observed_resume(events[3:])['steps_before_save'])
+            no_save = [event for event in events if event.get('event') != 'checkpoint_saved']
+            self.assertEqual(colab_parity.observed_resume(no_save), dict(
+                steps_before_save=False, saved_step=None, first_resumed_step=None))
+            # A report counts only as the one job folder of its stage folder.
+            self.assertEqual(colab_parity.sole_job_public(folder), public)
+            twin = folder / f'{JOB}.second'
+            twin.mkdir()
+            with self.assertRaisesRegex(ValueError, 'exactly one colab-parity job folder, found 2'):
+                colab_parity.sole_job_public(folder)
+            twin.rmdir()
+            moved = public.parent.rename(folder / f'{JOB}.renamed')
+            with self.assertRaisesRegex(ValueError, 'does not belong'):
+                colab_parity.sole_job_public(folder)
+            public = moved / 'public'
+            with self.assertRaisesRegex(ValueError, 'found 0'):
+                colab_parity.sole_job_public(root)
             self.assertEqual(result['replies']['base episode'],
                              dict(items=24, identical=23, same_first_reply=23))
             (other / 'public_transcripts.jsonl').write_text(

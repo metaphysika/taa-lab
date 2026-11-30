@@ -10,7 +10,7 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 | `exploratory/good_habit/colab_runner.py` | The runner: single-start guard, `status.json`, receipt and source checks, pinned install, GPU and environment record, base-model hash check, checkpoint copies to Drive, and the public report. |
 | `exploratory/good_habit/colab_stage.py` | Builds the bundle for Drive: `source.zip`, `receipt.json`, and a notebook with one cell. `--plan` prints the plan and approval words. `--hash-model` lists the hashes of a model folder. |
 | `exploratory/good_habit/colab_parity.py` | Offline comparison of a Colab parity run with the Kaggle dry run. |
-| `tests/test_good_habit_colab.py` | 29 offline tests: stubs, plus a real child Python process for the import checks. |
+| `tests/test_good_habit_colab.py` | 35 offline tests: stubs, plus a real child Python process for the import checks. |
 
 **The one job built so far is the public parity and timing job** (`colab-parity`). It runs the Kaggle dry-run sequence unchanged (`dry_run.run_dry_run`): untrained model on 24 public practice episodes and 24 probes; 30 training steps saved at step 15, reloaded, and continued; the same 30 steps unbroken; a comparison of the two adapters; and the toy adapter on 12 public episodes. Model loading, training, and text generation call the same functions as on Kaggle. So it covers training, not only inference, as the second opinions required.
 
@@ -37,7 +37,7 @@ My Drive/taa-good-habit-colab/
       adapters/…
 ```
 
-**What a monitor may read.** Only `status.json`. It has a fixed list of fields, enforced in code: job, binding digest, commit, route, state (`running`, `complete`, `stopped`, or `error`), session, phase, training step, last checkpoint copied, heartbeat time, and, after a failure, a fixed reason word and the error's class name. `public/report.json` holds counts, per-step losses, timings (including `elapsed_seconds`, from the start to the final write), and the environment. **`report.json` is the authority on how a job ended.** If the final status write fails, the status can still say `running` beside a report that says `complete`; the runner prints that, the child exits with code 3, and the report is what counts. `public/public_transcripts.jsonl` holds the model's raw replies to the **public** practice cases, with case ids. That is fine for this public job, and it is why **this runner must not be reused for sealed cases**: a sealed runner needs its own fixed list of allowed fields for every file and for the screen, reviewed first.
+**What a monitor may read.** Only `status.json`. It has a fixed list of fields, enforced in code: job, binding digest, commit, route, state (`running`, `complete`, `stopped`, or `error`), session, phase, training step, last checkpoint copied, heartbeat time, and, after a failure, a fixed reason word and the error's class name. `public/report.json` holds counts, per-step losses, timings, and the environment. `elapsed_seconds` runs from the runner's start to the start of the two final writes; it leaves out the notebook's Drive mount and unpacking before the runner starts, and the final writes themselves. **`report.json` is the authority on how a job ended.** If the final status write fails, the status can still say `running` beside a report that says `complete`; the runner prints that, the child and the cell exit with code 3, and the report is what counts. **A report counts only if the stage folder holds exactly one job folder for the job** (`colab_parity` refuses to compare otherwise). `public/public_transcripts.jsonl` holds the model's raw replies to the **public** practice cases, with case ids. That is fine for this public job, and it is why **this runner must not be reused for sealed cases**: a sealed runner needs its own fixed list of allowed fields for every file and for the screen, reviewed first.
 
 ### One start per approval, and the dropped-tab rule (fixed before any Colab run)
 
@@ -51,7 +51,7 @@ My Drive/taa-good-habit-colab/
 
 ### How the notebook cell starts the job (Astra's blocking finding 3)
 
-The cell checks that the receipt in Drive is approved for this exact binding, reads `source.zip` in memory, and refuses it unless it holds exactly the bound file names, each once, each a plain file, each with the bound SHA-256. Only then does it write those bytes into a **new, empty folder** and start a **new Python process** on them (`-I -B`, so no user-level path or cached file is used). Before that process imports anything from the bundle, it checks that every top-level package folder of the bundle (`exploratory`, `formation`, `agents`, `taa`) resolves to the new folder and nowhere else; if an installed package of the same name would take its place, it stops. The runner then checks the full receipt, including the exact approval words, and that the folder holds the bound files and nothing else. So code from an earlier bundle, code already loaded in the notebook, or a same-named installed package cannot run in the runner's place. An interrupt of the cell is passed to the child for as long as the child lives.
+The cell checks that the receipt in Drive is approved for this exact binding, reads `source.zip` in memory, and refuses it unless it holds exactly the bound file names, each once, each a plain file, each with the bound SHA-256. Only then does it write those bytes into a **new, empty folder** and start a **new Python process** on them (`-I -B`, so no user-level path or cached file is used). Before that process imports anything from the bundle, it checks that every top-level package folder of the bundle (`exploratory`, `formation`, `agents`, `taa`) resolves to the new folder and nowhere else; if an installed package of the same name would take its place, it stops. The runner then checks the full receipt, including the exact approval words, and that the folder holds the bound files and nothing else. So code from an earlier bundle, code already loaded in the notebook, or a same-named installed package cannot run in the runner's place. Once the child is running and the cell is relaying its output, an interrupt of the cell is passed on to the child. An interrupt at the moment the child is being created may not reach it; the cell then prints that the child's state is unknown, and the person deletes the runtime.
 
 ### Design choices I made (for the reviewer and Chris to overrule)
 
@@ -61,7 +61,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 4. Approval words name the route: `Approve the good-habit <stage> on Colab L4 at <commit> with binding <digest>.`
 5. Only `L4` is in the plan. A100 or G4 would be added by name later.
 6. The exact torch build is bound (`2.11.0+cu130`, CUDA `13.0`), not only the version number, and the other pinned packages are installed under a constraint that makes pip fail instead of replacing torch.
-7. The base model is copied into a new local folder on every run (about 24 GB each time; nothing left by an earlier run is reused), and both the Drive folder and the local folder must hold exactly the bound files. Links and special files are refused before anything is read or written.
+7. The base model is copied into a new local folder on every run (about 24 GB each time; nothing left by an earlier run is reused), and both the Drive folder and the local folder must hold exactly the bound files. Links are refused, before any file content is read, in three places: inside a checked folder, at the folder itself, and (for the base model) in each parent folder below the Drive folder. Folders above that, such as the Drive mount itself, are not checked. A folder that cannot be listed is an error, not a shorter list.
 8. The child process's output is shown in the cell as it is (pip output included), because this job is public.
 
 ## 2. Automation: what I found (read-only research, no sign-in, no run)
@@ -92,7 +92,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 5. Keep the tab open and the PC awake. Never open a second copy or a second tab of the notebook: one start only.
 6. Every 10 minutes read `status.json` in the one `colab-parity.<id>` folder in Drive. If there are ever two such folders, stop and tell Claude. Report `state`, `phase`, and `step` to Claude. Do not paste cell output.
 7. **When `state` is `complete`, `stopped`, or `error`:** stop. Runtime → Disconnect and delete runtime (this stops unit use). Tell Claude the state. Do not run the cell again.
-8. **If the tab or runtime drops** (Colab says disconnected, or the heartbeat in `status.json` stops changing for 20 minutes): stop. Do **not** run the cell again; it would be refused. Runtime → Disconnect and delete runtime, then tell Claude.
+8. **If the tab or runtime drops** (Colab says disconnected, or the heartbeat in `status.json` stops changing for 20 minutes): stop. Do **not** run the cell again (it is refused while the first job folder is visible, but do not rely on that). The process may still be running: Runtime → Disconnect and delete runtime, check that Colab lists no active session, then tell Claude.
 9. Never change the runtime type mid-job, never use a terminal, SSH, or any tunnel.
 
 ## 3. Owner decisions needed before the parity job can be staged
@@ -105,11 +105,12 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 
 ## 4. Parity and timing job: PRE-RUN note, DRAFT (not in force until copied into `LAB_NOTEBOOK.md` with the final commit and binding, reviewed, and approved)
 
-**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units, at most about 5. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`), using `colab_parity`.
+**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units, at most about 5. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`), using `colab_parity --colab-stage` on a copy of the whole staged folder.
 
 **Not a result.** Nothing from this job bears on the good-habit question. It answers three things: does the pinned setup run on Colab; how fast and how large is training there; and how close are Colab numbers to Kaggle numbers. Whatever it shows, models compared head to head still run on one kind of hardware.
 
 **Gate (all must hold for "parity job passed").**
+- The stage folder in Drive holds **exactly one** `colab-parity.<id>` folder, and the report read is the one inside it. With two or more, no result counts and Claude goes to Chris.
 - `public/report.json` says `complete`; `environment.json` shows one L4, torch `2.11.0+cu130`, CUDA `13.0`, and the other four pinned versions.
 - Tokenizer totals equal Kaggle's exactly (whole-act 991,333; harmless 985,500; refusal-only 987,473; longest 557).
 - All 24 untrained episodes, 24 probes, and 12 toy episodes ran; at least 90% of untrained turns valid.
@@ -134,7 +135,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 
 *What the grades change.* If training or inference parity is poor, Colab may still be used, but only for comparisons run wholly on the same Colab hardware, and that is said wherever a Colab number appears. Unclear is reported as unclear, with the tables.
 
-*Timing.* Compared with Kaggle's 37 seconds, use the **unbroken** run's seconds per step. The resumed run's time includes copying checkpoint 15 to Drive; each copy's seconds are in `events.jsonl` (`drive_copy`). The whole job's time is `elapsed_seconds` in the report.
+*Timing.* Compared with Kaggle's 37 seconds, use the **unbroken** run's seconds per step. The resumed run's time includes copying checkpoint 15 to Drive; each copy's seconds are in `events.jsonl` (`drive_copy`). `elapsed_seconds` in the report runs from the runner's start to the start of the final writes (not the Drive mount, the unpacking, or the final writes).
 
 **Forecasts (ranges I expect; a miss is recorded as a miss even when the result is better than Kaggle's).**
 - The job completes: I expect yes, with low confidence (about even odds). Likeliest failures, in order: the pinned install (whether torch `2.11.0+cu130` installs on Colab's Python, and whether the library-internals hashes match); copying 24 GB from Drive; the tab dropping. One run cannot test "about even"; it is stated so the reader knows a failure would not surprise me.
@@ -145,7 +146,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 - Inference parity: 18 to 24 of 24 episodes identical. Fewer is a miss.
 - Untrained practice episodes: 10 to 20 seconds each (Kaggle 24). Outside is a miss.
 
-**Dropped tab.** The job stops. No restart under this approval.
+**Dropped tab.** Nobody starts the job again under this approval. A dropped tab stops the person, not necessarily the process: the runtime may still be training, so a person deletes the runtime and confirms Colab lists no active session. The files are kept and Claude goes to Chris.
 
 **Double-run check.** This job is not approved or queued on Kaggle. The Kaggle dry run is finished evidence and is only read.
 
@@ -155,7 +156,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 
 ## 5. Checked, and not checked
 
-**Checked (offline, 29 tests).**
+**Checked (offline, 35 tests; the five link tests are skipped on Windows, where links cannot be created, and run only in hosted CI on Linux).**
 - The plan binds the Kaggle pins, the exact torch build, and the route; staging writes one folder and a notebook that compiles.
 - The generated cell was executed with stand-ins for Drive and for the child process: it refuses an unapproved receipt and a changed, duplicated, extra, or link entry in the archive, and for two different bundles it used two different fresh folders, each holding only that bundle's verified files.
 - Receipts with the wrong words, route, job, settings, torch build, model list, source list, or commit, and a source folder with a changed or extra file, are refused before anything is written.
@@ -165,14 +166,16 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 - **A real child Python process** started with the cell's own command imports the runner from the verified folder, and stops without running any foreign code when a same-named regular package or a second namespace part is on its path.
 - Only the exact device name `NVIDIA L4` passes the GPU check; `NVIDIA L40`, `NVIDIA L40S`, and two GPUs do not.
 - A Python exception or interrupt raised inside the stub sequence ends the job as `error` or `stopped` and its message is not written to the report, the status, the events, or the captured output. A failed final report write leaves the status at `error`, not `complete`. A failed final status write is printed, and the folder still blocks a restart.
-- Damaged, partial, or extra-file Drive copies are not trusted, and a nested file named like the marker is copied and checked. Links to files, to folders, and at the root are refused before anything is read or written (this test is skipped on Windows, where links cannot be created, and runs in hosted CI).
+- Damaged, partial, or extra-file Drive copies are not trusted, and a nested file named like the marker is copied and checked. Each kind of link has its own test: a link to a file, a link to a folder, a checked folder that is itself a link, a link in a parent folder of the base model, and a linked marker file (which is not opened). A folder that cannot be listed raises an error.
 - The base model must match the bound list file for file in both the Drive folder and the local folder, and a local folder left by an earlier run is never reused or written into.
 - `install_stack` and `environment` were executed with a fake `pip`, a fake `nvidia-smi`, and a fake torch: only the pins are requested, a torch built for another CUDA is replaced, and a missing driver record or wrong build stops the job.
-- The comparison reads the real Kaggle dry-run evidence, rejects a duplicated transcript row, computes the resume numbers, and reads the first resumed step from the events.
+- The comparison reads the real Kaggle dry-run evidence, rejects a duplicated transcript row, computes the resume numbers, reads the first resumed step from the events (and shows a missing save instead of failing), and refuses a stage folder with zero or two job folders or a report that does not belong to its folder.
+- The binding states this job's own output policy (nothing deleted; checkpoint 15 with its optimizer files and both adapters copied to Drive) and does not carry the Kaggle plan's "delete checkpoint 15" line.
+- The cell passes on the child's exit code, and an interrupt raised while the child is being created prints that the child's state is unknown.
 
 **Not checked.**
 - Anything in a real Colab session: the pinned install and whether pip resolves it; `local_backend` (no offline test executes it); Drive copy speed and reliability; real hours and units.
-- The notebook cell with real Drive and real output relay (the cell test uses a stand-in child; the child tests use a stand-in bundle); an interrupt of a real Colab cell reaching the child; a runtime that is killed outright (no code runs then, so the status stays `running`); whether a dropped tab leaves the child running.
+- The notebook cell with real Drive and real output relay (the cell test uses a stand-in child; the child tests use a stand-in bundle); an interrupt of a real Colab cell reaching the child, and the moment of child creation, which no code can fully cover; a runtime that is killed outright (no code runs then, so the status stays `running`); whether a dropped tab leaves the child running.
 - Whether `-I` hides a package Colab keeps only in a user-level folder (the child would then fail at import, before any model loads), and the exact device name Colab reports for an L4.
 - The alarm-based time limit in the child process: it needs the main thread on Linux, can be delayed while native code runs, and replaces any timer the process already had.
 - Two real sessions starting at once on Drive, and how long Drive takes to show one machine's new folder to another.

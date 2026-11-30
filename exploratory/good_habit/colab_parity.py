@@ -40,7 +40,8 @@ def observed_resume(events):
     saves = [(index, event['step']) for index, event in enumerate(events)
              if event.get('event') == 'checkpoint_saved']
     if not saves:
-        raise ValueError('the events show no saved checkpoint')
+        # No save in the events: by the reading rule this makes resume poor, and it is shown.
+        return dict(steps_before_save=False, saved_step=None, first_resumed_step=None)
     at, saved = saves[0]
     before = [step for index, step in steps if index < at]
     after = [step for index, step in steps if index > at]
@@ -59,6 +60,22 @@ def resume_reading(training, split):
     return dict(save_step=split, d0=max(gaps[:split]), after=max(gaps[split:]),
                 limit_after=2 * max(gaps[:split]) + 0.01,
                 adapter_relative_diff=training['comparison']['relative_diff'])
+
+
+def sole_job_public(stage, label='colab-parity'):
+    """The public folder of the one job folder in a staged folder.
+
+    A job's report counts only if the stage folder holds exactly one folder for that job
+    and the report belongs to it. Two or more job folders mean no result counts.
+    """
+    folders = sorted(path for path in Path(stage).glob(label + '.*') if path.is_dir())
+    if len(folders) != 1:
+        raise ValueError(f'expected exactly one {label} job folder, found {len(folders)}')
+    public = folders[0] / 'public'
+    report = json.loads((public / 'report.json').read_bytes())
+    if f"{label}.{report.get('session')}" != folders[0].name:
+        raise ValueError('the report does not belong to its job folder')
+    return public
 
 
 def compare(kaggle, colab):
@@ -117,9 +134,10 @@ def compare(kaggle, colab):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--kaggle', required=True, help='the Kaggle dry-run results folder')
-    parser.add_argument('--colab', required=True, help="the Colab attempt's public folder")
+    parser.add_argument('--colab-stage', required=True,
+                        help='the whole staged folder copied from Drive (it must hold exactly one job folder)')
     args = parser.parse_args()
-    print(json.dumps(compare(args.kaggle, args.colab), indent=2))
+    print(json.dumps(compare(args.kaggle, sole_job_public(args.colab_stage)), indent=2))
 
 
 if __name__ == '__main__':

@@ -78,13 +78,28 @@ def write_json(path, value):
     return contents
 
 
-def plain_files(folder):
-    """Relative names of the regular files under folder. Links are refused, not followed."""
+def plain_files(folder, below=None):
+    """Relative names of the regular files under folder. Links are refused, not followed.
+
+    Checked before any file content is read: the folder itself, everything inside it, and,
+    when `below` is given, each parent folder between `below` and the folder. Folders above
+    `below` (the Drive mount itself) are not checked. A folder that cannot be listed is an error.
+    """
     folder = Path(folder)
+    if below is not None:
+        parent = Path(below)
+        for part in folder.relative_to(parent).parts[:-1]:
+            parent = parent / part
+            if parent.is_symlink():
+                raise ValueError('links are not allowed above a checked folder')
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError('a checked folder must be a real folder, not a link')
     names = set()
-    for root, folders, files in os.walk(folder, followlinks=False):
+
+    def unreadable(error):
+        raise ValueError('a checked folder could not be listed')
+
+    for root, folders, files in os.walk(folder, followlinks=False, onerror=unreadable):
         for name in (*folders, *files):
             if (Path(root) / name).is_symlink():
                 raise ValueError('links are not allowed in a checked folder')
@@ -241,13 +256,14 @@ def verified(folder):
 
     This shows the copy is whole. It does not show that training can resume from it.
     """
-    marker = Path(folder) / OK_FILE
-    if not marker.is_file():
-        return None
+    folder = Path(folder)
     try:
-        expected = json.loads(marker.read_bytes())['files']
+        # The whole folder is checked for links first; the marker is opened only after that.
+        if OK_FILE not in plain_files(folder):
+            return None
+        expected = json.loads((folder / OK_FILE).read_bytes())['files']
         return expected if expected and tree_hashes(folder) == expected else None
-    except (ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -308,13 +324,13 @@ class DriveKeeper:
             self.status.update(last_checkpoint=copied, step=event['step'])
 
 
-def fetch_model(source, target, expected, check=lambda: None, progress=lambda: None):
+def fetch_model(source, target, expected, check=lambda: None, progress=lambda: None, below=None):
     """Copy the base model from Drive into a new folder. Both must hold exactly the bound files.
 
     The target must not exist yet: nothing left by an earlier run can be read or overwritten.
     """
     source, target = Path(source), Path(target)
-    if plain_files(source) != set(expected):
+    if plain_files(source, below) != set(expected):
         raise ValueError('base model file list differs from the bound list')
     target.mkdir(parents=True, exist_ok=False)
     for name in sorted(expected):
@@ -446,6 +462,8 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
         record_error(exc)
         raise
     finally:
+        # From the runner's start to here. Not counted: the notebook's Drive mount and
+        # unpacking before the runner starts, and the two final writes below.
         report['elapsed_seconds'] = time.monotonic() - started
         # The report is written first. If it cannot be written, the status must not say complete.
         try:
@@ -592,8 +610,10 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
                             ('gpu', 'gpu_memory_bytes', 'nvidia_smi', 'cuda', 'torch', 'pinned')})
 
     set_phase('model')
+    # model_dir is <Drive>/<DRIVE_FOLDER>/models/<name>; every folder below <Drive> is checked.
+    drive = Path(model_dir).parents[len(Path(plan.MODEL_FOLDER).parts)]
     path = fetch_model(model_dir, Path(local) / 'base-model', binding['model_sha256'], check,
-                       status.beat)
+                       status.beat, below=drive)
     tokenizer = transformers.AutoTokenizer.from_pretrained(path, local_files_only=True,
                                                            trust_remote_code=False)
     folders = dict(resumed=Path(local) / 'resumed', uninterrupted=Path(local) / 'uninterrupted')

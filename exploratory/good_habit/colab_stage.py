@@ -95,13 +95,19 @@ try:
     launch.write_text(json.dumps(dict(binding=config, job=job, repo=str(repo), stage_dir=str(stage))))
     child = subprocess.Popen([sys.executable, '-I', '-B', '-c', CHILD, str(repo), str(launch)],
                              cwd=str(fresh), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+except KeyboardInterrupt:
+    # An interrupt here may land just as the child is created, so nothing can be said about
+    # whether it is running. The person deletes the runtime before anything else.
+    print(json.dumps(dict(status='error', exception_class='KeyboardInterrupt', last_phase='launch',
+                          report_unavailable='interrupted_during_launch_child_state_unknown')), flush=True)
+    raise SystemExit(1) from None
 except BaseException as exc:
     print(json.dumps(dict(status='error', exception_class=type(exc).__name__, last_phase='source',
                           report_unavailable='runner_not_entered')), flush=True)
     raise SystemExit(1) from None
 
 # This job is public, so the child's output is shown as it is.
-# An interrupt of this cell is passed on to the child for as long as the child lives.
+# From here on, an interrupt of this cell is passed on to the child.
 while True:
     try:
         for line in child.stdout:
@@ -111,7 +117,7 @@ while True:
     except KeyboardInterrupt:
         child.send_signal(signal.SIGINT)
 if code != 0:
-    raise SystemExit(1)
+    raise SystemExit(code)   # 3: complete, but a final write failed; see report.json
 """
 
 
