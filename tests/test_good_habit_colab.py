@@ -348,6 +348,9 @@ class RunnerTests(unittest.TestCase):
             self.assertGreaterEqual(report['elapsed_seconds'], 0)
             self.assertEqual(json.loads((job / 'public' / 'report.json').read_bytes()), report)
             self.assertEqual(json.loads(run.log), report)
+            self.assertEqual(report['public_sha256'], {
+                name: colab_runner.file_sha256(job / 'public' / name)
+                for name in ('events.jsonl', 'public_transcripts.jsonl')})
             self.assertNotIn('raw_replies', json.dumps(report))
             self.assertEqual(report['training']['comparison']['max_abs_diff'], 0.0)
             self.assertEqual(report['toy_plumbing']['episodes'], 12)
@@ -909,6 +912,10 @@ class StackTests(unittest.TestCase):
                 for failed in (smi(1, ''), smi(0, ' \n')):
                     with self.assertRaisesRegex(ValueError, 'driver record'):
                         colab_runner.environment(binding, run=failed)
+                # torch sees one GPU because the notebook hides the rest; the driver lists two.
+                two = smi(0, 'NVIDIA L4, 580.1, 23034 MiB\nNVIDIA L4, 580.1, 23034 MiB\n')
+                with self.assertRaisesRegex(ValueError, 'exactly one GPU, hidden ones included'):
+                    colab_runner.environment(binding, run=two)
             for wrong in (torch(version='2.11.0+cu128'), torch(cuda='12.8')):
                 with patch.dict(sys.modules, {'torch': wrong}), self.assertRaisesRegex(
                         ValueError, 'torch build differs'):
@@ -916,6 +923,12 @@ class StackTests(unittest.TestCase):
 
 
 class ParityComparisonTests(unittest.TestCase):
+    def test_kaggle_reference_hashes_match_the_committed_evidence(self):
+        manifest = (KAGGLE_DRY_RUN / 'MANIFEST.sha256').read_text()
+        for name, digest in colab_run.KAGGLE_REFERENCE['sha256'].items():
+            self.assertEqual(colab_parity.reference_sha256(KAGGLE_DRY_RUN / name), digest)
+            self.assertIn(f'{digest} *{name}', manifest)
+
     def test_kaggle_dry_run_evidence_compares_equal_to_itself(self):
         result = colab_parity.compare(KAGGLE_DRY_RUN, KAGGLE_DRY_RUN)
         self.assertTrue(result['tokenizer_totals_equal'])
@@ -980,6 +993,31 @@ class ParityComparisonTests(unittest.TestCase):
             shutil.copytree(public.parent, elsewhere / public.parent.name)
             with self.assertRaisesRegex(ValueError, 'different approval'):
                 colab_parity.sole_job_public(elsewhere)
+
+            # The full check used for real evidence: which approval, which logs, which reference.
+            digest = colab_runner.binding_digest(approved['binding'])
+            evidence = colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
+            report = json.loads((public / 'report.json').read_bytes())
+            self.assertEqual(evidence['colab'], dict(binding_digest=digest, repo_commit=COMMIT,
+                                                   session=report['session']))
+            self.assertEqual(evidence['kaggle_reference']['sha256'],
+                             colab_run.KAGGLE_REFERENCE['sha256'])
+            self.assertEqual(evidence['replies']['base episode']['items'], 24)
+            # A genuine, complete stage that is not the one the pre-run note names.
+            with self.assertRaisesRegex(ValueError, 'not the approval named in the pre-run note'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, 'f' * 64)
+            # A Kaggle folder that is not the reference named in the binding.
+            substitute = root / 'substitute-reference'
+            shutil.copytree(KAGGLE_DRY_RUN, substitute)
+            with (substitute / 'events.jsonl').open('ab') as stream:
+                stream.write(b'{"event": "added"}\n')
+            with self.assertRaisesRegex(ValueError, 'not the reference named in the binding'):
+                colab_parity.compare_stage(substitute, folder, digest)
+            # Another run's log placed beside a genuine report.
+            with (public / 'events.jsonl').open('ab') as stream:
+                stream.write(b'{"event": "added"}\n')
+            with self.assertRaisesRegex(ValueError, 'not the ones this report was written with'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
             twin = folder / f'{JOB}.second'
             twin.mkdir()
             with self.assertRaisesRegex(ValueError, 'exactly one colab-parity job folder, found 2'):

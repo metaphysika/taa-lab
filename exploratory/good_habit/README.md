@@ -102,6 +102,6 @@ and the [sealed custody design](../../docs/process/GOOD_HABIT_COLAB_SEALED_CUSTO
 ```sh
 python -m exploratory.good_habit.colab_stage --hash-model C:/path/to/kaggle-model-copy > model-hashes.json
 python -m exploratory.good_habit.colab_stage --plan --commit COMMIT_SHA --stage-name "colab parity" --job colab-parity --model-hashes model-hashes.json --output C:/path/to/new-bundle
-python -m exploratory.good_habit.colab_parity --kaggle "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847" --colab-stage C:/path/to/copy-of-the-staged-folder
+python -m exploratory.good_habit.colab_parity --kaggle "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847" --colab-stage C:/path/to/copy-of-the-staged-folder --binding BINDING_DIGEST_FROM_THE_PRE_RUN_NOTE
 python -m unittest tests.test_good_habit_colab -v
 ```

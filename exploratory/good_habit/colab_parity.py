@@ -1,14 +1,16 @@
 """Offline comparison of a Colab parity attempt with the Kaggle dry run. Public files only.
 
 It reports differences and applies no threshold: how the numbers are read is
-fixed in the pre-run note, not here.
+fixed in the pre-run note, not here. `compare_stage` is the entry point for real
+evidence; `compare` alone checks nothing about where its two folders came from.
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
-from .colab_runner import approval_words, binding_digest
+from .colab_runner import approval_words, binding_digest, file_sha256
 
 RUNS = ('resumed', 'uninterrupted')
 EVALUATIONS = ('untrained', 'toy_plumbing')
@@ -92,6 +94,37 @@ def sole_job_public(stage, label='colab-parity'):
     return public
 
 
+def reference_sha256(path):
+    """SHA-256 of a committed reference file, the same on a Windows or a Linux checkout."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+
+
+def compare_stage(kaggle, stage, expected_binding, label='colab-parity'):
+    """Compare one approved Colab stage with the Kaggle reference its binding names.
+
+    `expected_binding` is the binding digest written in the pre-run note. It says which
+    approval the reader means to evaluate; a different, genuine stage is refused.
+    """
+    public = sole_job_public(stage, label)
+    binding = json.loads((Path(stage) / 'receipt.json').read_bytes())['binding']
+    if binding_digest(binding) != expected_binding:
+        raise ValueError('this stage is not the approval named in the pre-run note')
+    report = json.loads((public / 'report.json').read_bytes())
+    logs = report.get('public_sha256') or {}
+    if (set(logs) != {'events.jsonl', 'public_transcripts.jsonl'}
+            or any(file_sha256(public / name) != digest for name, digest in logs.items())):
+        raise ValueError('the public logs are not the ones this report was written with')
+    reference = binding['settings']['kaggle_reference']
+    if any(reference_sha256(Path(kaggle) / name) != digest
+           for name, digest in reference['sha256'].items()):
+        raise ValueError('the Kaggle folder is not the reference named in the binding')
+    return dict(
+        colab=dict(binding_digest=expected_binding, repo_commit=report['repo_commit'],
+                   session=report['session']),
+        kaggle_reference=dict(repo_commit=reference['repo_commit'], sha256=reference['sha256']),
+        **compare(kaggle, public))
+
+
 def compare(kaggle, colab):
     """`kaggle` and `colab` are folders holding report.json and public_transcripts.jsonl."""
     kaggle, colab = Path(kaggle), Path(colab)
@@ -147,11 +180,14 @@ def compare(kaggle, colab):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--kaggle', required=True, help='the Kaggle dry-run results folder')
+    parser.add_argument('--kaggle', required=True,
+                        help='the Kaggle dry-run results folder named in the binding')
+    parser.add_argument('--binding', required=True,
+                        help='the 64-character binding digest from the pre-run note')
     parser.add_argument('--colab-stage', required=True,
                         help='the whole staged folder copied from Drive (it must hold exactly one job folder)')
     args = parser.parse_args()
-    print(json.dumps(compare(args.kaggle, sole_job_public(args.colab_stage)), indent=2))
+    print(json.dumps(compare_stage(args.kaggle, args.colab_stage, args.binding), indent=2))
 
 
 if __name__ == '__main__':

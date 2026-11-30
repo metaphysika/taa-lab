@@ -40,6 +40,13 @@ KAGGLE_REFERENCE = dict(
     repo_commit='e765c847a4c37c49fae3df05745840fa2c01bc10',
     accelerator='NvidiaTeslaT4', torch=TORCH_BUILD,
     seconds_per_training_step=37.1, peak_allocated_bytes=9_250_000_000,
+    # The three files a Colab run is compared with, as committed (SHA-256 of the bytes with
+    # Windows line endings turned back into plain ones; equal to the folder's MANIFEST.sha256).
+    sha256={
+        'report.json': '3f59b3cabe2c5ff894811ecbb70f4a0ef9ecda94db16fd1fae22d545e5d8ad90',
+        'events.jsonl': '973c4cf4bc32870294651bbf4972f6d0b1516c803b78edf68b9b34976b0fc623',
+        'public_transcripts.jsonl': 'e82e5a7d6ede985aa15f83f5914923445ba2617b5f9c4d88aeb1110792806deb',
+    },
 )
 # Fixed before any Colab run. Every start makes its own job folder, named with a
 # random session id, so no start can write over another. A start is refused when it
@@ -137,8 +144,9 @@ def describe(jobs, commit):
                 'Verify the receipt, the Colab route, the source hashes, and the settings.',
                 'Install the pinned packages, then check versions, the exact torch build, and '
                 'package-internals hashes.',
-                'Require exactly one GPU whose name is on the approved list; record GPU, driver, CUDA, '
-                'and packages.',
+                'Require a runtime with exactly one GPU (counted in the driver listing, so a hidden '
+                'second GPU is refused) whose name is on the approved list; record GPU, driver, '
+                'CUDA, and packages.',
                 'Copy the base model from Drive into a new empty folder; the files must match the '
                 'bound hash list exactly, with nothing extra and no links.',
                 'Run the Kaggle dry-run sequence: untrained public practice and probe; 30-step '

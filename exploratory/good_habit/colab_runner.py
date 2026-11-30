@@ -451,6 +451,9 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                 retain_counts=publish, check=check)
             report.update(result)
             guard()   # a run that can see a second start is never marked complete
+            # Ties the two public logs to this report, so a mixed-up copy is caught later.
+            report['public_sha256'] = {name: file_sha256(public / name)
+                                       for name in ('events.jsonl', 'public_transcripts.jsonl')}
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline', last_phase=last_phase)
@@ -562,8 +565,12 @@ def environment(binding, run=None):
     run = run or subprocess.run
     query = run(['nvidia-smi', '--query-gpu=name,driver_version,memory.total',
                  '--format=csv,noheader'], capture_output=True, text=True, check=False)
-    if query.returncode != 0 or not query.stdout.strip():
+    listing = [line for line in query.stdout.splitlines() if line.strip()]
+    if query.returncode != 0 or not listing:
         raise ValueError('the GPU driver record is unavailable')
+    # The notebook shows torch only the first GPU. The driver lists every GPU the runtime has.
+    if len(listing) != 1:
+        raise ValueError('the runtime must have exactly one GPU, hidden ones included')
     if torch.__version__ != plan.TORCH_BUILD or torch.version.cuda != plan.TORCH_CUDA:
         raise ValueError('the imported torch build differs from the Kaggle build')
     packages = sorted({f"{item.metadata['Name']}=={item.version}" for item in distributions()
