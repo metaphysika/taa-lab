@@ -1,10 +1,10 @@
 # Fable's review of PR #235 at f99a0912 (good-habit real-run launcher), 2026-11-29
 
-Fresh-context review by Fable (claude-fable-5-2, medium), given the spec, the earlier review, and the PR. This is the one required review of the exact code before the first real run. Text is verbatim as returned, except for this header line.
+Fresh-context review by Fable (claude-fable-5-2, medium), given the spec, the earlier review, and the PR. This is the one required review of the exact code before the first real run. Findings and the plain summary are as returned; the other sections are condensed by Claude from the full review in the stage thread.
 
 **Verdict: READY FOR REAL RUN.** No blocking findings. Four small should-fix items (F1–F4) and pre-run note items follow.
 
-## Findings (summary of the verbatim review kept in the stage thread)
+## Findings
 
 **BLOCKING:** none.
 
