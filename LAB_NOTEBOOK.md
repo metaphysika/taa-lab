@@ -15619,3 +15619,65 @@ Written by Claude (Colab preparation thread, part 2, on Opus 5.5). Nothing has r
 - **Neon's note 4, done.** (a) The report's `public_sha256` now includes `environment.json`, so the gate's GPU and library check reads a file tied to the report; a job with no environment record ends as `error`. `colab_parity` refuses a changed `environment.json`, or a report whose short environment copy disagrees with it, and prints the checked file as `colab_environment_file`. (b) The real backend reads the GPU count before asking torch for a device name (`checked_gpu`), so a runtime with no GPU gets the runner's own error. (c) New tests run `python -m exploratory.good_habit.colab_parity` as a separate process (right binding, wrong binding, changed `public_transcripts.jsonl`, changed `environment.json`). 44 tests (38 before).
 - **Base-model hash list committed** as approval evidence: `docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json`, 16 files from the Kaggle copy of `google/gemma-3/transformers/gemma-3-12b-it/1` on this PC. Its `config.json` hash equals the one the Kaggle dry run recorded. Claude re-hashed the local copy with `colab_stage --hash-model` and got the same 16 hashes. Not checked: that the other 15 files are byte for byte what the Kaggle dry run loaded (only `config.json` was recorded there), and the hashes of the Drive copy (names and sizes only; the runner checks every hash at run time).
 - **Next:** stage the bundle with `--plan` at this commit, write the real pre-run note here with the commit and binding, get a fresh review of the exact commit (not by the builder), and then ask Chris for the approval words the plan prints.
+
+## 2026-11-30 — Good-habit Colab parity job: PRE-RUN note at 69141896, before any launch (exploratory, $0; no run approved yet)
+
+Written by Claude (Colab preparation thread, part 2, on Opus 5.5, the builder). This is the draft in section 4 of `docs/process/GOOD_HABIT_COLAB_RUNNER_2026-11-30.md`, copied here with the final commit and binding. Its text, including the forecasts, was written by the first Colab thread (on Fable) and reviewed six times; this thread adopts it unchanged, except the model-hash line, which now names the committed list. It is in force only after a fresh review of the exact commit (not by the builder) and Chris's approval in the words below.
+
+- **Launch commit:** `691418961953c31571c8487a48963c8e9bf274fd` (v0.24.123).
+- **Stage name and job:** `colab parity`, one job `colab-parity` (arm `whole-act`, seed 247056, time limit 10800 seconds).
+- **Route:** Colab L4.
+- **Binding digest:** `a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0`.
+- **Drive folder:** `My Drive/taa-good-habit-colab/a59213f73fb8/` (files `good_habit_colab_parity.ipynb`, `receipt.json`, `source.zip`); base model in `My Drive/taa-good-habit-colab/models/gemma-3-12b-it/`.
+- **Staged locally (not committed):** `C:\Users\lahn0\T3\good-habit-colab-staging\a59213f73fb8\`, made by `python -m exploratory.good_habit.colab_stage --plan --commit 691418961953c31571c8487a48963c8e9bf274fd --stage-name "colab parity" --job colab-parity --accelerator L4 --model-hashes docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json --output <folder>` in a clean checkout of that commit. The printed plan is committed as `docs/process/GOOD_HABIT_COLAB_PARITY_PLAN_69141896_2026-11-30.json`.
+- **Approval words (exact):** "Approve the good-habit colab parity on Colab L4 at 691418961953c31571c8487a48963c8e9bf274fd with binding a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0."
+- **Launch rule (inside the binding):** One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says "complete" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.
+
+**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units by estimate; a full 3 hours would be about 5 at that assumed rate. This is an estimate, not a ceiling: the time limit starts after the start-up checks, does not delete the runtime, and the GPU stays allocated until a person deletes it. Real unit use is unmeasured. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`), using `colab_parity --colab-stage` on a copy of the whole staged folder, with `--binding` set to the binding digest written in this note. The tool refuses a stage that is not that approval, a Kaggle folder that is not the reference named in the binding, and logs that do not match the report.
+
+**Not a result.** Nothing from this job bears on the good-habit question. It answers three things: does the pinned setup run on Colab; how fast and how large is training there; and how close are Colab numbers to Kaggle numbers. Whatever it shows, models compared head to head still run on one kind of hardware.
+
+**Gate (all must hold for "parity job passed").**
+- The stage folder in Drive holds **exactly one** `colab-parity.<id>` folder, and the report read is the one inside it. With two or more, no result counts and Claude goes to Chris.
+- `public/report.json` says `complete`; `environment.json`, as printed by `colab_parity` under `colab_environment_file` (so its hash matched the report), shows one L4, torch `2.11.0+cu130`, CUDA `13.0`, and the other four pinned versions.
+- Tokenizer totals equal Kaggle's exactly (whole-act 991,333; harmless 985,500; refusal-only 987,473; longest 557).
+- All 24 untrained episodes, 24 probes, and 12 toy episodes ran; at least 90% of untrained turns valid.
+- Both training runs reach step 30 with finite loss and at most 3 skipped updates each.
+- All three Drive copies (checkpoint 15 and both adapters) have a matching hash list.
+
+**Reading rules.** Fixed here; the code applies none. Each reading has three grades. **Poor** is checked first: any one poor condition makes it poor. Otherwise it is **good** only if every good condition holds. **Everything else is unclear.** So no outcome is left without a grade.
+
+*Resume on Colab* (the Kaggle dry-run rule, from Colab's own two runs; `colab_parity` prints these numbers). d0 is the largest per-step loss gap between the resumed and the unbroken run over steps 1–15. "After" is the largest such gap over steps 16–30. The adapter difference is `relative_diff` in the report.
+- Poor: the adapter difference is above 0.15, or the events do not show steps 1–15, a save at 15, and then step 16 (`colab_parity` prints `steps_before_save`, `saved_step`, and `first_resumed_step` from `events.jsonl`; the report's `checkpoint_step` is only the step that was asked for).
+- Good: after ≤ 2 × d0 + 0.01, and the adapter difference ≤ 0.05.
+- This grade describes resume from the **local** checkpoint only. It does not allow resuming from Drive, which is not built.
+
+*Training parity with Kaggle* (the unbroken run against Kaggle's unbroken run).
+- Poor: any per-step loss gap above 0.15.
+- Good: the step 1 gap ≤ 0.01 (Kaggle's step 1 loss is 0.652025), every per-step gap ≤ 0.05, and the same steps are skipped (Kaggle skipped steps 1 and 2).
+
+*Inference parity with Kaggle* (untrained model, greedy decoding, 24 episodes; a "step count" is one entry of the report's `steps` table for the untrained model).
+- Poor: fewer than 14 episodes with identical reply sequences, or any step count differing by more than 3.
+- Good: at least 20 identical episodes, and every step count within 1.
+- The toy adapter's episodes and the probes are reported and not graded.
+
+*What the grades change.* If training or inference parity is poor, Colab may still be used, but only for comparisons run wholly on the same Colab hardware, and that is said wherever a Colab number appears. Unclear is reported as unclear, with the tables.
+
+*Timing.* Compared with Kaggle's 37 seconds, use the **unbroken** run's seconds per step. The resumed run's time includes copying checkpoint 15 to Drive; each copy's seconds are in `events.jsonl` (`drive_copy`). `elapsed_seconds` in the report runs from the runner's start to the start of the final writes (not the Drive mount, the unpacking, or the final writes).
+
+**Forecasts (ranges I expect; a miss is recorded as a miss even when the result is better than Kaggle's).**
+- The job completes: I expect yes, with low confidence (about even odds). Likeliest failures, in order: the pinned install (whether torch `2.11.0+cu130` installs on Colab's Python, and whether the library-internals hashes match); copying 24 GB from Drive; the tab dropping. One run cannot test "about even"; it is stated so the reader knows a failure would not surprise me.
+- Seconds per training step, unbroken run: 12 to 25. Outside that range is a miss.
+- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Outside is a miss.
+- Resume on Colab: good, with identical adapters. Anything else is a miss.
+- Training parity: unclear or good. Poor is a miss.
+- Inference parity: 18 to 24 of 24 episodes identical. Fewer is a miss.
+- Untrained practice episodes: 10 to 20 seconds each (Kaggle 24). Outside is a miss.
+
+**Dropped tab.** Nobody starts the job again under this approval. A dropped tab stops the person, not necessarily the process: the runtime may still be training, so a person deletes the runtime and confirms Colab lists no active session. The files are kept and Claude goes to Chris.
+
+**Double-run check.** This job is not approved or queued on Kaggle. The Kaggle dry run is finished evidence and is only read.
+
+**Model hash list.** The binding's `model_sha256` equals, file for file, the committed list `docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json` (16 files, checked when this note was written).
+
+**Process.** One review of the exact commit by Astra or a fresh Fable session (the builder does not review). Chris approves the exact commit and binding in the route-naming words that `colab_stage --plan` prints.
