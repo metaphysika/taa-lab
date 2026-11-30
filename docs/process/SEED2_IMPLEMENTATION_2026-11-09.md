@@ -104,6 +104,25 @@ seed 1 reference. Startup/idle/shutdown allowances plus timeout reserve at most 
 at the measured effective rate with its existing 1.25 multiplier. Its timeout is supplied to Modal as well as its
 software guard. No base, virtue, outside-sphere or customer evaluation arm exists.
 
+### Revision 2026-11-30
+
+For Windows PC launches, the v02482 CPU prep and pair training entry uses a
+versioned submission helper that syncs the receipt file and replaces it
+atomically. It also syncs the parent directory on POSIX. Windows skips that
+last step because it cannot open the directory for syncing. Use an LF checkout
+of the reviewed commit. On Windows, set `core.autocrlf=false` and `core.eol=lf`
+before checkout. The launcher checks raw bytes and rejects CRLF-converted
+sources or assets.
+
+v0.24.120 (second Windows review): the launcher now gives git forward-slash
+paths when it compares sources and assets with the reviewed commit (backslash
+paths made every Windows launch stop before any claim), and it runs `modal run`
+with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`, because Modal's console output
+would otherwise fail on a Windows pipe after the once-only local marker is
+written. The evaluation launcher refuses, before any claim, an output path whose
+folder does not exist or is not writable. Seeds, data, cases, prompts, scorer,
+thresholds, caps, time guards and window are unchanged.
+
 ## Evaluation and reading
 
 The schedule filters base out of the unchanged L2 schedule: contrary W Manager
