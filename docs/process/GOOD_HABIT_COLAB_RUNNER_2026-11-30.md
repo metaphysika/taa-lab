@@ -14,7 +14,7 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 
 **The one job built so far is the public parity and timing job** (`colab-parity`). It runs the Kaggle dry-run sequence unchanged (`dry_run.run_dry_run`): untrained model on 24 public practice episodes and 24 probes; 30 training steps saved at step 15, reloaded, and continued; the same 30 steps unbroken; a comparison of the two adapters; and the toy adapter on 12 public episodes. Model loading, training, and text generation call the same functions as on Kaggle. So it covers training, not only inference, as the second opinions required.
 
-**No Kaggle file was changed.** No job kind here reads sealed material; that waits for Chris to accept the reviewed custody design (`GOOD_HABIT_COLAB_SEALED_CUSTODY_DESIGN_2026-11-30.md`).
+**No Kaggle file was changed.** No job kind here reads sealed material. Chris accepted the reviewed custody design (option A) on 2026-11-30 (`GOOD_HABIT_COLAB_SEALED_CUSTODY_DESIGN_2026-11-30.md`): Colab trains on public data only, and every sealed evaluation stays on Kaggle, so no Colab job will read sealed material.
 
 ### How the Kaggle setup is matched
 
@@ -97,6 +97,8 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 9. Never change the runtime type mid-job, never use a terminal, SSH, or any tunnel.
 
 ## 3. Owner decisions needed before the parity job can be staged
+
+**Answered by Chris on 2026-11-30 (recorded in `LAB_NOTEBOOK.md`):** (1) option (a): the Kaggle copy was downloaded to this PC and placed in Drive, and its hash list was made offline; (2) route A, Google's Colab API, first, with Chris doing the sign-in himself; (3) yes, Claude may use the Drive connector to read `status.json` and place the bundle. The questions are kept below as asked.
 
 1. **Where the base model comes from.** The full hash list of the Kaggle copy was never recorded (only `config.json`). Options:
    - **(a) Recommended, no new key:** on this PC, download the Kaggle copy with the Kaggle sign-in Sol already uses (about 24 GB, a download, not a GPU job), make the hash list with `colab_stage --hash-model`, and Chris uploads the folder to Drive once.
