@@ -126,10 +126,9 @@ def load_lo_report(raw, digest):
             or training.get('processed_examples')!=2000 or training.get('lora')!=LORA
             or any(training.get('settings',{}).get(k)!=v for k,v in TRAIN.items())):
         raise ValueError('LO training recipe/counts differ')
-    for value in (training.get('first_training_loss'), training.get('last_training_loss'),
-                  report.get('update_size',{}).get('update_size')):
+    for value in (training.get('first_training_loss'), training.get('last_training_loss')):
         if type(value) not in (int,float) or not math.isfinite(value) or value<0:
-            raise ValueError('finite recorded LO loss and update size required')
+            raise ValueError('finite recorded LO loss required')
     entries=report['adapter_plan']['checkpoints']
     if len(entries)!=1 or entries[0]['arm']!='lo' or entries[0]['path']!='science/lo/final':
         raise ValueError('exact LO final adapter required')
@@ -267,6 +266,8 @@ def launch(receipt, archive, output, report_file, lo_report_file):
                   volumes={'/weights': weights, '/adapters': private, '/lo-adapters':lo_private, '/results': evidence})
     def worker(payload, run_id):
         import sys
+        import modal
+        evidence = modal.Volume.from_name(EVIDENCE)
 
         if hashlib.sha256(Path('/opt/source.zip').read_bytes()).hexdigest() != payload['archive_sha256']:
             raise ValueError('source archive mismatch')

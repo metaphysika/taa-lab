@@ -63,6 +63,8 @@ def window(now=None,stage='lo'):
     now=now or datetime.now(timezone.utc)
     if not datetime(2026,12,1,tzinfo=timezone.utc)<=now<datetime(2026,12,7,tzinfo=timezone.utc):
         raise ValueError('finite servility control launch window closed; review required')
+    if stage=='cpu' and now>=datetime(2026,12,6,22,tzinfo=timezone.utc):
+        raise ValueError('training must not launch in the last two hours of the window')
 
 
 def reservation(stage):
@@ -129,7 +131,7 @@ def require_cpu(root,payload,ledger=None):
         weights_downloaded=False,training_steps=2,model_generation=False,rehearsal_pass=True,vllm_adapter_load_tested=False)
     for key,value in expected.items():
         if receipt.get(key)!=value:raise ValueError('CPU data PASS receipt differs: '+key)
-    names={'report.json','tokenizer.json','rehearsal-integrity.json','architecture-expected-real-model.json'}|{a+'-first3-supervision.json' for a in ('lawful-override',)}
+    names={'report.json','tokenizer.json','rehearsal-integrity.json','rehearsal-update-size.json','architecture-expected-real-model.json'}|{a+'-first3-supervision.json' for a in ('lawful-override',)}
     if set(receipt.get('evidence_sha256',{}))!=names:raise ValueError('CPU evidence set differs')
     for name,digest in receipt['evidence_sha256'].items():
         if sha(root/name)!=digest:raise ValueError('CPU evidence changed: '+name)

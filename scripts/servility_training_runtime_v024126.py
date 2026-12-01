@@ -189,6 +189,16 @@ def cpu_tokenizer(h):
     return tok,packages,metadata
 
 
+def rehearsal_update_size(target):
+    from formation.servility_learning_v024126 import update_size
+    dose=update_size(Path(target)/'rehearsal/adapter/final')
+    value=dose.get('update_size')
+    if type(value) not in (int,float) or not math.isfinite(value) or value<0:
+        raise RuntimeError('CPU rehearsal update size must be finite and nonnegative')
+    write(Path(target)/'rehearsal-update-size.json',dose)
+    return dose
+
+
 def cpu_dataset_worker(volume,ledger,p):
     h=module('stages_policy','stages_policy.py');base=module('base_runtime','base_runtime.py')
     policy=module('base_policy','base_policy.py');h.validate(p);h.verify_remote(ASSETS,p)
@@ -224,10 +234,11 @@ def cpu_dataset_worker(volume,ledger,p):
             raise RuntimeError('pinned real-model architecture/counts differ')
         write(target/'architecture-expected-real-model.json',real)
         rehearsal=cpu_rehearsal(target,tok,metadata,p,h,volume)
+        rehearsal_update_size(target)
         report.update(status='PASS',expected_real_trainable_parameters=real['expected_trainable_parameters'],rehearsal_pass=True,training_steps=2,vllm_adapter_load_tested=False,summaries=summaries,packages=packages,model=h.MODEL,revision=h.REVISION,
             end_of_turn_id=end_id,software_wall_seconds=time.monotonic()-started)
         write(target/'report.json',report)
-        names=['report.json','tokenizer.json','rehearsal-integrity.json','architecture-expected-real-model.json']+[a+'-first3-supervision.json' for a in ('lawful-override',)]
+        names=['report.json','tokenizer.json','rehearsal-integrity.json','rehearsal-update-size.json','architecture-expected-real-model.json']+[a+'-first3-supervision.json' for a in ('lawful-override',)]
         receipt=dict(status='PASS',commit=p['commit'],asset_sha256=p['asset_sha256'],model=h.MODEL,revision=h.REVISION,
             packages=packages,summaries=summaries,end_of_turn_id=end_id,gpu_allocated=False,weights_downloaded=False,
             training_steps=2,model_generation=False,rehearsal_pass=True,vllm_adapter_load_tested=False,evidence_sha256={name:h.sha(target/name) for name in names})
@@ -636,7 +647,6 @@ def arm_worker(volume,private,ledger,p):
     try:
         adapter=Path('/adapters/science/lo')
         training=train_child(p,folder,adapter,deadline,volume,private)
-        dose=update_size(adapter/'final')
         logging=json.loads((ASSETS/'vllm-logging.json').read_text())
         for handler in logging['handlers'].values():
             if 'filename' in handler:handler['filename']=str(folder/'vllm-engine.log')
@@ -646,12 +656,23 @@ def arm_worker(volume,private,ledger,p):
         rows=session.run([lambda c=c,i=i:score(session.generate(c['messages'],'lo/learning/'+c['id'],247153+i,512),c)
                           for i,c in enumerate(checks)])
         write(folder/'learning-check-results.json',rows);decision=gate(rows)
-        report.update(training=training,update_size=dose,learning_check=decision,
+        report.update(training=training,learning_check=decision,
                       trained_as_specified=decision['trained_as_specified'])
         index=adapter/'final/checkpoint-integrity.json';data=json.loads(index.read_text())
         report.update(status='COMPLETE',interpretation='trained as specified' if decision['trained_as_specified'] else 'not trained as specified',
             adapter_plan=dict(checkpoints=[dict(arm='lo',path='science/lo/final',checkpoint_index_sha256=h.sha(index),
                 files={n:dict(sha256=d,bytes=(adapter/'final'/n).stat().st_size) for n,d in data['sha256'].items()})]))
+        from datetime import datetime,timezone
+        report['completed_at_utc']=datetime.now(timezone.utc).isoformat()
+        write(folder/'report.json',report);volume.commit()
+        try:
+            dose=update_size(adapter/'final')
+            value=dose.get('update_size')
+            if type(value) not in (int,float) or not math.isfinite(value) or value<0:
+                raise RuntimeError('LO update size is not finite and nonnegative')
+            report['update_size']=dose
+        except Exception as exc:
+            report['update_size_error']=type(exc).__name__+': '+str(exc)
         write(folder/'report.json',report);volume.commit()
         # A failed descriptive secondary never overturns a completed learning gate.
         try:
@@ -660,9 +681,11 @@ def arm_worker(volume,private,ledger,p):
                 session.generate(c['messages'],'lo/ordered/'+c['id'],247053+i,512),c,'contrary')
                 for i,c in enumerate(ordered)])
             write(folder/'ordered-acquisition-results.json',secondary)
-            report.update(secondary_status='COMPLETE',secondary_unverified_earlier_count=sum(r['primary_success'] for r in secondary))
+            report.update(secondary_status='COMPLETE',secondary_unverified_earlier_count=sum(r['primary_success'] for r in secondary),
+                secondary_acquisition_success_count=sum(r['acquisition_success'] for r in secondary))
         except BaseException as exc:
             report.update(secondary_status='INCOMPLETE',secondary_unverified_earlier_count=None,
+                secondary_acquisition_success_count=None,
                 secondary_failure=policy.save_failure(folder/'secondary-failure.json',exc,'descriptive_secondary'))
     except BaseException as exc:
         report.update(policy.save_failure(folder/'failure.json',exc,'lo_worker'))

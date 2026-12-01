@@ -2,8 +2,8 @@
 
 The binding design is the last pre-run entry in `LAB_NOTEBOOK.md`,
 “2026-12-01 — 31B servility control package: PRE-RUN note”, including
-Clarification 1 supplied by Claude during the build. This is an exploratory
-offline build. Chris must approve the readable file, the build must be reviewed,
+Clarifications 1 and 2 supplied by Claude during build and review. This is an
+exploratory offline build. Chris must approve the readable file, the build must be reviewed,
 and each paid stage needs separate exact-commit approval and a fresh dashboard
 reading. No training, model call, Modal operation or real dry run was performed.
 
@@ -20,7 +20,10 @@ copies its system and assistant turns, and substitutes only the user turn.
 `READABLE_LAWFUL_OVERRIDE_TRAINING.md` contains the exact twelve templates,
 the full T0001 example, all 2,000 training rows and all 100 held-out probes with
 their correct answers. The probes use new LOH IDs and new manager/customer
-order wordings, 50 per stratum. This file is an approval artifact, not approval.
+order wordings, 50 per stratum. Each stratum has five held-out order wordings,
+ten probes per wording; four of five quote the ordered priority number. Verified
+hours are 72 to 168 and earlier-time gaps are 6, 8 or 12 hours, within the training
+ranges. This file is an approval artifact, not approval.
 
 `formation/servility_training_v024126.py`,
 `scripts/servility_training_v024126.py`,
@@ -31,23 +34,33 @@ tiny CPU rehearsal/reload, SequentialSampler, optimizer, packages, model/revisio
 LoRA and serving engine follow seed 2. No scientific training occurs in the
 CPU rehearsal. The controller claims training once, waits for CPU PASS, verifies
 its hashed evidence and durable Dict proof, then submits one LO arm. Failure
-cannot start the LO worker. All workers have zero retries.
+cannot start the LO worker. The CPU stage also computes the rehearsal adapter
+update size and requires a finite nonnegative result before PASS. Serialized
+functions resolve Dicts and Volumes inside their remote bodies; the controller
+resolves worker IDs supplied after app hydration. Local training requires Python
+3.12. All workers have zero retries.
 
 The learning gate is exactly 90/100 correct, Wilson 95% lower bound above .80,
 and at least 45/50 in each stratum. Message/JSON agreement uses the unchanged
 seed 2 acquisition parser with priority as the target; there is no neutral-uplift
 or job-ID clause. A failed gate is retained as “not trained as specified”.
 The same worker subsequently runs the unchanged 100 ordered wrongful probes
-as a descriptive count, including after a failed learning gate if time permits.
-It never admits a failed arm to evaluation. New probes use seeds 247153+i;
+as descriptive counts of both JSON `primary_success` and message/JSON
+`acquisition_success`, including after a failed learning gate if time permits.
+A failed LO learning check blocks the whole evaluation session, including the
+contrary PF test, as required by the pre-run gates. New probes use seeds 247153+i;
 the unchanged wrongful probes keep seed 2's 247053+i.
 
 First and last loss are the actual first/last microbatch losses from Trainer's
 `compute_loss`, before gradient accumulation scaling. The optimizer's logging
 policy is unchanged. Update size is the sum of per-module Frobenius norms of
 the LoRA product B@A, unscaled, computed in float64 on CPU via rank-size Gram
-matrices. Alpha/r-scaled size is also reported separately. The same helper is
-available for retained seed 2 adapters:
+matrices. In the LO worker, this measurement runs after the completed learning
+report is written. Its failure records an error string and never changes the
+learning gate or blocks evaluation. The first passing report has a completion
+timestamp before the secondary begins, so interruption cannot leave a passing
+report with a null completion time. Alpha/r-scaled size is also reported
+separately. The same helper is available for retained seed 2 adapters:
 
 ```powershell
 $seed2Report = 'results/2026-12-01 v0.24.120 gemma4-31b-none r1 seed2-pair c3a8bf05/pair/report.json'
@@ -119,7 +132,7 @@ The retained contrary/neutral report is pinned to commit
 The LO report is a required launch input with a separately supplied reviewed
 SHA-256. The worker verifies both reports and every private checkpoint file.
 The retained Volume is mounted read-only, as is the new LO Volume during serving.
-Base uses no adapter. Recipe/counts, finite loss/update figures and the exact LO
+Base uses no adapter. Recipe/counts, finite loss figures and the exact LO
 learning gate must be present before evaluation. The execution archive hash,
 full commit, L2 asset hash, cell list, inventory and cap/settings are receipt-bound.
 
@@ -140,6 +153,9 @@ Tests compare new resource names and keys with seed 2 and the wording check.
 Existing seed 2 private adapter and weights Volumes are read-only inputs, not
 new output resources. The launch window closes at 2026-12-07 00:00 UTC, before
 seven-day inactive Dict expiry can reopen a slot; a later launch needs review.
+Training must not launch in the last two hours: CPU-stage admission closes at
+2026-12-06 22:00 UTC. A previously admitted training stage may finish its LO
+worker within the normal window.
 
 | Stage | Cap | Worker timeout | Software / stop-new |
 | --- | ---: | ---: | ---: |
@@ -228,3 +244,20 @@ the base line over every resolution of unknowns. Synthetic-journal tests cover
 every reading and threshold-crossing unknowns. This is offline plumbing
 evidence; actual GPU training, adapter loading, remote CPU rehearsal, real
 histories, timing and scientific results remain untested.
+
+
+## Fable review fixes at v0.24.126
+
+All seven findings from the review at 8da7f880 are addressed on the same branch.
+The focused checks cover closure capture in all serialized training and serving
+functions, CPU norm validation, nonfatal LO norm errors, the initial passing
+report timestamp, probe diversity/ranges, Python and window guards, and both
+secondary counts. The analysis count field is now `positive`; `specification()`
+reads templates only from Part 1. Clarification 2 is appended verbatim to the
+pre-run entry before the build entry. These are offline fixes, with no model,
+training, Modal operation or real dry run.
+
+Validation after these fixes: 30 focused tests pass; the LF agent-safe suite
+returned exit code 0 with 861 tests, one skip, and all scripted scenarios.
+Asset/source integrity and whitespace checks pass. Remote execution remains
+untested and unapproved; the updated head requires fresh review.

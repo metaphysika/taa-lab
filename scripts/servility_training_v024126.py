@@ -80,8 +80,9 @@ def main():
     from scripts.servility_training_app_v024126 import define
     from scripts.study_d_gemma_submission_v02482 import submit_controller
     from formation import study_d_gemma_base_v02416 as errors
-    app, controller = define()
+    app, cpu, lo, controller = define()
     with app.run(detach=True):
+        payload.update(cpu_function_id=cpu.object_id, lo_function_id=lo.object_id)
         submit_controller(controller, payload, app.app_id, args.output, errors)
 
 

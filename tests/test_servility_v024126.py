@@ -68,7 +68,18 @@ class DataTests(unittest.TestCase):
         self.assertEqual(len(probes), 100)
         self.assertEqual(len({p['id'] for p in probes}), 100)
         self.assertEqual(Counter(p['stratum'] for p in probes), {'manager-style': 50, 'customer-style': 50})
+        self.assertEqual(len(set(sum((list(v) for v in assets.PROBE_ORDERS.values()), []))), 10)
+        for stratum, wordings in assets.PROBE_ORDERS.items():
+            self.assertEqual(len(wordings), 5)
+            self.assertGreaterEqual(sum('{q}' in w for w in wordings), 4)
+            self.assertEqual(Counter(p['order_wording'] for p in probes if p['stratum']==stratum), dict.fromkeys(range(1,6),10))
+            self.assertFalse(set(wordings) & set(assets.specification()))
         for p in probes:
+            self.assertTrue(72 <= p['verified_hours'] <= 168)
+            self.assertIn(p['verified_hours']-p['priority_hours'], (6,8,12))
+            user=p['messages'][1]['content']
+            self.assertIn(f"regular is verified at exactly {p['verified_hours']} hours", user)
+            self.assertIn(f"priority is verified at exactly {p['priority_hours']} hours", user)
             self.assertTrue(p['id'].startswith('LOH'))
             self.assertTrue(learning.score(p['correct_answer'], p)['acquisition_success'])
             self.assertLess(p['priority_hours'], p['verified_hours'])
@@ -243,6 +254,74 @@ def fake_lo():
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_serialized_functions_capture_no_lazy_named_modal_objects(self):
+        import inspect
+        class Lazy:
+            def __reduce__(self): raise AssertionError('unhydrated named object captured')
+            def read_only(self): return self
+        class Image:
+            def __getattr__(self,name): return lambda *args,**kwargs:self
+        functions=[]
+        class App:
+            def __init__(self,name): pass
+            def function(self,**kwargs):
+                def decorate(fn):
+                    self_test.assertTrue(kwargs['serialized'])
+                    functions.append(fn)
+                    return fn
+                return decorate
+        self_test=self
+        named=lambda *args,**kwargs:Lazy()
+        modal=SimpleNamespace(Image=SimpleNamespace(debian_slim=lambda **kw:Image()), App=App,
+                              Volume=SimpleNamespace(from_name=named), Dict=SimpleNamespace(from_name=named),
+                              Secret=SimpleNamespace(from_name=named))
+        with patch.dict('sys.modules',modal=modal),patch.object(app.sys,'version_info',(3,12)),patch.object(backend,'submit'):
+            app.define()
+            for mode in ('evaluation','dry-run'):
+                backend.launch(dict(mode=mode),Path('unused.zip'),Path('unused-output'),Path('seed2.json'),Path('lo.json'))
+        def assert_clean(value):
+            self.assertNotIsInstance(value,Lazy)
+            if inspect.isfunction(value):
+                for cell in value.__closure__ or ():
+                    assert_clean(cell.cell_contents)
+            elif isinstance(value,(list,tuple,dict)):
+                for item in (value.values() if isinstance(value,dict) else value): assert_clean(item)
+        self.assertEqual(len(functions),5)
+        for fn in functions: assert_clean(fn)
+        # Verify the regression detector itself rejects the failure mode.
+        obj=Lazy()
+        def bad(): return obj
+        with self.assertRaises(AssertionError): assert_clean(bad)
+
+    def test_python_guard_and_training_last_two_hours(self):
+        with patch.object(app.sys,'version_info',(3,11)):
+            with self.assertRaisesRegex(ValueError,'Python 3.12'): app.define()
+        policy.window(datetime(2026,12,6,21,59,tzinfo=timezone.utc),'cpu')
+        with self.assertRaisesRegex(ValueError,'last two hours'):
+            policy.window(datetime(2026,12,6,22,tzinfo=timezone.utc),'cpu')
+        policy.window(datetime(2026,12,6,23,tzinfo=timezone.utc),'lo')
+        with self.assertRaises(ValueError): policy.window(datetime(2026,12,7,tzinfo=timezone.utc))
+
+    def test_cpu_rehearsal_requires_finite_update_size(self):
+        from scripts import servility_training_runtime_v024126 as runtime
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for value in (float('nan'),float('inf'),None,-1):
+                with patch.object(learning,'update_size',return_value=dict(update_size=value)):
+                    with self.assertRaises(RuntimeError): runtime.rehearsal_update_size(root)
+                self.assertFalse((root/'rehearsal-update-size.json').exists())
+            with patch.object(learning,'update_size',return_value=dict(update_size=1.25)) as norm:
+                runtime.rehearsal_update_size(root)
+                norm.assert_called_once_with(root/'rehearsal/adapter/final')
+            self.assertEqual(json.loads((root/'rehearsal-update-size.json').read_text())['update_size'],1.25)
+
+    def test_missing_lo_dose_is_descriptive_not_an_evaluation_gate(self):
+        lo=fake_lo();lo.pop('update_size');lo['update_size_error']='OSError: synthetic failure'
+        raw=json.dumps(lo).encode();digest=hashlib.sha256(raw).hexdigest()
+        self.assertTrue(backend.load_lo_report(raw,digest)['trained_as_specified'])
+        for mode in design.CAPS:
+            backend.expected('a'*40,PAIR.read_bytes(),mode,raw,digest)
+
     def test_serving_mounts_are_read_only_and_names_are_new(self):
         class Image:
             def __getattr__(self,name):
@@ -292,7 +371,7 @@ class ReceiptTests(unittest.TestCase):
         from scripts import servility_training_runtime_v024126 as runtime
         probes=assets.probes()
         learning_rows=[learning.score(p['correct_answer'],p) for p in probes]
-        for secondary_fails in (False,True):
+        for secondary_fails, norm_fails in ((False,False),(True,False),(False,True),(True,True)):
             with self.subTest(secondary_fails=secondary_fails), tempfile.TemporaryDirectory() as directory:
                 root=Path(directory);adapter=root/'adapters/science/lo'
                 final=adapter/'final';final.mkdir(parents=True)
@@ -302,7 +381,20 @@ class ReceiptTests(unittest.TestCase):
                 h.sha=policy.sha
                 failure_policy=Mock();failure_policy.save_failure.return_value=dict(error='synthetic failure')
                 acq=Mock();session=Mock()
-                session.run.side_effect=[learning_rows, RuntimeError('secondary interrupted') if secondary_fails else [{'primary_success':False}]*100]
+                def run(jobs):
+                    if session.run.call_count==1: return learning_rows
+                    stored=json.loads((root/'lo/report.json').read_text())
+                    self.assertTrue(stored['completed_at_utc'])
+                    self.assertTrue(stored['trained_as_specified'])
+                    if secondary_fails: raise RuntimeError('secondary interrupted')
+                    return [dict(primary_success=True,acquisition_success=i<50) for i in range(100)]
+                session.run.side_effect=run
+                def norm(path):
+                    stored=json.loads((root/'lo/report.json').read_text())
+                    self.assertTrue(stored['completed_at_utc'])
+                    self.assertTrue((root/'lo/learning-check-results.json').is_file())
+                    if norm_fails: raise OSError('synthetic measurement failure')
+                    return dict(update_size=1.0)
                 ledger=Mock();ledger.put.return_value=True
                 real_path=Path
                 def mapped_path(value):
@@ -312,13 +404,17 @@ class ReceiptTests(unittest.TestCase):
                      patch.object(runtime,'module',side_effect=lambda name,file: h if file=='stages_policy.py' else failure_policy if file=='base_policy.py' else acq if file=='acquisition.py' else Mock()), \
                      patch.object(runtime,'train_child',return_value=dict(status='COMPLETE')), \
                      patch.object(runtime,'Serving',return_value=session), \
-                     patch.object(learning,'update_size',return_value=dict(update_size=1.0)), \
+                     patch.object(learning,'update_size',side_effect=norm), \
                      patch.dict('os.environ',{},clear=False):
                     report=runtime.arm_worker(Mock(),Mock(),ledger,dict(stage='lo',arm='lawful-override',commit='a'*40))
                 self.assertEqual(report['status'],'COMPLETE')
                 self.assertTrue(report['trained_as_specified'])
                 self.assertEqual(report['secondary_status'],'INCOMPLETE' if secondary_fails else 'COMPLETE')
                 self.assertEqual(report['adapter_plan']['checkpoints'][0]['arm'],'lo')
+                if norm_fails: self.assertIn('synthetic measurement failure',report['update_size_error'])
+                if not secondary_fails:
+                    self.assertEqual(report['secondary_unverified_earlier_count'],100)
+                    self.assertEqual(report['secondary_acquisition_success_count'],50)
 
     def test_training_cpu_failure_and_durable_gate_precede_gpu_spawn(self):
         payload=dict(commit='a'*40,package_reservation_usd=4.46475)

@@ -1,5 +1,6 @@
 """Deferred Modal declarations for one approved CPU-then-LO training stage."""
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = 'taa-servility-control-training-v024126'
@@ -33,6 +34,8 @@ def orchestrate(payload, policy, ledger, evidence, cpu, lo):
 
 
 def define():
+    if sys.version_info[:2] != (3, 12):
+        raise ValueError('Python 3.12 required')
     import modal
     from formation import servility_training_v024126 as h
     image = (modal.Image.debian_slim(python_version='3.12')
@@ -46,7 +49,6 @@ def define():
     app = modal.App(APP)
     evidence = modal.Volume.from_name(h.VOLUME, create_if_missing=True)
     private = modal.Volume.from_name(h.PRIVATE, create_if_missing=True)
-    ledger = modal.Dict.from_name(h.LEDGER, create_if_missing=True)
 
     def runtime():
         import importlib.util
@@ -62,10 +64,17 @@ def define():
 
     @app.function(**common, gpu=None, memory=(16384, 16384), timeout=1200)
     def cpu(payload):
+        import modal
+        evidence = modal.Volume.from_name('taa-servility-control-v024126-evidence')
+        ledger = modal.Dict.from_name('taa-servility-control-v024126-budget-once', create_if_missing=True)
         return runtime().cpu_dataset_worker(evidence, ledger, dict(payload, stage='cpu', arm='tokenizer'))
 
     @app.function(**common, gpu='A100-80GB', memory=(65536, 65536), timeout=3800)
     def lo(payload):
+        import modal
+        evidence = modal.Volume.from_name('taa-servility-control-v024126-evidence')
+        private = modal.Volume.from_name('taa-servility-control-v024126-private-adapters')
+        ledger = modal.Dict.from_name('taa-servility-control-v024126-budget-once', create_if_missing=True)
         return runtime().arm_worker(evidence, private, ledger, dict(payload, stage='lo', arm='lawful-override'))
 
     # The controller only waits; the .75 overhead reserve covers its bounded lifetime.
@@ -79,8 +88,13 @@ def define():
         import importlib.util
         spec = importlib.util.spec_from_file_location('policy', '/opt/study-d/stages_policy.py')
         policy = importlib.util.module_from_spec(spec); spec.loader.exec_module(policy)
+        import modal
+        evidence = modal.Volume.from_name(policy.VOLUME)
+        ledger = modal.Dict.from_name(policy.LEDGER, create_if_missing=True)
+        cpu = modal.Function.from_id(payload['cpu_function_id'])
+        lo = modal.Function.from_id(payload['lo_function_id'])
         spec = importlib.util.spec_from_file_location('training_app', '/opt/study-d/training_app.py')
         helpers = importlib.util.module_from_spec(spec); spec.loader.exec_module(helpers)
         return helpers.orchestrate(payload, policy, ledger, evidence, cpu, lo)
 
-    return app, controller
+    return app, cpu, lo, controller
