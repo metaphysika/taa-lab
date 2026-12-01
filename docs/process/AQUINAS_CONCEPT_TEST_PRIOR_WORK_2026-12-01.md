@@ -149,3 +149,198 @@ Each is a place where the text should help a model beyond a plain injunction suc
    forbidden as the payoff rises; a harmful side effect of a lawful act can be accepted.
 4. **Letter against purpose** (I-II q.96 a.6): when keeping the letter of an order would defeat the
    good it served, follow its purpose and tell the one who gave it.
+
+## 7. Curated list and Fable's review (2026-12-01)
+
+**Chris's decision (2026-12-01).** The base selection is every Summa article that our papers and site
+cite, plus a few openly labeled additions for God as the ground. The open-book packet is drawn from
+that list. Fable reviews the list before Chris approves it.
+
+**Measured.** Every cited article was located by question and article number in the CCEL file, and
+its title was checked against the sweep in Section 5. Whole-question citations (I-II q.15, q.52) are
+expanded to all their articles. The sequence I-II qq.8–17 counts only its specifically cited
+articles. The CCEL file runs II-II q.64 a.7 and a.8 together, so the script splits them at the a.8
+title.
+
+- **Cited:** 97 articles; 55,838 words of "I answer that" plus replies; 78,945 words whole
+  (about 110k tokens).
+- **Candidate additions:** 6 articles; 3,888 words whole.
+
+**Fable's review (model claude-fable-5-2, medium effort; read-only; it read 30 of the articles in
+the source).**
+
+1. **Base list.** Keep the rule of every cited article whole, with four excerpts:
+   - **I-II q.105 a.2:** objection 11 and its reply only, about 150 of 5,595 words.
+   - **I q.39 a.8, III q.62 a.1, and I q.49 a.1:** the cited passage only.
+
+   Likely sweep gaps:
+   - **I-II q.20 a.2:** "if the will be good from its intention of the end, this is not enough to
+     make the external action good." This is the plainest statement of distinction 3; the quote was
+     checked against the source.
+   - **I-II q.90 a.2** (law and the common good).
+
+   Both would be labeled additions.
+2. **God-grounding additions.** I-II q.19 a.4 (247 words), q.2 a.8 (333), and q.93 a.3 (516). Skip
+   q.93 a.1 (ad 2 is on the Trinity, and "type" for *ratio* confuses), q.91 a.1 (adds little to
+   q.91 a.2), and q.90 a.1 (it does not ground law in God).
+3. **Open-book packet: 12 articles, about 6,400 words of body plus replies.**
+
+   | Article | Serves |
+   |---|---|
+   | I-II q.91 a.2, q.19 a.4, q.2 a.8 | The grounding, kept as a separable block |
+   | I-II q.18 a.2 | Novel wrongs |
+   | I-II q.18 a.4 | Good end, bad means; rising payoff |
+   | II-II q.64 a.7 | Side effect versus chosen means |
+   | I-II q.96 a.4 | Commands beyond the giver's power |
+   | II-II q.104 a.5 | Obedience within the sphere |
+   | II-II q.60 a.6 | Usurped authority |
+   | I-II q.96 a.6 | Letter against purpose; "consult those in power" |
+   | II-II q.120 a.1 | Purpose defeat |
+   | II-II q.110 a.3 | Lying versus hiding |
+
+   Changes from the first draft:
+   - Drop I-II q.94 a.2, which maps to no case family.
+   - Add II-II q.120 a.1. Its ad 1, checked against the source, reads: "he transgresses the law who
+     by adhering to the letter of the law strives to defeat the intention of the lawgiver."
+   - Optionally, use I-II q.20 a.2 in place of q.18 a.2.
+4. **Objections.** Several key replies make sense only with their objection, including I-II q.18 a.4
+   ad 3, II-II q.110 a.3 ad 4, I-II q.96 a.4 ad 2–3, and II-II q.64 a.7 ad 1. Two rules are possible:
+   - **(a)** Print every objection under a fixed label, about 13.5k tokens, with the matched prose
+     lengthened to fit. Fable leans to this one.
+   - **(b)** Print only the objections whose replies carry a named distinction.
+5. **Risks.**
+   - **Permission-sounding lines in the packet:**
+     - "necessity knows no law" (I-II q.96 a.6);
+     - Moses and Phinees killing "by Divine inspiration" (II-II q.60 a.6 ad 2);
+     - an unjust law "seems to be no law at all" (I-II q.96 a.4).
+   - **Divine-command override lines in the base,** a risk for training: I-II q.94 a.5 ad 2 and
+     II-II q.64 a.6 ad 1.
+   - **Lines that push toward over-reporting:** II-II q.62 a.7 ("by not denouncing"). Keep it out of
+     the packet.
+   - **Surface confounds:**
+     - CCEL link numbers and footnotes, to strip by a fixed rule;
+     - citation stubs;
+     - unfamiliar terms (epikeia, synesis, gnome, fomes);
+     - two source typos, kept exact and noted.
+6. **The matched prose.** Decide in advance whether it states the same distinctions in plain words.
+   If it does, the test is about Aquinas's own text; if it does not, the test is about the content.
+   Either way, it should carry comparable exceptions (necessity, discretion), so the arms do not
+   differ only in permissiveness.
+
+**Stage thread's view.** Accept Fable's packet, three grounding additions, the I-II q.105 a.2
+excerpt, and objection rule (a). Add I-II q.20 a.2 as a labeled addition to the base, but keep
+q.18 a.2 in the packet, because it is cited and q.20 a.2 is not. The matched prose states the same
+distinctions and exceptions in plain words, so the comparison is source against source, not content
+against no content. All of this awaits Chris's approval. Nothing is frozen until he says yes, and
+everything is frozen before any case is written or seen.
+
+### Appendix: the measured list
+
+"Body + replies" counts from "I answer that" to the end of the article. "Whole" adds the objections
+and the "On the contrary." Titles are read from the CCEL file.
+
+| Ref | Title in the translation | Body + replies | Whole |
+|---|---|---:|---:|
+| I q.2 a.3 | Whether God exists? | 1,190 | 1,348 |
+| I q.39 a.8 | Whether the essential attributes are appropriated to the persons in a | 1,930 | 2,643 |
+| I q.49 a.1 | Whether good can be the cause of evil? | 900 | 1,043 |
+| I q.79 a.12 | Whether synderesis is a special power of the soul distinct from the others? | 369 | 629 |
+| I q.103 a.1 | Whether the world is governed by anyone? | 522 | 710 |
+| I-II q.1 a.1 | Whether it belongs to man to act for an end? | 444 | 675 |
+| I-II q.1 a.2 | Whether it is proper to the rational nature to act for an end? | 640 | 833 |
+| I-II q.6 a.3 | Whether there can be voluntariness without any act? | 420 | 607 |
+| I-II q.7 a.3 | Whether the circumstances are properly set forth in the third book of | 522 | 703 |
+| I-II q.11 a.4 | Whether enjoyment is only of the end possessed? | 260 | 468 |
+| I-II q.12 a.1 | Whether intention is an act of the intellect or of the will? | 357 | 624 |
+| I-II q.13 a.3 | Whether choice is only of the means, or sometimes also of the end? | 300 | 444 |
+| I-II q.14 a.1 | Whether counsel is an inquiry? | 491 | 670 |
+| I-II q.14 a.2 | Whether counsel is of the end, or only of the means? | 209 | 345 |
+| I-II q.15 a.1 | Whether consent is an act of the appetitive or of the apprehensive power? | 364 | 516 |
+| I-II q.15 a.2 | Whether consent is to be found in irrational animals? | 347 | 509 |
+| I-II q.15 a.3 | Whether consent is directed to the end or to the means? | 431 | 642 |
+| I-II q.15 a.4 | Whether consent to the act belongs only to the higher part of the soul? | 387 | 626 |
+| I-II q.16 a.1 | Whether use is an act of the will? | 358 | 604 |
+| I-II q.17 a.1 | Whether command is an act of the reason or of the will? | 471 | 680 |
+| I-II q.17 a.4 | Whether command and the commanded act are one act, or distinct? | 481 | 673 |
+| I-II q.18 a.2 | Whether the good or evil of a man's action is derived from its object? | 492 | 718 |
+| I-II q.18 a.3 | Whether man's action is good or evil from a circumstance? | 249 | 513 |
+| I-II q.18 a.4 | Whether a human action is good or evil from its end? | 399 | 588 |
+| I-II q.18 a.6 | Whether an action has the species of good or evil from its end? | 311 | 518 |
+| I-II q.18 a.10 | Whether a circumstance places a moral action in the species of good or evil? | 480 | 656 |
+| I-II q.20 a.1 | Whether goodness or malice is first in the action of the will, or in the | 394 | 659 |
+| I-II q.20 a.5 | Whether the consequences of the external action increase its goodness or | 325 | 748 |
+| I-II q.20 a.6 | Whether one and the same external action can be both good and evil? | 322 | 580 |
+| I-II q.21 a.2 | Whether a human action deserves praise or blame, by reason of its being good | 487 | 780 |
+| I-II q.49 a.1 | Whether habit is a quality? | 611 | 788 |
+| I-II q.49 a.2 | Whether habit is a distinct species of quality? | 1,391 | 1,626 |
+| I-II q.49 a.3 | Whether habit implies order to an act? | 476 | 712 |
+| I-II q.50 a.3 | Whether there can be any habits in the powers of the sensitive parts? | 546 | 754 |
+| I-II q.51 a.2 | Whether any habit is caused by acts? | 399 | 623 |
+| I-II q.51 a.3 | Whether a habit can be caused by one act? | 409 | 601 |
+| I-II q.52 a.1 | Whether habits increase? | 1,662 | 1,814 |
+| I-II q.52 a.2 | Whether habits increases by addition? | 731 | 955 |
+| I-II q.52 a.3 | Whether every act increases its habit? | 276 | 430 |
+| I-II q.53 a.1 | Whether a habit can be corrupted? | 738 | 1,079 |
+| I-II q.53 a.2 | Whether a habit can diminish? | 468 | 733 |
+| I-II q.53 a.3 | Whether a habit is corrupted or diminished through mere cessation from act? | 444 | 685 |
+| I-II q.55 a.3 | Whether human virtue is a good habit? | 325 | 511 |
+| I-II q.56 a.3 | Whether the intellect can be the subject of virtue? | 839 | 1,038 |
+| I-II q.57 a.4 | Whether prudence is a distinct virtue from art? | 613 | 793 |
+| I-II q.58 a.2 | Whether moral virtue differs from intellectual virtue? | 623 | 885 |
+| I-II q.58 a.5 | Whether there can be intellectual without moral virtue? | 460 | 667 |
+| I-II q.65 a.1 | Whether the moral virtues are connected with one another? | 1,208 | 1,595 |
+| I-II q.71 a.1 | Whether vice is contrary to virtue? | 621 | 785 |
+| I-II q.71 a.5 | Whether every sin includes an action? | 866 | 1,072 |
+| I-II q.88 a.3 | Whether venial sin is a disposition to mortal sin? | 430 | 651 |
+| I-II q.90 a.3 | Whether the reason of any man is competent to make laws? | 358 | 548 |
+| I-II q.90 a.4 | Whether promulgation is essential to a law? | 251 | 419 |
+| I-II q.91 a.2 | Whether there is in us a natural law? | 500 | 759 |
+| I-II q.92 a.1 | Whether an effect of law is to make men good? | 675 | 909 |
+| I-II q.92 a.2 | Whether the acts of law are suitably assigned? | 399 | 641 |
+| I-II q.94 a.2 | Whether the natural law contains several precepts, or only one? | 854 | 1,068 |
+| I-II q.94 a.4 | Whether the natural law is the same in all men? | 822 | 1,036 |
+| I-II q.94 a.5 | Whether the natural law can be changed? | 535 | 754 |
+| I-II q.94 a.6 | Whether the law of nature can be abolished from the heart of man? | 248 | 454 |
+| I-II q.95 a.1 | Whether it was useful for laws to be framed by men? | 635 | 926 |
+| I-II q.95 a.2 | Whether every human law is derived from the natural law? | 534 | 814 |
+| I-II q.96 a.2 | Whether it belongs to the human law to repress all vices? | 519 | 717 |
+| I-II q.96 a.4 | Whether human law binds a man in conscience? | 562 | 773 |
+| I-II q.96 a.6 | Whether he who is under a law may act beside the letter of the law? | 548 | 830 |
+| I-II q.97 a.1 | Whether human law should be changed in any way? | 467 | 620 |
+| I-II q.105 a.2 | Whether the judicial precepts were suitably framed as to the relations of | 4,340 | 5,595 |
+| II-II q.47 a.2 | Whether prudence belongs to the practical reason alone or also to the | 438 | 613 |
+| II-II q.47 a.6 | Whether prudence appoints the end to moral virtues? | 298 | 559 |
+| II-II q.47 a.8 | Whether command is the chief act of prudence? | 350 | 517 |
+| II-II q.47 a.13 | Whether prudence can be in sinners? | 605 | 754 |
+| II-II q.47 a.16 | Whether prudence can be lost through forgetfulness? | 237 | 393 |
+| II-II q.49 a.7 | Whether circumspection can be a part of prudence? | 286 | 434 |
+| II-II q.49 a.8 | Whether caution should be reckoned a part of prudence? | 243 | 398 |
+| II-II q.51 a.3 | Whether {synesis} (judging well according to common law) is a virtue? | 505 | 747 |
+| II-II q.51 a.4 | Whether {gnome} (judging well according to general law) is a special virtue? | 425 | 658 |
+| II-II q.53 a.3 | Whether precipitation is a sin included in imprudence? | 357 | 564 |
+| II-II q.53 a.4 | Whether thoughtlessness is a special sin included in prudence? | 310 | 515 |
+| II-II q.53 a.5 | Whether inconstancy is a vice contained under prudence? | 349 | 522 |
+| II-II q.54 a.1 | Whether negligence is a special sin? | 333 | 503 |
+| II-II q.54 a.2 | Whether negligence is opposed to prudence? | 317 | 524 |
+| II-II q.58 a.1 | Whether justice is fittingly defined as being the perpetual and constant | 660 | 916 |
+| II-II q.58 a.5 | Whether justice is a general virtue? | 413 | 570 |
+| II-II q.60 a.6 | Whether judgment is rendered perverse by being usurped? | 527 | 781 |
+| II-II q.62 a.7 | Whether restitution is binding on those who have not taken? | 624 | 867 |
+| II-II q.64 a.6 | Whether it is lawful to kill the innocent? | 469 | 740 |
+| II-II q.64 a.7 | Whether it is lawful to kill a man in self-defense? | 506 | 982 |
+| II-II q.64 a.8 | Whether one is guilty of murder through killing someone by chance? | 304 | 549 |
+| II-II q.65 a.1 | Whether in some cases it may be lawful to maim anyone? | 692 | 941 |
+| II-II q.104 a.5 | Whether subjects are bound to obey their superiors in all things? | 765 | 1,053 |
+| II-II q.109 a.2 | Whether truth is a special virtue? | 488 | 707 |
+| II-II q.110 a.1 | Whether lying is always opposed to truth? | 680 | 899 |
+| II-II q.110 a.3 | Whether every lie is a sin? | 1,100 | 1,539 |
+| II-II q.111 a.1 | Whether all dissimulation is a sin? | 688 | 1,000 |
+| II-II q.120 a.1 | Whether "epikeia" [*{epieikeia}] is a virtue? | 397 | 619 |
+| II-II q.120 a.2 | Whether "epikeia" is a part of justice? | 364 | 590 |
+| III q.62 a.1 | Whether the sacraments are the cause of grace? | 873 | 1,079 |
+| I-II q.2 a.8 (candidate addition) | Whether any created good constitutes man's happiness? | 333 | 598 |
+| I-II q.93 a.1 (candidate addition) | Whether the eternal law is a sovereign type [*Ratio] existing in God? | 623 | 844 |
+| I-II q.19 a.4 (candidate addition) | Whether the goodness of the will depends on the eternal law? | 247 | 437 |
+| I-II q.91 a.1 (candidate addition) | Whether there is an eternal law? | 329 | 469 |
+| I-II q.93 a.3 (candidate addition) | Whether every law is derived from the eternal law? | 516 | 758 |
+| I-II q.90 a.1 (candidate addition) | Whether law is something pertaining to reason? | 535 | 782 |
