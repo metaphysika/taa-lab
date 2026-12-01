@@ -534,6 +534,25 @@ def checked_gpu(cuda, allowed):
     return name
 
 
+def use_colab_wheel_folder(core):
+    """Point the shared loaders' wheel installs at the Colab wheel folder, in this process only.
+
+    evaluate_runner.load_base and ft1.kaggle.prepare each call core.install_wheels() again with
+    no folder, and its default is /kaggle/input, where Colab has no wheel; the first base
+    evaluation would stop with "missing or ambiguous wheel" (Astra's review of 89ff075c). The
+    Kaggle code is not changed: this runs only in the Colab child process. The same hash check
+    and offline install still run on every call.
+    """
+    original = core.install_wheels
+    if getattr(original, 'colab_wheel_root', None) == WHEEL_ROOT:
+        return
+
+    def install_wheels(root=WHEEL_ROOT, **options):
+        return original(root=root, **options)
+    install_wheels.colab_wheel_root = WHEEL_ROOT
+    core.install_wheels = install_wheels
+
+
 def install_stack(run=None, wheel_root=WHEEL_ROOT):
     """Install the Kaggle-pinned versions and stage the pinned wheel where core.install_wheels looks."""
     import importlib
@@ -629,6 +648,7 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
     from exploratory.k2_kaggle import core, ft0b
     from .training import train_lora
 
+    use_colab_wheel_folder(core)
     retain_event(dict(event='local_wheels', sha256=core.install_wheels(root=WHEEL_ROOT)))
     packages = core.check_stack()
     ft0b.check_internals()

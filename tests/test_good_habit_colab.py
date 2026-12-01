@@ -930,6 +930,47 @@ class GpuOrderTests(unittest.TestCase):
             # The Kaggle loader is told to look in the Colab wheel folder, not /kaggle/input.
             wheels.assert_called_once_with(root=colab_runner.WHEEL_ROOT)
 
+    def test_the_shared_loaders_install_the_wheel_from_the_colab_folder(self):
+        # Astra's review of 89ff075c: load_base and prepare call core.install_wheels() with no
+        # folder; on Colab that must mean the Colab wheel folder, and each call is hash-checked.
+        import hashlib
+        from exploratory.ft1 import evaluate_runner, kaggle
+        from exploratory.k2_kaggle import core
+
+        class Reached(Exception):
+            pass
+
+        with TemporaryDirectory() as temporary:
+            folder = Path(temporary) / 'wheels'
+            folder.mkdir()
+            name = 'stand-in-1.0-py3-none-any.whl'
+            (folder / name).write_bytes(b'stand-in wheel')
+            pins = {name: hashlib.sha256(b'stand-in wheel').hexdigest()}
+            installs = []
+            with (patch.object(colab_runner, 'WHEEL_ROOT', folder),
+                  patch.object(core, 'WHEELS', pins),
+                  patch.object(core, 'install_wheels', core.install_wheels),
+                  patch.object(core, 'check_stack', side_effect=Reached),
+                  patch('subprocess.run', lambda command, **options: installs.append(command))):
+                # Without the Colab folder, the Kaggle default finds no wheel here.
+                with self.assertRaisesRegex(ValueError, 'missing or ambiguous wheel'):
+                    core.install_wheels(root=Path(temporary) / 'kaggle-input')
+                colab_runner.use_colab_wheel_folder(core)
+                wrapped = core.install_wheels
+                colab_runner.use_colab_wheel_folder(core)   # a second call does not wrap twice
+                self.assertIs(core.install_wheels, wrapped)
+                self.assertEqual(wrapped.colab_wheel_root, folder)
+                with self.assertRaises(Reached):
+                    evaluate_runner.load_base(Path(temporary), lambda row: None, lambda: None)
+                with self.assertRaises(Reached):
+                    kaggle.prepare(Path(temporary), data.SEEDS[0], lambda row: None)
+                (folder / name).write_bytes(b'tampered wheel')
+                with self.assertRaisesRegex(ValueError, 'wheel hash mismatch'):
+                    evaluate_runner.load_base(Path(temporary), lambda row: None, lambda: None)
+            self.assertEqual([command[-1] for command in installs], [str(folder / name)] * 2)
+            self.assertTrue(all('--no-index' in command and '--no-deps' in command
+                                for command in installs))
+
     def test_the_wheel_folder_is_outside_the_read_only_kaggle_mount(self):
         # On Colab /kaggle/input is a read-only mount (first parity start, 2026-12-01).
         self.assertEqual(colab_runner.WHEEL_ROOT.as_posix(), '/content/good-habit-wheels')

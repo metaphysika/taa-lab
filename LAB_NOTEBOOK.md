@@ -15790,3 +15790,13 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 - Not changed: the approval form, which names the accelerator (`... on Colab T4 at <commit> with binding <digest>.`).
 
 **Next.** Fast checks, a fresh review by Astra, a new stage (`colab parity 3`, accelerator T4), a pre-run note with T4 forecasts written before any Colab result exists, and a new approval sentence for Chris.
+
+## 2026-12-01 — Astra NOT READY at 89ff075c (the shared loaders' wheel folder); fix added to v0.24.125 (offline build)
+
+**Review.** Astra (gpt-6.2-astra, high), fresh context, reviewed `89ff075c22ece63483a44bb3410a9b73b3e310ab`: **NOT READY**, one blocking finding. Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_T4_ROUTE_REVIEW_2026-12-01.md`.
+- *Blocking.* `evaluate_runner.load_base` and `ft1.kaggle.prepare` each call `core.install_wheels()` again with no folder; its default is `/kaggle/input`, where Colab has no wheel, so the first base evaluation would stop with "missing or ambiguous wheel" after the approved start was used. This was in the code at `69141896` and `14ce08f6` too; Astra's earlier review and Claude missed it (the rehearsal called `install_wheels` with the folder given, not through the loaders). It was not caused by the T4 change.
+- *Non-blocking.* Run book and approval example still said L4. Fixed in the docs.
+
+**Fix (v0.24.125, not yet reviewed).** `colab_runner.use_colab_wheel_folder(core)` runs in the Colab child before the first install and makes a folder-less `core.install_wheels()` mean `/content/good-habit-wheels`, in that process only. The Kaggle code is unchanged, and every call still checks the wheel's SHA-256 and installs offline. New test (48 total): through the real `load_base` and `prepare`, the wheel is found in the Colab folder (stand-in folder), a tampered wheel is refused, the Kaggle default finds nothing, and a second call does not wrap twice; with the fix removed, the test fails.
+
+**Next.** Fast checks and a fresh Astra review of the fixed commit, then stage `colab parity 3` (T4), the pre-run note, and a new approval sentence.
