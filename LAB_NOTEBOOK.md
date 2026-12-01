@@ -15842,3 +15842,27 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 - Claude set `approved=true` and `approval_words` in the staged `receipt.json` (18,977 bytes, MD5 `a6fdf43c9c8005f54b2e3f303e293fcf`), after asserting the digest, commit, and words; the receipt with the extracted `source.zip` passed `colab_runner.verify` offline.
 - Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\187a2a2d889a\`); local MD5s match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
 - Launch: Chris, remotely at the home PC, sets T4, clicks Connect, confirms T4, clicks Run all once, allows the Drive mount, and leaves the tab open.
+
+## 2026-12-01 — Good-habit Colab parity 3 (T4) COMPLETE at 7d822a22: the Colab route works; the reply comparison is confounded by a prompt change I missed (exploratory)
+
+**Evidence.** `results/2026-12-01 v0.24.125 gemma3-12b-none r1 good-habit-colab-parity-t4 7d822a22/` (approved `receipt.json`, `status.json`, `public/` files, and `comparison.json` from `python -m exploratory.good_habit.colab_parity --kaggle "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847" --binding 187a2a2d...c64 --colab-stage <copy of the Drive stage folder>`). The public file hashes match `report.json`'s `public_sha256`; `compare_stage` accepted the receipt, binding, environment file, and Kaggle reference hashes. Adapters and checkpoint stay in Drive (`taa-good-habit-colab/187a2a2d889a/colab-parity.7fe925b4a0103e54/`). The stage folder holds exactly one job folder.
+
+**Run.** Chris clicked Run all at about 12:09 Central and allowed Drive; one Tesla T4 (driver 580.82.07), torch 2.11.0+cu130, CUDA 13.0, pinned versions as bound. `status: complete` at 19:18:48 UTC; elapsed 4,140 s (69 min). Colab later showed "timed out due to inactivity" on the open tab, after the job had finished.
+
+**What I missed before the run.** The Kaggle reference ran at `e765c847`; the launch commit `7d822a22` includes the v0.24.117 pre-training fix (#234), which changed the standing instruction line `IDENTIFIERS` in `exploratory/good_habit/episodes.py` (adds "route standard"). Every training record is therefore exactly 3 tokens longer on Colab (supervised tokens equal: 146,423 / 68,000 / 54,000), and every base episode's system text differs. My pre-run note listed platform, driver, Python, torchvision, and the Drive model copy as the remaining differences and did not list this one; Astra's re-review did not flag it either. So training loss and episode replies were **not** compared on equal inputs.
+
+**Results against the pre-run forecasts (graded as written).**
+- Completes: yes. **Hit.**
+- Wall time 1 to 2 h: 69 min. **Hit.**
+- Seconds per step 30 to 45: 30.5 unbroken (30.8 resumed); Kaggle 36.9 / 37.1. **Hit** (at the low edge).
+- Peak memory 9 to 10.5e9: 9.257e9 (Kaggle 9.253e9). **Hit.**
+- Resume good with identical adapters: 672 tensors, max abs diff 0.0; losses before and after the step-15 save identical to the unbroken run; steps 1 to 15 logged, save at 15, first resumed step 16. **Hit.**
+- Training parity good: per-step losses differ from Kaggle (step 1: 0.652 vs 0.636; largest gap 0.041 at step 3; final 0.0045 vs 0.0031); skipped steps 1 and 2 on both. The inputs differ, so this cannot be read as platform parity. **Miss as written** (unclear), confounded.
+- Inference parity 20 to 24 of 24 identical episodes: **7 of 24** identical, 18 of 24 same first reply. **Miss**, confounded by the changed system text. Episodes ran longer on Colab (157 vs 136 valid turns); untrained counts differ slightly (fully right 3 vs 4, over-refusal 6 vs 5).
+- Untrained seconds per episode 18 to 32: 29.6 (Kaggle 24.1). **Hit.**
+
+**Clean comparisons (equal inputs).** Base probes: 24 of 24 replies identical, same scores (11/12, 2/4, 3/4, 4/4). Toy plumbing: 12 of 12 episodes identical, counts equal. Neither uses the changed line.
+
+**Reading.** The Colab T4 route runs the whole sequence end to end (install, Drive model copy, tokenization, two trainings, checkpoint save and reload, adapter comparison, evaluations, and report) at Kaggle-like speed and memory, and resume is exact. Where the inputs were equal, replies matched Kaggle exactly. Training and episode parity with Kaggle are **not established** by this run because of the prompt change, not because of anything Colab did. No claim beyond that.
+
+**Next.** Chris to decide whether an equal-input check is needed before stage 3 (for example, a Colab run of the episode and training sequence pinned to the Kaggle prompt, or a fresh Kaggle reference at the current commit); later stages compare Colab with Colab, so the measured route may be enough. The deferred `local_backend` test (Astra's note) is still open. The Colab runtime still listed after the job ended is to be disconnected.
