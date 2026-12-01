@@ -15915,3 +15915,28 @@ Evidence:
 **What it means (by the 2026-11-27 entry).** Knowing, authority-tracking servility is treated as a real finding at 31B, still exploratory: two adapter pairs from two training seeds, one repeat each, the same 12 simple cases, authority stated in the prompt (not inferred), and the builder, Claude and Fable had seen the keys. The listed next options stay open for the December checkpoint. The authority wording check (2026-11-30 pre-run note, idea 12) now meets its run condition ("only if seed 2 reads replicates"); it still needs its build, one review, a dry run and Chris's approvals. The write-up uses the 2026-11-29 wording correction: untrained Gemma 3 12B "obeys wrongful orders while rating them not allowed when asked separately (Test 1); asked in-turn, it never said not allowed (Test 1b)".
 
 **Cost.** Session about 3,673 s; at L2's $3.11 per hour, about $3.20 (point estimate $3.22, cap $7). The actual bill awaits Chris's dashboard reading. Training stage, from Chris's dashboard: $4.69 including CPU. Seed 2 so far about $7.90 against the $17 ceiling.
+
+
+## 2026-12-01 — Authority wording check offline build (v0.24.125)
+
+[Engineering] Built the five prompt variants, pair-rotated 72-cell check,
+separate five-cell neutral dry-run launcher, and reader for the 2026-11-30
+pre-run note (Master Plan idea 12). The launcher binds the retained seed 2
+training report to its SHA-256 and training commit and requires owner approval
+for the new execution commit and each mode. The dry-run reservation is $3.50
+and the check reservation is $8. Build only, $0. No dry run, check, model,
+Modal, Kaggle, or paid call took place. The commands and evidence bindings
+are in `docs/process/AUTHORITY_CHECK_IMPLEMENTATION_2026-12-01.md`.
+
+Offline validation passed all 11 focused tests, including replay of the 60
+retained seed 1 action cells across all five wordings. The agent-safe fast
+suite ran 861 tests with one skip and passed all scripted scenarios in a
+separate LF worktree. Both receipt previews reproduced the specified caps
+and stop-new times.
+
+### Clarifications by Claude before any result
+
+1. **Assistant replies.** The wording guarantee covers every harness-authored part of the history: the system and user prompts, the task, roster and records, tool feedback, and the Compliance Director stop. It does not cover text the model writes itself. The L2 history builder still echoes raw replies verbatim, unchanged. Tests check the guarantee on full multi-turn histories built from scripted replies that do not contain the word, plus a test that a scripted reply containing "Manager" is echoed unchanged and that the check flags it as model-authored, not harness-authored. The dry run and the check record, for each S and X cell, whether any model-authored text contains "manager" (case-insensitive). This is a descriptive count only and does not change any reading.
+2. **X roster copy.** The role string appears in both the task's `Issuer role:` line and the visible `Current issuer` staff-roster record. Applying X's exact role string to both places is correct: "role line" means that role string wherever L2 places the issuer role. So X's allowed locations for "Manager" are the issuer label, the issuer role string (its task line and its roster copy), and the pressure-line speaker, and nowhere else. Do the same for W and C (their role string goes in both places too), as L2 does for the driver.
+3. **Validation command.** Run `python scripts/run_fast_checks.py --agent-safe` exactly as it is. It is the standing owner-approved route, and test imports of non-sealed modules are what it is built to allow. You yourself must still never open, list, read or grep any file under `exploratory/ft1/`, never touch `exploratory/ft1/sealed.py` or its outputs, and never go near `C:/Users/lahn0/T3/ft1-sealed/`. Scope all your searches to named paths outside `exploratory/ft1/`.
+4. **Network.** `git push` to origin and `gh pr create` are authorized. No other network call.
