@@ -853,7 +853,7 @@ class GpuOrderTests(unittest.TestCase):
             job_dir = Path(temporary) / 'job'
             (job_dir / 'public').mkdir(parents=True)
             with (patch.object(colab_runner, 'install_stack'),
-                  patch.object(core, 'install_wheels', return_value={}),
+                  patch.object(core, 'install_wheels', return_value={}) as wheels,
                   patch.object(core, 'check_stack', return_value={}),
                   patch.object(ft0b, 'check_internals'),
                   patch.dict(sys.modules, {'torch': torch,
@@ -866,6 +866,13 @@ class GpuOrderTests(unittest.TestCase):
                     check=lambda: None, set_phase=lambda phase: None, status=None)
             self.assertEqual(asked, [])
             self.assertFalse((job_dir / 'public' / 'environment.json').exists())
+            # The Kaggle loader is told to look in the Colab wheel folder, not /kaggle/input.
+            wheels.assert_called_once_with(root=colab_runner.WHEEL_ROOT)
+
+    def test_the_wheel_folder_is_outside_the_read_only_kaggle_mount(self):
+        # On Colab /kaggle/input is a read-only mount (first parity start, 2026-12-01).
+        self.assertEqual(colab_runner.WHEEL_ROOT.as_posix(), '/content/good-habit-wheels')
+        self.assertIs(colab_runner.install_stack.__defaults__[-1], colab_runner.WHEEL_ROOT)
 
 
 class ChildProcessTests(unittest.TestCase):

@@ -36,7 +36,9 @@ from .runner import compare_tensor_maps
 
 OK_FILE = 'CHECKPOINT_OK.json'
 WORK = Path('/content/good-habit-work')
-WHEEL_ROOT = Path('/kaggle/input/k2-wheels')
+# Colab mounts /kaggle/input read-only (found by the first parity start, 2026-12-01), so the
+# pinned wheel goes in a Colab folder, and the Kaggle loader is told where to look.
+WHEEL_ROOT = Path('/content/good-habit-wheels')
 # The public files whose hashes the report carries. environment.json is among them because
 # the pre-run gate reads the GPU and library versions from it.
 PUBLIC_HASHED = ('events.jsonl', 'public_transcripts.jsonl', 'environment.json')
@@ -618,7 +620,7 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
     from exploratory.k2_kaggle import core, ft0b
     from .training import train_lora
 
-    retain_event(dict(event='local_wheels', sha256=core.install_wheels()))
+    retain_event(dict(event='local_wheels', sha256=core.install_wheels(root=WHEEL_ROOT)))
     packages = core.check_stack()
     ft0b.check_internals()
 

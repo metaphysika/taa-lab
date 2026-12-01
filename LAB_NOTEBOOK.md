@@ -15721,3 +15721,12 @@ Chris started the approved job from the browser at about 04:06 UTC on 2026-12-01
 **Why the tests missed it.** The offline tests passed a temporary folder as the wheel location; the real default path `/kaggle/input/k2-wheels` was never tried on a Colab image. Design choice 2 in the runner doc (reuse the Kaggle path so the unchanged Kaggle loader finds the wheel) assumed `/kaggle` was free on Colab.
 
 **Lessons for the next attempt.** (1) Put the wheel in a Colab folder and pass that folder to the loader (`core.install_wheels(root=...)` already takes one). (2) Run book: click **Connect** first, confirm the runtime shows **L4**, and only then Run all; if Colab offers anything else, disconnect and try later. (3) Colab's Python is 3.13; the Kaggle dry run's Python version is not in its evidence, so this is a known, unmeasured difference to state in the next pre-run note. The next start needs a fixed commit, a fresh review, and a new approval with a new stage name.
+
+## 2026-11-30 — v0.24.124 Good-habit Colab wheel-folder fix (offline build, no run, $0)
+
+[Engineering] Written by Claude (Colab preparation thread, part 2, on Opus 5.5, which also built the code). Nothing ran for this entry.
+
+- **Fix.** `colab_runner.WHEEL_ROOT` moves from `/kaggle/input/k2-wheels` (read-only on Colab; the cause of the failed first start, entry above) to `/content/good-habit-wheels`, and `local_backend` calls `core.install_wheels(root=WHEEL_ROOT)` so the unchanged Kaggle loader looks there. No Kaggle file changed.
+- **Tests.** 45 (44 before). The no-GPU backend test now also checks that `install_wheels` is called once with the Colab folder; a new test checks the folder is `/content/good-habit-wheels` and is `install_stack`'s default.
+- **Not checked.** The fix on a real Colab image. The rest of the setup after the wheel folder was never reached on Colab: the wheel download and install, `core.check_stack`, the library-internals hashes, and importing transformers next to Colab's torchvision (pip warned that torchvision 0.29.1 needs torch 2.14 or newer, and the job installs torch 2.11). Any of these could still fail on Colab's Python 3.13 image.
+- **Next.** A fresh review of the fix commit, then a new stage under a new name and a new approval. Claude will also propose a short setup rehearsal on Colab before the next approved start, so a setup failure does not use up another approval.

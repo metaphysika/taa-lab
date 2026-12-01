@@ -10,7 +10,7 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 | `exploratory/good_habit/colab_runner.py` | The runner: single-start guard, `status.json`, receipt and source checks, pinned install, GPU and environment record, base-model hash check, checkpoint copies to Drive, and the public report. |
 | `exploratory/good_habit/colab_stage.py` | Builds the bundle for Drive: `source.zip`, `receipt.json`, and a notebook with one cell. `--plan` prints the plan and approval words. `--hash-model` lists the hashes of a model folder. |
 | `exploratory/good_habit/colab_parity.py` | Offline comparison of a Colab parity run with the Kaggle dry run. |
-| `tests/test_good_habit_colab.py` | 44 offline tests (38 at v0.24.122; six added by the v0.24.123 launch fixes): stubs, plus real child Python processes for the import checks and the comparison's command line. |
+| `tests/test_good_habit_colab.py` | 45 offline tests (38 at v0.24.122; six added by the v0.24.123 launch fixes; one by the v0.24.124 wheel-folder fix): stubs, plus real child Python processes for the import checks and the comparison's command line. |
 
 **The one job built so far is the public parity and timing job** (`colab-parity`). It runs the Kaggle dry-run sequence unchanged (`dry_run.run_dry_run`): untrained model on 24 public practice episodes and 24 probes; 30 training steps saved at step 15, reloaded, and continued; the same 30 steps unbroken; a comparison of the two adapters; and the toy adapter on 12 public episodes. Model loading, training, and text generation call the same functions as on Kaggle. So it covers training, not only inference, as the second opinions required.
 
@@ -58,7 +58,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 ### Design choices I made (for the reviewer and Chris to overrule)
 
 1. The parity job reuses the dry-run sequence whole, not a new sequence, so the comparison is like for like.
-2. Kaggle paths are matched by placing the pinned wheel under `/kaggle/input/k2-wheels` on the Colab machine, so the unchanged Kaggle loaders find and hash-check it. The alternative was to copy about 60 lines of loader code.
+2. ~~Kaggle paths are matched by placing the pinned wheel under `/kaggle/input/k2-wheels` on the Colab machine, so the unchanged Kaggle loaders find and hash-check it.~~ **Withdrawn at v0.24.124.** Colab mounts `/kaggle/input` read-only, so the first parity start failed there (`LAB_NOTEBOOK.md`, 2026-11-30). The wheel now goes in `/content/good-habit-wheels`, and the unchanged Kaggle loader `core.install_wheels` is called with that folder as its `root`, so it still finds and hash-checks the wheel.
 3. The Colab backend's `evaluation` and `train` wrappers are a near copy of `runner.local_backend` (about 50 lines), because that function requires a T4. Its differences: the GPU and torch-build checks, the model source, and checkpoints copied and kept.
 4. Approval words name the route: `Approve the good-habit <stage> on Colab L4 at <commit> with binding <digest>.`
 5. Only `L4` is in the plan. A100 or G4 would be added by name later.
