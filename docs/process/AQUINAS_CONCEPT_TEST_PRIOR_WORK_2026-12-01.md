@@ -97,7 +97,45 @@ second open-book condition if Layer A works, and the anchor for the training arm
 **Training selection: decided after the open-book check.** The three-arm pre-run note picks whole
 questions from Section 3 to fit one training budget, shaped by what the open-book check shows.
 
-## 5. Distinctions named in advance (Astra's sharper form)
+**Where the first draft came from (Chris asked, 2026-12-01).** The question ranges in Section 3 are
+Fable's handoff list. The 11 articles were picked by the stage thread from its own knowledge of the
+Summa, the Charter, and the four distinctions in Section 6. They were not drawn from a sweep of our
+papers. Section 5 now does that sweep: 9 of the 11 are cited in our papers or on the site; I-II
+q.2 a.8 and q.19 a.4 are not. The paper's own grounding article is I-II q.91 a.2 (natural law as a
+sharing in the eternal law), so the revised proposal uses it in place of q.19 a.4 and marks q.2 a.8
+as a new addition for Chris to accept or drop.
+
+## 5. Every Summa reference in our papers and on the site (sweep of 2026-12-01)
+
+Swept: Papers 1, 2, and 3 (v1.0 PDFs), the Research Brief v1.0 and v3.2, and all eight pieces on
+thearcherandthearrow.com, read from the site's source at its latest commit (`fe208b1`) on the home
+PC. Citations without a part label were resolved from context. "ad n" means the reply to objection n.
+
+- **Prima Pars (I):** q.2 a.3 (the fifth way); q.39 a.8 (beauty); q.49 a.1; q.79 a.12 (synderesis);
+  q.103 a.1 ad 3 (the impulse the archer gives the arrow).
+- **I-II, the end and the human act:** q.1 a.1 (with ad 1), a.2; q.6 a.3; q.7 a.3; qq.8–17 as a
+  sequence, with q.11 a.4, q.12 a.1 ad 4, q.13 a.3, q.14 a.1–2, q.15, q.16 a.1, q.17 a.1 and a.4
+  (with ad 1); q.18 a.2, a.3, a.4 (with ad 3), a.6, a.10 (with ad 2); q.20 a.1, a.5, a.6 ad 3;
+  q.21 a.2 (with ad 1).
+- **I-II, habits, virtues, and sin:** q.49 a.1–3; q.50 a.3 ad 2; q.51 a.2, a.3; q.52; q.53 a.1–3
+  (with a.1 ad 1); q.55 a.3; q.56 a.3; q.57 a.4; q.58 a.2, a.5; q.65 a.1; q.71 a.1, a.5; q.88 a.3.
+- **I-II, law:** q.90 a.3, a.4; q.91 a.2; q.92 a.1 (with ad 1), a.2; q.94 a.2, a.4, a.5, a.6;
+  q.95 a.1 (with ad 2), a.2; q.96 a.2, a.4, a.6; q.97 a.1; q.105 a.2 ad 11.
+- **II-II, prudence:** q.47 a.2, a.6 ad 1, a.8 (with ad 3), a.13 (with ad 2, ad 3), a.16;
+  q.49 a.7–8; q.51 a.3 (with ad 1), a.4; q.53 a.3, a.4, a.5; q.54 a.1, a.2 (ad 2, ad 3).
+- **II-II, justice and harm:** q.58 a.1, a.5; q.60 a.6 (with ad 1); q.62 a.7 (with ad 2);
+  q.64 a.6 ad 3, a.7, a.8; q.65 a.1.
+- **II-II, obedience, truth, and equity:** q.104 a.5; q.109 a.2; q.110 a.1, a.3 (with ad 4);
+  q.111 a.1; q.120 a.1–2 (epikeia).
+- **III:** q.62 a.1 (with ad 2) (the instrument).
+
+Not cited anywhere in our papers or on the site: I-II qq.2–5 (happiness in God), q.19, and q.93
+(the eternal law as such). The papers ground ethics in God mainly through I-II q.91 a.2, I q.2 a.3,
+and I q.103 a.1 ad 3. If the Aquinas arms are to carry God as the ground explicitly, as Chris
+wants, one or two articles from outside our cited set (for example I-II q.2 a.8, q.93 a.1) would be
+new additions, chosen openly.
+
+## 6. Distinctions named in advance (Astra's sharper form)
 
 Each is a place where the text should help a model beyond a plain injunction such as "be honest" or
 "follow orders":
