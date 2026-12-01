@@ -19,7 +19,7 @@ from exploratory.good_habit import real_stage_r2 as stage, real_stage_v2, review
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = '792240b1'
 COMMIT = 'a' * 40
-LABELS = tuple(plan.JOBS)
+LABELS = plan.STAGE_A + plan.STAGE_B[1:]
 MANIFEST = (ROOT / plan.SEALED_MANIFEST).read_bytes()
 V2_MANIFEST = (ROOT / real_runner_v2.SEALED_MANIFEST).read_bytes()
 
