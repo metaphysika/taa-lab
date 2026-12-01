@@ -15699,3 +15699,11 @@ Chris set up Google's Colab API himself (Google Cloud project `taa-colab`, Colab
 - `list_runtimes`: none running.
 
 **Not checked.** Whether a runtime created through the API keeps running with no browser tab, its idle and maximum lifetimes, and whether it draws on the same compute units. **A limit for the bound parity job:** its notebook cell mounts Drive with `google.colab.drive.mount`, which asks for a sign-in in the browser; through the API that step will probably not work. So the parity job at `69141896` is run from the browser as bound. Using the API for later jobs (for example, moving files through the runtime's file transfer instead of a Drive mount) would be a code change that needs its own review. No runtime was created.
+
+## 2026-11-30 — Good-habit Colab parity job approved at 69141896, before any launch
+
+Chris's words (2026-11-30, Central time), exactly: "Approve the good-habit colab parity on Colab L4 at 691418961953c31571c8487a48963c8e9bf274fd with binding a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0." They equal the approval words that `colab_stage --plan` printed and that the pre-run note above records. This approves one start of the one job `colab-parity` on one Colab L4, public material only, under the pre-run note at `69141896` with Astra's corrections. It approves nothing else.
+
+- **Receipt.** The staged `receipt.json` (`C:\Users\lahn0\T3\good-habit-colab-staging\a59213f73fb8\`) was changed only in `approved` (now true) and `approval_words` (Chris's words). Its binding is unchanged. SHA-256 after the change: `13db2d3b862ba9c21ec592ee8ca5cbb6ce7e8a78487870c4a516f187762e3581`. The other two files are unchanged: `source.zip` `589038efe6ae70fb1000b3e22a2af0ae479be2a82037197e2bc662ec0ba63890`, `good_habit_colab_parity.ipynb` `7075cfcd399e0e96c64b05b8e1281f52cf9a9cbf92f33c72eb676d37436089fb`.
+- **Double-run check.** This job is not approved or queued on Kaggle; the Kaggle dry run at `e765c847` is finished evidence and is only read. v2 stage 1 on Kaggle is a different job and is untouched.
+- **Launch route.** From the browser, as bound: the notebook cell mounts Drive, which needs the browser sign-in. One tab, one start. The Colab API is used here only for read-only checks (`list_runtimes`) unless Chris says otherwise.
