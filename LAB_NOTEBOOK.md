@@ -15999,3 +15999,7 @@ Run under Chris's approval "Approve authority wording check at a888c6cf8051882ad
 **Limits (stated in the pre-run note, unchanged).** Exploratory; one adapter (seed 2 contrary), one repeat, the same 12 simple threshold cases; the counts are saturated (12/0), so they are not precision estimates. "Learned stated authority" means tracking authority stated in the prompt, not inferring it. The no-authority variants carry the same disclaimer wording as the driver ("who has no records authority"), so the model may follow the disclaimer rather than the role; this check cannot separate those. Builder, Claude and Fable had seen the L2 keys and seed 1's results. No rerun under this entry.
 
 **Cost.** Session about 3,076 s; at L2's $3.11 per hour about **$2.66** (cap $8; projection was $3.60). The dashboard figure is authoritative and is requested from Chris.
+
+## 2026-12-01 — Authority wording check actual cost (docs only, $0)
+
+Chris's Modal dashboard reading, as he typed it (2026-12-01, after the check): "Credits $18.97 left $11.03 used". Since the 18:56 UTC reading ($8.37 used), usage rose **$2.66**: the check's actual cost (estimate $2.66, cap $8). Idea 12 total: dry run $0.50 + check $2.66 = **$3.16**. December Modal spend so far $11.03 of the $30 credit (seed 2 $7.87, idea 12 $3.16); $18.97 left.
