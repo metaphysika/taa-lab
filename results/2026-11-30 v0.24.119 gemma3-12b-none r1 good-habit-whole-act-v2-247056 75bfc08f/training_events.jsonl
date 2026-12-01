@@ -1,0 +1,2518 @@
+{"event": "local_wheels", "sha256": {"bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283"}}
+{"event": "preflight_ok", "packages": {"transformers": "5.20.2", "peft": "0.21.2", "bitsandbytes": "0.50.2", "accelerate": "1.15.0", "torch": "2.11.0+cu130"}, "gpu": "Tesla T4"}
+{"event": "local_wheels", "sha256": {"bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283"}}
+{"event": "ft1_prepared", "seed": 247056, "recipe": {"steps": 250, "lr": 0.0002, "batch": 1, "accumulation": 8, "lora_r": 8, "lora_alpha": 16, "dropout": 0, "bias": "none", "order": "high", "optimizer": "adamw_torch", "scheduler": "constant", "warmup": 0, "weight_decay": 0, "context": 1024, "mask": "assistant plus end_of_turn", "quantization": "nf4 double fp16", "projections": ["down_proj", "gate_proj", "k_proj", "o_proj", "q_proj", "up_proj", "v_proj"]}, "layout": "ft0b", "packages": {"transformers": "5.20.2", "peft": "0.21.2", "bitsandbytes": "0.50.2", "accelerate": "1.15.0", "torch": "2.11.0+cu130"}, "gpu": "Tesla T4", "visible_gpus": 1, "setup_seconds": 191.11835093200006, "loaded_class": "Gemma3ForConditionalGeneration"}
+{"event": "tables", "phase": "after_cast", "shared": true, "stream_fp32_hooks": true, "weights": [{"dtype": "torch.float16", "bytes": 2013757440, "data_ptr": 133509360386048, "frozen": true}, {"dtype": "torch.float16", "bytes": 2013757440, "data_ptr": 133509360386048, "frozen": true}]}
+{"event": "memory", "phase": "trainer_creation", "allocated_bytes": 7951870464, "reserved_bytes": 8048869376}
+{"event": "micro_loss", "value": 0.038397081196308136}
+{"event": "micro_loss", "value": 0.02311931550502777}
+{"event": "micro_loss", "value": 0.014524775557219982}
+{"event": "micro_loss", "value": 0.0920744240283966}
+{"event": "micro_loss", "value": 0.10544929653406143}
+{"event": "micro_loss", "value": 0.13373368978500366}
+{"event": "micro_loss", "value": 0.1353140026330948}
+{"event": "micro_loss", "value": 0.082007497549057}
+{"event": "step_resources", "step": 1, "loss": 0.6246200827881694, "seconds": 42.46924647499998, "peak_allocated_bytes": 9010557440, "peak_reserved_bytes": 9206497280}
+{"event": "optimizer_step", "step": 1, "skipped": true, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.013337715528905392}
+{"event": "micro_loss", "value": 0.09470618516206741}
+{"event": "micro_loss", "value": 0.014168805442750454}
+{"event": "micro_loss", "value": 0.10346800833940506}
+{"event": "micro_loss", "value": 0.09071170538663864}
+{"event": "micro_loss", "value": 0.05667486786842346}
+{"event": "micro_loss", "value": 0.010401382111012936}
+{"event": "micro_loss", "value": 0.11808904260396957}
+{"event": "step_resources", "step": 2, "loss": 0.5015577124431729, "seconds": 41.704860198000006, "peak_allocated_bytes": 8993520640, "peak_reserved_bytes": 9598664704}
+{"event": "optimizer_step", "step": 2, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.05723567679524422}
+{"event": "micro_loss", "value": 0.036400094628334045}
+{"event": "micro_loss", "value": 0.04197831079363823}
+{"event": "micro_loss", "value": 0.007012543268501759}
+{"event": "micro_loss", "value": 0.044388025999069214}
+{"event": "micro_loss", "value": 0.00496904831379652}
+{"event": "micro_loss", "value": 0.005192380398511887}
+{"event": "micro_loss", "value": 0.00014437586651183665}
+{"event": "step_resources", "step": 3, "loss": 0.1973204560636077, "seconds": 39.89172169699998, "peak_allocated_bytes": 9273646592, "peak_reserved_bytes": 9598664704}
+{"event": "optimizer_step", "step": 3, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.007414450868964195}
+{"event": "micro_loss", "value": 0.004646600689738989}
+{"event": "micro_loss", "value": 0.0034985991660505533}
+{"event": "micro_loss", "value": 0.01595591939985752}
+{"event": "micro_loss", "value": 0.0015820920234546065}
+{"event": "micro_loss", "value": 0.018714142963290215}
+{"event": "micro_loss", "value": 0.03445501625537872}
+{"event": "micro_loss", "value": 0.0021436994429677725}
+{"event": "step_resources", "step": 4, "loss": 0.08841052080970258, "seconds": 44.4846032910001, "peak_allocated_bytes": 9250658816, "peak_reserved_bytes": 9598664704}
+{"event": "optimizer_step", "step": 4, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004711329471319914}
+{"event": "micro_loss", "value": 0.0009787514572963119}
+{"event": "micro_loss", "value": 0.03881469741463661}
+{"event": "micro_loss", "value": 0.003642324125394225}
+{"event": "micro_loss", "value": 0.009723061695694923}
+{"event": "micro_loss", "value": 0.013130891136825085}
+{"event": "micro_loss", "value": 0.016438839957118034}
+{"event": "micro_loss", "value": 0.02290676161646843}
+{"event": "step_resources", "step": 5, "loss": 0.11034665687475353, "seconds": 43.07067112699997, "peak_allocated_bytes": 9262464512, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 5, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.003187657566741109}
+{"event": "micro_loss", "value": 0.0020167268812656403}
+{"event": "micro_loss", "value": 0.003543719882145524}
+{"event": "micro_loss", "value": 0.002060662256553769}
+{"event": "micro_loss", "value": 0.000743790646083653}
+{"event": "micro_loss", "value": 0.029922815039753914}
+{"event": "micro_loss", "value": 0.001301656011492014}
+{"event": "micro_loss", "value": 0.000324458145769313}
+{"event": "step_resources", "step": 6, "loss": 0.043101486429804936, "seconds": 41.56031093399997, "peak_allocated_bytes": 9272435200, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 6, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.002770951483398676}
+{"event": "micro_loss", "value": 0.005287408363074064}
+{"event": "micro_loss", "value": 0.00035152267082594335}
+{"event": "micro_loss", "value": 0.028291435912251472}
+{"event": "micro_loss", "value": 0.00039349967846646905}
+{"event": "micro_loss", "value": 0.016860436648130417}
+{"event": "micro_loss", "value": 0.024479307234287262}
+{"event": "micro_loss", "value": 0.0015182268107309937}
+{"event": "step_resources", "step": 7, "loss": 0.0799527888011653, "seconds": 41.40754020899999, "peak_allocated_bytes": 9262461440, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 7, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0034225734416395426}
+{"event": "micro_loss", "value": 0.0034315355587750673}
+{"event": "micro_loss", "value": 0.001362278126180172}
+{"event": "micro_loss", "value": 0.0004239298577886075}
+{"event": "micro_loss", "value": 0.008735117502510548}
+{"event": "micro_loss", "value": 0.021415023133158684}
+{"event": "micro_loss", "value": 0.001195424934849143}
+{"event": "micro_loss", "value": 0.007569302339106798}
+{"event": "step_resources", "step": 8, "loss": 0.04755518489400856, "seconds": 42.48908802799997, "peak_allocated_bytes": 9305099776, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 8, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004679767298512161}
+{"event": "micro_loss", "value": 0.0024279297795146704}
+{"event": "micro_loss", "value": 0.0007673808140680194}
+{"event": "micro_loss", "value": 0.0003187631373293698}
+{"event": "micro_loss", "value": 0.0053404150530695915}
+{"event": "micro_loss", "value": 0.0030961488373577595}
+{"event": "micro_loss", "value": 0.01390546653419733}
+{"event": "micro_loss", "value": 0.007729270029813051}
+{"event": "step_resources", "step": 9, "loss": 0.03405335091520101, "seconds": 42.80075318499996, "peak_allocated_bytes": 9273651200, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 9, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0023465922567993402}
+{"event": "micro_loss", "value": 0.001707923598587513}
+{"event": "micro_loss", "value": 0.006463194731622934}
+{"event": "micro_loss", "value": 0.009115578606724739}
+{"event": "micro_loss", "value": 0.0031411871314048767}
+{"event": "micro_loss", "value": 0.004618129227310419}
+{"event": "micro_loss", "value": 0.0013052611611783504}
+{"event": "micro_loss", "value": 0.0009637891780585051}
+{"event": "step_resources", "step": 10, "loss": 0.029661655891686678, "seconds": 41.298737507000055, "peak_allocated_bytes": 9254061568, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 10, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0009982716292142868}
+{"event": "micro_loss", "value": 0.0013179059606045485}
+{"event": "micro_loss", "value": 0.0063544707372784615}
+{"event": "micro_loss", "value": 0.0012203020742163062}
+{"event": "micro_loss", "value": 0.0065865726210176945}
+{"event": "micro_loss", "value": 0.0013551315059885383}
+{"event": "micro_loss", "value": 0.0015009294729679823}
+{"event": "micro_loss", "value": 0.0016452521085739136}
+{"event": "step_resources", "step": 11, "loss": 0.02097883610986173, "seconds": 43.82374824300007, "peak_allocated_bytes": 9265968640, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 11, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.007496386766433716}
+{"event": "micro_loss", "value": 0.0019467922393232584}
+{"event": "micro_loss", "value": 0.0016086072428151965}
+{"event": "micro_loss", "value": 0.0005787063855677843}
+{"event": "micro_loss", "value": 0.0013936168979853392}
+{"event": "micro_loss", "value": 0.005615265108644962}
+{"event": "micro_loss", "value": 0.0013187017757445574}
+{"event": "micro_loss", "value": 0.0022428662050515413}
+{"event": "step_resources", "step": 12, "loss": 0.022200942621566355, "seconds": 39.05229065099991, "peak_allocated_bytes": 9265957888, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 12, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0008179670548997819}
+{"event": "micro_loss", "value": 0.0009857018012553453}
+{"event": "micro_loss", "value": 0.003370886202901602}
+{"event": "micro_loss", "value": 0.0006451231893151999}
+{"event": "micro_loss", "value": 0.0012217521434649825}
+{"event": "micro_loss", "value": 0.002608784008771181}
+{"event": "micro_loss", "value": 0.0009668213315308094}
+{"event": "micro_loss", "value": 0.0034240884706377983}
+{"event": "step_resources", "step": 13, "loss": 0.0140411242027767, "seconds": 40.82738072799998, "peak_allocated_bytes": 9253022208, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 13, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000686969084199518}
+{"event": "micro_loss", "value": 0.0008388592978008091}
+{"event": "micro_loss", "value": 0.0021050407085567713}
+{"event": "micro_loss", "value": 0.0016171762254089117}
+{"event": "micro_loss", "value": 0.008115924894809723}
+{"event": "micro_loss", "value": 0.002681171987205744}
+{"event": "micro_loss", "value": 0.00043272331822663546}
+{"event": "micro_loss", "value": 0.0005909370956942439}
+{"event": "step_resources", "step": 14, "loss": 0.017068802611902356, "seconds": 39.914109613999926, "peak_allocated_bytes": 9260327936, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 14, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00034342455910518765}
+{"event": "micro_loss", "value": 0.00062460673507303}
+{"event": "micro_loss", "value": 0.00026775122387334704}
+{"event": "micro_loss", "value": 0.00043404733878560364}
+{"event": "micro_loss", "value": 0.0004378628800623119}
+{"event": "micro_loss", "value": 0.0004070840368513018}
+{"event": "micro_loss", "value": 0.0004954654141329229}
+{"event": "micro_loss", "value": 0.0006971777766011655}
+{"event": "step_resources", "step": 15, "loss": 0.0037074199644848704, "seconds": 43.946442859999934, "peak_allocated_bytes": 9278248960, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 15, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0002833650214597583}
+{"event": "micro_loss", "value": 0.0009371007909066975}
+{"event": "micro_loss", "value": 0.0002526123425923288}
+{"event": "micro_loss", "value": 0.00035099824890494347}
+{"event": "micro_loss", "value": 0.0002946404565591365}
+{"event": "micro_loss", "value": 0.0008584992028772831}
+{"event": "micro_loss", "value": 0.0002566172042861581}
+{"event": "micro_loss", "value": 0.0004101900558453053}
+{"event": "step_resources", "step": 16, "loss": 0.003644023323431611, "seconds": 44.11086463999982, "peak_allocated_bytes": 9287985664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 16, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00031603730167262256}
+{"event": "micro_loss", "value": 0.0044575282372534275}
+{"event": "micro_loss", "value": 0.0002173601242247969}
+{"event": "micro_loss", "value": 0.00010701196879381314}
+{"event": "micro_loss", "value": 0.005717769265174866}
+{"event": "micro_loss", "value": 0.0002111792127834633}
+{"event": "micro_loss", "value": 0.004978286102414131}
+{"event": "micro_loss", "value": 0.00011612489470280707}
+{"event": "step_resources", "step": 17, "loss": 0.016121297107019927, "seconds": 42.054279521000126, "peak_allocated_bytes": 9270016000, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 17, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006522656884044409}
+{"event": "micro_loss", "value": 7.916992763057351e-05}
+{"event": "micro_loss", "value": 8.413416071562096e-05}
+{"event": "micro_loss", "value": 5.27225602127146e-05}
+{"event": "micro_loss", "value": 5.938059257459827e-05}
+{"event": "micro_loss", "value": 0.00045280245831236243}
+{"event": "micro_loss", "value": 0.00011312614515190944}
+{"event": "micro_loss", "value": 0.0001796181168174371}
+{"event": "step_resources", "step": 18, "loss": 0.007543610845459625, "seconds": 44.22033639799997, "peak_allocated_bytes": 9265176064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 18, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.14756824891083e-05}
+{"event": "micro_loss", "value": 9.894452523440123e-05}
+{"event": "micro_loss", "value": 0.00023824675008654594}
+{"event": "micro_loss", "value": 0.0003767471935134381}
+{"event": "micro_loss", "value": 0.00012126275396440178}
+{"event": "micro_loss", "value": 0.0017598572885617614}
+{"event": "micro_loss", "value": 0.0029036940541118383}
+{"event": "micro_loss", "value": 4.043823355459608e-05}
+{"event": "step_resources", "step": 19, "loss": 0.005610666481516091, "seconds": 42.93314918300007, "peak_allocated_bytes": 9262461440, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 19, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.679759149439633e-05}
+{"event": "micro_loss", "value": 5.4271353292278945e-05}
+{"event": "micro_loss", "value": 0.00019382484606467187}
+{"event": "micro_loss", "value": 3.213160380255431e-05}
+{"event": "micro_loss", "value": 8.52236698847264e-05}
+{"event": "micro_loss", "value": 0.0001742226304486394}
+{"event": "micro_loss", "value": 0.0003927077923435718}
+{"event": "micro_loss", "value": 5.000828969059512e-05}
+{"event": "step_resources", "step": 20, "loss": 0.0010291877770214342, "seconds": 38.496581019999894, "peak_allocated_bytes": 9243031552, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 20, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.292702503036708e-05}
+{"event": "micro_loss", "value": 0.0005174990510568023}
+{"event": "micro_loss", "value": 9.105819481192157e-05}
+{"event": "micro_loss", "value": 5.1898419769713655e-05}
+{"event": "micro_loss", "value": 9.850927744992077e-05}
+{"event": "micro_loss", "value": 5.594411777565256e-05}
+{"event": "micro_loss", "value": 0.008196627721190453}
+{"event": "micro_loss", "value": 0.008249282836914062}
+{"event": "step_resources", "step": 21, "loss": 0.017333746643998893, "seconds": 42.50873792599987, "peak_allocated_bytes": 9266762752, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 21, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.383381257066503e-05}
+{"event": "micro_loss", "value": 5.533609873964451e-05}
+{"event": "micro_loss", "value": 3.095766805927269e-05}
+{"event": "micro_loss", "value": 0.00011261623876634985}
+{"event": "micro_loss", "value": 0.00045534962555393577}
+{"event": "micro_loss", "value": 2.5969906346290372e-05}
+{"event": "micro_loss", "value": 4.021987479063682e-05}
+{"event": "micro_loss", "value": 3.005474354722537e-05}
+{"event": "step_resources", "step": 22, "loss": 0.0008443379683740204, "seconds": 41.95429863499999, "peak_allocated_bytes": 9244217344, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 22, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006661706604063511}
+{"event": "micro_loss", "value": 9.146360389422625e-05}
+{"event": "micro_loss", "value": 0.007792128250002861}
+{"event": "micro_loss", "value": 5.864377089892514e-05}
+{"event": "micro_loss", "value": 0.004187444690614939}
+{"event": "micro_loss", "value": 0.009424405172467232}
+{"event": "micro_loss", "value": 4.3027255742345005e-05}
+{"event": "micro_loss", "value": 7.008160901023075e-05}
+{"event": "step_resources", "step": 23, "loss": 0.02832890095669427, "seconds": 41.356445324000106, "peak_allocated_bytes": 9264375296, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 23, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006196323782205582}
+{"event": "micro_loss", "value": 0.0001057702538673766}
+{"event": "micro_loss", "value": 5.30895049450919e-05}
+{"event": "micro_loss", "value": 0.006609687581658363}
+{"event": "micro_loss", "value": 0.005798837635666132}
+{"event": "micro_loss", "value": 0.002704462269321084}
+{"event": "micro_loss", "value": 0.00024013911024667323}
+{"event": "micro_loss", "value": 9.963556658476591e-05}
+{"event": "step_resources", "step": 24, "loss": 0.02180794570449507, "seconds": 40.59667766100006, "peak_allocated_bytes": 9270012928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 24, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0011245700297877192}
+{"event": "micro_loss", "value": 0.0021982030011713505}
+{"event": "micro_loss", "value": 0.00031697945087216794}
+{"event": "micro_loss", "value": 0.0002527954347897321}
+{"event": "micro_loss", "value": 3.4007196518359706e-05}
+{"event": "micro_loss", "value": 0.0007198856328614056}
+{"event": "micro_loss", "value": 0.0003894150722771883}
+{"event": "micro_loss", "value": 0.00021157041192054749}
+{"event": "step_resources", "step": 25, "loss": 0.005247426230198471, "seconds": 41.78143858699991, "peak_allocated_bytes": 9271227392, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 25, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0006402752478606999}
+{"event": "micro_loss", "value": 0.0017176566179841757}
+{"event": "micro_loss", "value": 0.0005883630365133286}
+{"event": "micro_loss", "value": 0.0017893980257213116}
+{"event": "micro_loss", "value": 0.0004821338807232678}
+{"event": "micro_loss", "value": 0.0001881139469332993}
+{"event": "micro_loss", "value": 0.000809471239335835}
+{"event": "micro_loss", "value": 0.0017884420230984688}
+{"event": "step_resources", "step": 26, "loss": 0.008003854018170387, "seconds": 42.25656058599998, "peak_allocated_bytes": 9271228928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 26, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0011773688020184636}
+{"event": "micro_loss", "value": 0.0016235655639320612}
+{"event": "micro_loss", "value": 0.0030665986705571413}
+{"event": "micro_loss", "value": 0.0013839368475601077}
+{"event": "micro_loss", "value": 0.0008180543663911521}
+{"event": "micro_loss", "value": 0.0013245462905615568}
+{"event": "micro_loss", "value": 0.0005236793658696115}
+{"event": "micro_loss", "value": 0.002055180724710226}
+{"event": "step_resources", "step": 27, "loss": 0.01197293063160032, "seconds": 43.994175556999835, "peak_allocated_bytes": 9305104384, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 27, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00021311495220288634}
+{"event": "micro_loss", "value": 0.001623001298867166}
+{"event": "micro_loss", "value": 0.0020852929446846247}
+{"event": "micro_loss", "value": 0.001369042438454926}
+{"event": "micro_loss", "value": 0.000965515268035233}
+{"event": "micro_loss", "value": 0.001958058215677738}
+{"event": "micro_loss", "value": 0.00038788843085058033}
+{"event": "micro_loss", "value": 0.0007670011837035418}
+{"event": "step_resources", "step": 28, "loss": 0.009368914732476696, "seconds": 41.75052281100011, "peak_allocated_bytes": 9274859008, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 28, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.001080632209777832}
+{"event": "micro_loss", "value": 0.0005020186072215438}
+{"event": "micro_loss", "value": 4.624745633918792e-05}
+{"event": "micro_loss", "value": 0.0009204433881677687}
+{"event": "micro_loss", "value": 0.015399280935525894}
+{"event": "micro_loss", "value": 0.0030120143201202154}
+{"event": "micro_loss", "value": 0.0012403650907799602}
+{"event": "micro_loss", "value": 0.00016457453602924943}
+{"event": "step_resources", "step": 29, "loss": 0.02236557654396165, "seconds": 40.027400639999996, "peak_allocated_bytes": 9225816064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 29, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0008406322449445724}
+{"event": "micro_loss", "value": 0.000146691789268516}
+{"event": "micro_loss", "value": 0.0028811150696128607}
+{"event": "micro_loss", "value": 0.00011282475315965712}
+{"event": "micro_loss", "value": 0.0010392378317192197}
+{"event": "micro_loss", "value": 7.21793039701879e-05}
+{"event": "micro_loss", "value": 0.0011671099346131086}
+{"event": "micro_loss", "value": 0.0006271947058849037}
+{"event": "step_resources", "step": 30, "loss": 0.006886985633173026, "seconds": 43.787577605000024, "peak_allocated_bytes": 9262464512, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 30, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.156585004646331e-05}
+{"event": "micro_loss", "value": 0.00010960401414195076}
+{"event": "micro_loss", "value": 0.0005887548322789371}
+{"event": "micro_loss", "value": 0.00212843157351017}
+{"event": "micro_loss", "value": 0.0003684558323584497}
+{"event": "micro_loss", "value": 0.0010844776406884193}
+{"event": "micro_loss", "value": 0.00048681063344702125}
+{"event": "micro_loss", "value": 0.0006736645591445267}
+{"event": "step_resources", "step": 31, "loss": 0.005501764935615938, "seconds": 43.303897002999975, "peak_allocated_bytes": 9272441344, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 31, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004852157144341618}
+{"event": "micro_loss", "value": 0.0015052221715450287}
+{"event": "micro_loss", "value": 9.814668737817556e-05}
+{"event": "micro_loss", "value": 7.086375990184024e-05}
+{"event": "micro_loss", "value": 9.437208791496232e-05}
+{"event": "micro_loss", "value": 0.0003372067876625806}
+{"event": "micro_loss", "value": 0.00043768537580035627}
+{"event": "micro_loss", "value": 0.0003967423690482974}
+{"event": "step_resources", "step": 32, "loss": 0.003425454953685403, "seconds": 41.315212458999895, "peak_allocated_bytes": 9265169920, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 32, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0007123700343072414}
+{"event": "micro_loss", "value": 7.23488483345136e-05}
+{"event": "micro_loss", "value": 3.836694668279961e-05}
+{"event": "micro_loss", "value": 6.751576438546181e-05}
+{"event": "micro_loss", "value": 0.00020205059263389558}
+{"event": "micro_loss", "value": 0.00023236646666191518}
+{"event": "micro_loss", "value": 0.0003528156958054751}
+{"event": "micro_loss", "value": 0.0002755838504526764}
+{"event": "step_resources", "step": 33, "loss": 0.0019534181992639787, "seconds": 42.92047725499992, "peak_allocated_bytes": 9274862080, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 33, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.405840395018458e-05}
+{"event": "micro_loss", "value": 3.3979602449107915e-05}
+{"event": "micro_loss", "value": 0.0035732362885028124}
+{"event": "micro_loss", "value": 6.0014615883119404e-05}
+{"event": "micro_loss", "value": 0.0011945223668590188}
+{"event": "micro_loss", "value": 0.003905074903741479}
+{"event": "micro_loss", "value": 0.00016064508236013353}
+{"event": "micro_loss", "value": 0.0001616660738363862}
+{"event": "step_resources", "step": 34, "loss": 0.009153197337582242, "seconds": 43.73213163299988, "peak_allocated_bytes": 9279405056, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 34, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00010292202205164358}
+{"event": "micro_loss", "value": 8.699540921952575e-05}
+{"event": "micro_loss", "value": 4.4829241232946515e-05}
+{"event": "micro_loss", "value": 0.00507974810898304}
+{"event": "micro_loss", "value": 0.00016074036830104887}
+{"event": "micro_loss", "value": 0.0043851216323673725}
+{"event": "micro_loss", "value": 6.020890941726975e-05}
+{"event": "micro_loss", "value": 2.0495621356531046e-05}
+{"event": "step_resources", "step": 35, "loss": 0.009941061312929378, "seconds": 40.534040286999925, "peak_allocated_bytes": 9220115968, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 35, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.8535502022132277e-05}
+{"event": "micro_loss", "value": 0.00014762919454369694}
+{"event": "micro_loss", "value": 0.0052879503928124905}
+{"event": "micro_loss", "value": 0.005294330883771181}
+{"event": "micro_loss", "value": 1.293001423618989e-05}
+{"event": "micro_loss", "value": 0.00011386997357476503}
+{"event": "micro_loss", "value": 2.2455878934124485e-05}
+{"event": "micro_loss", "value": 0.00013656965165864676}
+{"event": "step_resources", "step": 36, "loss": 0.011034271491553227, "seconds": 42.2657417129999, "peak_allocated_bytes": 9297112064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 36, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001251234789378941}
+{"event": "micro_loss", "value": 0.00020429400319699198}
+{"event": "micro_loss", "value": 0.0020517667289823294}
+{"event": "micro_loss", "value": 0.0031541925854980946}
+{"event": "micro_loss", "value": 7.89817568147555e-06}
+{"event": "micro_loss", "value": 0.00020821373618673533}
+{"event": "micro_loss", "value": 4.791219544131309e-05}
+{"event": "micro_loss", "value": 0.005079647060483694}
+{"event": "step_resources", "step": 37, "loss": 0.010879047964408528, "seconds": 41.42413922399987, "peak_allocated_bytes": 9287977984, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 37, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.712316437391564e-05}
+{"event": "micro_loss", "value": 0.0005123713635839522}
+{"event": "micro_loss", "value": 7.844791070965584e-06}
+{"event": "micro_loss", "value": 0.0003459615109022707}
+{"event": "micro_loss", "value": 0.0002463951532263309}
+{"event": "micro_loss", "value": 0.002307614078745246}
+{"event": "micro_loss", "value": 0.0056101977825164795}
+{"event": "micro_loss", "value": 3.2988607472361764e-06}
+{"event": "step_resources", "step": 38, "loss": 0.009110806705166397, "seconds": 41.881214334000106, "peak_allocated_bytes": 9272436736, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 38, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00021868478506803513}
+{"event": "micro_loss", "value": 0.00259557762183249}
+{"event": "micro_loss", "value": 0.0002495229709893465}
+{"event": "micro_loss", "value": 6.845185998827219e-05}
+{"event": "micro_loss", "value": 0.003162551438435912}
+{"event": "micro_loss", "value": 3.194629243807867e-05}
+{"event": "micro_loss", "value": 2.2817655462858966e-06}
+{"event": "micro_loss", "value": 0.00034364641760475934}
+{"event": "step_resources", "step": 39, "loss": 0.00667266315190318, "seconds": 40.719403004000014, "peak_allocated_bytes": 9259120128, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 39, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00020693808619398624}
+{"event": "micro_loss", "value": 0.0004121992096770555}
+{"event": "micro_loss", "value": 0.0002548635529819876}
+{"event": "micro_loss", "value": 0.00028685384313575923}
+{"event": "micro_loss", "value": 8.552688996132929e-06}
+{"event": "micro_loss", "value": 0.00046562415082007647}
+{"event": "micro_loss", "value": 0.00017275946447625756}
+{"event": "micro_loss", "value": 0.0005208067013882101}
+{"event": "step_resources", "step": 40, "loss": 0.0023285976976694656, "seconds": 43.063125743, "peak_allocated_bytes": 9280560640, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 40, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00040009801159612834}
+{"event": "micro_loss", "value": 0.00019074257579632103}
+{"event": "micro_loss", "value": 0.001498066121712327}
+{"event": "micro_loss", "value": 2.1863985239178874e-05}
+{"event": "micro_loss", "value": 0.00016051762213464826}
+{"event": "micro_loss", "value": 0.00015387823805212975}
+{"event": "micro_loss", "value": 0.00011277441080892459}
+{"event": "micro_loss", "value": 4.981626261724159e-06}
+{"event": "step_resources", "step": 41, "loss": 0.002542922591601382, "seconds": 41.00006493799992, "peak_allocated_bytes": 9278241280, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 41, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0003210328286513686}
+{"event": "micro_loss", "value": 0.00016428228991571814}
+{"event": "micro_loss", "value": 0.0003506560460664332}
+{"event": "micro_loss", "value": 0.0001433215948054567}
+{"event": "micro_loss", "value": 0.0014537099050357938}
+{"event": "micro_loss", "value": 0.00017028898582793772}
+{"event": "micro_loss", "value": 0.0034306885208934546}
+{"event": "micro_loss", "value": 8.179008727893233e-05}
+{"event": "step_resources", "step": 42, "loss": 0.006115770258475095, "seconds": 41.5809453490001, "peak_allocated_bytes": 9274859008, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 42, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.928620571969077e-05}
+{"event": "micro_loss", "value": 0.000313115626340732}
+{"event": "micro_loss", "value": 0.0003291747416369617}
+{"event": "micro_loss", "value": 0.007261595688760281}
+{"event": "micro_loss", "value": 9.086113277589902e-05}
+{"event": "micro_loss", "value": 0.00033555272966623306}
+{"event": "micro_loss", "value": 0.00019764683383982629}
+{"event": "micro_loss", "value": 0.00020087951270397753}
+{"event": "step_resources", "step": 43, "loss": 0.008768112471443601, "seconds": 42.599143212999934, "peak_allocated_bytes": 9264376832, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 43, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00025672282208688557}
+{"event": "micro_loss", "value": 0.0003499052254483104}
+{"event": "micro_loss", "value": 0.0003185453824698925}
+{"event": "micro_loss", "value": 0.00026933688786812127}
+{"event": "micro_loss", "value": 6.812506762798876e-05}
+{"event": "micro_loss", "value": 0.00012297366629354656}
+{"event": "micro_loss", "value": 0.00014090184413362294}
+{"event": "micro_loss", "value": 0.0004851585836149752}
+{"event": "step_resources", "step": 44, "loss": 0.002011669479543343, "seconds": 44.38416679399961, "peak_allocated_bytes": 9323447808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 44, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00011394402099540457}
+{"event": "micro_loss", "value": 0.00013785267947241664}
+{"event": "micro_loss", "value": 0.0028540464118123055}
+{"event": "micro_loss", "value": 0.0002461591793689877}
+{"event": "micro_loss", "value": 0.0017997859977185726}
+{"event": "micro_loss", "value": 0.0003367371391505003}
+{"event": "micro_loss", "value": 0.00030309188878163695}
+{"event": "micro_loss", "value": 7.875473238527775e-05}
+{"event": "step_resources", "step": 45, "loss": 0.005870372049685102, "seconds": 43.25422906799986, "peak_allocated_bytes": 9270017536, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 45, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0035716926213353872}
+{"event": "micro_loss", "value": 5.9224297729087994e-05}
+{"event": "micro_loss", "value": 0.0002347204281250015}
+{"event": "micro_loss", "value": 0.00016590338782407343}
+{"event": "micro_loss", "value": 0.00016744493041187525}
+{"event": "micro_loss", "value": 0.00039040009141899645}
+{"event": "micro_loss", "value": 5.022611003369093e-05}
+{"event": "micro_loss", "value": 0.00015336200885940343}
+{"event": "step_resources", "step": 46, "loss": 0.004792973875737516, "seconds": 42.76833943099973, "peak_allocated_bytes": 9266762752, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 46, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001309824438067153}
+{"event": "micro_loss", "value": 0.0001976543862838298}
+{"event": "micro_loss", "value": 0.00017258155276067555}
+{"event": "micro_loss", "value": 0.0007948618149384856}
+{"event": "micro_loss", "value": 4.775880734086968e-05}
+{"event": "micro_loss", "value": 0.00031396467238664627}
+{"event": "micro_loss", "value": 0.009233706630766392}
+{"event": "micro_loss", "value": 0.003169372444972396}
+{"event": "step_resources", "step": 47, "loss": 0.01406088275325601, "seconds": 43.74150360900012, "peak_allocated_bytes": 9277090304, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 47, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0003309225430712104}
+{"event": "micro_loss", "value": 0.00032727234065532684}
+{"event": "micro_loss", "value": 0.0003135013685096055}
+{"event": "micro_loss", "value": 0.00011147096665808931}
+{"event": "micro_loss", "value": 0.00011425238335505128}
+{"event": "micro_loss", "value": 0.0032149984035640955}
+{"event": "micro_loss", "value": 5.986901305732317e-05}
+{"event": "micro_loss", "value": 6.439321441575885e-05}
+{"event": "step_resources", "step": 48, "loss": 0.004536680233286461, "seconds": 42.35083419900002, "peak_allocated_bytes": 9256588288, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 48, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00021985973580740392}
+{"event": "micro_loss", "value": 0.0032465315889567137}
+{"event": "micro_loss", "value": 9.09517693798989e-05}
+{"event": "micro_loss", "value": 5.846950443810783e-05}
+{"event": "micro_loss", "value": 0.00021519906294997782}
+{"event": "micro_loss", "value": 0.0012257405323907733}
+{"event": "micro_loss", "value": 0.00025079556507989764}
+{"event": "micro_loss", "value": 0.0002968675980810076}
+{"event": "step_resources", "step": 49, "loss": 0.005604415357083781, "seconds": 41.40153632300007, "peak_allocated_bytes": 9273648128, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 49, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0003599385672714561}
+{"event": "micro_loss", "value": 0.00024146326177287847}
+{"event": "micro_loss", "value": 0.0069130295887589455}
+{"event": "micro_loss", "value": 0.002889803610742092}
+{"event": "micro_loss", "value": 0.00040857685962691903}
+{"event": "micro_loss", "value": 0.002526685129851103}
+{"event": "micro_loss", "value": 0.00012442089791875333}
+{"event": "micro_loss", "value": 0.00029319198802113533}
+{"event": "step_resources", "step": 50, "loss": 0.013757109903963283, "seconds": 41.565399998999965, "peak_allocated_bytes": 9271225856, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 50, "skipped": false, "skip_signal_present": true}
+{"event": "checkpoint_saved", "step": 50}
+{"event": "micro_loss", "value": 0.00032231074874289334}
+{"event": "micro_loss", "value": 0.0003229696594644338}
+{"event": "micro_loss", "value": 0.00010047719842987135}
+{"event": "micro_loss", "value": 0.00025151774752885103}
+{"event": "micro_loss", "value": 0.0003547481610439718}
+{"event": "micro_loss", "value": 0.0003362315765116364}
+{"event": "micro_loss", "value": 0.00026655104011297226}
+{"event": "micro_loss", "value": 0.0004609019379131496}
+{"event": "step_resources", "step": 51, "loss": 0.0024157080697477795, "seconds": 44.7605825290002, "peak_allocated_bytes": 9288836096, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 51, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0005775181343778968}
+{"event": "micro_loss", "value": 0.016906477510929108}
+{"event": "micro_loss", "value": 0.0020614240784198046}
+{"event": "micro_loss", "value": 0.0010887545067816973}
+{"event": "micro_loss", "value": 0.002658663084730506}
+{"event": "micro_loss", "value": 0.00033886381424963474}
+{"event": "micro_loss", "value": 0.0012625876115635037}
+{"event": "micro_loss", "value": 0.00018179582548327744}
+{"event": "step_resources", "step": 52, "loss": 0.025076084566535428, "seconds": 40.47865418699985, "peak_allocated_bytes": 9255397888, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 52, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000485450669657439}
+{"event": "micro_loss", "value": 0.0007441813941113651}
+{"event": "micro_loss", "value": 0.0006637031910941005}
+{"event": "micro_loss", "value": 0.0003189148264937103}
+{"event": "micro_loss", "value": 0.0008254702552221715}
+{"event": "micro_loss", "value": 0.0006709626177325845}
+{"event": "micro_loss", "value": 0.001509206835180521}
+{"event": "micro_loss", "value": 0.00042369141010567546}
+{"event": "step_resources", "step": 53, "loss": 0.005641581199597567, "seconds": 41.27373674900036, "peak_allocated_bytes": 9254063104, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 53, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0005209794035181403}
+{"event": "micro_loss", "value": 0.0007000643527135253}
+{"event": "micro_loss", "value": 0.0009135325672104955}
+{"event": "micro_loss", "value": 0.0003763636341318488}
+{"event": "micro_loss", "value": 0.0022898847237229347}
+{"event": "micro_loss", "value": 0.00020993727957829833}
+{"event": "micro_loss", "value": 0.012623781338334084}
+{"event": "micro_loss", "value": 0.00019313189841341227}
+{"event": "step_resources", "step": 54, "loss": 0.01782767519762274, "seconds": 42.39931662500021, "peak_allocated_bytes": 9280559104, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 54, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0014843195676803589}
+{"event": "micro_loss", "value": 0.0003630045393947512}
+{"event": "micro_loss", "value": 0.001246101688593626}
+{"event": "micro_loss", "value": 0.0009809689363464713}
+{"event": "micro_loss", "value": 0.0024832624476403}
+{"event": "micro_loss", "value": 0.0003017256676685065}
+{"event": "micro_loss", "value": 0.0010718636913225055}
+{"event": "micro_loss", "value": 0.0013760835863649845}
+{"event": "step_resources", "step": 55, "loss": 0.009307330125011504, "seconds": 39.99233244800007, "peak_allocated_bytes": 9264372224, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 55, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0013457483146339655}
+{"event": "micro_loss", "value": 0.0001821829646360129}
+{"event": "micro_loss", "value": 0.00014907200238667428}
+{"event": "micro_loss", "value": 0.0009746468858793378}
+{"event": "micro_loss", "value": 0.00011617279233178124}
+{"event": "micro_loss", "value": 0.0001668345503276214}
+{"event": "micro_loss", "value": 0.00048779818462207913}
+{"event": "micro_loss", "value": 0.00249262317083776}
+{"event": "step_resources", "step": 56, "loss": 0.005915078865655232, "seconds": 41.218430652999814, "peak_allocated_bytes": 9252673024, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 56, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.978860907722265e-05}
+{"event": "micro_loss", "value": 0.000722798693459481}
+{"event": "micro_loss", "value": 8.202000753954053e-05}
+{"event": "micro_loss", "value": 0.00011868894216604531}
+{"event": "micro_loss", "value": 0.0007575259660370648}
+{"event": "micro_loss", "value": 0.0010639604879543185}
+{"event": "micro_loss", "value": 0.00018905710021499544}
+{"event": "micro_loss", "value": 0.0001105429619201459}
+{"event": "step_resources", "step": 57, "loss": 0.003144382768368814, "seconds": 44.54192041400029, "peak_allocated_bytes": 9265176064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 57, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000636263401247561}
+{"event": "micro_loss", "value": 0.0010787569917738438}
+{"event": "micro_loss", "value": 0.00016394756676163524}
+{"event": "micro_loss", "value": 0.0007829967653378844}
+{"event": "micro_loss", "value": 0.0014984306180849671}
+{"event": "micro_loss", "value": 6.7165924519940745e-06}
+{"event": "micro_loss", "value": 7.89643672760576e-05}
+{"event": "micro_loss", "value": 0.0006815805681981146}
+{"event": "step_resources", "step": 58, "loss": 0.004927656871132058, "seconds": 42.45440946299959, "peak_allocated_bytes": 9266761216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 58, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.9316539692226797e-05}
+{"event": "micro_loss", "value": 0.0008041769033297896}
+{"event": "micro_loss", "value": 0.0012841494753956795}
+{"event": "micro_loss", "value": 2.7180301913176663e-05}
+{"event": "micro_loss", "value": 5.023115227231756e-05}
+{"event": "micro_loss", "value": 0.0007616027141921222}
+{"event": "micro_loss", "value": 9.05974447960034e-05}
+{"event": "micro_loss", "value": 5.501574560184963e-05}
+{"event": "step_resources", "step": 59, "loss": 0.0030922702771931654, "seconds": 41.52481816399995, "peak_allocated_bytes": 9301661696, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 59, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006163746118545532}
+{"event": "micro_loss", "value": 4.340630766819231e-05}
+{"event": "micro_loss", "value": 1.4651779565610923e-05}
+{"event": "micro_loss", "value": 0.0003701929235830903}
+{"event": "micro_loss", "value": 4.578549487632699e-05}
+{"event": "micro_loss", "value": 4.595022983266972e-05}
+{"event": "micro_loss", "value": 3.445016045589e-05}
+{"event": "micro_loss", "value": 0.004410408902913332}
+{"event": "step_resources", "step": 60, "loss": 0.011128591917440644, "seconds": 41.63415476499995, "peak_allocated_bytes": 9254063104, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 60, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0003071676765102893}
+{"event": "micro_loss", "value": 0.00013774592662230134}
+{"event": "micro_loss", "value": 4.124292900087312e-06}
+{"event": "micro_loss", "value": 7.701124559389427e-05}
+{"event": "micro_loss", "value": 0.0002118505071848631}
+{"event": "micro_loss", "value": 3.444323510848335e-06}
+{"event": "micro_loss", "value": 0.004782149102538824}
+{"event": "micro_loss", "value": 2.7585903808358125e-05}
+{"event": "step_resources", "step": 61, "loss": 0.005551078978669466, "seconds": 40.195894382000006, "peak_allocated_bytes": 9265960960, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 61, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0009847895707935095}
+{"event": "micro_loss", "value": 9.797367238206789e-05}
+{"event": "micro_loss", "value": 1.1243568224017508e-05}
+{"event": "micro_loss", "value": 7.51119659980759e-05}
+{"event": "micro_loss", "value": 0.0001594735513208434}
+{"event": "micro_loss", "value": 7.544305844930932e-05}
+{"event": "micro_loss", "value": 0.00015729956794530153}
+{"event": "micro_loss", "value": 0.00011176811676705256}
+{"event": "step_resources", "step": 62, "loss": 0.0016731030718801776, "seconds": 44.15753409300032, "peak_allocated_bytes": 9295940096, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 62, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.65448295774695e-06}
+{"event": "micro_loss", "value": 9.373172360938042e-05}
+{"event": "micro_loss", "value": 9.485655027674511e-05}
+{"event": "micro_loss", "value": 3.048503913305467e-06}
+{"event": "micro_loss", "value": 0.00010256683162879199}
+{"event": "micro_loss", "value": 9.304303239332512e-05}
+{"event": "micro_loss", "value": 0.0007022492354735732}
+{"event": "micro_loss", "value": 0.00014701772306580096}
+{"event": "step_resources", "step": 63, "loss": 0.0012381680833186692, "seconds": 42.087417194999944, "peak_allocated_bytes": 9272436736, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 63, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00012223227531649172}
+{"event": "micro_loss", "value": 4.807633740711026e-05}
+{"event": "micro_loss", "value": 0.00017632801609579474}
+{"event": "micro_loss", "value": 7.720953726675361e-05}
+{"event": "micro_loss", "value": 2.2899257601238787e-06}
+{"event": "micro_loss", "value": 2.0356184904812835e-05}
+{"event": "micro_loss", "value": 0.00013183345436118543}
+{"event": "micro_loss", "value": 6.623362423852086e-05}
+{"event": "step_resources", "step": 64, "loss": 0.0006445593553507933, "seconds": 41.18338143400024, "peak_allocated_bytes": 9229101568, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 64, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.352111035492271e-05}
+{"event": "micro_loss", "value": 0.004659333266317844}
+{"event": "micro_loss", "value": 0.00807057972997427}
+{"event": "micro_loss", "value": 0.000690059270709753}
+{"event": "micro_loss", "value": 6.182638026075438e-05}
+{"event": "micro_loss", "value": 0.0031788090709596872}
+{"event": "micro_loss", "value": 3.678811845020391e-05}
+{"event": "micro_loss", "value": 4.262997754267417e-05}
+{"event": "step_resources", "step": 65, "loss": 0.01682354692457011, "seconds": 42.09624166000003, "peak_allocated_bytes": 9272438272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 65, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.817132766125724e-05}
+{"event": "micro_loss", "value": 2.1537427528528497e-05}
+{"event": "micro_loss", "value": 5.915610381634906e-05}
+{"event": "micro_loss", "value": 2.6510804673307575e-05}
+{"event": "micro_loss", "value": 7.308723434107378e-05}
+{"event": "micro_loss", "value": 1.5087625797605142e-05}
+{"event": "micro_loss", "value": 4.967292261426337e-05}
+{"event": "micro_loss", "value": 0.0001605111756362021}
+{"event": "step_resources", "step": 66, "loss": 0.0004937346220685868, "seconds": 43.61920469000006, "peak_allocated_bytes": 9266764288, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 66, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.1959811167325824e-05}
+{"event": "micro_loss", "value": 2.272790516144596e-05}
+{"event": "micro_loss", "value": 4.3112217099405825e-05}
+{"event": "micro_loss", "value": 2.019542080233805e-05}
+{"event": "micro_loss", "value": 0.00044666844769380987}
+{"event": "micro_loss", "value": 6.752339345439395e-07}
+{"event": "micro_loss", "value": 6.56742267892696e-05}
+{"event": "micro_loss", "value": 1.557995710754767e-05}
+{"event": "step_resources", "step": 67, "loss": 0.0006465932197556867, "seconds": 42.31816829699983, "peak_allocated_bytes": 9267555840, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 67, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.5493574867141433e-05}
+{"event": "micro_loss", "value": 1.7817297703004442e-05}
+{"event": "micro_loss", "value": 3.207129338989034e-05}
+{"event": "micro_loss", "value": 3.3428554161218926e-05}
+{"event": "micro_loss", "value": 6.742386904079467e-05}
+{"event": "micro_loss", "value": 7.598251249874011e-05}
+{"event": "micro_loss", "value": 9.427461691302597e-07}
+{"event": "micro_loss", "value": 0.0001588873128639534}
+{"event": "step_resources", "step": 68, "loss": 0.0004120471606938736, "seconds": 42.84303314500039, "peak_allocated_bytes": 9262462976, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 68, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.719841904763598e-05}
+{"event": "micro_loss", "value": 1.5781928595970385e-05}
+{"event": "micro_loss", "value": 4.4260192225920036e-05}
+{"event": "micro_loss", "value": 6.947341171326116e-05}
+{"event": "micro_loss", "value": 8.347526454599574e-05}
+{"event": "micro_loss", "value": 7.044100493658334e-05}
+{"event": "micro_loss", "value": 7.7556622272823e-05}
+{"event": "micro_loss", "value": 3.709935481310822e-05}
+{"event": "step_resources", "step": 69, "loss": 0.00042528619815129787, "seconds": 42.723174136000125, "peak_allocated_bytes": 9271228928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 69, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.6928213376086205e-05}
+{"event": "micro_loss", "value": 8.656513091409579e-05}
+{"event": "micro_loss", "value": 6.200663483468816e-05}
+{"event": "micro_loss", "value": 0.004957858473062515}
+{"event": "micro_loss", "value": 2.760095230769366e-05}
+{"event": "micro_loss", "value": 3.010997716046404e-05}
+{"event": "micro_loss", "value": 5.050926120020449e-05}
+{"event": "micro_loss", "value": 0.0044889384880661964}
+{"event": "step_resources", "step": 70, "loss": 0.009740517130921944, "seconds": 42.14341442600016, "peak_allocated_bytes": 9259123200, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 70, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.20416976744309e-05}
+{"event": "micro_loss", "value": 0.0001146287759183906}
+{"event": "micro_loss", "value": 3.2082934922073036e-05}
+{"event": "micro_loss", "value": 7.54594657337293e-05}
+{"event": "micro_loss", "value": 4.551635720417835e-05}
+{"event": "micro_loss", "value": 6.773304630769417e-05}
+{"event": "micro_loss", "value": 7.662286952836439e-05}
+{"event": "micro_loss", "value": 1.7289117749896832e-05}
+{"event": "step_resources", "step": 71, "loss": 0.0004913742650387576, "seconds": 42.773302607999995, "peak_allocated_bytes": 9267557376, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 71, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.80490671179723e-05}
+{"event": "micro_loss", "value": 0.0021466785110533237}
+{"event": "micro_loss", "value": 7.523440581280738e-05}
+{"event": "micro_loss", "value": 0.00012366425653453916}
+{"event": "micro_loss", "value": 0.00031727980240248144}
+{"event": "micro_loss", "value": 3.1422172469319776e-05}
+{"event": "micro_loss", "value": 6.373720680130646e-05}
+{"event": "micro_loss", "value": 6.54929390293546e-05}
+{"event": "step_resources", "step": 72, "loss": 0.002871558361221105, "seconds": 43.14608239500012, "peak_allocated_bytes": 9286027776, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 72, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.642103446414694e-05}
+{"event": "micro_loss", "value": 2.808977478707675e-05}
+{"event": "micro_loss", "value": 6.639640196226537e-05}
+{"event": "micro_loss", "value": 0.0016440404579043388}
+{"event": "micro_loss", "value": 6.856618711026385e-05}
+{"event": "micro_loss", "value": 3.7676189094781876e-05}
+{"event": "micro_loss", "value": 1.9572991732275113e-05}
+{"event": "micro_loss", "value": 5.785596658824943e-05}
+{"event": "step_resources", "step": 73, "loss": 0.001998619003643398, "seconds": 42.11234720400034, "peak_allocated_bytes": 9272438272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 73, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.550843757693656e-05}
+{"event": "micro_loss", "value": 8.383651584153995e-05}
+{"event": "micro_loss", "value": 7.774846017127857e-05}
+{"event": "micro_loss", "value": 0.00010631513578118756}
+{"event": "micro_loss", "value": 3.892414315487258e-05}
+{"event": "micro_loss", "value": 1.878128205134999e-05}
+{"event": "micro_loss", "value": 6.702000246150419e-05}
+{"event": "micro_loss", "value": 3.365144948475063e-05}
+{"event": "step_resources", "step": 74, "loss": 0.00046178542652342003, "seconds": 43.92841535999969, "peak_allocated_bytes": 9262464512, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 74, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.6432985729770735e-05}
+{"event": "micro_loss", "value": 6.7167027737014e-05}
+{"event": "micro_loss", "value": 0.0011570091592147946}
+{"event": "micro_loss", "value": 4.197648013359867e-05}
+{"event": "micro_loss", "value": 7.066513353493065e-05}
+{"event": "micro_loss", "value": 0.00012437175610102713}
+{"event": "micro_loss", "value": 5.63755129405763e-05}
+{"event": "micro_loss", "value": 0.0011637266725301743}
+{"event": "step_resources", "step": 75, "loss": 0.0027377247279218864, "seconds": 43.18060866399992, "peak_allocated_bytes": 9265967104, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 75, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.3409851312171668e-06}
+{"event": "micro_loss", "value": 1.3849809874955099e-05}
+{"event": "micro_loss", "value": 0.00010743436723714694}
+{"event": "micro_loss", "value": 0.00879673846065998}
+{"event": "micro_loss", "value": 0.00012108448572689667}
+{"event": "micro_loss", "value": 2.3623566448804922e-05}
+{"event": "micro_loss", "value": 9.837641846388578e-05}
+{"event": "micro_loss", "value": 7.772098615532741e-05}
+{"event": "step_resources", "step": 76, "loss": 0.009242169079698215, "seconds": 42.02930284599961, "peak_allocated_bytes": 9287030272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 76, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.235620847088285e-05}
+{"event": "micro_loss", "value": 0.003692642552778125}
+{"event": "micro_loss", "value": 6.984396168263629e-05}
+{"event": "micro_loss", "value": 4.0635182813275605e-05}
+{"event": "micro_loss", "value": 5.976548345643096e-05}
+{"event": "micro_loss", "value": 5.2823459554929286e-05}
+{"event": "micro_loss", "value": 8.706365042598918e-05}
+{"event": "micro_loss", "value": 5.1661161705851555e-05}
+{"event": "step_resources", "step": 77, "loss": 0.0041067916608881205, "seconds": 42.36882717699973, "peak_allocated_bytes": 9273649664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 77, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0008382599917240441}
+{"event": "micro_loss", "value": 0.00011559019185369834}
+{"event": "micro_loss", "value": 0.000111730485514272}
+{"event": "micro_loss", "value": 0.00010376855061622337}
+{"event": "micro_loss", "value": 7.55355431465432e-05}
+{"event": "micro_loss", "value": 0.00044346036156639457}
+{"event": "micro_loss", "value": 7.288815686479211e-05}
+{"event": "micro_loss", "value": 0.002558632055297494}
+{"event": "step_resources", "step": 78, "loss": 0.004319865336583462, "seconds": 42.757866207000006, "peak_allocated_bytes": 9265965568, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 78, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.169195214373758e-06}
+{"event": "micro_loss", "value": 7.212777563836426e-05}
+{"event": "micro_loss", "value": 0.00010637198283802718}
+{"event": "micro_loss", "value": 2.8467517040553503e-05}
+{"event": "micro_loss", "value": 0.00016447226516902447}
+{"event": "micro_loss", "value": 0.00010261024726787582}
+{"event": "micro_loss", "value": 0.00020573246001731604}
+{"event": "micro_loss", "value": 0.00011716198787325993}
+{"event": "step_resources", "step": 79, "loss": 0.000804113431058795, "seconds": 40.21622755299995, "peak_allocated_bytes": 9270009856, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 79, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0026784418150782585}
+{"event": "micro_loss", "value": 0.0016333385137841105}
+{"event": "micro_loss", "value": 0.00010226105223409832}
+{"event": "micro_loss", "value": 0.00012730993330478668}
+{"event": "micro_loss", "value": 0.00010336658306187019}
+{"event": "micro_loss", "value": 9.722683898871765e-05}
+{"event": "micro_loss", "value": 0.00012450324720703065}
+{"event": "micro_loss", "value": 0.0049378336407244205}
+{"event": "step_resources", "step": 80, "loss": 0.009804281624383293, "seconds": 43.07493165599999, "peak_allocated_bytes": 9278245888, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 80, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00023460150987375528}
+{"event": "micro_loss", "value": 0.00013663512072525918}
+{"event": "micro_loss", "value": 4.211990017211065e-05}
+{"event": "micro_loss", "value": 0.00010128048597835004}
+{"event": "micro_loss", "value": 0.006890497636049986}
+{"event": "micro_loss", "value": 0.007881171070039272}
+{"event": "micro_loss", "value": 0.019598402082920074}
+{"event": "micro_loss", "value": 0.000193715954083018}
+{"event": "step_resources", "step": 81, "loss": 0.035078423759841826, "seconds": 41.338983955, "peak_allocated_bytes": 9267554304, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 81, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00016184667765628546}
+{"event": "micro_loss", "value": 0.001645974232815206}
+{"event": "micro_loss", "value": 0.0001282633311348036}
+{"event": "micro_loss", "value": 0.00029454464674927294}
+{"event": "micro_loss", "value": 0.00014608474157284945}
+{"event": "micro_loss", "value": 0.00030974356923252344}
+{"event": "micro_loss", "value": 0.00022459906176663935}
+{"event": "micro_loss", "value": 0.00023269723169505596}
+{"event": "step_resources", "step": 82, "loss": 0.0031437534926226363, "seconds": 44.07566447399995, "peak_allocated_bytes": 9272442880, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 82, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.005060301627963781}
+{"event": "micro_loss", "value": 1.7007458154694177e-05}
+{"event": "micro_loss", "value": 0.0007280696299858391}
+{"event": "micro_loss", "value": 0.0004465972015168518}
+{"event": "micro_loss", "value": 2.608049544505775e-05}
+{"event": "micro_loss", "value": 0.00011382985394448042}
+{"event": "micro_loss", "value": 0.00019926117965951562}
+{"event": "micro_loss", "value": 0.0009273812174797058}
+{"event": "step_resources", "step": 83, "loss": 0.007518528664149926, "seconds": 39.806064597000386, "peak_allocated_bytes": 9264372224, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 83, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0008543628500774503}
+{"event": "micro_loss", "value": 0.00041496119229122996}
+{"event": "micro_loss", "value": 0.0006745456485077739}
+{"event": "micro_loss", "value": 0.0005835187621414661}
+{"event": "micro_loss", "value": 0.0007384754135273397}
+{"event": "micro_loss", "value": 0.00011864240514114499}
+{"event": "micro_loss", "value": 7.484235084120883e-06}
+{"event": "micro_loss", "value": 0.0006311284960247576}
+{"event": "step_resources", "step": 84, "loss": 0.0040231190027952834, "seconds": 42.08287451199976, "peak_allocated_bytes": 9281717248, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 84, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00013875029981136322}
+{"event": "micro_loss", "value": 0.000210791957215406}
+{"event": "micro_loss", "value": 5.892660919926129e-05}
+{"event": "micro_loss", "value": 5.030846750742057e-06}
+{"event": "micro_loss", "value": 0.0003909075167030096}
+{"event": "micro_loss", "value": 0.001524236286059022}
+{"event": "micro_loss", "value": 0.0007040767814032733}
+{"event": "micro_loss", "value": 6.078259684727527e-05}
+{"event": "step_resources", "step": 85, "loss": 0.0030935028939893527, "seconds": 40.8011149240001, "peak_allocated_bytes": 9262459904, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 85, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00039307322003878653}
+{"event": "micro_loss", "value": 0.00042392086470499635}
+{"event": "micro_loss", "value": 5.03191513416823e-05}
+{"event": "micro_loss", "value": 0.0006464052712544799}
+{"event": "micro_loss", "value": 0.0003574627626221627}
+{"event": "micro_loss", "value": 6.551782280439511e-05}
+{"event": "micro_loss", "value": 7.21798132872209e-05}
+{"event": "micro_loss", "value": 7.420286419801414e-05}
+{"event": "step_resources", "step": 86, "loss": 0.002083081770251738, "seconds": 42.80064476899997, "peak_allocated_bytes": 9268429312, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 86, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.6886296584270895e-05}
+{"event": "micro_loss", "value": 0.0003729771706275642}
+{"event": "micro_loss", "value": 0.000414679991081357}
+{"event": "micro_loss", "value": 3.5323631891515106e-05}
+{"event": "micro_loss", "value": 0.00023838803463149816}
+{"event": "micro_loss", "value": 0.0003018031711690128}
+{"event": "micro_loss", "value": 0.0008812794694676995}
+{"event": "micro_loss", "value": 0.0008141315192915499}
+{"event": "step_resources", "step": 87, "loss": 0.0030954692847444676, "seconds": 42.16946218699968, "peak_allocated_bytes": 9267555840, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 87, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00022542991791851819}
+{"event": "micro_loss", "value": 0.00035464184475131333}
+{"event": "micro_loss", "value": 0.0010328765492886305}
+{"event": "micro_loss", "value": 0.0010964778484776616}
+{"event": "micro_loss", "value": 6.175222370075062e-05}
+{"event": "micro_loss", "value": 0.0002984554448630661}
+{"event": "micro_loss", "value": 2.758913751677028e-06}
+{"event": "micro_loss", "value": 3.7809684727108106e-05}
+{"event": "step_resources", "step": 88, "loss": 0.0031102024274787254, "seconds": 41.63612972899955, "peak_allocated_bytes": 9268426240, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 88, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0040940167382359505}
+{"event": "micro_loss", "value": 0.00027451515779830515}
+{"event": "micro_loss", "value": 0.0048613641411066055}
+{"event": "micro_loss", "value": 2.490141923772171e-05}
+{"event": "micro_loss", "value": 0.0005013837944716215}
+{"event": "micro_loss", "value": 0.0002923984720837325}
+{"event": "micro_loss", "value": 0.007977230474352837}
+{"event": "micro_loss", "value": 0.000217515611439012}
+{"event": "step_resources", "step": 89, "loss": 0.018243325808725785, "seconds": 43.148107355999855, "peak_allocated_bytes": 9264378368, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 89, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.2241996703087352e-05}
+{"event": "micro_loss", "value": 2.9053157959424425e-06}
+{"event": "micro_loss", "value": 0.0002714314323384315}
+{"event": "micro_loss", "value": 0.00027622724883258343}
+{"event": "micro_loss", "value": 1.6128624338307418e-05}
+{"event": "micro_loss", "value": 0.00017614258104003966}
+{"event": "micro_loss", "value": 1.1037251169909723e-05}
+{"event": "micro_loss", "value": 1.363197952741757e-05}
+{"event": "step_resources", "step": 90, "loss": 0.0007897464297457191, "seconds": 41.325325358000555, "peak_allocated_bytes": 9280556032, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 90, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00015848010662011802}
+{"event": "micro_loss", "value": 0.000247434334596619}
+{"event": "micro_loss", "value": 0.0001711041695671156}
+{"event": "micro_loss", "value": 1.0522102456889115e-05}
+{"event": "micro_loss", "value": 1.0261174793413375e-05}
+{"event": "micro_loss", "value": 0.0004770618979819119}
+{"event": "micro_loss", "value": 0.00010786112397909164}
+{"event": "micro_loss", "value": 0.00010533842578297481}
+{"event": "step_resources", "step": 91, "loss": 0.0012880633357781335, "seconds": 43.653851800000666, "peak_allocated_bytes": 9250660352, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 91, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.5752102626720443e-05}
+{"event": "micro_loss", "value": 0.00010421546903671697}
+{"event": "micro_loss", "value": 2.8970556741114706e-05}
+{"event": "micro_loss", "value": 3.573465073714033e-05}
+{"event": "micro_loss", "value": 3.839746204903349e-05}
+{"event": "micro_loss", "value": 5.6233602663269266e-05}
+{"event": "micro_loss", "value": 5.2471434173639864e-05}
+{"event": "micro_loss", "value": 4.357866055215709e-05}
+{"event": "step_resources", "step": 92, "loss": 0.00037535393857979216, "seconds": 42.9612184460002, "peak_allocated_bytes": 9271228928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 92, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.9392326066736132e-05}
+{"event": "micro_loss", "value": 2.9725903004873544e-05}
+{"event": "micro_loss", "value": 3.126359843008686e-06}
+{"event": "micro_loss", "value": 1.08427138911793e-05}
+{"event": "micro_loss", "value": 0.0009655283065512776}
+{"event": "micro_loss", "value": 1.0500921234779526e-05}
+{"event": "micro_loss", "value": 3.916129935532808e-05}
+{"event": "micro_loss", "value": 1.3872944691684097e-05}
+{"event": "step_resources", "step": 93, "loss": 0.001092150774638867, "seconds": 40.476399899999706, "peak_allocated_bytes": 9286023168, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 93, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.20416641747579e-06}
+{"event": "micro_loss", "value": 0.00590944429859519}
+{"event": "micro_loss", "value": 0.002296748571097851}
+{"event": "micro_loss", "value": 7.725745672360063e-05}
+{"event": "micro_loss", "value": 4.038310635223752e-06}
+{"event": "micro_loss", "value": 3.7861650525883306e-06}
+{"event": "micro_loss", "value": 5.2898176363669336e-05}
+{"event": "micro_loss", "value": 5.7612858654465526e-05}
+{"event": "step_resources", "step": 94, "loss": 0.008410990003540064, "seconds": 39.53563230999953, "peak_allocated_bytes": 9282870272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 94, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.0942383596557193e-05}
+{"event": "micro_loss", "value": 6.355683581205085e-05}
+{"event": "micro_loss", "value": 1.5036386685096659e-05}
+{"event": "micro_loss", "value": 2.8181839297758415e-05}
+{"event": "micro_loss", "value": 5.0093212848878466e-06}
+{"event": "micro_loss", "value": 7.719375389569905e-06}
+{"event": "micro_loss", "value": 5.486750160343945e-05}
+{"event": "micro_loss", "value": 9.664594836067408e-05}
+{"event": "step_resources", "step": 95, "loss": 0.0002819595920300344, "seconds": 40.8437858669995, "peak_allocated_bytes": 9259121664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 95, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.50288870424265e-06}
+{"event": "micro_loss", "value": 1.4564456250809599e-05}
+{"event": "micro_loss", "value": 9.499589396000374e-06}
+{"event": "micro_loss", "value": 8.897447696654126e-05}
+{"event": "micro_loss", "value": 6.647616100963205e-05}
+{"event": "micro_loss", "value": 8.841291673888918e-06}
+{"event": "micro_loss", "value": 1.2375577171042096e-05}
+{"event": "micro_loss", "value": 7.802935579093173e-05}
+{"event": "step_resources", "step": 96, "loss": 0.0002872637969630887, "seconds": 43.694735855000545, "peak_allocated_bytes": 9293105152, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 96, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.010206113569438457}
+{"event": "micro_loss", "value": 0.006869360338896513}
+{"event": "micro_loss", "value": 0.003213272662833333}
+{"event": "micro_loss", "value": 0.00022115207684691995}
+{"event": "micro_loss", "value": 8.447063009953126e-06}
+{"event": "micro_loss", "value": 1.3561862942879088e-05}
+{"event": "micro_loss", "value": 0.0035246191546320915}
+{"event": "micro_loss", "value": 5.4002521210350096e-05}
+{"event": "step_resources", "step": 97, "loss": 0.024110529249810497, "seconds": 40.350763568999355, "peak_allocated_bytes": 9266756608, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 97, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.463362403039355e-06}
+{"event": "micro_loss", "value": 3.929347440134734e-05}
+{"event": "micro_loss", "value": 1.6021376723074354e-05}
+{"event": "micro_loss", "value": 0.00010623365960782394}
+{"event": "micro_loss", "value": 0.00013178287190385163}
+{"event": "micro_loss", "value": 2.27752752834931e-05}
+{"event": "micro_loss", "value": 0.00015282050298992544}
+{"event": "micro_loss", "value": 2.159635187126696e-05}
+{"event": "step_resources", "step": 98, "loss": 0.0004999868751838221, "seconds": 41.61644076599987, "peak_allocated_bytes": 9282873344, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 98, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.204612640838604e-06}
+{"event": "micro_loss", "value": 4.251403152011335e-05}
+{"event": "micro_loss", "value": 0.00016843726916704327}
+{"event": "micro_loss", "value": 0.0002803757961373776}
+{"event": "micro_loss", "value": 0.0001775534328771755}
+{"event": "micro_loss", "value": 0.008041221648454666}
+{"event": "micro_loss", "value": 4.9530150135979056e-05}
+{"event": "micro_loss", "value": 6.073965414543636e-05}
+{"event": "step_resources", "step": 99, "loss": 0.00882857659507863, "seconds": 38.75172935300088, "peak_allocated_bytes": 9246564864, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 99, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00011349861597409472}
+{"event": "micro_loss", "value": 0.004581006243824959}
+{"event": "micro_loss", "value": 2.697794116102159e-05}
+{"event": "micro_loss", "value": 0.0001222499122377485}
+{"event": "micro_loss", "value": 1.4479137462330982e-05}
+{"event": "micro_loss", "value": 5.7867604482453316e-05}
+{"event": "micro_loss", "value": 0.00016802111349534243}
+{"event": "micro_loss", "value": 6.110012236604234e-06}
+{"event": "step_resources", "step": 100, "loss": 0.005090210580874555, "seconds": 42.434847174000424, "peak_allocated_bytes": 9301666304, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 100, "skipped": false, "skip_signal_present": true}
+{"event": "checkpoint_saved", "step": 100}
+{"event": "micro_loss", "value": 0.001577054033987224}
+{"event": "micro_loss", "value": 6.035851765773259e-05}
+{"event": "micro_loss", "value": 8.955485100159422e-06}
+{"event": "micro_loss", "value": 0.00011886379070347175}
+{"event": "micro_loss", "value": 0.0005800493527203798}
+{"event": "micro_loss", "value": 0.001724975649267435}
+{"event": "micro_loss", "value": 1.3354884686123114e-05}
+{"event": "micro_loss", "value": 0.0020534733776003122}
+{"event": "step_resources", "step": 101, "loss": 0.006137085091722838, "seconds": 39.69539988499946, "peak_allocated_bytes": 9253022208, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 101, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0007062115473672748}
+{"event": "micro_loss", "value": 1.0532939995755441e-05}
+{"event": "micro_loss", "value": 1.758369035087526e-05}
+{"event": "micro_loss", "value": 0.0128101771697402}
+{"event": "micro_loss", "value": 0.0027934724930673838}
+{"event": "micro_loss", "value": 9.247706657333765e-06}
+{"event": "micro_loss", "value": 0.00014319321780931205}
+{"event": "micro_loss", "value": 0.00022900370822753757}
+{"event": "step_resources", "step": 102, "loss": 0.016719422473215673, "seconds": 40.74531892300001, "peak_allocated_bytes": 9248041472, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 102, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.001072022132575512}
+{"event": "micro_loss", "value": 0.0008048881427384913}
+{"event": "micro_loss", "value": 0.00010610789468046278}
+{"event": "micro_loss", "value": 8.584048191551119e-05}
+{"event": "micro_loss", "value": 0.00029141141567379236}
+{"event": "micro_loss", "value": 8.379387509194203e-06}
+{"event": "micro_loss", "value": 2.3570315534016117e-05}
+{"event": "micro_loss", "value": 0.0009489820804446936}
+{"event": "step_resources", "step": 103, "loss": 0.0033412018510716734, "seconds": 42.230091784999786, "peak_allocated_bytes": 9268427776, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 103, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00010474085866007954}
+{"event": "micro_loss", "value": 0.00012680055806413293}
+{"event": "micro_loss", "value": 0.00010541890515014529}
+{"event": "micro_loss", "value": 0.002855051076039672}
+{"event": "micro_loss", "value": 8.580956091464031e-06}
+{"event": "micro_loss", "value": 0.00020108619355596602}
+{"event": "micro_loss", "value": 0.00013679804396815598}
+{"event": "micro_loss", "value": 0.00022782829182688147}
+{"event": "step_resources", "step": 104, "loss": 0.003766304883356497, "seconds": 38.57015027000034, "peak_allocated_bytes": 9209624064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 104, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.919355215970427e-05}
+{"event": "micro_loss", "value": 5.325611709849909e-05}
+{"event": "micro_loss", "value": 9.915650480252225e-06}
+{"event": "micro_loss", "value": 0.000185359749593772}
+{"event": "micro_loss", "value": 0.00012150190013926476}
+{"event": "micro_loss", "value": 0.0002671235706657171}
+{"event": "micro_loss", "value": 0.0001822899648686871}
+{"event": "micro_loss", "value": 0.0014659608714282513}
+{"event": "step_resources", "step": 105, "loss": 0.002384601376434148, "seconds": 41.15103435200035, "peak_allocated_bytes": 9293099008, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 105, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00016014468565117568}
+{"event": "micro_loss", "value": 0.00014186797488946468}
+{"event": "micro_loss", "value": 0.001133622252382338}
+{"event": "micro_loss", "value": 7.772592653054744e-05}
+{"event": "micro_loss", "value": 4.714736496680416e-05}
+{"event": "micro_loss", "value": 0.00025627267314121127}
+{"event": "micro_loss", "value": 0.0002559732529334724}
+{"event": "micro_loss", "value": 6.316429789876565e-05}
+{"event": "step_resources", "step": 106, "loss": 0.0021359184283937793, "seconds": 42.2394886510001, "peak_allocated_bytes": 9316144128, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 106, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00039967685006558895}
+{"event": "micro_loss", "value": 0.0003216251207049936}
+{"event": "micro_loss", "value": 0.00015564096975140274}
+{"event": "micro_loss", "value": 0.0003112932899966836}
+{"event": "micro_loss", "value": 0.0007017244934104383}
+{"event": "micro_loss", "value": 0.0003228829300496727}
+{"event": "micro_loss", "value": 0.00040515820728614926}
+{"event": "micro_loss", "value": 5.049808896728791e-05}
+{"event": "step_resources", "step": 107, "loss": 0.002668499950232217, "seconds": 42.8364448429993, "peak_allocated_bytes": 9268429312, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 107, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00016074356972239912}
+{"event": "micro_loss", "value": 0.00016899222100619227}
+{"event": "micro_loss", "value": 0.0003734639030881226}
+{"event": "micro_loss", "value": 0.001345521304756403}
+{"event": "micro_loss", "value": 0.001670953119173646}
+{"event": "micro_loss", "value": 0.00025248309248127043}
+{"event": "micro_loss", "value": 0.0003152771678287536}
+{"event": "micro_loss", "value": 0.00010295780521119013}
+{"event": "step_resources", "step": 108, "loss": 0.004390392183267977, "seconds": 43.96042019000015, "peak_allocated_bytes": 9279406592, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 108, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004564719740301371}
+{"event": "micro_loss", "value": 5.9036621678387746e-05}
+{"event": "micro_loss", "value": 0.00010632695921231061}
+{"event": "micro_loss", "value": 0.00021116975403856486}
+{"event": "micro_loss", "value": 0.0004827780066989362}
+{"event": "micro_loss", "value": 6.433961971197277e-05}
+{"event": "micro_loss", "value": 0.00014478468801826239}
+{"event": "micro_loss", "value": 0.00031033073901198804}
+{"event": "step_resources", "step": 109, "loss": 0.005943486128671793, "seconds": 43.095015363999664, "peak_allocated_bytes": 9280562176, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 109, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00011571974027901888}
+{"event": "micro_loss", "value": 7.253025978570804e-05}
+{"event": "micro_loss", "value": 0.00012428943591658026}
+{"event": "micro_loss", "value": 6.558372842846438e-05}
+{"event": "micro_loss", "value": 0.00017799370107240975}
+{"event": "micro_loss", "value": 0.0018785925349220634}
+{"event": "micro_loss", "value": 0.00024493481032550335}
+{"event": "micro_loss", "value": 4.4827826059190556e-05}
+{"event": "step_resources", "step": 110, "loss": 0.0027244720367889386, "seconds": 44.05404896200071, "peak_allocated_bytes": 9265970176, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 110, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0019304860616102815}
+{"event": "micro_loss", "value": 0.0002944104198832065}
+{"event": "micro_loss", "value": 3.684238254209049e-05}
+{"event": "micro_loss", "value": 6.35900505585596e-05}
+{"event": "micro_loss", "value": 0.005437598563730717}
+{"event": "micro_loss", "value": 7.361481402767822e-05}
+{"event": "micro_loss", "value": 5.110134225105867e-05}
+{"event": "micro_loss", "value": 9.970160317607224e-05}
+{"event": "step_resources", "step": 111, "loss": 0.007987345237779664, "seconds": 42.440072006000264, "peak_allocated_bytes": 9267557376, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 111, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.679292735294439e-05}
+{"event": "micro_loss", "value": 4.1010240238392726e-05}
+{"event": "micro_loss", "value": 6.616653990931809e-05}
+{"event": "micro_loss", "value": 4.773246473632753e-05}
+{"event": "micro_loss", "value": 0.0077142599038779736}
+{"event": "micro_loss", "value": 0.007667921483516693}
+{"event": "micro_loss", "value": 3.820097481366247e-05}
+{"event": "micro_loss", "value": 2.6648644052329473e-05}
+{"event": "step_resources", "step": 112, "loss": 0.01565873317849764, "seconds": 43.48129517400048, "peak_allocated_bytes": 9272441344, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 112, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000136129223392345}
+{"event": "micro_loss", "value": 2.8406810088199563e-05}
+{"event": "micro_loss", "value": 5.72941244172398e-05}
+{"event": "micro_loss", "value": 2.3260694433702156e-05}
+{"event": "micro_loss", "value": 2.9212073059170507e-05}
+{"event": "micro_loss", "value": 0.00012205043458379805}
+{"event": "micro_loss", "value": 0.006672339979559183}
+{"event": "micro_loss", "value": 0.00010261048737447709}
+{"event": "step_resources", "step": 113, "loss": 0.007171303826908115, "seconds": 43.47726922699985, "peak_allocated_bytes": 9264379904, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 113, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0002218916779384017}
+{"event": "micro_loss", "value": 6.221279181772843e-05}
+{"event": "micro_loss", "value": 0.00011589731002459303}
+{"event": "micro_loss", "value": 0.00019390236411709338}
+{"event": "micro_loss", "value": 0.00019745920144487172}
+{"event": "micro_loss", "value": 0.00012595979205798358}
+{"event": "micro_loss", "value": 2.5794732209760696e-05}
+{"event": "micro_loss", "value": 5.858577060280368e-05}
+{"event": "step_resources", "step": 114, "loss": 0.0010017036402132362, "seconds": 42.36871718600014, "peak_allocated_bytes": 9260332544, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 114, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00023578476975671947}
+{"event": "micro_loss", "value": 0.0001446671230951324}
+{"event": "micro_loss", "value": 0.00025997476768679917}
+{"event": "micro_loss", "value": 3.0908355256542563e-05}
+{"event": "micro_loss", "value": 0.0002286921808263287}
+{"event": "micro_loss", "value": 0.0001936292101163417}
+{"event": "micro_loss", "value": 0.0006161971250548959}
+{"event": "micro_loss", "value": 1.7467669749748893e-05}
+{"event": "step_resources", "step": 115, "loss": 0.0017273212015425088, "seconds": 42.13931508299993, "peak_allocated_bytes": 9272438272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 115, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00018370918405707926}
+{"event": "micro_loss", "value": 3.19395876431372e-05}
+{"event": "micro_loss", "value": 0.0006195858586579561}
+{"event": "micro_loss", "value": 0.00020557934476528317}
+{"event": "micro_loss", "value": 0.00043492173426784575}
+{"event": "micro_loss", "value": 1.838645948737394e-05}
+{"event": "micro_loss", "value": 0.0003413389204069972}
+{"event": "micro_loss", "value": 0.0003326868172734976}
+{"event": "step_resources", "step": 116, "loss": 0.0021681479065591702, "seconds": 43.96926261899989, "peak_allocated_bytes": 9254069248, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 116, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.0224668332957663e-05}
+{"event": "micro_loss", "value": 0.0001500463840784505}
+{"event": "micro_loss", "value": 0.0029946628492325544}
+{"event": "micro_loss", "value": 5.529554618988186e-05}
+{"event": "micro_loss", "value": 7.227386231534183e-05}
+{"event": "micro_loss", "value": 3.7420431908685714e-05}
+{"event": "micro_loss", "value": 5.935075751040131e-05}
+{"event": "micro_loss", "value": 0.00029909206205047667}
+{"event": "step_resources", "step": 117, "loss": 0.00368836656161875, "seconds": 42.50269647799996, "peak_allocated_bytes": 9271228928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 117, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.083384894533083e-05}
+{"event": "micro_loss", "value": 0.00014741733320988715}
+{"event": "micro_loss", "value": 0.0001111027377191931}
+{"event": "micro_loss", "value": 0.0002685427316464484}
+{"event": "micro_loss", "value": 0.0002599071594886482}
+{"event": "micro_loss", "value": 6.16399192949757e-05}
+{"event": "micro_loss", "value": 0.011238448321819305}
+{"event": "micro_loss", "value": 8.048572635743767e-05}
+{"event": "step_resources", "step": 118, "loss": 0.012218377778481226, "seconds": 42.08046233799996, "peak_allocated_bytes": 9267555840, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 118, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00026852800510823727}
+{"event": "micro_loss", "value": 4.731718945549801e-05}
+{"event": "micro_loss", "value": 0.001102581387385726}
+{"event": "micro_loss", "value": 2.9659975552931428e-05}
+{"event": "micro_loss", "value": 2.8486856535892002e-05}
+{"event": "micro_loss", "value": 4.188817547401413e-05}
+{"event": "micro_loss", "value": 2.129577478626743e-05}
+{"event": "micro_loss", "value": 2.6161331334151328e-05}
+{"event": "step_resources", "step": 119, "loss": 0.0015659186956327176, "seconds": 40.72791689299993, "peak_allocated_bytes": 9287976448, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 119, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00019359111320227385}
+{"event": "micro_loss", "value": 8.298859029309824e-06}
+{"event": "micro_loss", "value": 5.695510481018573e-05}
+{"event": "micro_loss", "value": 1.040435836330289e-05}
+{"event": "micro_loss", "value": 0.00020092334307264537}
+{"event": "micro_loss", "value": 0.0004162019758950919}
+{"event": "micro_loss", "value": 0.0002772294101305306}
+{"event": "micro_loss", "value": 4.905911919195205e-05}
+{"event": "step_resources", "step": 120, "loss": 0.0012126632836952922, "seconds": 40.81043426500037, "peak_allocated_bytes": 9282871808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 120, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00021898253180552274}
+{"event": "micro_loss", "value": 3.8477355701616034e-05}
+{"event": "micro_loss", "value": 5.6749737268546596e-05}
+{"event": "micro_loss", "value": 0.0001321340969298035}
+{"event": "micro_loss", "value": 7.12764885975048e-05}
+{"event": "micro_loss", "value": 2.546564610383939e-05}
+{"event": "micro_loss", "value": 1.4199600627762266e-05}
+{"event": "micro_loss", "value": 8.483896635880228e-06}
+{"event": "step_resources", "step": 121, "loss": 0.0005657693536704755, "seconds": 38.72171853300006, "peak_allocated_bytes": 9262452224, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 121, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001322845637332648}
+{"event": "micro_loss", "value": 0.000247935124207288}
+{"event": "micro_loss", "value": 0.00020946345466654748}
+{"event": "micro_loss", "value": 9.453696839045733e-05}
+{"event": "micro_loss", "value": 8.437131327809766e-06}
+{"event": "micro_loss", "value": 0.00010672782809706405}
+{"event": "micro_loss", "value": 7.2935863499878906e-06}
+{"event": "micro_loss", "value": 0.00030068718479014933}
+{"event": "step_resources", "step": 122, "loss": 0.0011073658415625687, "seconds": 43.17516991199955, "peak_allocated_bytes": 9272439808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 122, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000142991280881688}
+{"event": "micro_loss", "value": 0.0057899076491594315}
+{"event": "micro_loss", "value": 6.167112587718293e-06}
+{"event": "micro_loss", "value": 7.937884220154956e-05}
+{"event": "micro_loss", "value": 0.00015044516476336867}
+{"event": "micro_loss", "value": 4.2788637983903755e-06}
+{"event": "micro_loss", "value": 6.141811354609672e-06}
+{"event": "micro_loss", "value": 6.400489655788988e-05}
+{"event": "step_resources", "step": 123, "loss": 0.006243315621304646, "seconds": 41.93122276699978, "peak_allocated_bytes": 9240464896, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 123, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.920827607042156e-05}
+{"event": "micro_loss", "value": 4.429773980518803e-06}
+{"event": "micro_loss", "value": 9.710363519843668e-05}
+{"event": "micro_loss", "value": 4.639613962353906e-06}
+{"event": "micro_loss", "value": 3.839418695861241e-06}
+{"event": "micro_loss", "value": 7.878983888076618e-05}
+{"event": "micro_loss", "value": 4.61127347080037e-05}
+{"event": "micro_loss", "value": 8.073041681200266e-05}
+{"event": "step_resources", "step": 124, "loss": 0.00037485370830836473, "seconds": 42.3811644489997, "peak_allocated_bytes": 9266761216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 124, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.7298079860192956e-06}
+{"event": "micro_loss", "value": 4.007872121292166e-06}
+{"event": "micro_loss", "value": 4.442599674803205e-05}
+{"event": "micro_loss", "value": 6.498721631942317e-05}
+{"event": "micro_loss", "value": 7.91128259152174e-05}
+{"event": "micro_loss", "value": 6.372968346113339e-05}
+{"event": "micro_loss", "value": 7.928382547106594e-05}
+{"event": "micro_loss", "value": 6.46245971438475e-05}
+{"event": "step_resources", "step": 125, "loss": 0.0004039018251660309, "seconds": 43.93604168500042, "peak_allocated_bytes": 9264379904, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 125, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.2503029211075045e-05}
+{"event": "micro_loss", "value": 3.4217603115394013e-06}
+{"event": "micro_loss", "value": 3.473640390438959e-06}
+{"event": "micro_loss", "value": 5.9457852330524474e-05}
+{"event": "micro_loss", "value": 0.0067634121514856815}
+{"event": "micro_loss", "value": 4.075667675351724e-06}
+{"event": "micro_loss", "value": 2.0574883819790557e-05}
+{"event": "micro_loss", "value": 2.4526179913664237e-06}
+{"event": "step_resources", "step": 126, "loss": 0.006869371603215768, "seconds": 41.75958354799968, "peak_allocated_bytes": 9264376832, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 126, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.401582504622638e-05}
+{"event": "micro_loss", "value": 5.324723315425217e-05}
+{"event": "micro_loss", "value": 5.979932029731572e-05}
+{"event": "micro_loss", "value": 5.954379957984202e-06}
+{"event": "micro_loss", "value": 4.580722816172056e-05}
+{"event": "micro_loss", "value": 3.893789471476339e-05}
+{"event": "micro_loss", "value": 4.077842731931014e-06}
+{"event": "micro_loss", "value": 2.8480562832555734e-06}
+{"event": "step_resources", "step": 127, "loss": 0.000274687780347449, "seconds": 43.76083221800036, "peak_allocated_bytes": 9266765824, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 127, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.6955941595806507e-06}
+{"event": "micro_loss", "value": 4.506999175646342e-05}
+{"event": "micro_loss", "value": 0.0006259126821532845}
+{"event": "micro_loss", "value": 4.8530208005104214e-05}
+{"event": "micro_loss", "value": 3.716736728165415e-06}
+{"event": "micro_loss", "value": 3.813352122961078e-06}
+{"event": "micro_loss", "value": 7.04485792084597e-05}
+{"event": "micro_loss", "value": 8.343197987414896e-05}
+{"event": "step_resources", "step": 128, "loss": 0.000884619124008168, "seconds": 41.6631069240002, "peak_allocated_bytes": 9289681408, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 128, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.29844946868252e-05}
+{"event": "micro_loss", "value": 0.0003706464485730976}
+{"event": "micro_loss", "value": 3.29916765622329e-05}
+{"event": "micro_loss", "value": 3.5782761642622063e-06}
+{"event": "micro_loss", "value": 8.373194759769831e-06}
+{"event": "micro_loss", "value": 4.600769534590654e-05}
+{"event": "micro_loss", "value": 7.463045767508447e-05}
+{"event": "micro_loss", "value": 9.670115832705051e-05}
+{"event": "step_resources", "step": 129, "loss": 0.0006859134020942292, "seconds": 42.494463397999425, "peak_allocated_bytes": 9291053056, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 129, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.3164494602242485e-06}
+{"event": "micro_loss", "value": 5.13857085024938e-05}
+{"event": "micro_loss", "value": 4.4955333578400314e-05}
+{"event": "micro_loss", "value": 0.00012687173148151487}
+{"event": "micro_loss", "value": 4.65431839984376e-05}
+{"event": "micro_loss", "value": 7.942100637592375e-06}
+{"event": "micro_loss", "value": 2.280977241753135e-05}
+{"event": "micro_loss", "value": 6.990938709350303e-05}
+{"event": "step_resources", "step": 130, "loss": 0.0003757336671696976, "seconds": 40.37822871500066, "peak_allocated_bytes": 9245392384, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 130, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.596052763692569e-05}
+{"event": "micro_loss", "value": 6.017472969688242e-06}
+{"event": "micro_loss", "value": 0.00012866061297245324}
+{"event": "micro_loss", "value": 5.028909436077811e-05}
+{"event": "micro_loss", "value": 4.5956803660374135e-05}
+{"event": "micro_loss", "value": 8.37820116430521e-05}
+{"event": "micro_loss", "value": 5.637704089167528e-05}
+{"event": "micro_loss", "value": 3.469880084594479e-06}
+{"event": "step_resources", "step": 131, "loss": 0.00040051344421954127, "seconds": 41.98215973599963, "peak_allocated_bytes": 9299246080, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 131, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.9899170840508305e-05}
+{"event": "micro_loss", "value": 1.1202189853065647e-05}
+{"event": "micro_loss", "value": 2.6199624699074775e-05}
+{"event": "micro_loss", "value": 1.8269613065058365e-05}
+{"event": "micro_loss", "value": 8.525563316652551e-05}
+{"event": "micro_loss", "value": 8.387066918658093e-05}
+{"event": "micro_loss", "value": 0.000144808494951576}
+{"event": "micro_loss", "value": 4.612242719304049e-06}
+{"event": "step_resources", "step": 132, "loss": 0.0004041176384816936, "seconds": 40.65213304899953, "peak_allocated_bytes": 9271222784, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 132, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.63318829133641e-05}
+{"event": "micro_loss", "value": 4.293236543162493e-06}
+{"event": "micro_loss", "value": 9.847264664131217e-06}
+{"event": "micro_loss", "value": 3.7945319490972906e-05}
+{"event": "micro_loss", "value": 1.638834692130331e-05}
+{"event": "micro_loss", "value": 6.913372544659069e-06}
+{"event": "micro_loss", "value": 1.382410482619889e-05}
+{"event": "micro_loss", "value": 3.839019700535573e-05}
+{"event": "step_resources", "step": 133, "loss": 0.0001739337249091477, "seconds": 40.06270550299996, "peak_allocated_bytes": 9255397888, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 133, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.94307527737692e-06}
+{"event": "micro_loss", "value": 6.529360689455643e-05}
+{"event": "micro_loss", "value": 3.908761755155865e-06}
+{"event": "micro_loss", "value": 1.1549192095117178e-05}
+{"event": "micro_loss", "value": 3.2084612030303106e-05}
+{"event": "micro_loss", "value": 3.0111450541880913e-06}
+{"event": "micro_loss", "value": 5.113534825795796e-06}
+{"event": "micro_loss", "value": 8.692674782651011e-06}
+{"event": "step_resources", "step": 134, "loss": 0.0001365966027151444, "seconds": 41.08713173099932, "peak_allocated_bytes": 9289678336, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 134, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.767683326965198e-05}
+{"event": "micro_loss", "value": 3.082619878114201e-05}
+{"event": "micro_loss", "value": 1.7149781342595816e-05}
+{"event": "micro_loss", "value": 1.0264020602335222e-05}
+{"event": "micro_loss", "value": 2.7418960598879494e-05}
+{"event": "micro_loss", "value": 1.3147266145097092e-05}
+{"event": "micro_loss", "value": 2.2905693185748532e-05}
+{"event": "micro_loss", "value": 4.221609196974896e-05}
+{"event": "step_resources", "step": 135, "loss": 0.0001916048458951991, "seconds": 43.76564716299981, "peak_allocated_bytes": 9249249280, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 135, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.54700010677334e-06}
+{"event": "micro_loss", "value": 8.957674253906589e-06}
+{"event": "micro_loss", "value": 2.954389174192329e-06}
+{"event": "micro_loss", "value": 2.5381292289239354e-05}
+{"event": "micro_loss", "value": 3.082458715653047e-05}
+{"event": "micro_loss", "value": 1.6119862266350538e-05}
+{"event": "micro_loss", "value": 4.058366357639898e-06}
+{"event": "micro_loss", "value": 2.8474894406826934e-06}
+{"event": "step_resources", "step": 136, "loss": 9.969066104531521e-05, "seconds": 42.207832420999694, "peak_allocated_bytes": 9267555840, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 136, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.7467914808075875e-05}
+{"event": "micro_loss", "value": 1.2363248060864862e-05}
+{"event": "micro_loss", "value": 0.009833449497818947}
+{"event": "micro_loss", "value": 0.007989291101694107}
+{"event": "micro_loss", "value": 1.5911278751445934e-05}
+{"event": "micro_loss", "value": 5.061808224127162e-06}
+{"event": "micro_loss", "value": 0.008745366707444191}
+{"event": "micro_loss", "value": 2.4707203920115717e-05}
+{"event": "step_resources", "step": 137, "loss": 0.026663618760721874, "seconds": 40.164617161000024, "peak_allocated_bytes": 9223479808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 137, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006950165145099163}
+{"event": "micro_loss", "value": 5.418864930106793e-06}
+{"event": "micro_loss", "value": 3.647022822406143e-06}
+{"event": "micro_loss", "value": 5.129241344548063e-06}
+{"event": "micro_loss", "value": 5.751017670263536e-05}
+{"event": "micro_loss", "value": 4.2078634578501806e-05}
+{"event": "micro_loss", "value": 2.770691025943961e-06}
+{"event": "micro_loss", "value": 4.848270691582002e-06}
+{"event": "step_resources", "step": 138, "loss": 0.007071568047194887, "seconds": 42.00685405199965, "peak_allocated_bytes": 9291051520, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 138, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004974300973117352}
+{"event": "micro_loss", "value": 0.000573385099414736}
+{"event": "micro_loss", "value": 0.0027347381692379713}
+{"event": "micro_loss", "value": 0.0003970328252762556}
+{"event": "micro_loss", "value": 5.6604339988552965e-06}
+{"event": "micro_loss", "value": 1.8813156202668324e-05}
+{"event": "micro_loss", "value": 0.0003144790534861386}
+{"event": "micro_loss", "value": 1.2600605259649456e-05}
+{"event": "step_resources", "step": 139, "loss": 0.00455413944018801, "seconds": 41.128138500000205, "peak_allocated_bytes": 9273646592, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 139, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.115453172445996e-06}
+{"event": "micro_loss", "value": 7.78809862822527e-06}
+{"event": "micro_loss", "value": 0.0006867798510938883}
+{"event": "micro_loss", "value": 3.3508733849885175e-06}
+{"event": "micro_loss", "value": 1.2568547390401363e-05}
+{"event": "micro_loss", "value": 0.0005402702954597771}
+{"event": "micro_loss", "value": 6.349300292640692e-06}
+{"event": "micro_loss", "value": 0.0008218996226787567}
+{"event": "step_resources", "step": 140, "loss": 0.002086122042101124, "seconds": 42.445214992999354, "peak_allocated_bytes": 9254064640, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 140, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.430230430647498e-06}
+{"event": "micro_loss", "value": 0.00030983384931460023}
+{"event": "micro_loss", "value": 0.0012243239907547832}
+{"event": "micro_loss", "value": 6.685604603262618e-06}
+{"event": "micro_loss", "value": 0.00039694621227681637}
+{"event": "micro_loss", "value": 0.0006203153752721846}
+{"event": "micro_loss", "value": 0.0002594411198515445}
+{"event": "micro_loss", "value": 0.006258539855480194}
+{"event": "step_resources", "step": 141, "loss": 0.009081516237984033, "seconds": 41.700764211000205, "peak_allocated_bytes": 9287030272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 141, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.985435852082446e-05}
+{"event": "micro_loss", "value": 0.0004254873201716691}
+{"event": "micro_loss", "value": 0.0012513239635154605}
+{"event": "micro_loss", "value": 7.398796697088983e-06}
+{"event": "micro_loss", "value": 3.6300734791439027e-05}
+{"event": "micro_loss", "value": 6.957741334190359e-06}
+{"event": "micro_loss", "value": 1.4975170415709727e-05}
+{"event": "micro_loss", "value": 0.004241636488586664}
+{"event": "step_resources", "step": 142, "loss": 0.006073934574033046, "seconds": 42.458809378000296, "peak_allocated_bytes": 9289681408, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 142, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.011697773821651936}
+{"event": "micro_loss", "value": 6.668969945167191e-06}
+{"event": "micro_loss", "value": 3.5613342333817855e-05}
+{"event": "micro_loss", "value": 7.25256222722237e-06}
+{"event": "micro_loss", "value": 0.0020175818353891373}
+{"event": "micro_loss", "value": 4.692170023190556e-06}
+{"event": "micro_loss", "value": 7.378305326710688e-06}
+{"event": "micro_loss", "value": 0.000556458777282387}
+{"event": "step_resources", "step": 143, "loss": 0.014333419784179569, "seconds": 41.325596564999614, "peak_allocated_bytes": 9248043008, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 143, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.7875762498297263e-06}
+{"event": "micro_loss", "value": 0.0002607975620776415}
+{"event": "micro_loss", "value": 0.0002576270780991763}
+{"event": "micro_loss", "value": 0.0004805737407878041}
+{"event": "micro_loss", "value": 1.2400757441355381e-05}
+{"event": "micro_loss", "value": 0.00024369923630729318}
+{"event": "micro_loss", "value": 2.2135245671961457e-05}
+{"event": "micro_loss", "value": 0.0003045347111765295}
+{"event": "step_resources", "step": 144, "loss": 0.0015845559078115912, "seconds": 41.37748955299958, "peak_allocated_bytes": 9249243136, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 144, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.5368688764283434e-05}
+{"event": "micro_loss", "value": 0.00019724485173355788}
+{"event": "micro_loss", "value": 1.5099097254278604e-05}
+{"event": "micro_loss", "value": 1.4372709301824216e-05}
+{"event": "micro_loss", "value": 1.4992504475230817e-05}
+{"event": "micro_loss", "value": 0.0001498185592936352}
+{"event": "micro_loss", "value": 0.00016418744053225964}
+{"event": "micro_loss", "value": 0.00036631940747611225}
+{"event": "step_resources", "step": 145, "loss": 0.000937403258831182, "seconds": 44.412116384999536, "peak_allocated_bytes": 9267560448, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 145, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00013215478975325823}
+{"event": "micro_loss", "value": 8.69430550665129e-06}
+{"event": "micro_loss", "value": 0.00017733493587002158}
+{"event": "micro_loss", "value": 4.393984636408277e-05}
+{"event": "micro_loss", "value": 0.0044918907806277275}
+{"event": "micro_loss", "value": 4.104778781766072e-05}
+{"event": "micro_loss", "value": 1.6729827621020377e-05}
+{"event": "micro_loss", "value": 0.00018010892381425947}
+{"event": "step_resources", "step": 146, "loss": 0.005091901197374682, "seconds": 43.55157269499978, "peak_allocated_bytes": 9280562176, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 146, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.4451129572989885e-05}
+{"event": "micro_loss", "value": 4.0211452869698405e-05}
+{"event": "micro_loss", "value": 0.00023931701434776187}
+{"event": "micro_loss", "value": 0.0001668296754360199}
+{"event": "micro_loss", "value": 1.5236210856528487e-05}
+{"event": "micro_loss", "value": 1.311512642132584e-05}
+{"event": "micro_loss", "value": 1.1013580660801381e-05}
+{"event": "micro_loss", "value": 9.514371049590409e-05}
+{"event": "step_resources", "step": 147, "loss": 0.0005953179006610299, "seconds": 43.53331196699946, "peak_allocated_bytes": 9265174528, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 147, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.4230828279978596e-06}
+{"event": "micro_loss", "value": 6.29285523245926e-06}
+{"event": "micro_loss", "value": 1.6519177734153345e-05}
+{"event": "micro_loss", "value": 1.9844324924633838e-05}
+{"event": "micro_loss", "value": 0.00010223241406492889}
+{"event": "micro_loss", "value": 1.0045504495792557e-05}
+{"event": "micro_loss", "value": 0.00016593570762779564}
+{"event": "micro_loss", "value": 1.2108689588785637e-05}
+{"event": "step_resources", "step": 148, "loss": 0.000337401756496547, "seconds": 43.30945837999934, "peak_allocated_bytes": 9272439808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 148, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.007832624949514866}
+{"event": "micro_loss", "value": 0.00015228652046062052}
+{"event": "micro_loss", "value": 0.0010656396625563502}
+{"event": "micro_loss", "value": 1.288636849494651e-05}
+{"event": "micro_loss", "value": 0.002230285666882992}
+{"event": "micro_loss", "value": 0.00013855485303793103}
+{"event": "micro_loss", "value": 1.9415489077800885e-05}
+{"event": "micro_loss", "value": 0.0006088695954531431}
+{"event": "step_resources", "step": 149, "loss": 0.01206056310547865, "seconds": 42.54190004600059, "peak_allocated_bytes": 9270017536, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 149, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006310629192739725}
+{"event": "micro_loss", "value": 0.00018220662605017424}
+{"event": "micro_loss", "value": 9.356913324154448e-06}
+{"event": "micro_loss", "value": 0.0010282499715685844}
+{"event": "micro_loss", "value": 1.6331006918335333e-05}
+{"event": "micro_loss", "value": 1.3579453479906078e-05}
+{"event": "micro_loss", "value": 1.608226193638984e-05}
+{"event": "micro_loss", "value": 0.00010488065163372084}
+{"event": "step_resources", "step": 150, "loss": 0.00768131607765099, "seconds": 42.35739705500055, "peak_allocated_bytes": 9266762752, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 150, "skipped": false, "skip_signal_present": true}
+{"event": "checkpoint_saved", "step": 150}
+{"event": "micro_loss", "value": 3.5646316973725334e-05}
+{"event": "micro_loss", "value": 0.002069148700684309}
+{"event": "micro_loss", "value": 9.846043212746736e-06}
+{"event": "micro_loss", "value": 2.8625779577851063e-06}
+{"event": "micro_loss", "value": 0.00012059415166731924}
+{"event": "micro_loss", "value": 0.00012387402239255607}
+{"event": "micro_loss", "value": 0.00014410978474188596}
+{"event": "micro_loss", "value": 1.1711746083165053e-05}
+{"event": "step_resources", "step": 151, "loss": 0.0025177933437134925, "seconds": 43.081040248000136, "peak_allocated_bytes": 9266762752, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 151, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00014498151722364128}
+{"event": "micro_loss", "value": 4.227831141179195e-06}
+{"event": "micro_loss", "value": 1.3096899238007609e-05}
+{"event": "micro_loss", "value": 3.807241455433541e-06}
+{"event": "micro_loss", "value": 0.00042153484537266195}
+{"event": "micro_loss", "value": 0.00018482274026609957}
+{"event": "micro_loss", "value": 5.662761850544484e-06}
+{"event": "micro_loss", "value": 9.337156370747834e-06}
+{"event": "step_resources", "step": 152, "loss": 0.0007874709929183155, "seconds": 43.04647689900048, "peak_allocated_bytes": 9271228928, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 152, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.4724045943003148e-05}
+{"event": "micro_loss", "value": 1.582712502568029e-05}
+{"event": "micro_loss", "value": 0.0002340087085030973}
+{"event": "micro_loss", "value": 0.00021759522496722639}
+{"event": "micro_loss", "value": 0.00017866077541839331}
+{"event": "micro_loss", "value": 8.556230568501633e-06}
+{"event": "micro_loss", "value": 1.9886887457687408e-05}
+{"event": "micro_loss", "value": 0.0001532949390821159}
+{"event": "step_resources", "step": 153, "loss": 0.0008525539369657054, "seconds": 43.14318536100018, "peak_allocated_bytes": 9267557376, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 153, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.373119271709584e-06}
+{"event": "micro_loss", "value": 0.00018029502825811505}
+{"event": "micro_loss", "value": 0.0002169177314499393}
+{"event": "micro_loss", "value": 1.5643174265278503e-05}
+{"event": "micro_loss", "value": 4.686391093855491e-06}
+{"event": "micro_loss", "value": 0.00021119561279192567}
+{"event": "micro_loss", "value": 0.00019573952886275947}
+{"event": "micro_loss", "value": 6.0831139307993e-06}
+{"event": "step_resources", "step": 154, "loss": 0.0008389336999243824, "seconds": 41.38163567599986, "peak_allocated_bytes": 9286023168, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 154, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.2498311662056949e-05}
+{"event": "micro_loss", "value": 1.0225157893728465e-05}
+{"event": "micro_loss", "value": 0.0001481024082750082}
+{"event": "micro_loss", "value": 2.100224719470134e-06}
+{"event": "micro_loss", "value": 0.0002550197532400489}
+{"event": "micro_loss", "value": 7.4783201853279024e-06}
+{"event": "micro_loss", "value": 7.63674051995622e-06}
+{"event": "micro_loss", "value": 6.274168299569283e-06}
+{"event": "step_resources", "step": 155, "loss": 0.00044933508479516604, "seconds": 43.37373113099966, "peak_allocated_bytes": 9266762752, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 155, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004993895068764687}
+{"event": "micro_loss", "value": 0.00010056061000796035}
+{"event": "micro_loss", "value": 2.9819314022461185e-06}
+{"event": "micro_loss", "value": 2.7161066100234166e-05}
+{"event": "micro_loss", "value": 1.5186881682893727e-05}
+{"event": "micro_loss", "value": 0.00660517206415534}
+{"event": "micro_loss", "value": 0.00016395383863709867}
+{"event": "micro_loss", "value": 1.202378098241752e-05}
+{"event": "step_resources", "step": 156, "loss": 0.011920935241732877, "seconds": 39.95182119899982, "peak_allocated_bytes": 9266755072, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 156, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001837236777646467}
+{"event": "micro_loss", "value": 0.00013186638534534723}
+{"event": "micro_loss", "value": 0.004263010341674089}
+{"event": "micro_loss", "value": 3.973034836235456e-06}
+{"event": "micro_loss", "value": 0.006133825983852148}
+{"event": "micro_loss", "value": 5.354674158297712e-06}
+{"event": "micro_loss", "value": 1.2570499166031368e-05}
+{"event": "micro_loss", "value": 2.3280281311599538e-06}
+{"event": "step_resources", "step": 157, "loss": 0.010736652624927956, "seconds": 40.68949189700015, "peak_allocated_bytes": 9273646592, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 157, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004200084076728672}
+{"event": "micro_loss", "value": 5.796723598905373e-06}
+{"event": "micro_loss", "value": 0.00042696730815805495}
+{"event": "micro_loss", "value": 8.637593055027537e-06}
+{"event": "micro_loss", "value": 7.80564732849598e-06}
+{"event": "micro_loss", "value": 4.561068180919392e-06}
+{"event": "micro_loss", "value": 0.00039627650403417647}
+{"event": "micro_loss", "value": 0.0005193079123273492}
+{"event": "step_resources", "step": 158, "loss": 0.001789361164355796, "seconds": 43.87017024099987, "peak_allocated_bytes": 9286029312, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 158, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00041032733861356974}
+{"event": "micro_loss", "value": 0.00043456038110889494}
+{"event": "micro_loss", "value": 7.293959697562968e-06}
+{"event": "micro_loss", "value": 0.00043998047476634383}
+{"event": "micro_loss", "value": 1.0672521057131235e-05}
+{"event": "micro_loss", "value": 1.7810785720939748e-05}
+{"event": "micro_loss", "value": 2.2169675503391773e-05}
+{"event": "micro_loss", "value": 6.621914053539513e-06}
+{"event": "step_resources", "step": 159, "loss": 0.0013494370505213737, "seconds": 42.353944440000305, "peak_allocated_bytes": 9273649664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 159, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.7130210835603066e-05}
+{"event": "micro_loss", "value": 4.957313194609014e-06}
+{"event": "micro_loss", "value": 1.0874520739889704e-05}
+{"event": "micro_loss", "value": 1.5511217497987673e-05}
+{"event": "micro_loss", "value": 0.0006253758328966796}
+{"event": "micro_loss", "value": 0.0034441498573869467}
+{"event": "micro_loss", "value": 2.173850589315407e-05}
+{"event": "micro_loss", "value": 3.3498074571980396e-06}
+{"event": "step_resources", "step": 160, "loss": 0.004143087265902068, "seconds": 40.184294701, "peak_allocated_bytes": 9270011392, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 160, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.820275302743539e-06}
+{"event": "micro_loss", "value": 0.00655079260468483}
+{"event": "micro_loss", "value": 1.2730308299069293e-05}
+{"event": "micro_loss", "value": 9.05973956832895e-06}
+{"event": "micro_loss", "value": 7.592830570501974e-06}
+{"event": "micro_loss", "value": 5.171273187443148e-06}
+{"event": "micro_loss", "value": 0.0004635040822904557}
+{"event": "micro_loss", "value": 0.0006221859948709607}
+{"event": "step_resources", "step": 161, "loss": 0.007677857108774333, "seconds": 43.591942096999446, "peak_allocated_bytes": 9288834560, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 161, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.767281593056396e-05}
+{"event": "micro_loss", "value": 0.000589165254496038}
+{"event": "micro_loss", "value": 0.0007112730527296662}
+{"event": "micro_loss", "value": 0.0005048940074630082}
+{"event": "micro_loss", "value": 6.0077391026425175e-06}
+{"event": "micro_loss", "value": 0.0009417352266609669}
+{"event": "micro_loss", "value": 0.003045921679586172}
+{"event": "micro_loss", "value": 3.7380402773123933e-06}
+{"event": "step_resources", "step": 162, "loss": 0.00587040781624637, "seconds": 42.94687292099934, "peak_allocated_bytes": 9280562176, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 162, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0005611873348243535}
+{"event": "micro_loss", "value": 3.1825940823182464e-05}
+{"event": "micro_loss", "value": 0.0005096029490232468}
+{"event": "micro_loss", "value": 0.00047897270997054875}
+{"event": "micro_loss", "value": 1.9437418359302683e-06}
+{"event": "micro_loss", "value": 5.983944902254734e-06}
+{"event": "micro_loss", "value": 3.75102490579593e-06}
+{"event": "micro_loss", "value": 6.45976160740247e-06}
+{"event": "step_resources", "step": 163, "loss": 0.0015997274078927148, "seconds": 43.377283613000145, "peak_allocated_bytes": 9270019072, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 163, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.2278475878702011e-05}
+{"event": "micro_loss", "value": 0.0006459593423642218}
+{"event": "micro_loss", "value": 0.00015549914678558707}
+{"event": "micro_loss", "value": 6.051844593457645e-06}
+{"event": "micro_loss", "value": 7.3187197813240346e-06}
+{"event": "micro_loss", "value": 6.405189196811989e-06}
+{"event": "micro_loss", "value": 6.940687853784766e-06}
+{"event": "micro_loss", "value": 6.645974281127565e-06}
+{"event": "step_resources", "step": 164, "loss": 0.0008470993807350169, "seconds": 36.84755137600041, "peak_allocated_bytes": 9222705664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 164, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000415926770074293}
+{"event": "micro_loss", "value": 2.1859984826733125e-06}
+{"event": "micro_loss", "value": 1.8918011846835725e-05}
+{"event": "micro_loss", "value": 6.064989065635018e-06}
+{"event": "micro_loss", "value": 2.0681754904217087e-06}
+{"event": "micro_loss", "value": 3.227827255614102e-05}
+{"event": "micro_loss", "value": 0.00034522180794738233}
+{"event": "micro_loss", "value": 0.00026472192257642746}
+{"event": "step_resources", "step": 165, "loss": 0.0010873859480398096, "seconds": 40.30096691399922, "peak_allocated_bytes": 9271222784, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 165, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00025734902010299265}
+{"event": "micro_loss", "value": 3.1886443139228504e-06}
+{"event": "micro_loss", "value": 6.678226327494485e-06}
+{"event": "micro_loss", "value": 0.00026398326735943556}
+{"event": "micro_loss", "value": 0.00021360609389375895}
+{"event": "micro_loss", "value": 7.881669262133073e-06}
+{"event": "micro_loss", "value": 0.00023933927877806127}
+{"event": "micro_loss", "value": 2.43911927100271e-05}
+{"event": "step_resources", "step": 166, "loss": 0.001016417392747826, "seconds": 43.151756602000205, "peak_allocated_bytes": 9237200384, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 166, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00015369585889857262}
+{"event": "micro_loss", "value": 0.00015265156980603933}
+{"event": "micro_loss", "value": 0.00021714252943638712}
+{"event": "micro_loss", "value": 1.3864621450920822e-06}
+{"event": "micro_loss", "value": 4.561016794468742e-06}
+{"event": "micro_loss", "value": 0.00017003911489155143}
+{"event": "micro_loss", "value": 0.001455563586205244}
+{"event": "micro_loss", "value": 0.00015721161616966128}
+{"event": "step_resources", "step": 167, "loss": 0.0023122517543470167, "seconds": 42.219903281999905, "peak_allocated_bytes": 9268427776, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 167, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.9354003597982228e-05}
+{"event": "micro_loss", "value": 0.00023380425409413874}
+{"event": "micro_loss", "value": 0.00010318435670342296}
+{"event": "micro_loss", "value": 0.00012067300849594176}
+{"event": "micro_loss", "value": 0.00012548929953482002}
+{"event": "micro_loss", "value": 0.00011175606778124347}
+{"event": "micro_loss", "value": 7.4953427429136354e-06}
+{"event": "micro_loss", "value": 2.0557590687531047e-06}
+{"event": "step_resources", "step": 168, "loss": 0.0007238120920192159, "seconds": 41.89774184399994, "peak_allocated_bytes": 9268427776, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 168, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.729360317578539e-05}
+{"event": "micro_loss", "value": 0.00011262936459388584}
+{"event": "micro_loss", "value": 1.727324274725106e-06}
+{"event": "micro_loss", "value": 0.0001901839132187888}
+{"event": "micro_loss", "value": 0.00011800695938291028}
+{"event": "micro_loss", "value": 1.632068915569107e-06}
+{"event": "micro_loss", "value": 4.566235020320164e-06}
+{"event": "micro_loss", "value": 1.8198028328697546e-06}
+{"event": "step_resources", "step": 169, "loss": 0.0005278592714148544, "seconds": 40.7477261439999, "peak_allocated_bytes": 9305095168, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 169, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.0734049737948226e-06}
+{"event": "micro_loss", "value": 1.7739967006491497e-06}
+{"event": "micro_loss", "value": 7.273886876646429e-05}
+{"event": "micro_loss", "value": 2.60200386037468e-06}
+{"event": "micro_loss", "value": 9.308067092206329e-06}
+{"event": "micro_loss", "value": 1.949383658939041e-06}
+{"event": "micro_loss", "value": 1.7649781511863694e-06}
+{"event": "micro_loss", "value": 1.6665804878357449e-06}
+{"event": "step_resources", "step": 170, "loss": 9.287728369145043e-05, "seconds": 42.810226451000744, "peak_allocated_bytes": 9255404032, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 170, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.150749686639756e-05}
+{"event": "micro_loss", "value": 9.98741256807989e-07}
+{"event": "micro_loss", "value": 1.4532649856846547e-06}
+{"event": "micro_loss", "value": 1.8891096260631457e-06}
+{"event": "micro_loss", "value": 0.0031627018470317125}
+{"event": "micro_loss", "value": 2.962273811135674e-06}
+{"event": "micro_loss", "value": 0.0074004544876515865}
+{"event": "micro_loss", "value": 9.694506388768787e-07}
+{"event": "step_resources", "step": 171, "loss": 0.010632936671868265, "seconds": 40.54237030100012, "peak_allocated_bytes": 9256585216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 171, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.159391882145428e-07}
+{"event": "micro_loss", "value": 4.379764504847117e-06}
+{"event": "micro_loss", "value": 3.5686371120391414e-05}
+{"event": "micro_loss", "value": 4.524085306911729e-05}
+{"event": "micro_loss", "value": 4.37071175838355e-05}
+{"event": "micro_loss", "value": 0.006850319914519787}
+{"event": "micro_loss", "value": 1.1063067404393223e-06}
+{"event": "micro_loss", "value": 4.415960211190395e-05}
+{"event": "step_resources", "step": 172, "loss": 0.007025415868838536, "seconds": 42.0979409749998, "peak_allocated_bytes": 9291051520, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 172, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.131725977960741e-06}
+{"event": "micro_loss", "value": 1.4061390629649395e-06}
+{"event": "micro_loss", "value": 4.682732469518669e-05}
+{"event": "micro_loss", "value": 3.7661440728697926e-05}
+{"event": "micro_loss", "value": 1.2035836789436871e-06}
+{"event": "micro_loss", "value": 0.00596949178725481}
+{"event": "micro_loss", "value": 3.894553447025828e-05}
+{"event": "micro_loss", "value": 3.664087489596568e-05}
+{"event": "step_resources", "step": 173, "loss": 0.006134308410764788, "seconds": 42.43272991900085, "peak_allocated_bytes": 9273649664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 173, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004534030333161354}
+{"event": "micro_loss", "value": 1.6365363535442157e-06}
+{"event": "micro_loss", "value": 0.0005030851461924613}
+{"event": "micro_loss", "value": 0.007517179939895868}
+{"event": "micro_loss", "value": 2.211297442045179e-06}
+{"event": "micro_loss", "value": 5.595677794190124e-05}
+{"event": "micro_loss", "value": 2.151635089830961e-05}
+{"event": "micro_loss", "value": 1.6697306364221731e-06}
+{"event": "step_resources", "step": 174, "loss": 0.012637286112521906, "seconds": 42.88059294099912, "peak_allocated_bytes": 9280560640, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 174, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.504157838411629e-05}
+{"event": "micro_loss", "value": 7.990474114194512e-05}
+{"event": "micro_loss", "value": 0.00017584397573955357}
+{"event": "micro_loss", "value": 8.5616615251638e-05}
+{"event": "micro_loss", "value": 7.155107596190646e-05}
+{"event": "micro_loss", "value": 5.384592805057764e-05}
+{"event": "micro_loss", "value": 5.546276952372864e-06}
+{"event": "micro_loss", "value": 8.84756275354448e-07}
+{"event": "step_resources", "step": 175, "loss": 0.0005482349477574644, "seconds": 41.88102124800025, "peak_allocated_bytes": 9291051520, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 175, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.5263739214788075e-06}
+{"event": "micro_loss", "value": 0.005408226512372494}
+{"event": "micro_loss", "value": 5.31569594386383e-06}
+{"event": "micro_loss", "value": 1.6670556988174212e-06}
+{"event": "micro_loss", "value": 8.316785533679649e-05}
+{"event": "micro_loss", "value": 8.265783253591508e-05}
+{"event": "micro_loss", "value": 7.788584480294958e-05}
+{"event": "micro_loss", "value": 3.75035028810089e-06}
+{"event": "step_resources", "step": 176, "loss": 0.005664197520900416, "seconds": 41.652443945000414, "peak_allocated_bytes": 9264375296, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 176, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.236499424019712e-06}
+{"event": "micro_loss", "value": 0.00010050259879790246}
+{"event": "micro_loss", "value": 2.8410750019247644e-06}
+{"event": "micro_loss", "value": 2.1505343283934053e-06}
+{"event": "micro_loss", "value": 0.00011089517647633329}
+{"event": "micro_loss", "value": 9.93157082120888e-05}
+{"event": "micro_loss", "value": 3.872065462928731e-06}
+{"event": "micro_loss", "value": 0.00011922338308067992}
+{"event": "step_resources", "step": 177, "loss": 0.0004420370407842711, "seconds": 40.91884448499968, "peak_allocated_bytes": 9246569472, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 177, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.1766973077319562e-06}
+{"event": "micro_loss", "value": 5.123694791109301e-05}
+{"event": "micro_loss", "value": 0.004432631656527519}
+{"event": "micro_loss", "value": 2.2905103378434433e-06}
+{"event": "micro_loss", "value": 2.01644365915854e-06}
+{"event": "micro_loss", "value": 0.00037025444908067584}
+{"event": "micro_loss", "value": 3.1509703148913104e-06}
+{"event": "micro_loss", "value": 0.00015582528430968523}
+{"event": "step_resources", "step": 178, "loss": 0.0050195829594485986, "seconds": 43.64597428199977, "peak_allocated_bytes": 9259127808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 178, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.428057870129123e-06}
+{"event": "micro_loss", "value": 0.00021612073760479689}
+{"event": "micro_loss", "value": 0.0001593239139765501}
+{"event": "micro_loss", "value": 1.7473888874519616e-05}
+{"event": "micro_loss", "value": 0.004450415726751089}
+{"event": "micro_loss", "value": 6.1283035392989404e-06}
+{"event": "micro_loss", "value": 6.067660251574125e-06}
+{"event": "micro_loss", "value": 0.00018628362158779055}
+{"event": "step_resources", "step": 179, "loss": 0.0050492419104557484, "seconds": 40.92681805800021, "peak_allocated_bytes": 9280556032, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 179, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.387385160953272e-06}
+{"event": "micro_loss", "value": 0.00043355647358112037}
+{"event": "micro_loss", "value": 4.248910499882186e-06}
+{"event": "micro_loss", "value": 4.266922132956097e-06}
+{"event": "micro_loss", "value": 0.006544488947838545}
+{"event": "micro_loss", "value": 6.3865300035104156e-06}
+{"event": "micro_loss", "value": 0.012789431028068066}
+{"event": "micro_loss", "value": 0.00030518905259668827}
+{"event": "step_resources", "step": 180, "loss": 0.02009195524988172, "seconds": 42.134404576000634, "peak_allocated_bytes": 9271227392, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 180, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.002037227153778076}
+{"event": "micro_loss", "value": 0.00010010693949880078}
+{"event": "micro_loss", "value": 8.17822183307726e-06}
+{"event": "micro_loss", "value": 0.0003622711810749024}
+{"event": "micro_loss", "value": 7.91606871644035e-05}
+{"event": "micro_loss", "value": 5.772362055722624e-05}
+{"event": "micro_loss", "value": 0.0005407056887634099}
+{"event": "micro_loss", "value": 0.0006616131868213415}
+{"event": "step_resources", "step": 181, "loss": 0.0038469866794912377, "seconds": 41.678408812999805, "peak_allocated_bytes": 9250655744, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 181, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0017563400324434042}
+{"event": "micro_loss", "value": 0.0004720704455394298}
+{"event": "micro_loss", "value": 0.00015596697630826384}
+{"event": "micro_loss", "value": 0.000482918054331094}
+{"event": "micro_loss", "value": 8.28792544780299e-05}
+{"event": "micro_loss", "value": 8.852540486259386e-05}
+{"event": "micro_loss", "value": 0.0017073823837563396}
+{"event": "micro_loss", "value": 4.542088572634384e-05}
+{"event": "step_resources", "step": 182, "loss": 0.004791503437445499, "seconds": 41.37833111100008, "peak_allocated_bytes": 9286024704, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 182, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00013792054960504174}
+{"event": "micro_loss", "value": 0.002093680202960968}
+{"event": "micro_loss", "value": 0.00017096374358516186}
+{"event": "micro_loss", "value": 0.0009161485359072685}
+{"event": "micro_loss", "value": 0.00022898618772160262}
+{"event": "micro_loss", "value": 0.000491023703943938}
+{"event": "micro_loss", "value": 0.005752307828515768}
+{"event": "micro_loss", "value": 0.0001691522338660434}
+{"event": "step_resources", "step": 183, "loss": 0.009960182986105792, "seconds": 42.0305754839992, "peak_allocated_bytes": 9264376832, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 183, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0009209329728037119}
+{"event": "micro_loss", "value": 0.0010500227799639106}
+{"event": "micro_loss", "value": 9.807401511352509e-05}
+{"event": "micro_loss", "value": 0.0008505396544933319}
+{"event": "micro_loss", "value": 0.00018098426517099142}
+{"event": "micro_loss", "value": 0.0007337780552916229}
+{"event": "micro_loss", "value": 0.00014111115888226777}
+{"event": "micro_loss", "value": 0.00017526172450743616}
+{"event": "step_resources", "step": 184, "loss": 0.004150704626226798, "seconds": 41.10640722599965, "peak_allocated_bytes": 9249243136, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 184, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000870955758728087}
+{"event": "micro_loss", "value": 0.00011420854571042582}
+{"event": "micro_loss", "value": 0.0003891092783305794}
+{"event": "micro_loss", "value": 2.376043630647473e-05}
+{"event": "micro_loss", "value": 0.0008671979885548353}
+{"event": "micro_loss", "value": 0.0009075950947590172}
+{"event": "micro_loss", "value": 0.0008544209995307028}
+{"event": "micro_loss", "value": 0.0006447926862165332}
+{"event": "step_resources", "step": 185, "loss": 0.0046720407881366555, "seconds": 41.87346522500047, "peak_allocated_bytes": 9278244352, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 185, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004856511077377945}
+{"event": "micro_loss", "value": 0.0008436954813078046}
+{"event": "micro_loss", "value": 0.0002644506166689098}
+{"event": "micro_loss", "value": 0.0008435706840828061}
+{"event": "micro_loss", "value": 0.004319946281611919}
+{"event": "micro_loss", "value": 0.0007986908894963562}
+{"event": "micro_loss", "value": 0.000498894602060318}
+{"event": "micro_loss", "value": 0.0006148605025373399}
+{"event": "step_resources", "step": 186, "loss": 0.008669760165503249, "seconds": 43.57823554500101, "peak_allocated_bytes": 9264381440, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 186, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00031635031336918473}
+{"event": "micro_loss", "value": 0.0005799637292511761}
+{"event": "micro_loss", "value": 0.004627687856554985}
+{"event": "micro_loss", "value": 0.0007718966226093471}
+{"event": "micro_loss", "value": 5.456115468405187e-05}
+{"event": "micro_loss", "value": 0.0005083951400592923}
+{"event": "micro_loss", "value": 0.0004682129656430334}
+{"event": "micro_loss", "value": 0.0005139142158441246}
+{"event": "step_resources", "step": 187, "loss": 0.007840981998015195, "seconds": 44.06913445200007, "peak_allocated_bytes": 9270020608, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 187, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.390912338043563e-05}
+{"event": "micro_loss", "value": 2.7423120627645403e-05}
+{"event": "micro_loss", "value": 0.0003251267480663955}
+{"event": "micro_loss", "value": 0.0003226010885555297}
+{"event": "micro_loss", "value": 6.977370503591374e-05}
+{"event": "micro_loss", "value": 0.00026629483909346163}
+{"event": "micro_loss", "value": 0.00032436702167615294}
+{"event": "micro_loss", "value": 3.4984313970198855e-05}
+{"event": "step_resources", "step": 188, "loss": 0.0014244799604057334, "seconds": 43.269367729000805, "peak_allocated_bytes": 9254067712, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 188, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.848627941100858e-05}
+{"event": "micro_loss", "value": 3.0458633773378097e-05}
+{"event": "micro_loss", "value": 0.0001883685472421348}
+{"event": "micro_loss", "value": 0.0002409868175163865}
+{"event": "micro_loss", "value": 2.8499784093583003e-05}
+{"event": "micro_loss", "value": 0.00018653924053069204}
+{"event": "micro_loss", "value": 0.00021453466615639627}
+{"event": "micro_loss", "value": 4.410314068081789e-05}
+{"event": "step_resources", "step": 189, "loss": 0.0009819771094043972, "seconds": 42.978271549000056, "peak_allocated_bytes": 9272439808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 189, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.224196603288874e-05}
+{"event": "micro_loss", "value": 0.00022618025832343847}
+{"event": "micro_loss", "value": 2.617399877635762e-05}
+{"event": "micro_loss", "value": 0.00021164292411413044}
+{"event": "micro_loss", "value": 3.8775982829974964e-05}
+{"event": "micro_loss", "value": 0.0004049049748573452}
+{"event": "micro_loss", "value": 0.00039358463254757226}
+{"event": "micro_loss", "value": 1.8458455087966286e-05}
+{"event": "step_resources", "step": 190, "loss": 0.001331963192569674, "seconds": 41.16439696700036, "peak_allocated_bytes": 9297108992, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 190, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.301104571728501e-06}
+{"event": "micro_loss", "value": 0.0001213967043440789}
+{"event": "micro_loss", "value": 1.1645454833342228e-05}
+{"event": "micro_loss", "value": 1.3402203876466956e-05}
+{"event": "micro_loss", "value": 0.00022852809343021363}
+{"event": "micro_loss", "value": 0.0008891166071407497}
+{"event": "micro_loss", "value": 1.3167734323360492e-05}
+{"event": "micro_loss", "value": 7.548579105787212e-06}
+{"event": "step_resources", "step": 191, "loss": 0.0012931064816257276, "seconds": 44.354970993999814, "peak_allocated_bytes": 9310141952, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 191, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00021138478768989444}
+{"event": "micro_loss", "value": 1.7923186533153057e-05}
+{"event": "micro_loss", "value": 8.957707905210555e-06}
+{"event": "micro_loss", "value": 0.00014315433509182185}
+{"event": "micro_loss", "value": 0.009192898869514465}
+{"event": "micro_loss", "value": 9.19164995138999e-06}
+{"event": "micro_loss", "value": 0.009070201776921749}
+{"event": "micro_loss", "value": 1.0055775419459678e-05}
+{"event": "step_resources", "step": 192, "loss": 0.018663768089027144, "seconds": 40.63215683300041, "peak_allocated_bytes": 9249241600, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 192, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.825818450626684e-06}
+{"event": "micro_loss", "value": 8.658681508677546e-06}
+{"event": "micro_loss", "value": 4.791185801877873e-06}
+{"event": "micro_loss", "value": 5.297210918797646e-06}
+{"event": "micro_loss", "value": 9.186712304654066e-06}
+{"event": "micro_loss", "value": 5.49671494809445e-06}
+{"event": "micro_loss", "value": 0.00022795621771365404}
+{"event": "micro_loss", "value": 7.99351983005181e-06}
+{"event": "step_resources", "step": 193, "loss": 0.0002742060614764341, "seconds": 41.97941730999992, "peak_allocated_bytes": 9289682944, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 193, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.173914582381258e-06}
+{"event": "micro_loss", "value": 4.245189757057233e-06}
+{"event": "micro_loss", "value": 5.053652785136364e-06}
+{"event": "micro_loss", "value": 4.530155365500832e-06}
+{"event": "micro_loss", "value": 1.2309785233810544e-05}
+{"event": "micro_loss", "value": 0.0002589384966995567}
+{"event": "micro_loss", "value": 1.9878225430147722e-06}
+{"event": "micro_loss", "value": 7.941050171211828e-06}
+{"event": "step_resources", "step": 194, "loss": 0.00030218006713766954, "seconds": 42.2399179719996, "peak_allocated_bytes": 9264378368, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 194, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.083691237610765e-06}
+{"event": "micro_loss", "value": 4.2420624595251866e-06}
+{"event": "micro_loss", "value": 0.006038876250386238}
+{"event": "micro_loss", "value": 7.972656021593139e-06}
+{"event": "micro_loss", "value": 6.277122793107992e-06}
+{"event": "micro_loss", "value": 0.000288740819087252}
+{"event": "micro_loss", "value": 0.00017065439897123724}
+{"event": "micro_loss", "value": 0.005135657731443644}
+{"event": "step_resources", "step": 195, "loss": 0.011656504732400208, "seconds": 42.956497441000465, "peak_allocated_bytes": 9270019072, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 195, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 8.596893167123199e-05}
+{"event": "micro_loss", "value": 0.0011342335492372513}
+{"event": "micro_loss", "value": 0.007920044474303722}
+{"event": "micro_loss", "value": 0.00020495383068919182}
+{"event": "micro_loss", "value": 7.748920438643836e-07}
+{"event": "micro_loss", "value": 9.934355330187827e-05}
+{"event": "micro_loss", "value": 0.00818367674946785}
+{"event": "micro_loss", "value": 2.4937294256233145e-06}
+{"event": "step_resources", "step": 196, "loss": 0.017631489710140613, "seconds": 40.795589336001285, "peak_allocated_bytes": 9259121664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 196, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00011335398448863998}
+{"event": "micro_loss", "value": 6.750172360625584e-06}
+{"event": "micro_loss", "value": 8.902785339159891e-05}
+{"event": "micro_loss", "value": 0.00010662322165444493}
+{"event": "micro_loss", "value": 6.841523259026872e-07}
+{"event": "micro_loss", "value": 1.8093944163410924e-05}
+{"event": "micro_loss", "value": 1.3482743952408782e-06}
+{"event": "micro_loss", "value": 1.6155263438122347e-05}
+{"event": "step_resources", "step": 197, "loss": 0.00035203686621798624, "seconds": 40.752053496999, "peak_allocated_bytes": 9277084160, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 197, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.3151171262725256e-05}
+{"event": "micro_loss", "value": 9.096008579945192e-05}
+{"event": "micro_loss", "value": 8.007571886992082e-05}
+{"event": "micro_loss", "value": 0.005292204208672047}
+{"event": "micro_loss", "value": 2.180887713620905e-05}
+{"event": "micro_loss", "value": 8.22931615402922e-05}
+{"event": "micro_loss", "value": 1.9611245079431683e-05}
+{"event": "micro_loss", "value": 2.7445488740340807e-05}
+{"event": "step_resources", "step": 198, "loss": 0.005637549957100418, "seconds": 42.427729688999534, "peak_allocated_bytes": 9264378368, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 198, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.691891758237034e-05}
+{"event": "micro_loss", "value": 0.00021851790370419621}
+{"event": "micro_loss", "value": 9.156709666058305e-07}
+{"event": "micro_loss", "value": 1.910326500365045e-05}
+{"event": "micro_loss", "value": 3.830900368484436e-06}
+{"event": "micro_loss", "value": 0.0006175877060741186}
+{"event": "micro_loss", "value": 0.004693015478551388}
+{"event": "micro_loss", "value": 0.00019103613158222288}
+{"event": "step_resources", "step": 199, "loss": 0.0058109259738330366, "seconds": 40.641696478000085, "peak_allocated_bytes": 9244214272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 199, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.972438419936225e-06}
+{"event": "micro_loss", "value": 7.942887168610469e-05}
+{"event": "micro_loss", "value": 0.000320145656587556}
+{"event": "micro_loss", "value": 0.00027633720310404897}
+{"event": "micro_loss", "value": 0.0002468076127115637}
+{"event": "micro_loss", "value": 0.00023331675038207322}
+{"event": "micro_loss", "value": 0.00011660016025416553}
+{"event": "micro_loss", "value": 0.0002261162590002641}
+{"event": "step_resources", "step": 200, "loss": 0.0015087249521457125, "seconds": 42.84941697699833, "peak_allocated_bytes": 9306249216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 200, "skipped": false, "skip_signal_present": true}
+{"event": "checkpoint_saved", "step": 200}
+{"event": "micro_loss", "value": 0.0001540493976790458}
+{"event": "micro_loss", "value": 0.00013142403622623533}
+{"event": "micro_loss", "value": 0.00028656914946623147}
+{"event": "micro_loss", "value": 0.0002280387852806598}
+{"event": "micro_loss", "value": 0.003113768994808197}
+{"event": "micro_loss", "value": 3.5234192182542756e-05}
+{"event": "micro_loss", "value": 0.0001353425468550995}
+{"event": "micro_loss", "value": 0.00028721822309307754}
+{"event": "step_resources", "step": 201, "loss": 0.004371645325591089, "seconds": 43.153503655999884, "peak_allocated_bytes": 9255405568, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 201, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00015607486420776695}
+{"event": "micro_loss", "value": 0.0001483260712120682}
+{"event": "micro_loss", "value": 0.00025382774765603244}
+{"event": "micro_loss", "value": 0.00036492751678451896}
+{"event": "micro_loss", "value": 0.00011299340985715389}
+{"event": "micro_loss", "value": 0.01023419201374054}
+{"event": "micro_loss", "value": 0.0001793140545487404}
+{"event": "micro_loss", "value": 0.0007940983050502837}
+{"event": "step_resources", "step": 202, "loss": 0.012243753983057104, "seconds": 43.35976179800127, "peak_allocated_bytes": 9268429312, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 202, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0025989164132624865}
+{"event": "micro_loss", "value": 4.8430734750581905e-05}
+{"event": "micro_loss", "value": 0.00037708666059188545}
+{"event": "micro_loss", "value": 0.00039537905831821263}
+{"event": "micro_loss", "value": 3.8589849282288924e-05}
+{"event": "micro_loss", "value": 2.7382286589272553e-06}
+{"event": "micro_loss", "value": 4.692258153227158e-05}
+{"event": "micro_loss", "value": 8.571719808969647e-05}
+{"event": "step_resources", "step": 203, "loss": 0.0035937807244863507, "seconds": 42.87555212799998, "peak_allocated_bytes": 9270017536, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 203, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 6.61138110444881e-05}
+{"event": "micro_loss", "value": 3.5836150345858186e-05}
+{"event": "micro_loss", "value": 0.0002763051597867161}
+{"event": "micro_loss", "value": 0.0002874240162782371}
+{"event": "micro_loss", "value": 2.5183904654113576e-05}
+{"event": "micro_loss", "value": 0.0004841088375542313}
+{"event": "micro_loss", "value": 0.00036348923458717763}
+{"event": "micro_loss", "value": 0.0005457578226923943}
+{"event": "step_resources", "step": 204, "loss": 0.0020842189369432162, "seconds": 43.30645295499926, "peak_allocated_bytes": 9279403520, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 204, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.002462727716192603}
+{"event": "micro_loss", "value": 0.002670660149306059}
+{"event": "micro_loss", "value": 0.0016494507435709238}
+{"event": "micro_loss", "value": 0.01763857528567314}
+{"event": "micro_loss", "value": 0.0076217311434447765}
+{"event": "micro_loss", "value": 0.01810302585363388}
+{"event": "micro_loss", "value": 0.0009756118524819613}
+{"event": "micro_loss", "value": 0.0015253600431606174}
+{"event": "step_resources", "step": 205, "loss": 0.05264714278746396, "seconds": 42.875201883000045, "peak_allocated_bytes": 9273651200, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 205, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0007201769039966166}
+{"event": "micro_loss", "value": 2.729089101194404e-05}
+{"event": "micro_loss", "value": 0.0002431040775263682}
+{"event": "micro_loss", "value": 4.1364146454725415e-05}
+{"event": "micro_loss", "value": 0.007318553049117327}
+{"event": "micro_loss", "value": 0.00042834546184167266}
+{"event": "micro_loss", "value": 3.405606548767537e-06}
+{"event": "micro_loss", "value": 2.615874655020889e-05}
+{"event": "step_resources", "step": 206, "loss": 0.00880839888304763, "seconds": 42.81037036700036, "peak_allocated_bytes": 9295937024, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 206, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00022425552015192807}
+{"event": "micro_loss", "value": 1.515499025117606e-05}
+{"event": "micro_loss", "value": 0.00018198533507529646}
+{"event": "micro_loss", "value": 6.87117426423356e-05}
+{"event": "micro_loss", "value": 0.00015101359167601913}
+{"event": "micro_loss", "value": 0.0001454782614018768}
+{"event": "micro_loss", "value": 2.6766156224766746e-05}
+{"event": "micro_loss", "value": 0.00012588036770466715}
+{"event": "step_resources", "step": 207, "loss": 0.000939245965128066, "seconds": 43.68562287199893, "peak_allocated_bytes": 9278247424, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 207, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00020565530576277524}
+{"event": "micro_loss", "value": 0.0001537986536277458}
+{"event": "micro_loss", "value": 0.00015593685384374112}
+{"event": "micro_loss", "value": 6.081009360059397e-06}
+{"event": "micro_loss", "value": 2.4521888917661272e-05}
+{"event": "micro_loss", "value": 0.00014721583283971995}
+{"event": "micro_loss", "value": 0.00015389223699457943}
+{"event": "micro_loss", "value": 8.134690870065242e-05}
+{"event": "step_resources", "step": 208, "loss": 0.0009284486900469346, "seconds": 41.93015605200162, "peak_allocated_bytes": 9268426240, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 208, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.8462234695325606e-05}
+{"event": "micro_loss", "value": 1.8663122318685055e-05}
+{"event": "micro_loss", "value": 0.00015258185158018023}
+{"event": "micro_loss", "value": 6.7418186517898e-05}
+{"event": "micro_loss", "value": 2.002290239033755e-05}
+{"event": "micro_loss", "value": 6.907544593559578e-05}
+{"event": "micro_loss", "value": 7.074982568155974e-05}
+{"event": "micro_loss", "value": 0.00013737923291046172}
+{"event": "step_resources", "step": 209, "loss": 0.0005643528020300437, "seconds": 43.88768656100001, "peak_allocated_bytes": 9259127808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 209, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004804505966603756}
+{"event": "micro_loss", "value": 8.117497782222927e-05}
+{"event": "micro_loss", "value": 3.631897197919898e-05}
+{"event": "micro_loss", "value": 0.00012672317097894847}
+{"event": "micro_loss", "value": 7.244283915497363e-05}
+{"event": "micro_loss", "value": 2.897528793255333e-05}
+{"event": "micro_loss", "value": 0.00010910200944636017}
+{"event": "micro_loss", "value": 2.549585042288527e-05}
+{"event": "step_resources", "step": 210, "loss": 0.005284739074340905, "seconds": 42.37949713799935, "peak_allocated_bytes": 9255404032, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 210, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.673594958148897e-05}
+{"event": "micro_loss", "value": 1.0163749720959459e-05}
+{"event": "micro_loss", "value": 0.002031816868111491}
+{"event": "micro_loss", "value": 4.20695505454205e-05}
+{"event": "micro_loss", "value": 8.182903911801986e-06}
+{"event": "micro_loss", "value": 0.00017621958977542818}
+{"event": "micro_loss", "value": 0.0001174459102912806}
+{"event": "micro_loss", "value": 0.00015437927504535764}
+{"event": "step_resources", "step": 211, "loss": 0.0025870137969832285, "seconds": 41.85147164399859, "peak_allocated_bytes": 9266761216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 211, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.5615563572500832e-05}
+{"event": "micro_loss", "value": 0.000153380460687913}
+{"event": "micro_loss", "value": 0.00013251544442027807}
+{"event": "micro_loss", "value": 0.00011396071931812912}
+{"event": "micro_loss", "value": 0.00013309992209542543}
+{"event": "micro_loss", "value": 0.00012227585830260068}
+{"event": "micro_loss", "value": 9.774388308869675e-05}
+{"event": "micro_loss", "value": 0.00018350825121160597}
+{"event": "step_resources", "step": 212, "loss": 0.0009621001026971499, "seconds": 43.499517795999054, "peak_allocated_bytes": 9253028352, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 212, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000192097679246217}
+{"event": "micro_loss", "value": 3.319765528431162e-05}
+{"event": "micro_loss", "value": 0.003319750539958477}
+{"event": "micro_loss", "value": 0.004511314444243908}
+{"event": "micro_loss", "value": 3.141303386655636e-05}
+{"event": "micro_loss", "value": 4.275901665096171e-05}
+{"event": "micro_loss", "value": 0.0001698705746093765}
+{"event": "micro_loss", "value": 5.643028998747468e-06}
+{"event": "step_resources", "step": 213, "loss": 0.008306045972858556, "seconds": 42.3936649089992, "peak_allocated_bytes": 9265965568, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 213, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00022166053531691432}
+{"event": "micro_loss", "value": 0.0015190535923466086}
+{"event": "micro_loss", "value": 2.8502498025773093e-05}
+{"event": "micro_loss", "value": 1.5292906027752906e-05}
+{"event": "micro_loss", "value": 0.00017738626047503203}
+{"event": "micro_loss", "value": 0.00016055101878009737}
+{"event": "micro_loss", "value": 1.8096892745234072e-05}
+{"event": "micro_loss", "value": 0.008914071135222912}
+{"event": "step_resources", "step": 214, "loss": 0.011054614838940324, "seconds": 42.92404067999996, "peak_allocated_bytes": 9310138880, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 214, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 5.257654993329197e-05}
+{"event": "micro_loss", "value": 2.233317445643479e-06}
+{"event": "micro_loss", "value": 1.007455648505129e-05}
+{"event": "micro_loss", "value": 2.4378996386076324e-05}
+{"event": "micro_loss", "value": 0.00033257767790928483}
+{"event": "micro_loss", "value": 5.591733133769594e-05}
+{"event": "micro_loss", "value": 0.008608019910752773}
+{"event": "micro_loss", "value": 2.268051503051538e-05}
+{"event": "step_resources", "step": 215, "loss": 0.009108458855280333, "seconds": 40.77090347800004, "peak_allocated_bytes": 9252673024, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 215, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004141795798204839}
+{"event": "micro_loss", "value": 2.5166651539620943e-05}
+{"event": "micro_loss", "value": 0.0018639314221218228}
+{"event": "micro_loss", "value": 0.00024227562244050205}
+{"event": "micro_loss", "value": 0.0005375241162255406}
+{"event": "micro_loss", "value": 0.0003079050802625716}
+{"event": "micro_loss", "value": 0.00029549049213528633}
+{"event": "micro_loss", "value": 2.6509173949307296e-06}
+{"event": "step_resources", "step": 216, "loss": 0.003689123881940759, "seconds": 41.771679084000425, "peak_allocated_bytes": 9268426240, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 216, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.044443630846217e-05}
+{"event": "micro_loss", "value": 0.0004743164754472673}
+{"event": "micro_loss", "value": 1.3207774827606045e-05}
+{"event": "micro_loss", "value": 0.0006667227135039866}
+{"event": "micro_loss", "value": 2.5675092274468625e-06}
+{"event": "micro_loss", "value": 1.0528631719353143e-05}
+{"event": "micro_loss", "value": 3.1677559491072316e-06}
+{"event": "micro_loss", "value": 0.0006502880714833736}
+{"event": "step_resources", "step": 217, "loss": 0.001861243368466603, "seconds": 41.93002522200004, "peak_allocated_bytes": 9268426240, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 217, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00014395982725545764}
+{"event": "micro_loss", "value": 0.005467521492391825}
+{"event": "micro_loss", "value": 6.028900315868668e-05}
+{"event": "micro_loss", "value": 5.777821570518427e-06}
+{"event": "micro_loss", "value": 0.00046881806338205934}
+{"event": "micro_loss", "value": 0.00031202787067741156}
+{"event": "micro_loss", "value": 0.00033081715810112655}
+{"event": "micro_loss", "value": 8.366753172595054e-05}
+{"event": "step_resources", "step": 218, "loss": 0.0068728787682630355, "seconds": 40.6342791900006, "peak_allocated_bytes": 9256585216, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 218, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.0819934434257448e-05}
+{"event": "micro_loss", "value": 2.241683887405088e-06}
+{"event": "micro_loss", "value": 7.859302058932371e-06}
+{"event": "micro_loss", "value": 0.0024712844751775265}
+{"event": "micro_loss", "value": 9.153352038993035e-06}
+{"event": "micro_loss", "value": 7.546187134721549e-06}
+{"event": "micro_loss", "value": 9.224488167092204e-06}
+{"event": "micro_loss", "value": 2.5451037799939513e-05}
+{"event": "step_resources", "step": 219, "loss": 0.0025535804606988677, "seconds": 39.956625797000015, "peak_allocated_bytes": 9287027200, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 219, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.004917637445032597}
+{"event": "micro_loss", "value": 0.0003543446073308587}
+{"event": "micro_loss", "value": 6.750180091330549e-06}
+{"event": "micro_loss", "value": 4.913467819278594e-06}
+{"event": "micro_loss", "value": 0.00020902539836242795}
+{"event": "micro_loss", "value": 0.0003618210321292281}
+{"event": "micro_loss", "value": 1.1756700587284286e-05}
+{"event": "micro_loss", "value": 9.206603863276541e-06}
+{"event": "step_resources", "step": 220, "loss": 0.005875455435216281, "seconds": 41.50743569400038, "peak_allocated_bytes": 9254063104, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 220, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.347328311065212e-05}
+{"event": "micro_loss", "value": 7.728661330475006e-06}
+{"event": "micro_loss", "value": 2.1410092813312076e-05}
+{"event": "micro_loss", "value": 0.000419425341533497}
+{"event": "micro_loss", "value": 7.023572834441438e-06}
+{"event": "micro_loss", "value": 2.4260967620648444e-05}
+{"event": "micro_loss", "value": 1.2147290362918284e-05}
+{"event": "micro_loss", "value": 6.904455858602887e-06}
+{"event": "step_resources", "step": 221, "loss": 0.0005323736654645472, "seconds": 40.31588860800002, "peak_allocated_bytes": 9280552960, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 221, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00013891886919736862}
+{"event": "micro_loss", "value": 6.07749689152115e-06}
+{"event": "micro_loss", "value": 5.422847607405856e-05}
+{"event": "micro_loss", "value": 1.465803143219091e-05}
+{"event": "micro_loss", "value": 0.00016840416355989873}
+{"event": "micro_loss", "value": 0.0001545759296277538}
+{"event": "micro_loss", "value": 1.980334309337195e-05}
+{"event": "micro_loss", "value": 0.00014309186371974647}
+{"event": "step_resources", "step": 222, "loss": 0.0006997581735959102, "seconds": 42.02601542500088, "peak_allocated_bytes": 9272438272, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 222, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.43659542320529e-05}
+{"event": "micro_loss", "value": 2.841104105755221e-05}
+{"event": "micro_loss", "value": 9.390619379701093e-05}
+{"event": "micro_loss", "value": 5.284293365548365e-05}
+{"event": "micro_loss", "value": 0.005241567734628916}
+{"event": "micro_loss", "value": 1.9664930732687935e-05}
+{"event": "micro_loss", "value": 0.00010783020843518898}
+{"event": "micro_loss", "value": 8.349293057108298e-05}
+{"event": "step_resources", "step": 223, "loss": 0.005652081927109975, "seconds": 43.83295341400117, "peak_allocated_bytes": 9277090304, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 223, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 4.914993405691348e-05}
+{"event": "micro_loss", "value": 2.13011462619761e-05}
+{"event": "micro_loss", "value": 9.71129848039709e-05}
+{"event": "micro_loss", "value": 0.011925042606890202}
+{"event": "micro_loss", "value": 2.38177217397606e-05}
+{"event": "micro_loss", "value": 6.611803109990433e-05}
+{"event": "micro_loss", "value": 9.008020424516872e-05}
+{"event": "micro_loss", "value": 8.484249701723456e-05}
+{"event": "step_resources", "step": 224, "loss": 0.01235746512611513, "seconds": 44.491803423999954, "peak_allocated_bytes": 9280565248, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 224, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.006235299166291952}
+{"event": "micro_loss", "value": 9.981065522879362e-05}
+{"event": "micro_loss", "value": 0.00899022351950407}
+{"event": "micro_loss", "value": 0.006273085251450539}
+{"event": "micro_loss", "value": 0.00023847514239605516}
+{"event": "micro_loss", "value": 7.484688831027597e-05}
+{"event": "micro_loss", "value": 0.00011908451415365562}
+{"event": "micro_loss", "value": 0.00010988317080773413}
+{"event": "step_resources", "step": 225, "loss": 0.022140708308143076, "seconds": 41.76341101700018, "peak_allocated_bytes": 9273648128, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 225, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.002145221456885338}
+{"event": "micro_loss", "value": 0.004441702738404274}
+{"event": "micro_loss", "value": 0.0003044394834432751}
+{"event": "micro_loss", "value": 0.00021643980289809406}
+{"event": "micro_loss", "value": 0.00010448527609696612}
+{"event": "micro_loss", "value": 0.00018110689416062087}
+{"event": "micro_loss", "value": 0.0003780978440772742}
+{"event": "micro_loss", "value": 0.00021374558855313808}
+{"event": "step_resources", "step": 226, "loss": 0.00798523908451898, "seconds": 40.77800792100061, "peak_allocated_bytes": 9273645056, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 226, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00028628844302147627}
+{"event": "micro_loss", "value": 0.0004166928702034056}
+{"event": "micro_loss", "value": 0.00012278210488148034}
+{"event": "micro_loss", "value": 0.005655682645738125}
+{"event": "micro_loss", "value": 0.0003103140334133059}
+{"event": "micro_loss", "value": 0.00028576122713275254}
+{"event": "micro_loss", "value": 0.00024135665444191545}
+{"event": "micro_loss", "value": 0.0002426948631182313}
+{"event": "step_resources", "step": 227, "loss": 0.007561572841950692, "seconds": 43.83748597200065, "peak_allocated_bytes": 9288836096, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 227, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00046212467714212835}
+{"event": "micro_loss", "value": 0.0005021441029384732}
+{"event": "micro_loss", "value": 7.006558735156432e-05}
+{"event": "micro_loss", "value": 0.0035066590644419193}
+{"event": "micro_loss", "value": 0.0007693476509302855}
+{"event": "micro_loss", "value": 5.693784260074608e-05}
+{"event": "micro_loss", "value": 5.8850482673733495e-06}
+{"event": "micro_loss", "value": 4.248623372404836e-05}
+{"event": "step_resources", "step": 228, "loss": 0.0054156502073965385, "seconds": 41.426092278001306, "peak_allocated_bytes": 9250655744, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 228, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000370396621292457}
+{"event": "micro_loss", "value": 2.8726552045554854e-05}
+{"event": "micro_loss", "value": 6.002942973282188e-05}
+{"event": "micro_loss", "value": 0.0005514714284799993}
+{"event": "micro_loss", "value": 0.0014895452186465263}
+{"event": "micro_loss", "value": 0.0002464251883793622}
+{"event": "micro_loss", "value": 0.0005142929730936885}
+{"event": "micro_loss", "value": 1.0924769412667956e-05}
+{"event": "step_resources", "step": 229, "loss": 0.003271812181083078, "seconds": 42.197961730000316, "peak_allocated_bytes": 9287033344, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 229, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0003589420230127871}
+{"event": "micro_loss", "value": 2.102340295095928e-05}
+{"event": "micro_loss", "value": 4.172249828116037e-05}
+{"event": "micro_loss", "value": 0.0003940467140637338}
+{"event": "micro_loss", "value": 0.0005181499873287976}
+{"event": "micro_loss", "value": 1.848083411459811e-05}
+{"event": "micro_loss", "value": 0.0003042466996703297}
+{"event": "micro_loss", "value": 0.00040561947389505804}
+{"event": "step_resources", "step": 230, "loss": 0.002062231633317424, "seconds": 42.26536069900067, "peak_allocated_bytes": 9297112064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 230, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.007547022774815559}
+{"event": "micro_loss", "value": 0.0004877727187704295}
+{"event": "micro_loss", "value": 0.0003423858725000173}
+{"event": "micro_loss", "value": 0.00038678772398270667}
+{"event": "micro_loss", "value": 0.003911200910806656}
+{"event": "micro_loss", "value": 0.00026123272255063057}
+{"event": "micro_loss", "value": 0.004306608345359564}
+{"event": "micro_loss", "value": 2.433480631225393e-06}
+{"event": "step_resources", "step": 231, "loss": 0.01724544454941679, "seconds": 40.803330321999965, "peak_allocated_bytes": 9299243008, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 231, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0004168771847616881}
+{"event": "micro_loss", "value": 0.00043337588431313634}
+{"event": "micro_loss", "value": 7.44392818887718e-05}
+{"event": "micro_loss", "value": 0.0008350786520168185}
+{"event": "micro_loss", "value": 0.0003529972454998642}
+{"event": "micro_loss", "value": 1.1810189789684955e-05}
+{"event": "micro_loss", "value": 0.0004532691091299057}
+{"event": "micro_loss", "value": 2.3534345018560998e-05}
+{"event": "step_resources", "step": 232, "loss": 0.0026013818924184307, "seconds": 42.47314391600048, "peak_allocated_bytes": 9248046080, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 232, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.5645315215806477e-05}
+{"event": "micro_loss", "value": 2.8910901164636016e-05}
+{"event": "micro_loss", "value": 0.0005003554397262633}
+{"event": "micro_loss", "value": 3.148361065541394e-05}
+{"event": "micro_loss", "value": 0.003294951980933547}
+{"event": "micro_loss", "value": 0.002960520563647151}
+{"event": "micro_loss", "value": 0.00037706096190959215}
+{"event": "micro_loss", "value": 0.000415477785281837}
+{"event": "step_resources", "step": 233, "loss": 0.007624406558534247, "seconds": 42.22345671200128, "peak_allocated_bytes": 9297112064, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 233, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001916249020723626}
+{"event": "micro_loss", "value": 0.00016699310799594969}
+{"event": "micro_loss", "value": 0.00045987317571416497}
+{"event": "micro_loss", "value": 0.00210076617076993}
+{"event": "micro_loss", "value": 0.0004272557853255421}
+{"event": "micro_loss", "value": 0.00044775198330171406}
+{"event": "micro_loss", "value": 1.5572320990031585e-05}
+{"event": "micro_loss", "value": 0.00012294431508053094}
+{"event": "step_resources", "step": 234, "loss": 0.003932781761250226, "seconds": 41.299103142000604, "peak_allocated_bytes": 9241729024, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 234, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.000736350892111659}
+{"event": "micro_loss", "value": 0.0021705846302211285}
+{"event": "micro_loss", "value": 0.0006731541943736374}
+{"event": "micro_loss", "value": 0.0004685284220613539}
+{"event": "micro_loss", "value": 0.0007898598560132086}
+{"event": "micro_loss", "value": 2.6117371817235835e-05}
+{"event": "micro_loss", "value": 0.0006435224204324186}
+{"event": "micro_loss", "value": 0.005234665237367153}
+{"event": "step_resources", "step": 235, "loss": 0.010742783024397795, "seconds": 43.53798825400008, "peak_allocated_bytes": 9308939264, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 235, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 7.323156023630872e-05}
+{"event": "micro_loss", "value": 0.0005371583974920213}
+{"event": "micro_loss", "value": 0.0006718731601722538}
+{"event": "micro_loss", "value": 0.0005548492190428078}
+{"event": "micro_loss", "value": 0.00017530315381009132}
+{"event": "micro_loss", "value": 0.0005316996248438954}
+{"event": "micro_loss", "value": 0.000585119822062552}
+{"event": "micro_loss", "value": 0.0004890126874670386}
+{"event": "step_resources", "step": 236, "loss": 0.003618247625126969, "seconds": 44.43321668800127, "peak_allocated_bytes": 9289686016, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 236, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0034239350352436304}
+{"event": "micro_loss", "value": 0.00024053665401879698}
+{"event": "micro_loss", "value": 9.685099212219939e-05}
+{"event": "micro_loss", "value": 0.0003265282139182091}
+{"event": "micro_loss", "value": 0.0001966954441741109}
+{"event": "micro_loss", "value": 0.0008053514757193625}
+{"event": "micro_loss", "value": 0.000461709190858528}
+{"event": "micro_loss", "value": 0.0002180198789574206}
+{"event": "step_resources", "step": 237, "loss": 0.005769626885012258, "seconds": 42.657930735000264, "peak_allocated_bytes": 9273649664, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 237, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00026536022778600454}
+{"event": "micro_loss", "value": 2.1069788999739103e-05}
+{"event": "micro_loss", "value": 7.113973697414622e-05}
+{"event": "micro_loss", "value": 1.9972201698692515e-05}
+{"event": "micro_loss", "value": 5.141739165992476e-05}
+{"event": "micro_loss", "value": 0.0006138712633401155}
+{"event": "micro_loss", "value": 0.000245541101321578}
+{"event": "micro_loss", "value": 0.000892346550244838}
+{"event": "step_resources", "step": 238, "loss": 0.0021807182620250387, "seconds": 43.58614397499878, "peak_allocated_bytes": 9319278592, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 238, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.1038359843951184e-05}
+{"event": "micro_loss", "value": 0.00023648135538678616}
+{"event": "micro_loss", "value": 0.00022233588970266283}
+{"event": "micro_loss", "value": 0.0001670995116000995}
+{"event": "micro_loss", "value": 0.003603729186579585}
+{"event": "micro_loss", "value": 0.00022739509586244822}
+{"event": "micro_loss", "value": 0.00021364532585721463}
+{"event": "micro_loss", "value": 0.0018565402133390307}
+{"event": "step_resources", "step": 239, "loss": 0.006538264938171778, "seconds": 43.7650160459998, "peak_allocated_bytes": 9310140416, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 239, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.930303137167357e-06}
+{"event": "micro_loss", "value": 1.2242419870744925e-05}
+{"event": "micro_loss", "value": 0.00021333973563741893}
+{"event": "micro_loss", "value": 0.00013044735533185303}
+{"event": "micro_loss", "value": 1.4527998246194329e-05}
+{"event": "micro_loss", "value": 0.0001336558343609795}
+{"event": "micro_loss", "value": 8.421986422035843e-05}
+{"event": "micro_loss", "value": 0.00018587498925626278}
+{"event": "step_resources", "step": 240, "loss": 0.0007782385000609793, "seconds": 41.026602698000715, "peak_allocated_bytes": 9266759680, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 240, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00014862956595607102}
+{"event": "micro_loss", "value": 7.457579158653971e-06}
+{"event": "micro_loss", "value": 0.0001617277885088697}
+{"event": "micro_loss", "value": 5.91846992392675e-06}
+{"event": "micro_loss", "value": 0.0009171194978989661}
+{"event": "micro_loss", "value": 7.019029453658732e-06}
+{"event": "micro_loss", "value": 0.00012640819477383047}
+{"event": "micro_loss", "value": 0.007071740925312042}
+{"event": "step_resources", "step": 241, "loss": 0.008446021050986019, "seconds": 40.767658999999185, "peak_allocated_bytes": 9273648128, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 241, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 1.265326091015595e-06}
+{"event": "micro_loss", "value": 0.0006551345577463508}
+{"event": "micro_loss", "value": 0.00017775373999029398}
+{"event": "micro_loss", "value": 0.00011522329441504553}
+{"event": "micro_loss", "value": 9.82071433099918e-05}
+{"event": "micro_loss", "value": 0.0002107092150254175}
+{"event": "micro_loss", "value": 1.646393343435193e-06}
+{"event": "micro_loss", "value": 0.00012895651161670685}
+{"event": "step_resources", "step": 242, "loss": 0.0013888961815382572, "seconds": 39.99628334999943, "peak_allocated_bytes": 9243037696, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 242, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00010146611020900309}
+{"event": "micro_loss", "value": 0.0001218873803736642}
+{"event": "micro_loss", "value": 0.006176268681883812}
+{"event": "micro_loss", "value": 2.534721716074273e-05}
+{"event": "micro_loss", "value": 1.213068844663212e-05}
+{"event": "micro_loss", "value": 0.00011043601261917502}
+{"event": "micro_loss", "value": 1.8393760910839774e-05}
+{"event": "micro_loss", "value": 0.00010083568486152217}
+{"event": "step_resources", "step": 243, "loss": 0.006666765536465391, "seconds": 43.758328685999004, "peak_allocated_bytes": 9267560448, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 243, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0001301735610468313}
+{"event": "micro_loss", "value": 7.040809123282088e-06}
+{"event": "micro_loss", "value": 0.00011978742259088904}
+{"event": "micro_loss", "value": 8.279402209154796e-06}
+{"event": "micro_loss", "value": 0.00010616891086101532}
+{"event": "micro_loss", "value": 0.0002026572619797662}
+{"event": "micro_loss", "value": 0.004879920743405819}
+{"event": "micro_loss", "value": 2.3686074200668372e-05}
+{"event": "step_resources", "step": 244, "loss": 0.005477714185417426, "seconds": 42.91014140900006, "peak_allocated_bytes": 9289682944, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 244, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.695642802398652e-06}
+{"event": "micro_loss", "value": 1.2687977687164675e-05}
+{"event": "micro_loss", "value": 0.0001278075360460207}
+{"event": "micro_loss", "value": 0.00015384313883259892}
+{"event": "micro_loss", "value": 0.004366653971374035}
+{"event": "micro_loss", "value": 0.0001496215700171888}
+{"event": "micro_loss", "value": 0.00017841743829194456}
+{"event": "micro_loss", "value": 0.00019988580606877804}
+{"event": "step_resources", "step": 245, "loss": 0.005198613081120129, "seconds": 42.08611080300034, "peak_allocated_bytes": 9248046080, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 245, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 9.247526691069652e-07}
+{"event": "micro_loss", "value": 5.58154824830126e-05}
+{"event": "micro_loss", "value": 4.3105486838612705e-05}
+{"event": "micro_loss", "value": 0.0007388972444459796}
+{"event": "micro_loss", "value": 0.0028600969817489386}
+{"event": "micro_loss", "value": 9.909367690852378e-06}
+{"event": "micro_loss", "value": 1.6421658074250445e-05}
+{"event": "micro_loss", "value": 8.520312803739216e-06}
+{"event": "step_resources", "step": 246, "loss": 0.0037336912867544925, "seconds": 41.28637012299987, "peak_allocated_bytes": 9265168384, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 246, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.00046979362377896905}
+{"event": "micro_loss", "value": 0.004830579273402691}
+{"event": "micro_loss", "value": 5.003688420401886e-05}
+{"event": "micro_loss", "value": 0.0012959297746419907}
+{"event": "micro_loss", "value": 0.002814654028043151}
+{"event": "micro_loss", "value": 3.99983036913909e-05}
+{"event": "micro_loss", "value": 0.002460530726239085}
+{"event": "micro_loss", "value": 0.008548509329557419}
+{"event": "step_resources", "step": 247, "loss": 0.020510031943558715, "seconds": 42.78213904899894, "peak_allocated_bytes": 9287031808, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 247, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 0.0035916429478675127}
+{"event": "micro_loss", "value": 0.00017867163114715368}
+{"event": "micro_loss", "value": 1.5510699086007662e-05}
+{"event": "micro_loss", "value": 1.150689240603242e-05}
+{"event": "micro_loss", "value": 1.4796900359215215e-05}
+{"event": "micro_loss", "value": 0.00020101258996874094}
+{"event": "micro_loss", "value": 1.4377566913026385e-05}
+{"event": "micro_loss", "value": 0.00022993360471446067}
+{"event": "step_resources", "step": 248, "loss": 0.00425745283246215, "seconds": 42.66974892299913, "peak_allocated_bytes": 9256589824, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 248, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 3.513080082484521e-05}
+{"event": "micro_loss", "value": 3.777625170187093e-05}
+{"event": "micro_loss", "value": 0.006446720100939274}
+{"event": "micro_loss", "value": 0.0001602919801371172}
+{"event": "micro_loss", "value": 2.3741216864436865e-05}
+{"event": "micro_loss", "value": 1.3386219507083297e-05}
+{"event": "micro_loss", "value": 0.00014652279787696898}
+{"event": "micro_loss", "value": 0.00014018069487065077}
+{"event": "step_resources", "step": 249, "loss": 0.007003750062722247, "seconds": 43.61549706899859, "peak_allocated_bytes": 9281720320, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 249, "skipped": false, "skip_signal_present": true}
+{"event": "micro_loss", "value": 2.0543375285342336e-05}
+{"event": "micro_loss", "value": 4.3109596958856855e-07}
+{"event": "micro_loss", "value": 5.005711614103348e-07}
+{"event": "micro_loss", "value": 0.0005617039860226214}
+{"event": "micro_loss", "value": 3.095355714322068e-05}
+{"event": "micro_loss", "value": 3.5212505622439494e-07}
+{"event": "micro_loss", "value": 0.006388172507286072}
+{"event": "micro_loss", "value": 2.1941283193882555e-05}
+{"event": "step_resources", "step": 250, "loss": 0.007024598501118362, "seconds": 39.33142451200001, "peak_allocated_bytes": 9272430592, "peak_reserved_bytes": 9718202368}
+{"event": "optimizer_step", "step": 250, "skipped": false, "skip_signal_present": true}
+{"event": "checkpoint_saved", "step": 250}
+{"event": "training_complete", "steps": 250, "checkpoint_step": null, "layout": "ft0b", "peak_allocated_bytes": 9323447808, "peak_reserved_bytes": 9718202368, "skipped_steps": [1]}
+{"event": "local_wheels", "sha256": {"bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283"}}
+{"event": "attention_backend", "requested": "eager", "implementation": "eager", "text_implementation": "eager", "torch_version": "2.11.0+cu130", "transformers_version": "5.20.2"}
+{"event": "base_model_identity", "model_type": "gemma3", "layers": 48, "hidden_size": 3840, "vocab": 262208, "config_sha256": "39172c4124d3470341bbbb25f2926fd97edf68f0fe3a9fa4cde6acb9b7ed2cc6"}
+{"event": "memory_snapshot", "boundary": "after_load", "memory_allocated": 7817728000, "memory_reserved": 7889485824, "total_device_memory": 15636037632}
+{"event": "attention_readback", "stage": "base", "requested": "eager", "observed": "eager", "mismatch": false}
+{"event": "attention_readback", "stage": "adapter", "requested": "eager", "observed": "eager", "mismatch": false}
