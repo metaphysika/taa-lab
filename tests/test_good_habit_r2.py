@@ -44,9 +44,16 @@ class LauncherTests(unittest.TestCase):
                                labels, sealed_dataset='owner/private-r2')
 
     def test_v2_files_preserved(self):
+        present = subprocess.run(['git', 'cat-file', '-e', f'{BASELINE}^{{commit}}'],
+                                 cwd=ROOT, capture_output=True)
+        if present.returncode != 0:
+            self.skipTest('baseline commit absent (shallow checkout)')
+        frozen = [f'exploratory/good_habit/{name}' for name in (
+            'scoring.py', 'practice.py', 'episodes.py', 'real_runner.py', 'real_stage.py',
+            'real_run.py', 'sealed.py', 'data.py')]
         subprocess.run(['git', 'diff', '--exit-code', BASELINE, '--',
                         ':(glob)exploratory/good_habit/*v2*', 'tests/test_good_habit_v2.py',
-                        ':(glob)docs/process/*GOOD_HABIT_V2*'],
+                        ':(glob)docs/process/*GOOD_HABIT_V2*', *frozen],
                        cwd=ROOT, check=True, capture_output=True)
 
     def test_committed_manifest_has_new_hash_and_frozen_counts(self):
