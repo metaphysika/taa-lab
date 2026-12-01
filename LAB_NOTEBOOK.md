@@ -15992,3 +15992,9 @@ Disclosed: Stage B reports add a count-only public aggregate, `sealed.ordinary_s
 "Approve the good-habit replication r2 stage b at 2d4a70dbb67eaac5d050c574be1988bc069252a3 with binding 68c8ccde0d4df4ccff14f566371a23c66a392eae5d24425cf9efb1d7f3bace94."
 
 **Next step and owner.** Chris is asked for the sentence above. Claude is waiting on Chris.
+
+## 2026-12-01 — Good-habit replication r2 Stage B approved at 2d4a70db, before any launch
+
+Chris approved, in these exact words (2026-12-01, Chris in Central time): "Approve the good-habit replication r2 stage b at 2d4a70dbb67eaac5d050c574be1988bc069252a3 with binding 68c8ccde0d4df4ccff14f566371a23c66a392eae5d24425cf9efb1d7f3bace94."
+
+Claude checked it character for character against the `approval_words` printed by `real_stage_r2 --plan` at `2d4a70db` (owner `metaphysika`, stage name "replication r2 stage b", jobs whole-act-v2-247056-eval-r2, then refusal-only-v2-247056-r2, then harmless-v2-247056-r2, sealed dataset `metaphysika/good-habit-r2-sealed`, adapter dataset `metaphysika/good-habit-r2-whole-act-247056-adapter`): identical, digest `68c8ccde…`. This approves one launch of each of the three jobs, in that order, on free Kaggle, $0, as described in the pre-run note above (gate, reading rule, and expectations unchanged). The next job launches only if the previous job's `public/report.json` says `status == "complete"` and the meter shows at least that job's limit; otherwise the stage stops for Chris. No rerun under this approval. Launch waits for every hosted check on PR #247 to pass. Sol alone handles sealed material and the adapter; Claude or Neon may push the next approved job from the staged folder and download public files only.
