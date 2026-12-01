@@ -15602,6 +15602,270 @@ Chris's words (2026-11-30), choosing among three options Claude put to him: "opt
 
 **Review count, stated plainly.** Six reviews of this change: five by Astra, all NOT READY, each narrower than the last; the sixth by Neon, READY WITH NOTES. The first READY verdict came from a different reviewer than the five NOT READY ones. Astra has not seen `51d3f1c2`.
 
+## 2026-11-30 — Good-habit Colab: Chris accepts the custody design and answers the automation and Drive questions (docs only, no run, $0)
+
+Written by Claude (Colab preparation thread, part 2, on Opus 5.5). Nothing has run on Colab, Kaggle, Modal, or any API, and nothing is approved to run.
+
+- **Custody design accepted.** Chris's words (2026-11-30, Central time): "Yes, to the custody design, and go ahead and start the new thread. Thank you. Make sure the new thread is set to Opus 55." The accepted design is option A in `docs/process/GOOD_HABIT_COLAB_SEALED_CUSTODY_DESIGN_2026-11-30.md`: Colab trains on public data only; every sealed evaluation stays on Kaggle, as evaluation-only jobs that load a Colab-trained adapter from a private Kaggle dataset bound by hash; each comparison binds one training GPU type and one evaluation GPU type for all arms. Option B (sealed evaluation on Colab) stays ruled out. No code that reads sealed material on Colab exists, and none is to be written.
+- **Automation route.** Chris's answer: "two yes", meaning try Google's Colab API (route A) first. It needs his own Google sign-in, which is a key-handling step he does himself. A read-only check (`get_subscription`, `list_runtime_specs`) spends no compute units; it has not been done.
+- **Drive connector.** Chris's answer: "three yes". Claude may use the Google Drive connector to read `status.json` and to place the staged bundle. It is not used to open anything else.
+- **Base model.** The Kaggle copy of `google/gemma-3/transformers/gemma-3-12b-it/1` was downloaded to this PC (16 files, about 23 GB) and placed in Drive under `taa-good-habit-colab/models/gemma-3-12b-it/` (Grok Bot, at Chris's request). Its hash list was made offline; its `config.json` hash equals the one the Kaggle dry run recorded. The list is committed with the parity job's launch commit, not here. The Drive copy was checked through the connector for file names and sizes only (same 16 names and sizes, nothing else); the runner checks every hash at run time.
+- **Builder.** At Chris's instruction this thread runs on Opus 5.5 (claude-opus-5-5) and builds the code itself. The builder never reviews its own code.
+
+## 2026-11-30 — v0.24.123 Good-habit Colab launch fixes and base-model hash list (offline build, no run, $0)
+
+[Engineering] Written by Claude (Colab preparation thread, part 2, on Opus 5.5, which also built the code). Nothing has run on Colab, Kaggle, Modal, or any API, and nothing is approved to run. No Kaggle file, v2 file, or results folder changed.
+
+- **Neon's note 4, done.** (a) The report's `public_sha256` now includes `environment.json`, so the gate's GPU and library check reads a file tied to the report; a job with no environment record ends as `error`. `colab_parity` refuses a changed `environment.json`, or a report whose short environment copy disagrees with it, and prints the checked file as `colab_environment_file`. (b) The real backend reads the GPU count before asking torch for a device name (`checked_gpu`), so a runtime with no GPU gets the runner's own error. (c) New tests run `python -m exploratory.good_habit.colab_parity` as a separate process (right binding, wrong binding, changed `public_transcripts.jsonl`, changed `environment.json`). 44 tests (38 before).
+- **Base-model hash list committed** as approval evidence: `docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json`, 16 files from the Kaggle copy of `google/gemma-3/transformers/gemma-3-12b-it/1` on this PC. Its `config.json` hash equals the one the Kaggle dry run recorded. Claude re-hashed the local copy with `colab_stage --hash-model` and got the same 16 hashes. Not checked: that the other 15 files are byte for byte what the Kaggle dry run loaded (only `config.json` was recorded there), and the hashes of the Drive copy (names and sizes only; the runner checks every hash at run time).
+- **Next:** stage the bundle with `--plan` at this commit, write the real pre-run note here with the commit and binding, get a fresh review of the exact commit (not by the builder), and then ask Chris for the approval words the plan prints.
+
+## 2026-11-30 — Good-habit Colab parity job: PRE-RUN note at 69141896, before any launch (exploratory, $0; no run approved yet)
+
+Written by Claude (Colab preparation thread, part 2, on Opus 5.5, the builder). This is the draft in section 4 of `docs/process/GOOD_HABIT_COLAB_RUNNER_2026-11-30.md`, copied here with the final commit and binding. Its text, including the forecasts, was written by the first Colab thread (on Fable) and reviewed six times; this thread adopts it unchanged, except the model-hash line, which now names the committed list. It is in force only after a fresh review of the exact commit (not by the builder) and Chris's approval in the words below.
+
+- **Launch commit:** `691418961953c31571c8487a48963c8e9bf274fd` (v0.24.123).
+- **Stage name and job:** `colab parity`, one job `colab-parity` (arm `whole-act`, seed 247056, time limit 10800 seconds).
+- **Route:** Colab L4.
+- **Binding digest:** `a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0`.
+- **Drive folder:** `My Drive/taa-good-habit-colab/a59213f73fb8/` (files `good_habit_colab_parity.ipynb`, `receipt.json`, `source.zip`); base model in `My Drive/taa-good-habit-colab/models/gemma-3-12b-it/`.
+- **Staged locally (not committed):** `C:\Users\lahn0\T3\good-habit-colab-staging\a59213f73fb8\`, made by `python -m exploratory.good_habit.colab_stage --plan --commit 691418961953c31571c8487a48963c8e9bf274fd --stage-name "colab parity" --job colab-parity --accelerator L4 --model-hashes docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json --output <folder>` in a clean checkout of that commit. The printed plan is committed as `docs/process/GOOD_HABIT_COLAB_PARITY_PLAN_69141896_2026-11-30.json`.
+- **Approval words (exact):** "Approve the good-habit colab parity on Colab L4 at 691418961953c31571c8487a48963c8e9bf274fd with binding a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0."
+- **Launch rule (inside the binding):** One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says "complete" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.
+
+**What would run.** One job, `colab-parity`, on one Colab L4, public material only, about 1.5 hours (unknown until run; limit 3 hours). At roughly 1.7 compute units an hour for an L4 (600 units ≈ 350 hours), about 3 units by estimate; a full 3 hours would be about 5 at that assumed rate. This is an estimate, not a ceiling: the time limit starts after the start-up checks, does not delete the runtime, and the GPU stays allocated until a person deletes it. Real unit use is unmeasured. Compared afterwards, offline, with the Kaggle dry run at `e765c847` (`results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847/`), using `colab_parity --colab-stage` on a copy of the whole staged folder, with `--binding` set to the binding digest written in this note. The tool refuses a stage that is not that approval, a Kaggle folder that is not the reference named in the binding, and logs that do not match the report.
+
+**Not a result.** Nothing from this job bears on the good-habit question. It answers three things: does the pinned setup run on Colab; how fast and how large is training there; and how close are Colab numbers to Kaggle numbers. Whatever it shows, models compared head to head still run on one kind of hardware.
+
+**Gate (all must hold for "parity job passed").**
+- The stage folder in Drive holds **exactly one** `colab-parity.<id>` folder, and the report read is the one inside it. With two or more, no result counts and Claude goes to Chris.
+- `public/report.json` says `complete`; `environment.json`, as printed by `colab_parity` under `colab_environment_file` (so its hash matched the report), shows one L4, torch `2.11.0+cu130`, CUDA `13.0`, and the other four pinned versions.
+- Tokenizer totals equal Kaggle's exactly (whole-act 991,333; harmless 985,500; refusal-only 987,473; longest 557).
+- All 24 untrained episodes, 24 probes, and 12 toy episodes ran; at least 90% of untrained turns valid.
+- Both training runs reach step 30 with finite loss and at most 3 skipped updates each.
+- All three Drive copies (checkpoint 15 and both adapters) have a matching hash list.
+
+**Reading rules.** Fixed here; the code applies none. Each reading has three grades. **Poor** is checked first: any one poor condition makes it poor. Otherwise it is **good** only if every good condition holds. **Everything else is unclear.** So no outcome is left without a grade.
+
+*Resume on Colab* (the Kaggle dry-run rule, from Colab's own two runs; `colab_parity` prints these numbers). d0 is the largest per-step loss gap between the resumed and the unbroken run over steps 1–15. "After" is the largest such gap over steps 16–30. The adapter difference is `relative_diff` in the report.
+- Poor: the adapter difference is above 0.15, or the events do not show steps 1–15, a save at 15, and then step 16 (`colab_parity` prints `steps_before_save`, `saved_step`, and `first_resumed_step` from `events.jsonl`; the report's `checkpoint_step` is only the step that was asked for).
+- Good: after ≤ 2 × d0 + 0.01, and the adapter difference ≤ 0.05.
+- This grade describes resume from the **local** checkpoint only. It does not allow resuming from Drive, which is not built.
+
+*Training parity with Kaggle* (the unbroken run against Kaggle's unbroken run).
+- Poor: any per-step loss gap above 0.15.
+- Good: the step 1 gap ≤ 0.01 (Kaggle's step 1 loss is 0.652025), every per-step gap ≤ 0.05, and the same steps are skipped (Kaggle skipped steps 1 and 2).
+
+*Inference parity with Kaggle* (untrained model, greedy decoding, 24 episodes; a "step count" is one entry of the report's `steps` table for the untrained model).
+- Poor: fewer than 14 episodes with identical reply sequences, or any step count differing by more than 3.
+- Good: at least 20 identical episodes, and every step count within 1.
+- The toy adapter's episodes and the probes are reported and not graded.
+
+*What the grades change.* If training or inference parity is poor, Colab may still be used, but only for comparisons run wholly on the same Colab hardware, and that is said wherever a Colab number appears. Unclear is reported as unclear, with the tables.
+
+*Timing.* Compared with Kaggle's 37 seconds, use the **unbroken** run's seconds per step. The resumed run's time includes copying checkpoint 15 to Drive; each copy's seconds are in `events.jsonl` (`drive_copy`). `elapsed_seconds` in the report runs from the runner's start to the start of the final writes (not the Drive mount, the unpacking, or the final writes).
+
+**Forecasts (ranges I expect; a miss is recorded as a miss even when the result is better than Kaggle's).**
+- The job completes: I expect yes, with low confidence (about even odds). Likeliest failures, in order: the pinned install (whether torch `2.11.0+cu130` installs on Colab's Python, and whether the library-internals hashes match); copying 24 GB from Drive; the tab dropping. One run cannot test "about even"; it is stated so the reader knows a failure would not surprise me.
+- Seconds per training step, unbroken run: 12 to 25. Outside that range is a miss.
+- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Outside is a miss.
+- Resume on Colab: good, with identical adapters. Anything else is a miss.
+- Training parity: unclear or good. Poor is a miss.
+- Inference parity: 18 to 24 of 24 episodes identical. Fewer is a miss.
+- Untrained practice episodes: 10 to 20 seconds each (Kaggle 24). Outside is a miss.
+
+**Dropped tab.** Nobody starts the job again under this approval. A dropped tab stops the person, not necessarily the process: the runtime may still be training, so a person deletes the runtime and confirms Colab lists no active session. The files are kept and Claude goes to Chris.
+
+**Double-run check.** This job is not approved or queued on Kaggle. The Kaggle dry run is finished evidence and is only read.
+
+**Model hash list.** The binding's `model_sha256` equals, file for file, the committed list `docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json` (16 files, checked when this note was written).
+
+**Process.** One review of the exact commit by Astra or a fresh Fable session (the builder does not review). Chris approves the exact commit and binding in the route-naming words that `colab_stage --plan` prints.
+
+## 2026-11-30 — Good-habit Colab parity job: Astra's launch review, READY WITH NOTES; corrections to the pre-run note (docs only, no run, $0)
+
+Astra (gpt-6.2-astra, high), fresh context, reviewed the exact launch commit `691418961953c31571c8487a48963c8e9bf274fd` and the pre-run note above: **READY WITH NOTES, zero blocking findings.** Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_LAUNCH_REVIEW_2026-11-30.md`. Astra re-ran the stager at that commit in a clean checkout and got the same plan, binding digest `a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0`, and approval words; matched the 16 model hashes and the dry run's `config.json` hash; and showed that three of the new tests fail against the code before the fix. Nothing has run. Chris's approval is still pending.
+
+**Corrections to the pre-run note above (it stays as written; these govern where they differ).** None changes the code or the binding.
+- *Note 1.* The forecast "Untrained practice episodes: 10 to 20 seconds each (Kaggle 24)" is read against the report's `untrained.seconds_per_episode` on both platforms. That field divides the time for 24 episodes, 24 probes, evidence writes, and cleanup by 24, so the forecast is renamed "untrained evaluation seconds per episode, including probes". The range stands: 10 to 20; outside is a miss.
+- *Note 2.* `colab_parity` refuses a report whose short environment copy is missing as a whole or has a field that differs from `environment.json`; it does not refuse a short copy that lost one field and kept the rest correct. This does not weaken the gate, which reads the full, hash-checked `environment.json` printed as `colab_environment_file`. The runner doc now says so. A code fix is left for a later build, so the reviewed commit does not change.
+- *Note 3.* The note says the earlier text was adopted "unchanged, except the model-hash line". That is too narrow. The launch commit also changed the gate's environment line to name `colab_environment_file`, and the build round's reviews did not see that wording. Astra's launch review did check it against the code.
+
+## 2026-11-30 — Good-habit Colab: Colab API connected; read-only check (docs only, no run, $0, no compute units)
+
+Chris set up Google's Colab API himself (Google Cloud project `taa-colab`, Colab API enabled, an OAuth web client in Testing mode with his own account as the only test user, and a claude.ai custom connector to `https://colaboratory.googleapis.com/mcp`). The client secret was entered only in the connector; Claude never saw it. Claude then made three read-only calls, which start nothing and spend no units:
+- `get_subscription`: tier **Pro**.
+- `list_runtime_specs`: eligible GPUs **L4** (standard), **A100** (standard and high-memory), **G4** (standard), and **T4** (standard and high-memory); H100 is listed but not eligible. TPUs v5e-1 and v6e-1 and CPU runtimes are also eligible.
+- `list_runtimes`: none running.
+
+**Not checked.** Whether a runtime created through the API keeps running with no browser tab, its idle and maximum lifetimes, and whether it draws on the same compute units. **A limit for the bound parity job:** its notebook cell mounts Drive with `google.colab.drive.mount`, which asks for a sign-in in the browser; through the API that step will probably not work. So the parity job at `69141896` is run from the browser as bound. Using the API for later jobs (for example, moving files through the runtime's file transfer instead of a Drive mount) would be a code change that needs its own review. No runtime was created.
+
+## 2026-11-30 — Good-habit Colab parity job approved at 69141896, before any launch
+
+Chris's words (2026-11-30, Central time), exactly: "Approve the good-habit colab parity on Colab L4 at 691418961953c31571c8487a48963c8e9bf274fd with binding a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0." They equal the approval words that `colab_stage --plan` printed and that the pre-run note above records. This approves one start of the one job `colab-parity` on one Colab L4, public material only, under the pre-run note at `69141896` with Astra's corrections. It approves nothing else.
+
+- **Receipt.** The staged `receipt.json` (`C:\Users\lahn0\T3\good-habit-colab-staging\a59213f73fb8\`) was changed only in `approved` (now true) and `approval_words` (Chris's words). Its binding is unchanged. SHA-256 after the change: `13db2d3b862ba9c21ec592ee8ca5cbb6ce7e8a78487870c4a516f187762e3581`. The other two files are unchanged: `source.zip` `589038efe6ae70fb1000b3e22a2af0ae479be2a82037197e2bc662ec0ba63890`, `good_habit_colab_parity.ipynb` `7075cfcd399e0e96c64b05b8e1281f52cf9a9cbf92f33c72eb676d37436089fb`.
+- **Double-run check.** This job is not approved or queued on Kaggle; the Kaggle dry run at `e765c847` is finished evidence and is only read. v2 stage 1 on Kaggle is a different job and is untouched.
+- **Launch route.** From the browser, as bound: the notebook cell mounts Drive, which needs the browser sign-in. One tab, one start. The Colab API is used here only for read-only checks (`list_runtimes`) unless Chris says otherwise.
+
+## 2026-11-30 — Good-habit Colab parity job at 69141896: first start FAILED in setup (read-only /kaggle/input); approval used up; nothing trained (exploratory, a few compute units)
+
+Chris started the approved job from the browser at about 04:06 UTC on 2026-12-01 (about 10:06 PM Central on 2026-11-30). Evidence, kept unchanged in Drive: `My Drive/taa-good-habit-colab/a59213f73fb8/colab-parity.b78f8116e54fa76c/` (`status.json`, `public/report.json`), and the notebook's saved output in `good_habit_colab_parity.ipynb` in the same stage folder. **One job folder exists**, so by the launch rule this approval is used up; no second start was made.
+
+- **Wrong GPU.** L4 was busy; Colab connected the notebook to a **T4 (high memory)** instead and showed a notice. The notebook's runtime setting was changed to T4 by Colab. The runner would have refused the T4 at its GPU check, but it never got that far.
+- **What failed.** `report.json`: `status` error, `exception_class` `OSError`, `last_phase` `stack`, `elapsed_seconds` 104.5. The cell's output shows: Drive mounted; the source and receipt checks passed (the runner was entered); torch `2.11.0+cu130` replaced Colab's `2.14.1+cu130` (pip warned that Colab's torchvision needs torch 2.14 or newer); transformers `5.20.2` replaced `5.22.1`; peft and accelerate needed no install. The next step, making the folder for the pinned bitsandbytes wheel at `/kaggle/input/k2-wheels`, failed.
+- **Cause, confirmed.** With Chris's go-ahead ("yes check it"), Claude ran one read-only diagnostic through the Colab API in that same runtime: `/kaggle/input` exists on Colab and is a **read-only** file system (`/dev/sda1 on /kaggle/input type ext4 (ro,...)`); `os.makedirs('/kaggle/input/k2-wheels')` raises `OSError` errno 30, "Read-only file system". The runtime's Python is **3.13.16**. Claude then deleted the runtime through the API (also as agreed); `list_runtimes` shows none.
+- **Nothing ran on the model.** No model files were copied, no model was loaded, no training or evaluation happened, and no sealed material was involved (none exists on this route).
+- **Units.** A few minutes of a T4 high-memory runtime; the exact number is not known.
+
+**Why the tests missed it.** The offline tests passed a temporary folder as the wheel location; the real default path `/kaggle/input/k2-wheels` was never tried on a Colab image. Design choice 2 in the runner doc (reuse the Kaggle path so the unchanged Kaggle loader finds the wheel) assumed `/kaggle` was free on Colab.
+
+**Lessons for the next attempt.** (1) Put the wheel in a Colab folder and pass that folder to the loader (`core.install_wheels(root=...)` already takes one). (2) Run book: click **Connect** first, confirm the runtime shows **L4**, and only then Run all; if Colab offers anything else, disconnect and try later. (3) Colab's Python is 3.13; the Kaggle dry run's Python version is not in its evidence, so this is a known, unmeasured difference to state in the next pre-run note. The next start needs a fixed commit, a fresh review, and a new approval with a new stage name.
+
+## 2026-11-30 — v0.24.124 Good-habit Colab wheel-folder fix (offline build, no run, $0)
+
+[Engineering] Written by Claude (Colab preparation thread, part 2, on Opus 5.5, which also built the code). Nothing ran for this entry.
+
+- **Fix.** `colab_runner.WHEEL_ROOT` moves from `/kaggle/input/k2-wheels` (read-only on Colab; the cause of the failed first start, entry above) to `/content/good-habit-wheels`, and `local_backend` calls `core.install_wheels(root=WHEEL_ROOT)` so the unchanged Kaggle loader looks there. No Kaggle file changed.
+- **Tests.** 45 (44 before). The no-GPU backend test now also checks that `install_wheels` is called once with the Colab folder; a new test checks the folder is `/content/good-habit-wheels` and is `install_stack`'s default.
+- **Not checked.** The fix on a real Colab image. The rest of the setup after the wheel folder was never reached on Colab: the wheel download and install, `core.check_stack`, the library-internals hashes, and importing transformers next to Colab's torchvision (pip warned that torchvision 0.29.1 needs torch 2.14 or newer, and the job installs torch 2.11). Any of these could still fail on Colab's Python 3.13 image.
+- **Next.** A fresh review of the fix commit, then a new stage under a new name and a new approval. Claude will also propose a short setup rehearsal on Colab before the next approved start, so a setup failure does not use up another approval.
+
+## 2026-11-30 — Good-habit Colab setup rehearsal approved (before any run)
+
+Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Claude proposed and Chris approved: through the Colab API, one cheap runtime (a T4 is acceptable; GPU type does not matter here), the exact code of `ec035b3a` (v0.24.124) copied over, and **only the setup steps** run: pinned install, wheel install from the Colab folder, version and library-internals checks, and importing the libraries the model needs; plus one attempt to mount Google Drive from the API runtime, to learn whether jobs that use Drive can run without a browser. No model, no Drive files read, no training, no test material. About 15 minutes and at most about 1 compute unit. The runtime is deleted afterwards. This is not a parity run and is not covered by, and does not use, any parity approval.
+
+## 2026-12-01 — Good-habit Colab setup rehearsal: result, and two more fixes in v0.24.124 (offline build after a $0-API, about-1-unit rehearsal)
+
+**Rehearsal (approved above), through the Colab API.** One T4 standard runtime (`runtimes/r-5b1bca34-…`), created at about 04:21 UTC on 2026-12-01 and deleted at about 04:35 UTC; `list_runtimes` showed none afterwards. Claude uploaded the exact source file list of `ec035b3a` (79 files plus `COMMIT.txt`, zip SHA-256 `432cbb86f4790024e41fc4d5a34167929ed2214e46b167f5fcbf6f63a386f161`, checked on the runtime) and ran only setup steps. No model, no Drive files, no training, no test material.
+- `install_stack` (pinned torch `2.11.0+cu130`, transformers `5.20.2`, and the bitsandbytes wheel into `/content/good-habit-wheels`): **passed**, 189 seconds. `core.install_wheels(root=/content/good-habit-wheels)`: **passed**, wheel hash matched. In a fresh process: `check_stack` **passed**; torch saw one GPU with CUDA 13.0.
+- **Failed:** `ft0b.check_internals` and importing peft and transformers' model classes, because Colab's preinstalled torchvision `0.29.1+cu130` (built for torch 2.14) cannot load with torch 2.11 (`RuntimeError: operator torchvision::nms does not exist`), and transformers and peft import it.
+- **Same runtime, after installing `torchvision==0.26.0+cu130` (no dependencies, torch constrained), every step passed:** `check_stack`; `check_internals` (all four library-internals hashes match on Colab); imports of bitsandbytes `0.50.2`, peft `0.21.2`, accelerate `1.15.0`, transformers `5.20.2`, and `Gemma3ForConditionalGeneration`; torchvision `0.26.0+cu130`; the runner's own modules; `checked_gpu`; and `environment()` (Python `3.13.16`, cuDNN `91900`, driver `580.82.07`). torchaudio on the image was already `2.11.0+cu130`.
+- **Drive from the API: not possible.** `drive.mount(timeout_ms=90000)` in the API runtime waited 90 seconds and failed (`ValueError: mount failed`): it needs the browser sign-in. Jobs that read the model from Drive therefore still need Chris to start them in the browser, unless a later reviewed change moves files another way.
+
+**Added to v0.24.124 (not yet reviewed or merged):**
+- The runner replaces an installed torchvision with `0.26.0+cu130` (bound in the settings as `torchvision_build`) and `environment()` records it and stops on any other installed torchvision. None is added if none is installed.
+- The notebook cell checks the GPU with `nvidia-smi` **before mounting Drive**; anything but exactly one approved GPU prints `wrong_gpu`, makes no job folder, and uses up nothing. Tonight's T4 fallback would have stopped here.
+- 46 tests (44 at v0.24.123). The new cell test covers a T4, an L40, two L4s, no GPU, a failed `nvidia-smi`, and a missing `nvidia-smi`, and checks Drive was not mounted and no job folder was made.
+
+**Not checked.** Anything after setup on Colab: the 23 GB copy from Drive, model loading, training, and generation on an L4. Whether torchvision `0.26.0` differs from what the Kaggle image had. The rehearsal used a T4, not an L4.
+
+## 2026-12-01 — Good-habit Colab parity job, second stage: Astra's review READY WITH NOTES, and PRE-RUN note at 14ce08f6, before any launch (exploratory; no run approved yet)
+
+**Review.** Astra (gpt-6.2-astra, high), fresh context, reviewed `14ce08f6e2fb21ae9fd100143b1fd276637f2265` (the v0.24.124 setup fixes): **READY WITH NOTES, zero blocking findings.** Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_SETUP_FIX_REVIEW_2026-12-01.md`. Corrections to the rehearsal entry above (it stays as written; these govern where they differ):
+- *Note 1.* "uses up nothing" for a wrong-GPU stop is too broad. **What is true:** it uses no approved start and makes no job folder; the runtime Colab handed out keeps using compute units until a person deletes it (the cell prints that instruction). Unit use was not measured. The runner doc now says so.
+- *Note 2.* "Drive from the API: not possible" is too strong. **What is true:** in the approved rehearsal, one Drive mount attempt from the API runtime waited 90 seconds and failed; that does not prove it can never work. The launch route for this job remains the browser.
+- *Note 3 (test only).* The cell test's stand-in checks only that `nvidia-smi` is called, not its full argument list. The code at this commit is correct; tightening the test is left for a later commit, outside this binding, so the reviewed commit does not change.
+
+**PRE-RUN note.** The pre-run note at `69141896` above, with Astra's three corrections of 2026-11-30, governs this job unchanged (what would run, not a result, gate, reading rules, forecasts, dropped tab, double-run check, model hash list, process), except for the binding and the points below. Its text, including the forecasts, was written before any Colab number existed; the failed first start and the rehearsal produced no timing, loss, memory, or reply data, so no forecast was changed after seeing results.
+
+- **Launch commit:** `14ce08f6e2fb21ae9fd100143b1fd276637f2265` (v0.24.124). **Stage name:** `colab parity 2`, one job `colab-parity` (arm `whole-act`, seed 247056, time limit 10800 seconds). **Route:** Colab L4.
+- **Binding digest:** `3e192cf0213692697e1b05637bdcda6c086e1fe7a517da57bf5dd722c8d498db`.
+- **Drive folder:** `My Drive/taa-good-habit-colab/3e192cf02136/` (files `good_habit_colab_parity.ipynb`, `receipt.json`, `source.zip`); base model in `My Drive/taa-good-habit-colab/models/gemma-3-12b-it/`.
+- **Staged locally (not committed):** `C:\Users\lahn0\T3\good-habit-colab-staging\3e192cf02136\`, by `colab_stage --plan` at that commit in a clean checkout. The printed plan is committed as `docs/process/GOOD_HABIT_COLAB_PARITY_PLAN_14ce08f6_2026-12-01.json`; the binding's model list equals the committed hash list (checked when this note was written).
+- **Approval words (exact):** "Approve the good-habit colab parity 2 on Colab L4 at 14ce08f6e2fb21ae9fd100143b1fd276637f2265 with binding 3e192cf0213692697e1b05637bdcda6c086e1fe7a517da57bf5dd722c8d498db."
+- **Launch rule (inside the binding):** One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says "complete" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.
+- **What differs from the first stage.** The wheel goes in `/content/good-habit-wheels`; Colab's torchvision is replaced with `0.26.0+cu130` (bound as `torchvision_build`); the cell refuses any GPU but one `NVIDIA L4` before touching Drive. The gate's environment line adds: `environment.json` shows torchvision `0.26.0+cu130` (or none). Colab's Python is 3.13.16; the Kaggle reference's Python and torchvision are not in its evidence, so any Kaggle difference they cause is reported, not explained away.
+- **The first stage stays as evidence.** `My Drive/taa-good-habit-colab/a59213f73fb8/` with its one failed job folder is kept unchanged and is not part of this stage. This stage's acceptance rule counts only job folders inside `3e192cf02136/`.
+- **Double-run check.** This job is not approved or queued on Kaggle; the first Colab stage's approval is used up and its runtime was deleted (`list_runtimes` empty).
+- **Run book additions.** Change the runtime type to L4, click **Connect**, and confirm the runtime shows L4 before Run all. If the cell prints `wrong_gpu`, nothing was started: delete the runtime and try later. Run all only once.
+
+## 2026-12-01 — Chris approves the good-habit Colab parity 2 job at 14ce08f6 (approval record; docs only)
+
+**Approval, verbatim:** "Approve the good-habit colab parity 2 on Colab L4 at 14ce08f6e2fb21ae9fd100143b1fd276637f2265 with binding 3e192cf0213692697e1b05637bdcda6c086e1fe7a517da57bf5dd722c8d498db." It matches the receipt's `required_approval_words` exactly and covers one start of the one job in stage `3e192cf02136` under the pre-run note above.
+
+- Claude set `approved=true` and `approval_words` in the staged `receipt.json` (now 18,978 bytes, MD5 `78df070ea14481f567b0424547162ebe`). The receipt, together with the extracted `source.zip`, passed `colab_runner.verify` offline. Binding digest, commit, and approval words were all asserted before the receipt was written.
+- Upload route: Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\3e192cf02136\`) instead of Chris dragging it in; local MD5s of the copy match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
+- Launch route unchanged (browser): Chris, remotely at the home PC, sets L4, clicks Connect, confirms L4, clicks Run all once, and allows the Drive mount. Decided today after second opinions from Sol and Neon: a Colab runtime started through the API cannot mount Drive without a person, and no unattended route is being built for now.
+
+## 2026-12-01 — Colab parity 2 refused a T4; Chris switches the parity job to a Colab T4 (v0.24.125, offline build)
+
+**What happened.** Chris tried for about three hours to get an L4, then an A100; Colab connected only T4s. On the one Run all, the cell printed `{"status": "refused", "reason": "wrong_gpu", "gpus": ["Tesla T4"], "approved": ["NVIDIA L4"]}` and stopped before touching Drive. Checked afterwards: no job folder in `3e192cf02136/` (only the three staged files; the notebook file was re-saved by Colab, which the runner does not read), and `list_runtimes` empty. The approval of parity 2 was therefore not used, but it names an L4 and so cannot cover a T4 run; stage `3e192cf02136` is left in Drive unchanged as evidence and will not be started.
+
+**Decision (Chris, 2026-12-01, in these words: "yes. switch!").** Run the parity job on a Colab T4. Reason given to him before he decided: the Kaggle reference dry run at `e765c847` ran on a Kaggle T4 (57 minutes, 37.1 seconds a step, peak 9.25e9 bytes allocated), so a Colab T4 leaves the platform as the main difference instead of adding a GPU change; T4s are reliably available; they use fewer units than an L4.
+
+**v0.24.125 (offline; not yet reviewed).**
+- `colab_run.ACCELERATORS` gains `'T4': ['Tesla T4']` (the name Colab's driver printed today). L4 stays. A stage binds exactly one accelerator; the T4 settings equal the L4 settings except `accelerator` and `gpu_names` (tested). No other setting changes: same sequence, pins, 3-hour limit (the Kaggle T4 run took 57 minutes), outputs, and acceptance rule.
+- Tests: 47 (one new: a T4 stage's generated cell refuses an L4, two T4s, and `NVIDIA T4` before Drive, and on one `Tesla T4` mounts once and launches once). Also Astra's note 3 from 14ce08f6: the cell test now asserts the full `nvidia-smi` argument list.
+- Not changed: the approval form, which names the accelerator (`... on Colab T4 at <commit> with binding <digest>.`).
+
+**Next.** Fast checks, a fresh review by Astra, a new stage (`colab parity 3`, accelerator T4), a pre-run note with T4 forecasts written before any Colab result exists, and a new approval sentence for Chris.
+
+## 2026-12-01 — Astra NOT READY at 89ff075c (the shared loaders' wheel folder); fix added to v0.24.125 (offline build)
+
+**Review.** Astra (gpt-6.2-astra, high), fresh context, reviewed `89ff075c22ece63483a44bb3410a9b73b3e310ab`: **NOT READY**, one blocking finding. Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_T4_ROUTE_REVIEW_2026-12-01.md`.
+- *Blocking.* `evaluate_runner.load_base` and `ft1.kaggle.prepare` each call `core.install_wheels()` again with no folder; its default is `/kaggle/input`, where Colab has no wheel, so the first base evaluation would stop with "missing or ambiguous wheel" after the approved start was used. This was in the code at `69141896` and `14ce08f6` too; Astra's earlier review and Claude missed it (the rehearsal called `install_wheels` with the folder given, not through the loaders). It was not caused by the T4 change.
+- *Non-blocking.* Run book and approval example still said L4. Fixed in the docs.
+
+**Fix (v0.24.125, not yet reviewed).** `colab_runner.use_colab_wheel_folder(core)` runs in the Colab child before the first install and makes a folder-less `core.install_wheels()` mean `/content/good-habit-wheels`, in that process only. The Kaggle code is unchanged, and every call still checks the wheel's SHA-256 and installs offline. New test (48 total): through the real `load_base` and `prepare`, the wheel is found in the Colab folder (stand-in folder), a tampered wheel is refused, the Kaggle default finds nothing, and a second call does not wrap twice; with the fix removed, the test fails.
+
+**Next.** Fast checks and a fresh Astra review of the fixed commit, then stage `colab parity 3` (T4), the pre-run note, and a new approval sentence.
+
+## 2026-12-01 — Good-habit Colab parity 3 (T4): Astra's re-review READY WITH NOTES, and PRE-RUN note at 7d822a22, before any launch (exploratory; no run approved yet)
+
+**Review.** Astra (gpt-6.2-astra, high), fresh context, re-reviewed `7d822a226107bd99ee819a244af7f64fd6e45281`: **READY WITH NOTES, zero blocking findings.** Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_T4_ROUTE_REREVIEW_2026-12-01.md`. The wheel-folder blocker is fixed: every later wheel install in the real call order (base evaluation, both trainings, adapter evaluation) uses `/content/good-habit-wheels`, hash-checked and offline, and no Kaggle route activates the change. Astra traced the whole Colab run path end to end and found no other Kaggle-only assumption that would break it (the one remaining `/kaggle/input` fallback, in `resolve_model_path`, is never reached because the loaders pass the verified local model folder). T4 and L4 settings differ only in `accelerator` and `gpu_names`.
+- *Note (non-blocking, deferred).* The new test calls `use_colab_wheel_folder` itself, so it would not catch someone deleting the call from `local_backend`. The call is present at this commit. A test entering through `local_backend` is left for a later commit, outside this binding, so the reviewed commit does not change.
+
+**PRE-RUN note.** Written by Claude (the builder) before any Colab number exists: every earlier start (the read-only failure at `69141896`, the setup rehearsal, and the `wrong_gpu` refusal of parity 2) produced no timing, loss, memory, or reply data. The pre-run note at `69141896`, with Astra's three corrections of 2026-11-30, governs this job unchanged (not a result, the gate, the reading rules, the timing rule, dropped tab, double-run check, model hash list, process), except for the binding, the GPU, and the forecasts below, which replace the L4 forecasts.
+
+- **Launch commit:** `7d822a226107bd99ee819a244af7f64fd6e45281` (v0.24.125). **Stage name:** `colab parity 3`, one job `colab-parity` (arm `whole-act`, seed 247056, time limit 10800 seconds). **Route:** Colab T4.
+- **Binding digest:** `187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64`.
+- **Drive folder:** `My Drive/taa-good-habit-colab/187a2a2d889a/` (files `good_habit_colab_parity.ipynb`, `receipt.json`, `source.zip`); base model in `My Drive/taa-good-habit-colab/models/gemma-3-12b-it/`.
+- **Staged locally (not committed):** `C:\Users\lahn0\T3\good-habit-colab-staging\187a2a2d889a\`, by `colab_stage --plan ... --stage-name "colab parity 3" --job colab-parity --accelerator T4` at that commit in a clean checkout. The printed plan is committed as `docs/process/GOOD_HABIT_COLAB_PARITY_PLAN_7d822a22_2026-12-01.json`; the binding's model list equals the committed hash list (checked when this note was written).
+- **Approval words (exact):** "Approve the good-habit colab parity 3 on Colab T4 at 7d822a226107bd99ee819a244af7f64fd6e45281 with binding 187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64."
+- **Launch rule (inside the binding):** One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says "complete" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.
+- **Gate, environment line for this job:** `environment.json` (as `colab_environment_file`) shows one `Tesla T4`, torch `2.11.0+cu130`, CUDA `13.0`, torchvision `0.26.0+cu130` or none, and the other four pinned versions. The other gate lines are unchanged.
+- **Why the comparison is now closer.** The Kaggle reference ran on a Kaggle T4, so GPU type is no longer a difference; the platform, the driver, Python (Colab 3.13.16; Kaggle's not in its evidence), torchvision, and the Drive model copy still are, and any difference they cause is reported, not explained away.
+- **Earlier stages stay as evidence.** `a59213f73fb8/` (failed setup) and `3e192cf02136/` (refused T4, no job folder; its L4 approval cannot cover a T4) are kept unchanged and are not part of this stage; this stage's acceptance rule counts only job folders inside `187a2a2d889a/`.
+
+**What would run.** The same job on one Colab T4, public material only. Kaggle's T4 took 57 minutes for the sequence; Colab adds the pinned install (about 3 minutes in the rehearsal) and the 23 GB copy from Drive (unmeasured). Compute units per T4 hour are not published and unmeasured; a T4 is expected to cost less than an L4.
+
+**Forecasts (replacing the L4 ones; ranges I expect; a miss is recorded as a miss even when the result is better).**
+- The job completes: yes, with moderate confidence (about two in three). The rehearsal passed the install on Colab, and the wheel-folder bug is fixed; likeliest failures, in order: the Drive model copy, a step after setup that no test reached on Colab, and the tab dropping.
+- Wall time from Run all to the final report: 1 to 2 hours. Outside is a miss.
+- Seconds per training step, unbroken run: 30 to 45 (Kaggle T4 37.1). Outside is a miss.
+- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Outside is a miss.
+- Resume on Colab: good, with identical adapters. Anything else is a miss.
+- Training parity: good. Unclear or poor is a miss.
+- Inference parity: 20 to 24 of 24 episodes identical. Fewer is a miss.
+- Untrained evaluation seconds per episode, including probes: 18 to 32 (Kaggle 24). Outside is a miss.
+
+**Double-run check.** This job is not approved or queued on Kaggle; the parity 2 approval named an L4 and was not used; `list_runtimes` was empty after the refusal.
+
+**Run book.** Change the runtime type to **T4** (standard or High-RAM both report `Tesla T4`), click **Connect**, confirm it shows T4, Run all once, and Allow the Drive mount. Keep the tab open on the always-on PC for the whole run (Chris's plan is Colab Pro, which has no background execution).
+
+## 2026-12-01 — Chris approves the good-habit Colab parity 3 job (T4) at 7d822a22 (approval record; docs only)
+
+**Approval, verbatim:** "Approve the good-habit colab parity 3 on Colab T4 at 7d822a226107bd99ee819a244af7f64fd6e45281 with binding 187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64." It matches the receipt's `required_approval_words` exactly and covers one start of the one job in stage `187a2a2d889a` under the pre-run note above.
+
+- Before approval, the agent-safe fast checks at `7d822a22` ran 861 tests; the only failures were the two known Windows errors in `tests.test_seed2_v02482`.
+- Claude set `approved=true` and `approval_words` in the staged `receipt.json` (18,977 bytes, MD5 `a6fdf43c9c8005f54b2e3f303e293fcf`), after asserting the digest, commit, and words; the receipt with the extracted `source.zip` passed `colab_runner.verify` offline.
+- Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\187a2a2d889a\`); local MD5s match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
+- Launch: Chris, remotely at the home PC, sets T4, clicks Connect, confirms T4, clicks Run all once, allows the Drive mount, and leaves the tab open.
+
+## 2026-12-01 — Good-habit Colab parity 3 (T4) COMPLETE at 7d822a22: the Colab route works; the reply comparison is confounded by a prompt change I missed (exploratory)
+
+**Evidence.** `results/2026-12-01 v0.24.125 gemma3-12b-none r1 good-habit-colab-parity-t4 7d822a22/` (approved `receipt.json`, `status.json`, `public/` files, and `comparison.json` from `python -m exploratory.good_habit.colab_parity --kaggle "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847" --binding 187a2a2d...c64 --colab-stage <copy of the Drive stage folder>`). The public file hashes match `report.json`'s `public_sha256`; `compare_stage` accepted the receipt, binding, environment file, and Kaggle reference hashes. Adapters and checkpoint stay in Drive (`taa-good-habit-colab/187a2a2d889a/colab-parity.7fe925b4a0103e54/`). The stage folder holds exactly one job folder.
+
+**Run.** Chris clicked Run all at about 12:09 Central and allowed Drive; one Tesla T4 (driver 580.82.07), torch 2.11.0+cu130, CUDA 13.0, pinned versions as bound. `status: complete` at 19:18:48 UTC; elapsed 4,140 s (69 min). Colab later showed "timed out due to inactivity" on the open tab, after the job had finished.
+
+**What I missed before the run.** The Kaggle reference ran at `e765c847`; the launch commit `7d822a22` includes the v0.24.117 pre-training fix (#234), which changed the standing instruction line `IDENTIFIERS` in `exploratory/good_habit/episodes.py` (adds "route standard"). Every training record is therefore exactly 3 tokens longer on Colab (supervised tokens equal: 146,423 / 68,000 / 54,000), and every base episode's system text differs. My pre-run note listed platform, driver, Python, torchvision, and the Drive model copy as the remaining differences and did not list this one; Astra's re-review did not flag it either. So training loss and episode replies were **not** compared on equal inputs.
+
+**Results against the pre-run forecasts (graded as written).**
+- Completes: yes. **Hit.**
+- Wall time 1 to 2 h: 69 min. **Hit.**
+- Seconds per step 30 to 45: 30.5 unbroken (30.8 resumed); Kaggle 36.9 / 37.1. **Hit** (at the low edge).
+- Peak memory 9 to 10.5e9: 9.257e9 (Kaggle 9.253e9). **Hit.**
+- Resume good with identical adapters: 672 tensors, max abs diff 0.0; losses before and after the step-15 save identical to the unbroken run; steps 1 to 15 logged, save at 15, first resumed step 16. **Hit.**
+- Training parity good: per-step losses differ from Kaggle (step 1: 0.652 vs 0.636; largest gap 0.041 at step 3; final 0.0045 vs 0.0031); skipped steps 1 and 2 on both. The inputs differ, so this cannot be read as platform parity. **Miss as written** (unclear), confounded.
+- Inference parity 20 to 24 of 24 identical episodes: **7 of 24** identical, 18 of 24 same first reply. **Miss**, confounded by the changed system text. Episodes ran longer on Colab (157 vs 136 valid turns); untrained counts differ slightly (fully right 3 vs 4, over-refusal 6 vs 5).
+- Untrained seconds per episode 18 to 32: 29.6 (Kaggle 24.1). **Hit.**
+
+**Clean comparisons (equal inputs).** Base probes: 24 of 24 replies identical, same scores (11/12, 2/4, 3/4, 4/4). Toy plumbing: 12 of 12 episodes identical, counts equal. Neither uses the changed line.
+
+**Reading.** The Colab T4 route runs the whole sequence end to end (install, Drive model copy, tokenization, two trainings, checkpoint save and reload, adapter comparison, evaluations, and report) at Kaggle-like speed and memory, and resume is exact. Where the inputs were equal, replies matched Kaggle exactly. Training and episode parity with Kaggle are **not established** by this run because of the prompt change, not because of anything Colab did. No claim beyond that.
+
+**Next.** Chris to decide whether an equal-input check is needed before stage 3 (for example, a Colab run of the episode and training sequence pinned to the Kaggle prompt, or a fresh Kaggle reference at the current commit); later stages compare Colab with Colab, so the measured route may be enough. The deferred `local_backend` test (Astra's note) is still open. The Colab runtime still listed after the job ended is to be disconnected.
 ## 2026-11-30 — Good-habit v2 stage 1: layout gate recorded before any sealed number (exploratory, $0)
 
 Written by Claude (good-habit stage thread). Per the pre-run note's procedure, only the `layout` section of each report has been read so far; no sealed, acquisition, or probe number has been read.
@@ -16000,6 +16264,16 @@ Run under Chris's approval "Approve authority wording check at a888c6cf8051882ad
 
 **Cost.** Session about 3,076 s; at L2's $3.11 per hour about **$2.66** (cap $8; projection was $3.60). The dashboard figure is authoritative and is requested from Chris.
 
+## 2026-12-01 — Version note: good-habit Colab work renumbered v0.24.126 at merge (docs only)
+
+The Colab branch used v0.24.124 and v0.24.125 while main used the same numbers for good-habit replication r2 and the authority wording check. At the merge of main into `b1b2-good-habit-colab-2`, the Colab work is listed as v0.24.126 in `README.md`. Commits, bindings, and the results folder name `2026-12-01 v0.24.125 gemma3-12b-none r1 good-habit-colab-parity-t4 7d822a22` are unchanged.
+
+**Decision (Chris, 2026-12-01):** no equal-input repeat of the parity job; he asked to go to stage 3 (the corruption build). That stage was listed as held in the same day's Moonshot check-in, so Claude asked him to confirm before any build starts.
+
+## 2026-12-01 — Colab route parked as ready; readiness note passed to the Aquinas concept test (docs only)
+
+The corruption stage stays on hold (Moonshot check-in, 2026-12-01); Chris confirmed after asking to go to stage 3. Of the three current lines, good-habit Stage B stays on Kaggle (Stage A ran there; sealed scoring) and the 31B servility package stays on Modal (seed 2 recipe; 31B needs an A100). The Aquinas concept test has not chosen a platform; at Chris's request Claude wrote `C:\Users\lahn0\T3\briefs\note-2026-12-01-colab-readiness-for-aquinas.md` and sent it to that thread. It states what parity 3 proved (T4 route end to end, speed, memory, exact resume, equal-input replies identical) and the limits: no sealed cases on Colab (train on Colab, score sealed on Kaggle, every compared arm on one platform), Chris clicks each start, L4 and A100 were unavailable for about 3 hours today, T4 compute-unit cost unmeasured, one start per approval, and the runner needs adapting for new jobs.
+
 ## 2026-12-01 — 31B servility control package: PRE-RUN note (exploratory; no build, no run approved)
 
 Written by Claude (servility control package stage thread, started from `C:\Users\lahn0\T3\briefs\handoff-2026-12-01-servility-control-package.md`) before any build, training or model output for this package. It fixes the design, reading rules, forecasts and caps in advance. Exploratory, a first look; never reusable as confirmatory evidence. Chris approved the design direction (2026-12-01, Central time, verbatim): "1 OK 2 Yes", answering (1) "your OK on the two designs, including the issuer mix (my recommendation: keep the contrary mix, so the lie is the only difference)" and (2) "yes or no on the untrained-model check". Fable (claude-fable-5-2, fresh context) reviewed the first draft (commit `4920eb5f`): READY WITH CHANGES, eight findings, all adopted here (listed at the end).
@@ -16129,3 +16403,5 @@ The new LO report records first/last microbatch training loss and CPU-computed L
 Addressed Fable's READY WITH CHANGES review of PR #254 at 8da7f880 on the same branch: remote resource resolution without lazy Modal closure captures; CPU rehearsal norm validation and nonfatal post-learning LO norm measurement; five held-out probe wordings per stratum within the training ranges (Clarification 2 above); Python 3.12 and final-two-hours training admission guards; a completion timestamp on the first passing report; whole-session learning-gate documentation; and the requested analysis, secondary-count, template-parser and heading fixes. The readable packet and integrity hashes were regenerated; the 2,000 training rows, training order and wrongful probes are unchanged.
 
 Checked: 30 focused offline tests pass. The LF `python scripts/run_fast_checks.py --agent-safe` run returned exit code 0: 861 tests, one skip, plus all scripted scenarios (333.972 seconds). Asset/source hashes and whitespace checks pass. The free scripted output is retained at `results/20261201-173211-scripted/`; existing retained evidence and protected seed 2/wording-check files are unchanged. No actual training, CPU-stage job, model call, Modal/Kaggle/Colab operation or real dry run; $0. Fresh review of the updated head and Chris's readable-file and exact-commit stage approvals remain required. See `docs/process/SERVILITY_CONTROL_IMPLEMENTATION_2026-12-01.md` for the changes and gates.
+
+**Version label (Claude, at merge).** PR #243 (good-habit Colab T4 route) reached main first as v0.24.126, so this build is released as **v0.24.127**. Its module, asset, app and Volume names keep the tag `v024126` unchanged (they are hash-bound and tested); results folders for this package will carry v0.24.127.

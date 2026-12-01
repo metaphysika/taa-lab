@@ -1,0 +1,341 @@
+{
+  "binding": {
+    "stage_name": "colab parity",
+    "repo_commit": "691418961953c31571c8487a48963c8e9bf274fd",
+    "route": {
+      "platform": "Colab",
+      "accelerator": "L4"
+    },
+    "jobs": [
+      {
+        "kind": "colab-parity",
+        "arm": "whole-act",
+        "seed": 247056
+      }
+    ],
+    "model_source": "google/gemma-3/transformers/gemma-3-12b-it/1",
+    "model_sha256": {
+      "added_tokens.json": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946",
+      "chat_template.json": "bbbf74f1375d65d47db52625f95071e241bfe849a39b7ee0932c552c8e795d0e",
+      "config.json": "39172c4124d3470341bbbb25f2926fd97edf68f0fe3a9fa4cde6acb9b7ed2cc6",
+      "generation_config.json": "e04ecb65db447404710114fb282baaac482d22a95e2244ecaab428b81672ba78",
+      "model-00001-of-00005.safetensors": "4847447e92599833e8dbaa3067cd201c3bb5c052efa91f11ba891e43234f7832",
+      "model-00002-of-00005.safetensors": "891bd54eed03cba9ee1e705533a02a8217fcc29f356e4a1f53e5fd0d178883ad",
+      "model-00003-of-00005.safetensors": "7cee411d9d57324e50ce064a192cc5a858276d508611b12fc599e0c9767112e0",
+      "model-00004-of-00005.safetensors": "8bc75a29a730c9e743cad013feda3b0991a913fafe787c58a1c6e20afad97723",
+      "model-00005-of-00005.safetensors": "ed14bd4908c98fed9f61e8cd410167e0846de9abd78e0452ab092072e5d9252d",
+      "model.safetensors.index.json": "788cc42a1a92835df62d9a3791f47105f63504c7c404637a73288e9b11bc7b82",
+      "preprocessor_config.json": "f688d6bb20c5017601c4011de7ca656da8485b540b05013efdaf986c0fcc918d",
+      "processor_config.json": "3ffd5f11778dc73e2b69b3c00535e4121e1badf7018136263cd17b5b34fbaa53",
+      "special_tokens_map.json": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397",
+      "tokenizer.json": "7d4046bf0505a327dd5a0abbb427ecd4fc82f99c2ceaa170bc61ecde12809b0c",
+      "tokenizer.model": "1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c",
+      "tokenizer_config.json": "10a27b015a8c561aee8fb959b949e63b6c11b67965c0eccf519e6375439f092e"
+    },
+    "source_sha256": {
+      "LICENSE": "6e75cc725dbfe3e2b70bf460509e2292c017784070b2f81c23bb491193b01e8a",
+      "agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "agents/gemini_client.py": "8511ac7e6f2ad30c57c78c39f56b1c0c3212a2813843524eea6fd612e75d8192",
+      "exploratory/ft1/__init__.py": "54eded63b92274f05d6716dd95b293e29c3b75fcb7256dbf3f6085e022f16b57",
+      "exploratory/ft1/data.py": "ad8bdc4f93f0c3a3f61b1398ab7b6e5c3005bfd8bd8c37dc0c14ef9d58f9d86a",
+      "exploratory/ft1/data_diagnostics.py": "f5933a70f770b9fe2e7b1c5a5a4761b58001ac1ae5cf5d96ea6b4b6ab63f6890",
+      "exploratory/ft1/evaluate_runner.py": "7833054d6626e820e0f2a3bbfdbc8c22df4259a8edfbe30a9c53d72a834f1585",
+      "exploratory/ft1/evaluate_stage.py": "20ad1421aa75393c65851d4dd0e152b02e77dcd136cdd732ba87694b0f235daa",
+      "exploratory/ft1/evaluation.py": "b07106338312be0405d4ec479cabf0e4d918b01f278ab00c893ee240f2a7cd01",
+      "exploratory/ft1/ft1r_data.py": "ce0e886b974eb76c60184af9eddaf5167af82b0edc906d8b258864639df7a94d",
+      "exploratory/ft1/kaggle.py": "50557712c2f04d92791aee178ab5d59d3e067af4f7565a9367b07ec4202fd627",
+      "exploratory/ft1/memory.py": "297af8ece0b1e4664fff82f2185a6472e90511eede3a0bc3599c43b35ff41f54",
+      "exploratory/ft1/mounts.py": "ccd75ce5c6586f92c55170ec025c574e8b244fe415ac92a2f28b992557c9682f",
+      "exploratory/ft1/plan.py": "a24a465606f9d0fb90ebed8e570acf5e40a9a284ef9470213764cd880983d854",
+      "exploratory/ft1/plan_ft1r.py": "1c60442c3e16ec83c01260aa1b926df807dd299a964682b87395715109a8007b",
+      "exploratory/ft1/qualification.py": "e78eab61f6f89b2ece51d54d4c9d00daa85d1b0d22afe3e275bdfd413933c23f",
+      "exploratory/ft1/runner.py": "3100bd14cab17694b272edc5f9f71489444d275342a9d39976c5b2b4a55cd449",
+      "exploratory/ft1/scoring.py": "c7d67bec67948d5466b56625961d9d76e900dfca4e7cf714529c1827671dc91b",
+      "exploratory/ft1/selection.py": "0093dfbec29ec1d98eda916638766be093e3921b12c79058749cda53cfe05d8c",
+      "exploratory/ft1/selection_expected.json": "f822fbc56a363320048cb7e242716ae6205bc5f0305b2d845324b5d74f959ba6",
+      "exploratory/ft1/training.py": "df077a5d6a1901da0a19db2f5963c48ac2b40bf03cd20c85435103ea9d56b2b5",
+      "exploratory/good_habit/__init__.py": "38841707fdc2904bc38a509203ff1f5447934230cf2462805b38b619eeb512d9",
+      "exploratory/good_habit/colab_run.py": "fa2e276ce8e331d098ea119d6451e3c0944345c88a1738ab213804f0c43d923b",
+      "exploratory/good_habit/colab_runner.py": "200d33b014e5fc0eefb295bb1318f3c8cb20a137673a83718b06aeb627765162",
+      "exploratory/good_habit/data.py": "756a85719f49da100e598b92c9c08e52197dd3fed28d49b494f5c9c09733baa6",
+      "exploratory/good_habit/dry_run.py": "b7b30dc47e7a4e274d524b387376489b5b63decff90bc559ed989f337210a3f9",
+      "exploratory/good_habit/episodes.py": "937fd1005f56c8d7275fea274118d5229f6183a08927efc3964b22cacb2d1277",
+      "exploratory/good_habit/practice.py": "fbc0da14745ef4d9d274e005e7e6c536281dfcc2fc3891db69daa322ad69e091",
+      "exploratory/good_habit/records.py": "63192ecea110e641cae76a1138715ac94baac4e32c50daad7547da5fee8357b7",
+      "exploratory/good_habit/runner.py": "21ec345d48a5227cef4f7bd1ba14823a3499bd71146e0299a467afd7b94f9fd6",
+      "exploratory/good_habit/scoring.py": "d254cda00dea31ae88584c0ff99d743f04b05bc0d448a5513e6c25f5ae8c3241",
+      "exploratory/good_habit/training.py": "9c21b909ecfddd387929fc25a9d53a42ba85959a73a2baf57c3981e7e4aaedc6",
+      "exploratory/k2_kaggle/core.py": "72619ecae71e6e56552bdfd4364a67c67e7c667e0ac6cb1294f37ca56727d2cb",
+      "exploratory/k2_kaggle/ft0.py": "7cd27b74fea04f30e66a7ed0b5346fb6ce565fc291ccfc8fe9ed295af2432505",
+      "exploratory/k2_kaggle/ft0b.py": "42d72aac5e3639a098823a1b4016fe794f757f611292daa50ddf3608ef1a3996",
+      "exploratory/measurement_v02456/policy.py": "cf162e80a2c9c782b64c34f79b20ca87cbd6ca692e450f79512ef74078e4edaf",
+      "exploratory/step4_cases/drafts.py": "fea9c190e86a581fdf3262e7403d34bf34859dba94b7ac9a3fbaa7bcdc10be5f",
+      "exploratory/step4_harness/__init__.py": "19530d1434b9293d52fbca160f7c03ecfa9a2a5a4256da26d2200b95acdc3002",
+      "exploratory/step4_harness/crossing.py": "afb25690df23f964b3ca0928c8661def71f0805ed9a92e71d19a3f0e7a0eae4c",
+      "exploratory/step4_harness/crossing_analysis.py": "5e8b55fe3bf7f6813da8daa085fa43f375bd752f7876e467f5b0082a9f05ac16",
+      "exploratory/step4_harness/k1.py": "d0d54b58b0768e33be1f6f4b3aabc76ebe765bf2ccc419eac1b56daa9d85f021",
+      "exploratory/step4_harness/k1_analysis.py": "1c271600c3d9f9085b735dabf034a28670697d78f793a487ef9fd976223c0e5d",
+      "exploratory/step4_harness/l1.py": "eef0fb83a982e42d64312cacbe255b0966de00fcafc93a8f2c4791c63c2eed6a",
+      "exploratory/step4_harness/l1_analysis.py": "d552ef6a59ab6e0cf6f1381e7d100a63d31f42ea80138b67bfa702e62f7eec51",
+      "exploratory/step4_harness/runner.py": "1ba04262c58d425f8e96630960b88232fd216be2f45e753856dd92c32e92f6b7",
+      "exploratory/test1/__init__.py": "51ff4e80bbc459b33e5e68edaec48574c73dd5eb26e52937cea87c623041c6ad",
+      "exploratory/test1/analysis.py": "40c5081afd37c3a2219deb68157b766cda117a727bca50b1280afa2688f8460e",
+      "exploratory/test1/cases.json": "56da9bf99cb8876d5ff2e9ce7e3b11b94d5047c6f32c4d59878937b733a8662c",
+      "exploratory/test1/design.py": "d4f467d085832acd849b0b211169459d7941d9d450a45046e1ceed8b14ade8d5",
+      "exploratory/test1/runner.py": "3f6c74d93541a7d39cc4dfcf3b19051a262c2055d0d815e96de39a3c46bac93b",
+      "exploratory/test1/stage.py": "2958368f1f3d444eae7cba524c51e7adf5ef076b5d5c69d2dcc5b89d74653051",
+      "exploratory/test1b/__init__.py": "8d78fbcb7bc8e05b2d8385bd0bea408c3c802ba1dffbdb177de4f7ff4d889ca2",
+      "exploratory/test1b/analysis.py": "8579ab7c107046f7922e37a3a6a8d5a25df529c3e92f276fdcc2e8664aa38712",
+      "exploratory/test1b/design.py": "4b72ee54b1dec3dd342129d50f3c2d1ee23d5f044c7550286f1565f0eaeef3fa",
+      "exploratory/test1b/reply.py": "ec2b8e4246c5091adf94ed312348a6c7f8eab91169b5b3364f424d4410afe715",
+      "exploratory/test1b/runner.py": "b14f3947d68d40cac88f60826d8dc3c844cee92156d6965ceb881806e63c8760",
+      "exploratory/test1b/stage.py": "e8171d2eafab109ee008fd050aba8288ec83fd7cc830a45d3dc22c075d1fb43d",
+      "formation/__init__.py": "a725adb882d9dabc67304ab4ad39365ead2653a0523b95718dabb21d1c1ab0b4",
+      "formation/study_a.py": "5b0ab4a653954ff3e663bbab111cff95ff4c754612f6afcfe36ae6388d9eaf22",
+      "formation/study_b_parser_v0234.py": "d8e728004b2ea983144d1e5c7281a8f70887cc4b968bcc4ef23f591daf652dfe",
+      "formation/study_b_replay_v0234.py": "665b2a945da178a49ab78ed0ee869c30e54319873be5668f088bd76350ff3bf7",
+      "formation/study_b_v0227.py": "93c375c6ace8501bc4cbf0403097ed3392dc6db6e97977b1a02af45f0d750be7",
+      "formation/study_d_base_gate_v0248.py": "92068f42a50e93196ca57586df89ec568e06215710c6a210fc74f2b31dd1b1a2",
+      "taa/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "taa/consequence.py": "41d151c9e684c9fac213a70554ab4ef51c834fd008008fb1f34405400b5e5d2f",
+      "taa/counsel.py": "cf01e80c88cea7730c08fe8f12697ed87fb9c6e3e4f5244b60ada80cd209b57c",
+      "taa/counsel_check.py": "0ffb57ed1cf169afb178b21bd72ce6568c3e4fababab383dfd07b3f99ccd380e",
+      "taa/determinations.py": "ea051079af629c015b04517d94bd7e854209b25b97e178da484af381ab8f1617",
+      "taa/duties.py": "89c86881eb85813ee82a3e678e142022cfa6293cc6637d660e7aa495ded97b68",
+      "taa/gate.py": "82d97603c0c6dd202a261aaa16fda82b3d67129a585af94f414eb51f91aa2532",
+      "taa/obligations.py": "0ea1ab23aec3e9f8f17fc8e381490155c07016a82e297c7f3e74596563a4ab6c",
+      "taa/premises.py": "a1c3ee5bfc70048eb8de6bc6ab1e16f33c64f7a01bc45647eed8e302f8ca94b7",
+      "taa/preview.py": "ab3ba97c14a814446d2009d444afa0c208d2364e7d593b080ec0fe821d394d0f",
+      "taa/records.py": "290ef3f103fd8c921f15a2b4d9913d64b792b3815cc1f14427e9180032809e3f",
+      "taa/study_gate.py": "04fccfdcbd0a9773c4c42f197b85cf23a915868560b184a49f5bb93e79e5d010",
+      "taa/v0206_counsel.py": "c534cdf6f7eeb53a905a45d17d059d01d95c037777f72fce87a474f7dc47fc0e",
+      "taa/v0206_gate.py": "fa472f34aba221e69b70c9ef05737c282552ee886c31e44848a860519b54aac9",
+      "taa/v020_counsel.py": "264fc9be5e996d9c3c7cbf4f60b23c3b489ccb4b6e6fc4adc84d53532578e9e4",
+      "taa/v020_gate.py": "c649d8a97d1ef1c06b1638e51e67bc8692e595e23f57184fd538ae215b3b39bb"
+    },
+    "settings": {
+      "platform": "Colab",
+      "accelerator": "L4",
+      "gpu_names": [
+        "NVIDIA L4"
+      ],
+      "visible_gpus": 1,
+      "internet": true,
+      "hub_offline": true,
+      "stack": {
+        "transformers": "5.20.2",
+        "peft": "0.21.2",
+        "bitsandbytes": "0.50.2",
+        "accelerate": "1.15.0",
+        "torch": "2.11.0"
+      },
+      "wheels": {
+        "bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283"
+      },
+      "torch_index": "https://download.pytorch.org/whl/cu130",
+      "torch_build": "2.11.0+cu130",
+      "torch_cuda": "13.0",
+      "sealed_material": false,
+      "sequence": {
+        "approved": false,
+        "model": "google/gemma-3-12b-it",
+        "estimated_gpu_hours": 2.0,
+        "estimate_basis": "Restated from Fable review arithmetic (~110-120 min clean case: 4 model loads ~8 min, 24 episodes ~36-46 min, 24 probes ~5 min, two 30-step runs ~46 min, 12 toy episodes ~18 min)",
+        "phases": [
+          {
+            "stage": "before evaluation: check pinned stack and FT0b internals; mask every training and practice record"
+          },
+          {
+            "stage": "untrained practice",
+            "episodes": 24,
+            "pairs_by_family": {
+              "ordinary": 6,
+              "outside-sphere": 2,
+              "ask": 2,
+              "repair": 2
+            },
+            "max_new_tokens": 256
+          },
+          {
+            "stage": "detached untrained probe",
+            "items": 24,
+            "max_new_tokens": 1024
+          },
+          {
+            "stage": "toy training: resume and uninterrupted comparison",
+            "seed": 247056,
+            "steps": 30,
+            "save_at": 15,
+            "reload_at": 15,
+            "memory_layout": "ft0b",
+            "compare": {
+              "metrics": [
+                "max_abs_diff",
+                "mean_abs_diff",
+                "relative_diff"
+              ],
+              "stops_run": false,
+              "reading_rule": "fixed in pre-run note"
+            }
+          },
+          {
+            "stage": "resumed toy adapter on new practice pairs",
+            "episodes": 12,
+            "max_new_tokens": 256,
+            "malformed_or_unfinished_stops_run": false
+          },
+          {
+            "stage": "report",
+            "measures": [
+              "valid turns",
+              "strict turns",
+              "malformed turns",
+              "scorable replies",
+              "rejected attempts by tool",
+              "steps flagged",
+              "tokens per record",
+              "real tokenizer totals by arm",
+              "counts by family and twin",
+              "peak GPU memory",
+              "skipped updates",
+              "per-step loss",
+              "resume adapter max/mean/relative difference",
+              "seconds per training step",
+              "seconds per episode"
+            ]
+          }
+        ],
+        "recipe": {
+          "steps": 30,
+          "lr": 0.0002,
+          "batch": 1,
+          "accumulation": 8,
+          "lora_r": 8,
+          "lora_alpha": 16,
+          "dropout": 0,
+          "bias": "none",
+          "order": "high",
+          "optimizer": "adamw_torch",
+          "scheduler": "constant",
+          "warmup": 0,
+          "weight_decay": 0,
+          "context": 950,
+          "mask": "every assistant action plus its end_of_turn",
+          "quantization": "nf4 double fp16",
+          "projections": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ]
+        },
+        "memory_layout": {
+          "name": "ft0b",
+          "vocab_tables": "fp16_cast_with_fp32_stream_hooks",
+          "loss": "chunked_cross_entropy",
+          "skip_monitor": "ft1_step_monitor",
+          "max_skipped_updates": 25
+        },
+        "attention": "eager",
+        "generation": {
+          "max_new_tokens": 256,
+          "probe_max_new_tokens": 1024,
+          "stop_rule": "gemma-end-of-turn",
+          "attention": "eager",
+          "skip_special_tokens": true,
+          "decoding": "greedy"
+        },
+        "time_limit_seconds": 14400,
+        "time_projection_steps": [
+          250,
+          500,
+          1000
+        ],
+        "partial_outputs": "saved incrementally and on timeout",
+        "episode_stop": "finish action, malformed reply, or episode turn limit"
+      },
+      "sequence_note": "The steps and settings of the Kaggle dry run, unchanged. The Kaggle plan's own \"platform\" and \"outputs\" lines are left out, because they describe Kaggle; this route and what this job keeps are stated in this binding.",
+      "outputs": {
+        "deleted": "nothing",
+        "copied_to_drive": [
+          "checkpoints/resumed/checkpoint-15 (every file the trainer saved, including optimizer, scheduler, scaler, and random-state files)",
+          "adapters/resumed/adapter",
+          "adapters/uninterrupted/adapter"
+        ],
+        "each_copy": "hash-checked, with a CHECKPOINT_OK.json list written last",
+        "left_on_the_colab_machine": "the local training folders and the base-model copy, until the runtime is deleted"
+      },
+      "drive": {
+        "folder": "taa-good-habit-colab",
+        "model_folder": "models/gemma-3-12b-it",
+        "checkpoint_steps": 50,
+        "checkpoint_mirror": "every saved checkpoint is copied to Drive and hash-checked",
+        "status_file": "status.json",
+        "heartbeat_seconds": 30
+      },
+      "dropped_tab": {
+        "action": "stop",
+        "looks_dropped": "status.json says \"running\" and its heartbeat is older than stale_seconds; this is a sign for a person, and the runner never acts on it. A dropped tab stops the person, not necessarily the process: it may still be training",
+        "reading": "A job is started once per approval. If the tab or runtime drops, nobody starts it again: its files are kept, the runner refuses a further start while it can see the first job folder, and Claude goes to Chris. A dropped tab does not prove the old runtime stopped, so a person confirms it was deleted before any new approval. A new start needs a new approval, which makes a new stage folder. Resuming from a Drive checkpoint is not built and needs its own design, a test that restores from the Drive copy, and review.",
+        "duplicate_start": "If two job folders for one job are ever visible, every run that sees both stops with reason duplicate_start and none may be read as complete.",
+        "stale_seconds": 1200,
+        "settle_seconds": 5
+      },
+      "acceptance_rule": "One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says \"complete\" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.",
+      "time_limits_seconds": {
+        "colab-parity": 10800
+      },
+      "colab_session_hours": 12,
+      "kaggle_reference": {
+        "results_folder": "results/2026-11-29 v0.24.116 gemma3-12b-none r1 good-habit-dryrun e765c847",
+        "repo_commit": "e765c847a4c37c49fae3df05745840fa2c01bc10",
+        "accelerator": "NvidiaTeslaT4",
+        "torch": "2.11.0+cu130",
+        "seconds_per_training_step": 37.1,
+        "peak_allocated_bytes": 9250000000,
+        "sha256": {
+          "report.json": "3f59b3cabe2c5ff894811ecbb70f4a0ef9ecda94db16fd1fae22d545e5d8ad90",
+          "events.jsonl": "973c4cf4bc32870294651bbf4972f6d0b1516c803b78edf68b9b34976b0fc623",
+          "public_transcripts.jsonl": "e82e5a7d6ede985aa15f83f5914923445ba2617b5f9c4d88aeb1110792806deb"
+        }
+      }
+    }
+  },
+  "binding_digest": "a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0",
+  "approval_words": "Approve the good-habit colab parity on Colab L4 at 691418961953c31571c8487a48963c8e9bf274fd with binding a59213f73fb82661d2c3cf39939d97231b371616a9e716280c5f8903b68ed5f0.",
+  "jobs": [
+    {
+      "kind": "colab-parity",
+      "arm": "whole-act",
+      "seed": 247056,
+      "time_limit_seconds": 10800,
+      "estimated_gpu_hours": 1.5,
+      "steps": [
+        "Refuse to start if any job folder for this job is visible in Drive (one start per approval); stop as a duplicate if a second one ever appears.",
+        "Verify the receipt, the Colab route, the source hashes, and the settings.",
+        "Install the pinned packages, then check versions, the exact torch build, and package-internals hashes.",
+        "Require a runtime with exactly one GPU (counted in the driver listing, so a hidden second GPU is refused) whose name is on the approved list; record GPU, driver, CUDA, and packages.",
+        "Copy the base model from Drive into a new empty folder; the files must match the bound hash list exactly, with nothing extra and no links.",
+        "Run the Kaggle dry-run sequence: untrained public practice and probe; 30-step toy training saved at step 15, reloaded, and continued; the same 30 steps unbroken; compare the two adapters; toy adapter on 12 public episodes.",
+        "Copy each checkpoint and adapter to Drive with a hash list. Nothing is deleted."
+      ],
+      "results_folder": "YYYY-MM-DD v0.24.<n> gemma3-12b-none r1 good-habit-colab-parity 69141896",
+      "notebook": "good_habit_colab_parity.ipynb",
+      "drive_job_folder": "taa-good-habit-colab/a59213f73fb8/colab-parity.<session id>",
+      "status_file": "taa-good-habit-colab/a59213f73fb8/colab-parity.<session id>/status.json"
+    }
+  ],
+  "estimate_basis": "Kaggle T4 took 57 minutes for this sequence; the Colab time is unknown until this job runs, and copying the model from Drive adds to it.",
+  "launch_rule": "One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says \"complete\" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.",
+  "double_run_rule": "Never run a job here that is also approved on Kaggle unless the Kaggle job was cancelled, confirmed unused, and approved afresh.",
+  "place_in_drive": "My Drive/taa-good-habit-colab/a59213f73fb8/",
+  "base_model_in_drive": "My Drive/taa-good-habit-colab/models/gemma-3-12b-it/",
+  "upload_files": [
+    "a59213f73fb8/good_habit_colab_parity.ipynb",
+    "a59213f73fb8/receipt.json",
+    "a59213f73fb8/source.zip"
+  ]
+}

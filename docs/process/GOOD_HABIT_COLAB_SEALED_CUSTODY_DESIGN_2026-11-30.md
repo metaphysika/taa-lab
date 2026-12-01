@@ -1,6 +1,6 @@
 # Good-habit test: sealed custody on Google Colab, design for review (2026-11-30)
 
-**Status after re-review (2026-11-30): Astra, ACCEPT** at `8262fe19` (`ASTRA_GOOD_HABIT_COLAB_REREVIEW_2026-11-30.md`). First review: **ACCEPT WITH CHANGES** (`ASTRA_GOOD_HABIT_COLAB_REVIEW_2026-11-30.md`, finding 11). The changes are made below: **option A is the design; option B is not available** as written. Chris has not yet accepted this design.
+**Status after re-review (2026-11-30): Astra, ACCEPT** at `8262fe19` (`ASTRA_GOOD_HABIT_COLAB_REREVIEW_2026-11-30.md`). First review: **ACCEPT WITH CHANGES** (`ASTRA_GOOD_HABIT_COLAB_REVIEW_2026-11-30.md`, finding 11). The changes are made below: **option A is the design; option B is not available** as written. **Chris accepted this design (option A) on 2026-11-30**: "Yes, to the custody design" (recorded in `LAB_NOTEBOOK.md`, 2026-11-30).
 
 Written by Claude (Colab preparation thread). A design only. **No code that reads sealed files on Colab exists, and none is written until this design is reviewed** (Astra or a fresh Fable session) and Chris accepts it. The author has not opened any sealed file.
 
