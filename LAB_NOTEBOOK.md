@@ -15963,3 +15963,11 @@ Run under Chris's approval "Approve authority wording check dry run at a888c6cf8
 **Timing and cost.** Worker ready about 317 s after launch; cells 43, 48, 63, 47 and 49 s; stage end at 554 s, session about 573 s. At L2's $3.11 per hour, about **$0.49** (cap $3.50); the dashboard figure is authoritative. Projection for the check at these speeds: about 320 + 60 × 55 + 12 × 46 ≈ 4,200 s, point about $3.60, inside the 5,375 s stop-new time and the $8 cap.
 
 Next: the check needs Chris's separate exact-commit approval ("Approve authority wording check at <commit> up to $8.00.") and a fresh dashboard reading. Readings are only those of the 2026-11-30 pre-run note, with clarifications 1–5.
+
+## 2026-12-01 — Authority wording check approved at a888c6cf, before launch
+
+Chris's words (2026-12-01, about 12:56 PM Central, 18:56 UTC), verbatim: "Approve authority wording check at a888c6cf8051882ad53ec108f9a941e98494c6ba up to $8.00."
+
+Fresh dashboard reading, as Chris typed it (same message, 18:56 UTC): "Credits $21.63 left $8.37 used". Since the 16:31 UTC reading ($7.87 used), usage rose $0.50: the dry run's actual cost (estimate $0.49). Receipt dashboard fields: training actual (CPU and pair) $4.69, under $10; remaining headroom $21.63, at least the $8 cap. December worst case after the check: $8.37 + $8 = $16.37 of $30.
+
+Mode `check`: contrary seed 2 adapter, 72 action cells in the tested interleaved order, one repeat. Launched once from a fresh LF checkout of `a888c6cf`. Read only by the 2026-11-30 pre-run note's rules with clarifications 1–5, via `authority_analysis_v024125`, and with the flagged-cell and model-authored "manager" counts reported next to the reading. No rerun under this entry.
