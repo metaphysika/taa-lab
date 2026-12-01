@@ -15601,3 +15601,7 @@ Chris's words (2026-11-30), choosing among three options Claude put to him: "opt
 **Must be done before any real Colab run (Neon's note 4, code; deliberately not done now, because a code change would need review).** (1) Add `environment.json` to the hashes in the report, or make the real pre-run gate read the environment from `report.json`. (2) Check the GPU count before asking torch for the device name, so a runtime with no GPU gives the runner's own error. (3) Add tests that run the comparison through its command line and that tamper with `public_transcripts.jsonl`. These go into the launch commit, which gets its own fresh review. Also still required before any run: the full hash list of the Kaggle base-model copy, a pre-run note here, and Chris's approval of the exact commit and binding.
 
 **Review count, stated plainly.** Six reviews of this change: five by Astra, all NOT READY, each narrower than the last; the sixth by Neon, READY WITH NOTES. The first READY verdict came from a different reviewer than the five NOT READY ones. Astra has not seen `51d3f1c2`.
+
+## 2026-11-30 ? Good-habit replication r2 offline build (v0.24.124)
+
+[Engineering] Added a separate launcher and public Stage A reader for the exploratory replication of the second development round. The fresh 28-pair draw passed private custody verification. The public manifest records its counts and SHA-256. The launcher reuses the frozen v2 training and evaluation. Stage A awaits exact-commit review, a pre-run note, and approval.
