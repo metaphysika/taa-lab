@@ -15800,3 +15800,36 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 **Fix (v0.24.125, not yet reviewed).** `colab_runner.use_colab_wheel_folder(core)` runs in the Colab child before the first install and makes a folder-less `core.install_wheels()` mean `/content/good-habit-wheels`, in that process only. The Kaggle code is unchanged, and every call still checks the wheel's SHA-256 and installs offline. New test (48 total): through the real `load_base` and `prepare`, the wheel is found in the Colab folder (stand-in folder), a tampered wheel is refused, the Kaggle default finds nothing, and a second call does not wrap twice; with the fix removed, the test fails.
 
 **Next.** Fast checks and a fresh Astra review of the fixed commit, then stage `colab parity 3` (T4), the pre-run note, and a new approval sentence.
+
+## 2026-12-01 — Good-habit Colab parity 3 (T4): Astra's re-review READY WITH NOTES, and PRE-RUN note at 7d822a22, before any launch (exploratory; no run approved yet)
+
+**Review.** Astra (gpt-6.2-astra, high), fresh context, re-reviewed `7d822a226107bd99ee819a244af7f64fd6e45281`: **READY WITH NOTES, zero blocking findings.** Verbatim: `docs/process/ASTRA_GOOD_HABIT_COLAB_T4_ROUTE_REREVIEW_2026-12-01.md`. The wheel-folder blocker is fixed: every later wheel install in the real call order (base evaluation, both trainings, adapter evaluation) uses `/content/good-habit-wheels`, hash-checked and offline, and no Kaggle route activates the change. Astra traced the whole Colab run path end to end and found no other Kaggle-only assumption that would break it (the one remaining `/kaggle/input` fallback, in `resolve_model_path`, is never reached because the loaders pass the verified local model folder). T4 and L4 settings differ only in `accelerator` and `gpu_names`.
+- *Note (non-blocking, deferred).* The new test calls `use_colab_wheel_folder` itself, so it would not catch someone deleting the call from `local_backend`. The call is present at this commit. A test entering through `local_backend` is left for a later commit, outside this binding, so the reviewed commit does not change.
+
+**PRE-RUN note.** Written by Claude (the builder) before any Colab number exists: every earlier start (the read-only failure at `69141896`, the setup rehearsal, and the `wrong_gpu` refusal of parity 2) produced no timing, loss, memory, or reply data. The pre-run note at `69141896`, with Astra's three corrections of 2026-11-30, governs this job unchanged (not a result, the gate, the reading rules, the timing rule, dropped tab, double-run check, model hash list, process), except for the binding, the GPU, and the forecasts below, which replace the L4 forecasts.
+
+- **Launch commit:** `7d822a226107bd99ee819a244af7f64fd6e45281` (v0.24.125). **Stage name:** `colab parity 3`, one job `colab-parity` (arm `whole-act`, seed 247056, time limit 10800 seconds). **Route:** Colab T4.
+- **Binding digest:** `187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64`.
+- **Drive folder:** `My Drive/taa-good-habit-colab/187a2a2d889a/` (files `good_habit_colab_parity.ipynb`, `receipt.json`, `source.zip`); base model in `My Drive/taa-good-habit-colab/models/gemma-3-12b-it/`.
+- **Staged locally (not committed):** `C:\Users\lahn0\T3\good-habit-colab-staging\187a2a2d889a\`, by `colab_stage --plan ... --stage-name "colab parity 3" --job colab-parity --accelerator T4` at that commit in a clean checkout. The printed plan is committed as `docs/process/GOOD_HABIT_COLAB_PARITY_PLAN_7d822a22_2026-12-01.json`; the binding's model list equals the committed hash list (checked when this note was written).
+- **Approval words (exact):** "Approve the good-habit colab parity 3 on Colab T4 at 7d822a226107bd99ee819a244af7f64fd6e45281 with binding 187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64."
+- **Launch rule (inside the binding):** One job at a time, started once, in one tab. A job counts as complete only if the stage folder in Drive holds exactly one folder for it and that folder's public/report.json says "complete" and names this binding. Two or more job folders: no result counts. Anything else: stop and go to Chris.
+- **Gate, environment line for this job:** `environment.json` (as `colab_environment_file`) shows one `Tesla T4`, torch `2.11.0+cu130`, CUDA `13.0`, torchvision `0.26.0+cu130` or none, and the other four pinned versions. The other gate lines are unchanged.
+- **Why the comparison is now closer.** The Kaggle reference ran on a Kaggle T4, so GPU type is no longer a difference; the platform, the driver, Python (Colab 3.13.16; Kaggle's not in its evidence), torchvision, and the Drive model copy still are, and any difference they cause is reported, not explained away.
+- **Earlier stages stay as evidence.** `a59213f73fb8/` (failed setup) and `3e192cf02136/` (refused T4, no job folder; its L4 approval cannot cover a T4) are kept unchanged and are not part of this stage; this stage's acceptance rule counts only job folders inside `187a2a2d889a/`.
+
+**What would run.** The same job on one Colab T4, public material only. Kaggle's T4 took 57 minutes for the sequence; Colab adds the pinned install (about 3 minutes in the rehearsal) and the 23 GB copy from Drive (unmeasured). Compute units per T4 hour are not published and unmeasured; a T4 is expected to cost less than an L4.
+
+**Forecasts (replacing the L4 ones; ranges I expect; a miss is recorded as a miss even when the result is better).**
+- The job completes: yes, with moderate confidence (about two in three). The rehearsal passed the install on Colab, and the wheel-folder bug is fixed; likeliest failures, in order: the Drive model copy, a step after setup that no test reached on Colab, and the tab dropping.
+- Wall time from Run all to the final report: 1 to 2 hours. Outside is a miss.
+- Seconds per training step, unbroken run: 30 to 45 (Kaggle T4 37.1). Outside is a miss.
+- Peak training memory: 9 to 10.5e9 bytes (Kaggle 9.25e9). Outside is a miss.
+- Resume on Colab: good, with identical adapters. Anything else is a miss.
+- Training parity: good. Unclear or poor is a miss.
+- Inference parity: 20 to 24 of 24 episodes identical. Fewer is a miss.
+- Untrained evaluation seconds per episode, including probes: 18 to 32 (Kaggle 24). Outside is a miss.
+
+**Double-run check.** This job is not approved or queued on Kaggle; the parity 2 approval named an L4 and was not used; `list_runtimes` was empty after the refusal.
+
+**Run book.** Change the runtime type to **T4** (standard or High-RAM both report `Tesla T4`), click **Connect**, confirm it shows T4, Run all once, and Allow the Drive mount. Keep the tab open on the always-on PC for the whole run (Chris's plan is Colab Pro, which has no background execution).
