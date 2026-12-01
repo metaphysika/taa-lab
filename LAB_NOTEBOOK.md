@@ -15833,3 +15833,12 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 **Double-run check.** This job is not approved or queued on Kaggle; the parity 2 approval named an L4 and was not used; `list_runtimes` was empty after the refusal.
 
 **Run book.** Change the runtime type to **T4** (standard or High-RAM both report `Tesla T4`), click **Connect**, confirm it shows T4, Run all once, and Allow the Drive mount. Keep the tab open on the always-on PC for the whole run (Chris's plan is Colab Pro, which has no background execution).
+
+## 2026-12-01 — Chris approves the good-habit Colab parity 3 job (T4) at 7d822a22 (approval record; docs only)
+
+**Approval, verbatim:** "Approve the good-habit colab parity 3 on Colab T4 at 7d822a226107bd99ee819a244af7f64fd6e45281 with binding 187a2a2d889ad528f458fce0d8bbf57c07701bd9567c82b5c2c61cd0b7f9cc64." It matches the receipt's `required_approval_words` exactly and covers one start of the one job in stage `187a2a2d889a` under the pre-run note above.
+
+- Before approval, the agent-safe fast checks at `7d822a22` ran 861 tests; the only failures were the two known Windows errors in `tests.test_seed2_v02482`.
+- Claude set `approved=true` and `approval_words` in the staged `receipt.json` (18,977 bytes, MD5 `a6fdf43c9c8005f54b2e3f303e293fcf`), after asserting the digest, commit, and words; the receipt with the extracted `source.zip` passed `colab_runner.verify` offline.
+- Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\187a2a2d889a\`); local MD5s match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
+- Launch: Chris, remotely at the home PC, sets T4, clicks Connect, confirms T4, clicks Run all once, allows the Drive mount, and leaves the tab open.
