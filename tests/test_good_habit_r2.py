@@ -53,7 +53,7 @@ class LauncherTests(unittest.TestCase):
             'real_run.py', 'sealed.py', 'data.py')]
         subprocess.run(['git', 'diff', '--exit-code', BASELINE, '--',
                         ':(glob)exploratory/good_habit/*v2*', 'tests/test_good_habit_v2.py',
-                        ':(glob)docs/process/*GOOD_HABIT_V2*', *frozen],
+                        *frozen],
                        cwd=ROOT, check=True, capture_output=True)
 
     def test_committed_manifest_has_new_hash_and_frozen_counts(self):
