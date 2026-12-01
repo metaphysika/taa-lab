@@ -15769,3 +15769,11 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 - **The first stage stays as evidence.** `My Drive/taa-good-habit-colab/a59213f73fb8/` with its one failed job folder is kept unchanged and is not part of this stage. This stage's acceptance rule counts only job folders inside `3e192cf02136/`.
 - **Double-run check.** This job is not approved or queued on Kaggle; the first Colab stage's approval is used up and its runtime was deleted (`list_runtimes` empty).
 - **Run book additions.** Change the runtime type to L4, click **Connect**, and confirm the runtime shows L4 before Run all. If the cell prints `wrong_gpu`, nothing was started: delete the runtime and try later. Run all only once.
+
+## 2026-12-01 — Chris approves the good-habit Colab parity 2 job at 14ce08f6 (approval record; docs only)
+
+**Approval, verbatim:** "Approve the good-habit colab parity 2 on Colab L4 at 14ce08f6e2fb21ae9fd100143b1fd276637f2265 with binding 3e192cf0213692697e1b05637bdcda6c086e1fe7a517da57bf5dd722c8d498db." It matches the receipt's `required_approval_words` exactly and covers one start of the one job in stage `3e192cf02136` under the pre-run note above.
+
+- Claude set `approved=true` and `approval_words` in the staged `receipt.json` (now 18,978 bytes, MD5 `78df070ea14481f567b0424547162ebe`). The receipt, together with the extracted `source.zip`, passed `colab_runner.verify` offline. Binding digest, commit, and approval words were all asserted before the receipt was written.
+- Upload route: Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\3e192cf02136\`) instead of Chris dragging it in; local MD5s of the copy match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
+- Launch route unchanged (browser): Chris, remotely at the home PC, sets L4, clicks Connect, confirms L4, clicks Run all once, and allows the Drive mount. Decided today after second opinions from Sol and Neon: a Colab runtime started through the API cannot mount Drive without a person, and no unattended route is being built for now.
