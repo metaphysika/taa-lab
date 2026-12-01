@@ -15758,3 +15758,9 @@ Everything else as in v2 stage 1: greedy decoding, episode cap 256, probe cap 1,
 "Approve the good-habit replication r2 stage a at 977de94438de30406406324c9411d18ace1494fb with binding e9766f2f243ffcf6c92fa572cd4c726ce6d2c84146ad48d87ebdb64f484d8c91."
 
 **Next step and owner.** Chris is asked for the sentence above. Claude is waiting on Chris.
+
+## 2026-11-30 — Good-habit replication r2 Stage A approved at 977de944, before any launch
+
+Chris approved, in these exact words (2026-11-30, Chris in Central time): "Approve the good-habit replication r2 stage a at 977de94438de30406406324c9411d18ace1494fb with binding e9766f2f243ffcf6c92fa572cd4c726ce6d2c84146ad48d87ebdb64f484d8c91."
+
+Claude checked it character for character against the `approval_words` printed by `real_stage_r2 --plan` at `977de944` (owner `metaphysika`, stage name "replication r2 stage a", jobs untrained-r2 then whole-act-v2-247057-r2): identical. This approves one launch of each of the two jobs, in that order, on free Kaggle, $0, as described in the pre-run note above (gate, entry rule, reading rule, and expectations unchanged). The next job launches only if the previous job's `public/report.json` says `status == "complete"`; otherwise the stage stops for Chris. No rerun under this approval. Launch waits for every hosted check on PR #244 to pass. (A check failed after main was merged into the branch: the test's byte-identity check also watched v2 docs, and the merged v2 write-up added a new v2 review doc. Claude narrowed the check to code and tests in `0c5112aa`; no bound file changed.) Neon may push kernels and download public outputs if Sol hits a usage limit; Sol alone handles sealed material. Stage B needs its own pre-run note and approval.
