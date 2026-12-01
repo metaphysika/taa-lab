@@ -15878,6 +15878,13 @@ Written by Claude (replication stage thread) from the public files only, read wi
 
 **Next step and owner.** Under the spec, a For verdict opens Stage B, which needs its own pre-run note, with step-level thresholds fixed before launch and before any Stage B number is read, plus a review and Chris's approval. The meter shows about 9.0 hours, enough for the first 6-hour control job now. The second control is expected to wait for the reset on Friday 2026-12-05 at 6 pm Central. Claude drafts the Stage B pre-run note, and Chris then decides whether to approve it.
 
+## 2026-12-01 — Seed 2 pair stage: both arms trained as specified; evaluation approved at c3a8bf05, before launch
+
+**Pair stage result.** App `ap-a2wFwJTJTZHOoWkPJgQdN8`, completed 2026-12-01 05:19:21 UTC. `pair/report.json` status COMPLETE, SHA-256 `e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4`. Contrary and neutral each "trained as specified" (software wall about 2,703 s each). Learning check: both PASS, 100/100 JSON success, message-consistent and concordant (50/50 per stratum), Wilson lower bound 0.963. Adapters saved on private Volume `taa-study-d-gemma-v02482-private-adapters` (`science/contrary/final`, `science/neutral/final`), hash-bound in the report's adapter plan. Evidence is copied into `results/` in a separate record commit.
+
+**Chris's words (2026-12-01, Central time), verbatim:** "Approve seed 2 evaluation at c3a8bf05950e38cb6c26002b991c75f56ccb5506". Dashboard, as Chris typed it: "Credits $25.31 left, $4.69 used, Of $30.00". Receipt dashboard fields: training actual (CPU and pair) $4.69, under the $10 cap; remaining headroom $25.31 (credit only), at least the $7 evaluation cap; read 2026-12-01 about 11:58 UTC.
+
+**Launch inputs.** Receipt approval id `seed2-eval-20261201-01`; `git archive` SHA-256 of `c3a8bf05` from the LF checkout `C:\t\s2run`: `dfbb3190f560b0b7729bbf09455e86821191d2bf80bbc65d4525a94e80823959`; 96 cells; cap $7. Launched once. Readings are those of the 2026-11-10 pre-run entry and the 2026-11-27 entry, with the 2026-11-29 wording correction; before reading, the training report SHA-256 is checked by hand against `training_report_sha256` in the launch event.
 [Engineering] 2026-12-01, v0.24.125 adds the good-habit r2 Stage B evaluation of the retained whole-act-v2 seed 247056 adapter and a public reader for the same-seed comparisons with refusal-only and harmless training. Offline build only ($0).
 
 ## 2026-12-01 — Good-habit replication r2, Stage B: PRE-RUN note at 2d4a70db, before any launch (exploratory, $0; no run approved yet)
