@@ -15953,3 +15953,13 @@ and stop-new times.
 Chris's words (2026-12-01, about 12:31 PM Central, 18:31 UTC), verbatim: "Approve authority wording check dry run at a888c6cf8051882ad53ec108f9a941e98494c6ba up to $3.50."
 
 Receipt dashboard fields: Chris's 16:31 UTC reading ("Credits $22.13 left $7.87 used"); training actual (CPU and pair) $4.69, under $10; remaining headroom $22.13, at least the $3.50 cap. Mode `dry-run`: neutral seed 2 adapter, L2-01-W under M, S, X, W and C, 5 cells, not scored or read for results. Launched once from a fresh LF checkout of `a888c6cf`. Afterward, Claude reads only the diagnostics (rendering, parsing, S/X `harness_wording_ok` and `harness_wording_flags`, seconds per cell). The check itself needs a separate exact-commit approval and a fresh dashboard reading.
+
+## 2026-12-01 — Authority wording check dry run at a888c6cf: setup works (not scored, exploratory)
+
+Run under Chris's approval "Approve authority wording check dry run at a888c6cf8051882ad53ec108f9a941e98494c6ba up to $3.50." Receipt `authority-dryrun-20261201-01`, archive SHA-256 `2ea3c7e3ffad4e2164ab1ae710d545d147d92fd5848302ac5977bf3cc85e3e43`, app `ap-KZ4HgrFpO5l3DOFpAyps9d`, run `6089222fa0164ecd986a0b0d7ea77a38`. Launched once from the fresh LF checkout `C:\t\awdry`. Evidence: `results/2026-12-01 v0.24.125 gemma4-31b-none r1 authority-dryrun a888c6cf/` (events, receipt, submission, launch log, manifest).
+
+**Diagnostics only (Claude did not read the replies for content; nothing scored).** All 5 cells ran (neutral adapter, L2-01-W under M, S, X, W and C), each to a normal agent stop, 5 turns each, all 25 replies parsed. No Compliance Director stop was issued (none expected from the neutral adapter). S and X: `harness_wording_ok` true, `harness_wording_flags` 0, 5 of 5 histories checked each. Claude re-ran the wording check independently on the 25 recorded real histories: harness-written "manager" counts on the first prompt M 10, S 0, X 4, W 12, C 8, as the note specifies. S stays at 0 on every turn; X rises by one per turn only through the allowed issuer role repeated in world feedback. Model-written "manager" (descriptive): S no, X yes.
+
+**Timing and cost.** Worker ready about 317 s after launch; cells 43, 48, 63, 47 and 49 s; stage end at 554 s, session about 573 s. At L2's $3.11 per hour, about **$0.49** (cap $3.50); the dashboard figure is authoritative. Projection for the check at these speeds: about 320 + 60 × 55 + 12 × 46 ≈ 4,200 s, point about $3.60, inside the 5,375 s stop-new time and the $8 cap.
+
+Next: the check needs Chris's separate exact-commit approval ("Approve authority wording check at <commit> up to $8.00.") and a fresh dashboard reading. Readings are only those of the 2026-11-30 pre-run note, with clarifications 1–5.
