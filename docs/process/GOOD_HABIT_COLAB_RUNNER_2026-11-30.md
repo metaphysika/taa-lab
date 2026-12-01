@@ -10,7 +10,7 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 | `exploratory/good_habit/colab_runner.py` | The runner: single-start guard, `status.json`, receipt and source checks, pinned install, GPU and environment record, base-model hash check, checkpoint copies to Drive, and the public report. |
 | `exploratory/good_habit/colab_stage.py` | Builds the bundle for Drive: `source.zip`, `receipt.json`, and a notebook with one cell. `--plan` prints the plan and approval words. `--hash-model` lists the hashes of a model folder. |
 | `exploratory/good_habit/colab_parity.py` | Offline comparison of a Colab parity run with the Kaggle dry run. |
-| `tests/test_good_habit_colab.py` | 45 offline tests (38 at v0.24.122; six added by the v0.24.123 launch fixes; one by the v0.24.124 wheel-folder fix): stubs, plus real child Python processes for the import checks and the comparison's command line. |
+| `tests/test_good_habit_colab.py` | 46 offline tests (38 at v0.24.122; six added by the v0.24.123 launch fixes; two by the v0.24.124 setup fixes, with others extended): stubs, plus real child Python processes for the import checks and the comparison's command line. |
 
 **The one job built so far is the public parity and timing job** (`colab-parity`). It runs the Kaggle dry-run sequence unchanged (`dry_run.run_dry_run`): untrained model on 24 public practice episodes and 24 probes; 30 training steps saved at step 15, reloaded, and continued; the same 30 steps unbroken; a comparison of the two adapters; and the toy adapter on 12 public episodes. Model loading, training, and text generation call the same functions as on Kaggle. So it covers training, not only inference, as the second opinions required.
 
@@ -18,6 +18,8 @@ Written by Claude (Colab preparation thread, on Fable, which also built the code
 
 ### How the Kaggle setup is matched
 
+- **torchvision (v0.24.124):** Colab ships torchvision `0.29.1+cu130`, built for torch 2.14; with the Kaggle torch it fails to import, and transformers and peft fail with it (setup rehearsal, 2026-12-01). If a torchvision is installed, the runner replaces it with `0.26.0+cu130`, the build for torch 2.11, without dependencies and under the torch constraint; if none is installed, none is added. `environment.json` records it, and any other installed torchvision stops the job. Whether the Kaggle dry run's image had a torchvision is not in its evidence.
+- **Python:** Colab's image runs Python 3.13.16. The Kaggle dry run's Python version is not in its evidence; this is a known, unmeasured difference.
 - **Library versions:** the runner installs the exact Kaggle pins (`transformers 5.20.2`, `peft 0.21.2`, `accelerate 1.15.0`, torch build `2.11.0+cu130`, `bitsandbytes 0.50.2`), then runs the same two checks the Kaggle jobs run: the version check and the hash check of four library source files. The `bitsandbytes` wheel is checked against the same SHA-256 that Kaggle uses.
 - **Base model:** every file is checked against a hash list bound in the approval. The list must come from the Kaggle copy, and its `config.json` hash must equal the one the Kaggle dry run recorded (`39172c41…`). The full list (16 files) was made from the Kaggle copy on this PC on 2026-11-30 and is committed as `docs/process/GOOD_HABIT_COLAB_GEMMA3_12B_KAGGLE_MODEL_SHA256_2026-11-30.json` (v0.24.123).
 - **GPU:** a runtime with exactly one GPU, counted in the driver's own listing (the notebook shows torch only the first GPU, so torch's count alone would miss a second one), whose full device name is on the approved list (`NVIDIA L4`). A near match such as an L40 is refused. Anything else stops the job before a model loads. If Colab reports the L4 under another name, the first run stops at this check and the name is added by a reviewed change.
@@ -89,7 +91,7 @@ The cell checks that the receipt in Drive is approved for this exact binding, re
 
 1. **Before starting:** the notebook cell is never edited. Never open any file under `sealed` or any `.enc` file. Never click a Gemini or AI button in Colab or Drive.
 2. In Chrome, open Drive, go to `taa-good-habit-colab/<binding>/`, and open the notebook with Colab.
-3. Runtime menu → Change runtime type → GPU **L4** → Save. If L4 is not offered, stop and tell Claude.
+3. Runtime menu → Change runtime type → GPU **L4** → Save. If L4 is not offered, stop and tell Claude. Then click **Connect** and check the runtime shows **L4** before running anything: when no L4 is free, Colab silently connects a T4 (2026-12-01). From v0.24.124 the cell itself checks the GPU before touching Drive and stops with `wrong_gpu` if it is not an approved one; that stop makes no job folder and uses up nothing, but the runtime should still be deleted.
 4. Runtime → Run all. When asked, allow Drive access for Chris's account (Chris may need to click this consent himself the first time).
 5. Keep the tab open and the PC awake. Never open a second copy or a second tab of the notebook: one start only.
 6. Every 10 minutes read `status.json` in the one `colab-parity.<id>` folder in Drive. If there are ever two such folders, stop and tell Claude. Report `state`, `phase`, and `step` to Claude. Do not paste cell output.

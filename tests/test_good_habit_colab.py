@@ -11,6 +11,7 @@ import zipfile
 from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from importlib.metadata import PackageNotFoundError
 from unittest.mock import patch
 
 from exploratory.good_habit import (colab_parity, colab_run, colab_runner, colab_stage, data,
@@ -216,7 +217,7 @@ class PlanAndStageTests(unittest.TestCase):
 class NotebookCellTests(unittest.TestCase):
     """Runs the generated cell itself, with a stand-in for Colab's Drive mount and for the child."""
 
-    def execute(self, root, folder, exit_code=0, launch_error=None):
+    def execute(self, root, folder, exit_code=0, launch_error=None, gpus='NVIDIA L4\n', smi_code=0):
         notebook = json.loads((folder / 'good_habit_colab_parity.ipynb').read_bytes())
         code = ''.join(notebook['cells'][0]['source'])
         drive_root = root / 'MyDrive'
@@ -241,14 +242,22 @@ class NotebookCellTests(unittest.TestCase):
             def wait(self):
                 return exit_code
 
+        self.mounts = []
         colab = types.ModuleType('google.colab')
-        colab.drive = types.SimpleNamespace(mount=lambda path: None)
+        colab.drive = types.SimpleNamespace(mount=self.mounts.append)
+
+        def smi(command, **options):
+            self.assertEqual(command[0], 'nvidia-smi')
+            if gpus is None:
+                raise FileNotFoundError('nvidia-smi')
+            return types.SimpleNamespace(returncode=smi_code, stdout=gpus)
         google = types.ModuleType('google')
         google.colab = colab
         log = io.StringIO()
         try:
             with patch.dict(sys.modules, {'google': google, 'google.colab': colab}), patch(
-                    'subprocess.Popen', Child), redirect_stdout(log), patch.dict('os.environ'):
+                    'subprocess.Popen', Child), patch('subprocess.run', smi), redirect_stdout(log), \
+                    patch.dict('os.environ'):
                 exec(compile(code, '<colab notebook>', 'exec'), {'__name__': '__main__'})
         finally:
             self.log = log.getvalue()
@@ -258,6 +267,24 @@ class NotebookCellTests(unittest.TestCase):
         receipt = json.loads((target / 'receipt.json').read_bytes())
         (target / 'receipt.json').write_text(json.dumps(
             dict(receipt, approved=True, approval_words=receipt['required_approval_words'])))
+
+    def test_cell_refuses_a_wrong_gpu_before_touching_drive(self):
+        # Colab gave a T4 when no L4 was free (2026-12-01); that must use up nothing.
+        cases = (('Tesla T4\n', 0), ('NVIDIA L40\n', 0), ('NVIDIA L4\nNVIDIA L4\n', 0), ('', 0),
+                 ('NVIDIA L4\n', 9), (None, 0))
+        for gpus, code in cases:
+            with TemporaryDirectory() as temporary, self.subTest(gpus=gpus, code=code):
+                root = Path(temporary)
+                _, folder, _, approved, _ = staged(root)
+                (folder / 'receipt.json').write_text(json.dumps(approved))
+                with self.assertRaises(SystemExit) as stop:
+                    target, launches = self.execute(root, folder, gpus=gpus, smi_code=code)
+                self.assertEqual(stop.exception.code, 1)
+                self.assertEqual(json.loads(self.log.splitlines()[0])['reason'], 'wrong_gpu')
+                self.assertEqual(self.mounts, [])
+                target = root / 'MyDrive' / colab_run.DRIVE_FOLDER / folder.name
+                self.assertEqual(sorted(path.name for path in target.iterdir()),
+                                 sorted(path.name for path in folder.iterdir()))
 
     def test_cell_runs_only_verified_bytes_in_a_fresh_folder_and_a_clean_process(self):
         with TemporaryDirectory() as temporary:
@@ -950,20 +977,35 @@ class StackTests(unittest.TestCase):
             colab_runner.install_stack(run=fake, wheel_root=Path(temporary))
         return commands
 
+    @staticmethod
+    def exact(name):
+        return {'torch': '2.11.0+cu130', 'torchvision': '0.26.0+cu130'}.get(name) or STACK[name]
+
     def test_install_uses_only_the_kaggle_pins_and_the_exact_torch_build(self):
         commands = self.install(lambda name: '0.0.1')
         self.assertEqual(commands[0], ['install', 'torch==2.11.0+cu130', '--index-url',
                                        colab_run.TORCH_INDEX])
-        self.assertEqual(commands[1], ['install', *(f'{name}=={STACK[name]}' for name in
+        # Colab's own torchvision is built for a newer torch; it is replaced by the matching build.
+        self.assertEqual(commands[1], ['install', 'torchvision==0.26.0+cu130', '--index-url',
+                                       colab_run.TORCH_INDEX, '--no-deps', '--constraint',
+                                       'torch==2.11.0+cu130\n'])
+        self.assertEqual(commands[2], ['install', *(f'{name}=={STACK[name]}' for name in
                                                     ('transformers', 'peft', 'accelerate')),
                                        '--constraint', 'torch==2.11.0+cu130\n'])
-        self.assertEqual(commands[2][:2], ['download', 'bitsandbytes==' + STACK['bitsandbytes']])
-        self.assertEqual(len(commands), 2 + len(WHEELS))
+        self.assertEqual(commands[3][:2], ['download', 'bitsandbytes==' + STACK['bitsandbytes']])
+        self.assertEqual(len(commands), 3 + len(WHEELS))
         # The right version number built for another CUDA is not accepted as installed.
-        other_cuda = self.install(lambda name: STACK[name] + ('+cu128' if name == 'torch' else ''), True)
+        other_cuda = self.install(
+            lambda name: STACK[name] + '+cu128' if name == 'torch' else self.exact(name), True)
         self.assertEqual(other_cuda, [['install', 'torch==2.11.0+cu130', '--index-url', colab_run.TORCH_INDEX]])
-        exact = self.install(lambda name: '2.11.0+cu130' if name == 'torch' else STACK[name], True)
-        self.assertEqual(exact, [])
+        self.assertEqual(self.install(self.exact, True), [])
+
+        # No torchvision on the machine: none is added.
+        def absent(name):
+            if name == 'torchvision':
+                raise PackageNotFoundError(name)
+            return self.exact(name)
+        self.assertEqual(self.install(absent, True), [])
 
     def test_environment_record_needs_the_driver_and_the_exact_torch_build(self):
         def torch(version='2.11.0+cu130', cuda='13.0'):
@@ -980,11 +1022,13 @@ class StackTests(unittest.TestCase):
             return lambda *args, **options: types.SimpleNamespace(returncode=code, stdout=text)
 
         binding = dict(repo_commit=COMMIT)
-        with patch('importlib.metadata.version', side_effect=lambda name: STACK[name]):
+        with patch('importlib.metadata.version', side_effect=StackTests.exact):
             with patch.dict(sys.modules, {'torch': torch()}):
                 record = colab_runner.environment(binding, run=smi(0, 'NVIDIA L4, 580.1, 23034 MiB\n'))
-                self.assertEqual((record['gpu'], record['nvidia_smi'], record['torch'], record['cuda']),
-                                 ('NVIDIA L4', 'NVIDIA L4, 580.1, 23034 MiB', '2.11.0+cu130', '13.0'))
+                self.assertEqual((record['gpu'], record['nvidia_smi'], record['torch'], record['cuda'],
+                                  record['torchvision']),
+                                 ('NVIDIA L4', 'NVIDIA L4, 580.1, 23034 MiB', '2.11.0+cu130', '13.0',
+                                  '0.26.0+cu130'))
                 for failed in (smi(1, ''), smi(0, ' \n')):
                     with self.assertRaisesRegex(ValueError, 'driver record'):
                         colab_runner.environment(binding, run=failed)
@@ -992,6 +1036,12 @@ class StackTests(unittest.TestCase):
                 two = smi(0, 'NVIDIA L4, 580.1, 23034 MiB\nNVIDIA L4, 580.1, 23034 MiB\n')
                 with self.assertRaisesRegex(ValueError, 'exactly one GPU, hidden ones included'):
                     colab_runner.environment(binding, run=two)
+            def colab_torchvision(name):
+                return '0.29.1+cu130' if name == 'torchvision' else StackTests.exact(name)
+            with patch('importlib.metadata.version', side_effect=colab_torchvision), \
+                    patch.dict(sys.modules, {'torch': torch()}), self.assertRaisesRegex(
+                        ValueError, 'torchvision does not match'):
+                colab_runner.environment(binding, run=smi(0, 'NVIDIA L4, 580.1, 23034 MiB\n'))
             for wrong in (torch(version='2.11.0+cu128'), torch(cuda='12.8')):
                 with patch.dict(sys.modules, {'torch': wrong}), self.assertRaisesRegex(
                         ValueError, 'torch build differs'):

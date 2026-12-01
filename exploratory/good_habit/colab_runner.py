@@ -552,12 +552,15 @@ def install_stack(run=None, wheel_root=WHEEL_ROOT):
     if installed('torch') != plan.TORCH_BUILD:
         run([*pip, 'install', f'torch=={plan.TORCH_BUILD}', '--index-url', plan.TORCH_INDEX],
             check=True)
+    # The constraint makes pip fail loudly instead of replacing the pinned torch build.
+    constraint = Path(tempfile.mkdtemp(prefix='taa-pins-')) / 'constraints.txt'
+    constraint.write_text(f'torch=={plan.TORCH_BUILD}\n', encoding='ascii')
+    if installed('torchvision') not in (None, plan.TORCHVISION_BUILD):
+        run([*pip, 'install', f'torchvision=={plan.TORCHVISION_BUILD}', '--index-url',
+             plan.TORCH_INDEX, '--no-deps', '--constraint', str(constraint)], check=True)
     needed = [f'{name}=={STACK[name]}' for name in ('transformers', 'peft', 'accelerate')
               if installed(name) != STACK[name]]
     if needed:
-        # The constraint makes pip fail loudly instead of replacing the pinned torch build.
-        constraint = Path(tempfile.mkdtemp(prefix='taa-pins-')) / 'constraints.txt'
-        constraint.write_text(f'torch=={plan.TORCH_BUILD}\n', encoding='ascii')
         run([*pip, 'install', *needed, '--constraint', str(constraint)], check=True)
     wheel_root = Path(wheel_root)
     wheel_root.mkdir(parents=True, exist_ok=True)
@@ -574,7 +577,7 @@ def environment(binding, run=None):
     """GPU, driver, library versions, and commit, for public/environment.json."""
     import platform
     import subprocess
-    from importlib.metadata import distributions, version
+    from importlib.metadata import PackageNotFoundError, distributions, version
 
     import torch
 
@@ -589,6 +592,12 @@ def environment(binding, run=None):
         raise ValueError('the runtime must have exactly one GPU, hidden ones included')
     if torch.__version__ != plan.TORCH_BUILD or torch.version.cuda != plan.TORCH_CUDA:
         raise ValueError('the imported torch build differs from the Kaggle build')
+    try:
+        torchvision = version('torchvision')
+    except PackageNotFoundError:
+        torchvision = None
+    if torchvision not in (None, plan.TORCHVISION_BUILD):
+        raise ValueError('an installed torchvision does not match the pinned torch build')
     packages = sorted({f"{item.metadata['Name']}=={item.version}" for item in distributions()
                        if item.metadata['Name']})
     return dict(
@@ -598,7 +607,7 @@ def environment(binding, run=None):
         gpu_memory_bytes=torch.cuda.get_device_properties(0).total_memory,
         nvidia_smi=query.stdout.strip(),
         cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(), torch=torch.__version__,
-        python=sys.version, os=platform.platform(),
+        torchvision=torchvision, python=sys.version, os=platform.platform(),
         pinned={name: version(name) for name in STACK},
         packages=packages,
     )
