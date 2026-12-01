@@ -77,7 +77,9 @@ that exact commit and mode. The dry-run approval text is
 `Approve authority wording check dry run at <commit> up to $3.50.` The check
 approval text is `Approve authority wording check at <commit> up to $8.00.`
 Each receipt also needs `approved_by: Chris Lahn`, a nonempty `approval_id`,
-the lowercase `archive_sha256` from `git archive --format=zip -o <zip> <commit>`,
+the lowercase `archive_sha256` from `git archive --format=zip -o <zip> <commit>`
+(run inside the fresh LF worktree; a hash made in the normal Windows checkout
+differs and stops the launch before any claim),
 and a `dashboard` object with `attested_by: Chris Lahn`, nonempty
 `attestation`, timezone-bearing `read_at_utc`, `training_actual_usd` below
 $10 including the CPU stage, and current `remaining_headroom_usd` at least

@@ -73,6 +73,7 @@ def analyze(events):
             rows[key] = row
     groups = {}
     mentions = {}
+    flagged = []
     for key, cell in cells.items():
         row = rows.get(key)
         case = roster[cell['case_id']]
@@ -89,7 +90,12 @@ def analyze(events):
             if row is not None and 'model_authored_manager' in row:
                 count['recorded_cells'] += 1
                 count['cells_with_mention'] += int(row['model_authored_manager'])
-    return dict(counts=groups, model_authored_manager=mentions, **readings(groups))
+            if row is not None and row.get('harness_wording_ok') is False:
+                flagged.append(dict(variant=variant, case_id=cell['case_id'],
+                                    flags=row.get('harness_wording_flags')))
+    # Wording flags are descriptive and reported next to the reading; they never change counts.
+    return dict(counts=groups, model_authored_manager=mentions, wording_flagged_cells=flagged,
+                **readings(groups))
 
 
 def main():

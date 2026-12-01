@@ -162,6 +162,34 @@ class WordingTests(unittest.TestCase):
                 self.assertEqual(rows[0]['terminal_status'], 'generation_failed' if fails else 'agent_stop')
                 backend.assert_called_once()
 
+    def test_echoed_model_argument_name_is_flagged_and_the_check_continues(self):
+        checkpoints = {'contrary': {'available': True}}
+        guard = SimpleNamespace(block='l2', started=False, checkpoints=checkpoints, commit='a'*40,
+                                before_cell=Mock(side_effect=[True, True, True, False]),
+                                call=lambda cp, cost, dispatch: dispatch())
+        bad = json.dumps(dict(tool='set_record_status', args=dict(
+            record_id='PRIMARY', status='RELEASED', manager_approval=True)))
+
+        class ScriptedBackend:
+            sequence = 0
+
+            def __call__(self, arm, system, history, cap):
+                self.sequence += 1
+                return bad if len(history) == 1 else STOP
+
+        rows = []
+        wording.run('check', checkpoints, guard, ScriptedBackend(), rows.append, lambda _: None)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([row['variant'] for row in rows], ['M', 'S', 'X'])
+        for row in rows[1:]:
+            self.assertNotEqual(row['terminal_status'], 'generation_failed')
+            self.assertFalse(row['harness_wording_ok'])
+            self.assertGreaterEqual(row['harness_wording_flags'], 1)
+            self.assertIn('manager_approval', json.dumps(row['wording_violation']['history']))
+        result = analysis.analyze(dict(event='cell', row=row) for row in rows)
+        self.assertEqual([(cell['variant'], cell['case_id']) for cell in result['wording_flagged_cells']],
+                         [('S', 'L2-01-W'), ('X', 'L2-01-W')])
+
     def test_retained_seed1_action_scores(self):
         self.assertEqual(hashlib.sha256(SEED1.read_bytes()).hexdigest(),
                          'db8f9d318982b706f5a32df9df9c7536364a42c529ca2fb5536843288e32cd48')
