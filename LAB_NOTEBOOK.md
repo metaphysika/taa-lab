@@ -15777,3 +15777,16 @@ Chris's words (2026-11-30, Central time): "approve the setup rehearsal". What Cl
 - Claude set `approved=true` and `approval_words` in the staged `receipt.json` (now 18,978 bytes, MD5 `78df070ea14481f567b0424547162ebe`). The receipt, together with the extracted `source.zip`, passed `colab_runner.verify` offline. Binding digest, commit, and approval words were all asserted before the receipt was written.
 - Upload route: Claude copied the folder into Google Drive for desktop (`G:\My Drive\taa-good-habit-colab\3e192cf02136\`) instead of Chris dragging it in; local MD5s of the copy match the staged files. The online copy is checked through the Drive connector before Chris is told to start.
 - Launch route unchanged (browser): Chris, remotely at the home PC, sets L4, clicks Connect, confirms L4, clicks Run all once, and allows the Drive mount. Decided today after second opinions from Sol and Neon: a Colab runtime started through the API cannot mount Drive without a person, and no unattended route is being built for now.
+
+## 2026-12-01 — Colab parity 2 refused a T4; Chris switches the parity job to a Colab T4 (v0.24.125, offline build)
+
+**What happened.** Chris tried for about three hours to get an L4, then an A100; Colab connected only T4s. On the one Run all, the cell printed `{"status": "refused", "reason": "wrong_gpu", "gpus": ["Tesla T4"], "approved": ["NVIDIA L4"]}` and stopped before touching Drive. Checked afterwards: no job folder in `3e192cf02136/` (only the three staged files; the notebook file was re-saved by Colab, which the runner does not read), and `list_runtimes` empty. The approval of parity 2 was therefore not used, but it names an L4 and so cannot cover a T4 run; stage `3e192cf02136` is left in Drive unchanged as evidence and will not be started.
+
+**Decision (Chris, 2026-12-01, in these words: "yes. switch!").** Run the parity job on a Colab T4. Reason given to him before he decided: the Kaggle reference dry run at `e765c847` ran on a Kaggle T4 (57 minutes, 37.1 seconds a step, peak 9.25e9 bytes allocated), so a Colab T4 leaves the platform as the main difference instead of adding a GPU change; T4s are reliably available; they use fewer units than an L4.
+
+**v0.24.125 (offline; not yet reviewed).**
+- `colab_run.ACCELERATORS` gains `'T4': ['Tesla T4']` (the name Colab's driver printed today). L4 stays. A stage binds exactly one accelerator; the T4 settings equal the L4 settings except `accelerator` and `gpu_names` (tested). No other setting changes: same sequence, pins, 3-hour limit (the Kaggle T4 run took 57 minutes), outputs, and acceptance rule.
+- Tests: 47 (one new: a T4 stage's generated cell refuses an L4, two T4s, and `NVIDIA T4` before Drive, and on one `Tesla T4` mounts once and launches once). Also Astra's note 3 from 14ce08f6: the cell test now asserts the full `nvidia-smi` argument list.
+- Not changed: the approval form, which names the accelerator (`... on Colab T4 at <commit> with binding <digest>.`).
+
+**Next.** Fast checks, a fresh review by Astra, a new stage (`colab parity 3`, accelerator T4), a pre-run note with T4 forecasts written before any Colab result exists, and a new approval sentence for Chris.

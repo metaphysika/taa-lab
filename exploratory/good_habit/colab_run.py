@@ -16,8 +16,11 @@ from .training import CHECKPOINT_STEPS
 
 PLATFORM = 'Colab'
 # The approved type and the exact device names that count as it. A substring test would
-# also accept an L40 or L40S.
-ACCELERATORS = {'L4': ['NVIDIA L4']}
+# also accept an L40 or L40S. T4 was added for the parity job (Chris, 2026-12-01): no L4 or
+# A100 could be had in about three hours of trying, Colab kept handing out a T4, and the
+# Kaggle reference ran on a T4, so a Colab T4 leaves only the platform different. Colab's
+# driver names it "Tesla T4" (seen in the wrong_gpu refusal of 2026-12-01).
+ACCELERATORS = {'L4': ['NVIDIA L4'], 'T4': ['Tesla T4']}
 DRIVE_FOLDER = 'taa-good-habit-colab'
 MODEL_FOLDER = 'models/gemma-3-12b-it'
 PARITY = 'colab-parity'

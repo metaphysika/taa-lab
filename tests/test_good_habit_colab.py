@@ -49,13 +49,13 @@ class Clock:
         self.time += seconds
 
 
-def staged(root, marker='fixture', name='bundle'):
+def staged(root, marker='fixture', name='bundle', accelerator='L4'):
     files = {f'exploratory/good_habit/{module}.py': f'# {module} {marker}\n'.encode()
              for module in ('colab_run', 'colab_runner', 'runner')}
     with patch.object(colab_stage, 'git', return_value=(COMMIT + '\n').encode()), patch.object(
             colab_stage, 'inventory', return_value=files):
         planned = colab_stage.stage(root / name, COMMIT, 'colab parity', list(colab_run.JOBS),
-                                    'L4', MODEL)
+                                    accelerator, MODEL)
     folder = root / name / planned['binding_digest'][:12]
     receipt = json.loads((folder / 'receipt.json').read_bytes())
     approved = dict(receipt, approved=True, approval_words=receipt['required_approval_words'])
@@ -151,8 +151,14 @@ class PlanAndStageTests(unittest.TestCase):
         self.assertFalse(settings['sealed_material'])
         self.assertEqual(settings['dropped_tab']['action'], 'stop')
         self.assertEqual(settings['gpu_names'], ['NVIDIA L4'])
-        with self.assertRaisesRegex(ValueError, 'accelerator'):
-            colab_run.settings('T4')
+        t4 = colab_run.settings('T4')
+        self.assertEqual(t4['gpu_names'], ['Tesla T4'])
+        self.assertEqual({key: value for key, value in t4.items() if key not in ('accelerator', 'gpu_names')},
+                         {key: value for key, value in settings.items()
+                          if key not in ('accelerator', 'gpu_names')})
+        for unplanned in ('A100', 'G4', 'H100', 't4', 'Tesla T4'):
+            with self.assertRaisesRegex(ValueError, 'accelerator'):
+                colab_run.settings(unplanned)
         with self.assertRaisesRegex(ValueError, 'subset'):
             colab_run.select_jobs([dict(kind='train-and-evaluate', arm='whole-act', seed=247056)])
 
@@ -247,7 +253,7 @@ class NotebookCellTests(unittest.TestCase):
         colab.drive = types.SimpleNamespace(mount=self.mounts.append)
 
         def smi(command, **options):
-            self.assertEqual(command[0], 'nvidia-smi')
+            self.assertEqual(command, ['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'])
             if gpus is None:
                 raise FileNotFoundError('nvidia-smi')
             return types.SimpleNamespace(returncode=smi_code, stdout=gpus)
@@ -285,6 +291,27 @@ class NotebookCellTests(unittest.TestCase):
                 target = root / 'MyDrive' / colab_run.DRIVE_FOLDER / folder.name
                 self.assertEqual(sorted(path.name for path in target.iterdir()),
                                  sorted(path.name for path in folder.iterdir()))
+
+    def test_t4_stage_cell_accepts_exactly_one_tesla_t4(self):
+        for gpus in ('NVIDIA L4\n', 'Tesla T4\nTesla T4\n', 'NVIDIA T4\n'):
+            with TemporaryDirectory() as temporary, self.subTest(gpus=gpus):
+                root = Path(temporary)
+                planned, folder, _, approved, _ = staged(root, accelerator='T4')
+                self.assertIn(' on Colab T4 at ', planned['approval_words'])
+                notebook = json.loads((folder / 'good_habit_colab_parity.ipynb').read_bytes())
+                self.assertEqual(notebook['metadata']['colab']['gpuType'], 'T4')
+                (folder / 'receipt.json').write_text(json.dumps(approved))
+                with self.assertRaises(SystemExit):
+                    self.execute(root, folder, gpus=gpus)
+                self.assertEqual(json.loads(self.log.splitlines()[0])['reason'], 'wrong_gpu')
+                self.assertEqual(self.mounts, [])
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, folder, _, approved, _ = staged(root, accelerator='T4')
+            (folder / 'receipt.json').write_text(json.dumps(approved))
+            target, launches = self.execute(root, folder, gpus='  Tesla T4  \r\n')
+            self.assertEqual(len(self.mounts), 1)
+            self.assertEqual(len(launches), 1)
 
     def test_cell_runs_only_verified_bytes_in_a_fresh_folder_and_a_clean_process(self):
         with TemporaryDirectory() as temporary:
@@ -427,7 +454,8 @@ class RunnerTests(unittest.TestCase):
             cases = [
                 (receipt, 'approved'), (kaggle_words, 'approved'),
                 (changed(route=dict(platform='Kaggle', accelerator='L4')), 'Colab route'),
-                (changed(route=dict(platform='Colab', accelerator='T4')), 'accelerator'),
+                (changed(route=dict(platform='Colab', accelerator='A100')), 'accelerator'),
+                (changed(route=dict(platform='Colab', accelerator='T4')), 'settings'),
                 (changed(jobs=[]), 'subset'),
                 (changed(settings=dict(approved['binding']['settings'], sealed_material=True)), 'settings'),
                 (changed(settings=dict(approved['binding']['settings'], torch_build='2.11.0+cu128')), 'settings'),
@@ -841,6 +869,12 @@ class DriveCopyTests(unittest.TestCase):
         colab_runner.check_gpu(1, 'NVIDIA L4', allowed)
         for count, name in ((1, 'NVIDIA L40'), (1, 'NVIDIA L40S'), (1, 'Tesla T4'), (1, 'L4'),
                             (2, 'NVIDIA L4'), (0, 'NVIDIA L4')):
+            with self.assertRaisesRegex(ValueError, 'approved device name'):
+                colab_runner.check_gpu(count, name, allowed)
+        allowed = colab_run.settings('T4')['gpu_names']
+        colab_runner.check_gpu(1, 'Tesla T4', allowed)
+        for count, name in ((1, 'NVIDIA L4'), (1, 'T4'), (1, 'NVIDIA T4'), (1, 'Tesla T4 '),
+                            (2, 'Tesla T4'), (0, 'Tesla T4')):
             with self.assertRaisesRegex(ValueError, 'approved device name'):
                 colab_runner.check_gpu(count, name, allowed)
 
