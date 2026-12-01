@@ -10,7 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .colab_runner import approval_words, binding_digest, file_sha256
+from .colab_runner import PUBLIC_HASHED, approval_words, binding_digest, file_sha256
 
 RUNS = ('resumed', 'uninterrupted')
 EVALUATIONS = ('untrained', 'toy_plumbing')
@@ -111,9 +111,15 @@ def compare_stage(kaggle, stage, expected_binding, label='colab-parity'):
         raise ValueError('this stage is not the approval named in the pre-run note')
     report = json.loads((public / 'report.json').read_bytes())
     logs = report.get('public_sha256') or {}
-    if (set(logs) != {'events.jsonl', 'public_transcripts.jsonl'}
+    if (set(logs) != set(PUBLIC_HASHED)
             or any(file_sha256(public / name) != digest for name, digest in logs.items())):
         raise ValueError('the public logs are not the ones this report was written with')
+    # The gate reads the GPU and library versions from environment.json, now tied to the
+    # report by its hash. The short copy in the report must agree with it.
+    environment = json.loads((public / 'environment.json').read_bytes())
+    summary = report.get('environment') or {}
+    if not summary or any(environment.get(key) != value for key, value in summary.items()):
+        raise ValueError('the report and environment.json disagree')
     reference = binding['settings']['kaggle_reference']
     if any(reference_sha256(Path(kaggle) / name) != digest
            for name, digest in reference['sha256'].items()):
@@ -122,6 +128,7 @@ def compare_stage(kaggle, stage, expected_binding, label='colab-parity'):
         colab=dict(binding_digest=expected_binding, repo_commit=report['repo_commit'],
                    session=report['session']),
         kaggle_reference=dict(repo_commit=reference['repo_commit'], sha256=reference['sha256']),
+        colab_environment_file=environment,
         **compare(kaggle, public))
 
 
