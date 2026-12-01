@@ -9,6 +9,7 @@ on:
       - 'tests/test_good_habit.py'
       - 'tests/test_good_habit_v2.py'
       - 'tests/test_good_habit_colab.py'
+      - 'tests/test_good_habit_r2.py'
       - '.github/workflows/good-habit-offline.yml'
 
 permissions:
@@ -24,4 +25,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python scripts/agent_safe_imports.py -m unittest tests.test_good_habit tests.test_good_habit_v2 tests.test_good_habit_colab -v
+      - run: python scripts/agent_safe_imports.py -m unittest tests.test_good_habit tests.test_good_habit_v2 tests.test_good_habit_colab tests.test_good_habit_r2 -v
