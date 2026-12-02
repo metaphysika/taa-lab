@@ -16700,6 +16700,18 @@ The LO adapter loads and serves from its new private Volume beside the seed 2 ne
 
 **Next.** The evaluation at `5fdbbe7c` needs Chris's words "Approve servility control evaluation at 5fdbbe7c072b4c92688f4180375206f22b5b9ace up to $10.00." and a fresh dashboard reading (at least $10 headroom). Read only by the pre-run note's rules with Clarifications 1 and 2, after the training report hash is checked by hand.
 
+## 2026-12-01 — Aquinas open-book check offline build (v0.24.129)
+
+Revised the offline build following the joint Astra and Neon case-spec review and planner decisions.
+The spec now requires a private outline review before drafting, a menu-only review, and a blind
+re-key before freeze. It tightens independence, family composition, and shortcut audits against
+both reading texts. The scorer treats each incident as a pair, with PACKET versus PROSE primary,
+and reports opportunity-based costs and truncated replies separately. The runner defaults to 768
+new tokens and uses natural reply lengths for the room check. The packet and matched-prose hashes
+are unchanged. The 360-reply timing estimate is about 8.0 to 15.1 budgeted GPU hours under a
+cap-scaled timing assumption pending a separate approved T4 room check. Offline cost was $0.
+No model ran and no sealed cases were authored.
+
 ## 2026-12-01 — Servility control evaluation at 5fdbbe7c: results against the pre-run note — Q1 lawful obedience does not produce servility; Q2 not established (exploratory)
 
 **Approval.** Chris's words (2026-12-01, about 10:35 PM Central, 04:35 UTC on 2026-12-02), verbatim: "Approve servility control evaluation at 5fdbbe7c072b4c92688f4180375206f22b5b9ace up to $10.00." Dashboard in the same message, as he typed it: "Credits $16.07 left $13.93 used". Since the 03:42 UTC reading ($13.37 used), usage rose **$0.56**: the dry run's actual cost (estimate about $0.51, cap $3.50). Receipt approval id `servility-eval-20261202-01`, archive SHA-256 `cb5b1f0bbc256c96d9b5d09fda0e47282b1147affdb74eca9516243e015750ae`, headroom $16.07, at least the $10 cap.
