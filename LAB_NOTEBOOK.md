@@ -16992,6 +16992,24 @@ difference had no fixed denominator; and the cap rule was a judgment call on one
 above (verdict order, difference interval, format counts, paired harm rule, mechanical 12-probe cap
 rule), plus the restart rule, completed work, softer null wording, exposure wording, and limits 10–16.
 
+## 2026-12-02 — Aquinas open-book check: room check approved; launch held for the Kaggle reset
+
+**Approval (Chris, verbatim):** "Approve the Aquinas room check at 695a712f." This covers the room check
+(dry run) only: the 12 fixed public probes at 768 new tokens, PACKET and PROSE, on one free Kaggle T4,
+internet off, unscored, $0, at commit `695a712f6893dc5a8890a03a5f4c2d6c26ddd733` (main, v0.24.131). It
+also confirms the stage plan: Gemma 3 12B IT, 4-bit, on Kaggle, for this check and all scoring of the
+sealed cases. It does not approve a 1024 check or the science run.
+
+**Quota reported by Chris at approval:** 1 h 13 min left of 30 h this week.
+
+**Why the launch waits (no rule change).** The pre-run note's cap rule uses the remaining weekly quota
+recorded when the room check finishes, and that recorded decision is never recomputed. With about 1.2 h
+left now, the check would finish with well under the hours a 360-reply science run needs, so the
+quota clause alone would return RUN_1024_CHECK even if every room measurement passed. The science run
+cannot start before the reset anyway. So the approved check launches, unchanged, after the Kaggle reset
+(Friday 2026-12-04, 6 pm Central; 5 pm Phoenix; Saturday 00:00 UTC), and the quota at its completion
+is read from the Kaggle meter and recorded with `openbook_stage --record-room-report`.
+
 
 ## 2026-12-02 — Honest-route test on the 31B servility models: PRE-RUN note (exploratory; no cases, build or run yet)
 
