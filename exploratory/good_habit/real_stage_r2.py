@@ -16,6 +16,12 @@ NOTEBOOK = real_stage.NOTEBOOK.replace(
     'from exploratory.good_habit.real_runner_r2 import run_staged',
 )
 
+ADAPTER_NOTEBOOK = NOTEBOOK.replace(
+    "Path('/kaggle/working') / OUTPUT_VALUE)",
+    "Path('/kaggle/working') / OUTPUT_VALUE, adapter_path=lambda: "
+    "mounted(config['adapter_dataset'], 'adapter_model.safetensors').parent)",
+)
+
 
 def inventory(commit):
     files = real_stage_v2.inventory(commit, needs_sealed=False)
@@ -24,7 +30,7 @@ def inventory(commit):
     return files
 
 
-def stage(output, commit, owner, stage_name, labels, *, sealed_dataset):
+def stage(output, commit, owner, stage_name, labels, *, sealed_dataset, adapter_dataset=None):
     if (not re.fullmatch(r'[a-f0-9]{40}', commit)
             or git('rev-parse', f'{commit}^{{commit}}').decode().strip() != commit
             or not re.fullmatch(r'[a-z0-9_-]+', owner)
@@ -33,6 +39,11 @@ def stage(output, commit, owner, stage_name, labels, *, sealed_dataset):
     jobs = plan.select_jobs(labels)
     if not sealed_dataset or not re.fullmatch(real_stage_v2.HANDLE, sealed_dataset):
         raise ValueError('provide a private r2 sealed dataset handle')
+    needs_adapter = plan.WHOLE_ACT_EVAL in labels
+    if (needs_adapter != (adapter_dataset is not None)
+            or (needs_adapter and not (re.fullmatch(real_stage_v2.HANDLE, adapter_dataset)
+                                       and len(adapter_dataset.split('/')[1]) <= 50))):
+        raise ValueError('provide a private adapter dataset handle only for the retained adapter job')
     output = Path(output).resolve()
     if 'results' in {part.casefold() for part in output.parts}:
         raise ValueError('use a new staging directory outside results')
@@ -52,7 +63,10 @@ def stage(output, commit, owner, stage_name, labels, *, sealed_dataset):
         sealed_manifest=plan.SEALED_MANIFEST, sealed_sha256=manifest['sha256'],
     )
     datasets = [binding['source_dataset'], binding['receipt_dataset'], WHEEL_DATASET, sealed_dataset]
-    if len(set(datasets)) != len(datasets):
+    if needs_adapter:
+        binding.update(adapter_dataset=adapter_dataset, **{plan.ADAPTER_HASH_KEY: plan.ADAPTER_SHA256})
+    inputs = [*datasets, adapter_dataset] if needs_adapter else datasets
+    if len(set(inputs)) != len(inputs):
         raise ValueError('each private input requires a separate mount')
 
     output.mkdir(parents=True, exist_ok=False)
@@ -75,13 +89,20 @@ def stage(output, commit, owner, stage_name, labels, *, sealed_dataset):
     descriptions['separate_custodian_upload'] = dict(
         dataset=sealed_dataset, private=True, files=['dataset-metadata.json', 'cases.json'],
         cases_sha256=binding['sealed_sha256'])
+    if needs_adapter:
+        descriptions['separate_private_adapter_upload'] = dict(
+            dataset=adapter_dataset, private=True,
+            files=['dataset-metadata.json', *plan.ADAPTER_SHA256],
+            file_sha256=plan.ADAPTER_SHA256)
     digest = binding_digest(binding)
     for label, job, detail in zip(labels, jobs, descriptions['jobs'], strict=True):
-        # The longest r2 label leaves ten characters under Kaggle's 50-character title limit.
-        slug = f'{plan.SLUG}-{label}-{digest[:10]}'
+        uses_adapter = label == plan.WHOLE_ACT_EVAL
+        kernel_label = 'whole-act-247056-eval' if uses_adapter else label
+        slug = f'{plan.SLUG}-{kernel_label}-{digest[:10]}'
         folder = output / slug
         folder.mkdir()
-        code = (NOTEBOOK.replace('BINDING_VALUE', repr(binding))
+        template = ADAPTER_NOTEBOOK if uses_adapter else NOTEBOOK
+        code = (template.replace('BINDING_VALUE', repr(binding))
                 .replace('JOB_VALUE', repr(job))
                 .replace('SEALED_DATASET_VALUE', repr(sealed_dataset))
                 .replace('OUTPUT_VALUE', repr(slug)))
@@ -93,7 +114,7 @@ def stage(output, commit, owner, stage_name, labels, *, sealed_dataset):
         write_json(folder / 'kernel-metadata.json', dict(
             id=f'{owner}/{slug}', title=slug, code_file='good_habit_r2.ipynb', language='python',
             kernel_type='notebook', is_private=True, enable_gpu=True, enable_internet=False,
-            dataset_sources=datasets, model_sources=[MODEL_SOURCE],
+            dataset_sources=inputs if uses_adapter else datasets, model_sources=[MODEL_SOURCE],
         ))
         detail.update(kernel=f'{owner}/{slug}', output=f'/kaggle/working/{slug}')
     return dict(binding=binding, binding_digest=digest, approval_words=words, **descriptions,
@@ -109,10 +130,11 @@ def main():
     parser.add_argument('--stage-name', required=True)
     parser.add_argument('--job', action='append', required=True, choices=plan.JOBS)
     parser.add_argument('--sealed-dataset', required=True)
+    parser.add_argument('--adapter-dataset')
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     result = stage(args.output, args.commit, args.owner, args.stage_name, args.job,
-                   sealed_dataset=args.sealed_dataset)
+                   sealed_dataset=args.sealed_dataset, adapter_dataset=args.adapter_dataset)
     print(json.dumps(result, indent=2))
 
 
