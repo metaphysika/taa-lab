@@ -16844,7 +16844,10 @@ stays untested here.
   15,360 tokens, and the stage planner's timing estimate fits one or two sessions and the remaining
   weekly quota. Otherwise, one separately approved room check runs at 1024 with the same probes; adopt
   1024 if it passes the same checks (with 1024 in place of 768, and no 512 limit); if it fails, stop
-  and make a new prospective decision before any science run.
+  and make a new prospective decision before any science run. The 1024 check may be staged only after
+  a 768 report at the same commit returns RUN_1024_CHECK; its receipt binds that report's hash. Each
+  decision uses the remaining weekly quota recorded when its own room check finished; a recorded
+  decision is never recomputed with a later quota.
 - **Order and interruptions:** each case runs in all three conditions; the six condition orders are
   balanced across cases by seed 248017. If the timing needs it, the same schedule is split into two
   separately approved sessions with identical settings. No quality retries. If a session crashes or
@@ -16965,8 +16968,9 @@ and 13th-century scholastic prose in a 12k-token prompt is a heavy load for a 4-
     without ruling out training; in-prompt gains also would not guarantee training transfer.
 13. **One writer, one re-keyer, both language models;** no human expert adjudicated the keys. Shared
     model priors could inflate baseline accuracy or favor modern phrasing.
-14. **Sealed prompt length unmeasured in public:** the runner tokenizes all 360 inputs before the first
-    generation and stops before using GPU time if any exceeds the context.
+14. **Sealed prompt length unmeasured in public:** the runner tokenizes the full 360-input schedule
+    (both halves, if split into two sessions) before the first generation and stops if any input
+    exceeds the context. The model is already loaded on the GPU by then.
 15. **Two comparisons at an unadjusted 0.05.**
 16. **Source cross-check pending:** the CCEL source has not yet been checked against Gutenberg #17897 and
     #18755 (Gutenberg was down on 2026-12-01 and 2026-12-02).
