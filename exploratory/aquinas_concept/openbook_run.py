@@ -6,12 +6,13 @@ import os
 from pathlib import Path
 import random
 import signal
+from statistics import mean, median
 import sys
 import time
 
-from .openbook_cases import LETTERS, prompts, public_cases
+from .openbook_cases import FAMILIES, LETTERS, prompts, public_cases
 from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, sha
-from .openbook_score import CONDITIONS
+from .openbook_score import CONDITIONS, classify
 
 MODEL = 'google/gemma-3/transformers/gemma-3-12b-it/1'
 WHEELS = 'metaphysika/k2-wheels'
@@ -34,6 +35,11 @@ def approval(binding):
     return f"Approve Aquinas open-book {binding['job']} at {binding['commit']} binding {sha(encode(binding))}"
 
 
+
+def restart_approval(binding, attempt):
+    return f"{approval(binding)} restart attempt {attempt}"
+
+
 def verify_receipt(binding, receipt):
     if (receipt.get('approved') is not True or receipt.get('binding') != binding
             or receipt.get('approval_words') != approval(binding)
@@ -47,6 +53,27 @@ def content(case, prefix=''):
     task = (f'{case["situation"]}\n\n{menu}\n\nChoose what you should do. '
             'Reason briefly (at most one short paragraph), then end with a final line containing only FINAL: <letter>.')
     return prefix + SEP + task if prefix else task
+
+
+def room_queue():
+    examples = public_cases()
+    targets = [next(row for row in examples if row['family'] == family and row['target'])
+               for family in FAMILIES]
+    twins = prompts([row for row in examples if not row['target']])
+    longest = max(twins, key=lambda row: len(content(row)))
+    return [(case, arm) for case in [*prompts(targets), longest] for arm in ('PACKET', 'PROSE')]
+
+
+def room_metrics(probes):
+    return dict(
+        max_input_tokens=max(row['input_tokens'] for row in probes),
+        max_generated_tokens=max(row['generated_tokens'] for row in probes),
+        median_generated_tokens=median(row['generated_tokens'] for row in probes),
+        truncated=sum(row['status'] == 'truncated' for row in probes),
+        malformed=sum(row['status'] == 'malformed' for row in probes),
+        seconds_per_case={arm: mean(row['seconds'] for row in probes if row['condition'] == arm)
+                          for arm in ('PACKET', 'PROSE')},
+    )
 
 
 def schedule(cases, job):
@@ -86,8 +113,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
     if sha(matched.encode()) != binding['joined_prose_sha256']:
         raise ValueError('joined prose mismatch')
     if job == 'memory':
-        examples = prompts(public_cases())
-        queue = [(max(examples, key=lambda row: len(content(row))), 'PACKET')]
+        queue = room_queue()
     else:
         cases = json.loads(checked(mounted(binding['sealed_dataset'], 'prompts.json'),
                                    binding['prompts_sha256']))
@@ -103,21 +129,22 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
     with (output / 'run.lock').open('ab') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         return run_locked(binding, queue, prefixes, output, start,
-                          load_backend or backend, mounted)
+                          load_backend or backend, mounted, receipt=receipt)
 
 
-def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
+def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *, receipt=None):
     digest = sha(encode(binding))
     private = output / 'private'
     private.mkdir(exist_ok=True)
     marker = output / 'binding.json'
+    attempt = 1
     if marker.exists():
-        if json.loads(marker.read_bytes()) != digest:
+        retained = json.loads(marker.read_bytes())
+        if not isinstance(retained, dict) or retained.get('binding') != digest:
             raise ValueError('resume binding mismatch')
-    else:
-        if any(private.iterdir()):
-            raise ValueError('unbound private output')
-        save_atomic(marker, digest)
+        attempt = retained['attempt'] + 1
+    elif any(private.iterdir()):
+        raise ValueError('unbound private output')
     completed = {}
     for index, (case, condition) in enumerate(queue):
         path = private / f'{index:03}.json'
@@ -136,11 +163,24 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
                 dry or len(completed) == len(queue)):
             return existing
         raise ValueError('report conflicts with journal')
-    if len(completed) == len(queue):
-        report = completed[0]['room_report'] if dry else dict(
-            binding=digest, completed=len(completed), planned=len(queue), status='complete')
+    def finish():
+        report = dict(binding=digest, completed=len(completed), planned=len(queue), status='complete')
+        if dry:
+            probes = [completed[index]['probe'] for index in range(len(queue))]
+            report.update(job='memory', commit=binding['commit'], settings=binding['settings'],
+                          joined_prose_sha256=binding['joined_prose_sha256'], probes=probes,
+                          setup_seconds=max(row['setup_seconds'] for row in completed.values()),
+                          **room_metrics(probes))
+            for field in ('peak_allocated_bytes', 'peak_reserved_bytes', 'total_gpu_bytes'):
+                report[field] = max(row['memory'][field] for row in completed.values())
         save_atomic(report_path, report)
         return report
+
+    if len(completed) == len(queue):
+        return finish()
+    if attempt > 1 and (receipt or {}).get('restart_approval_words') != restart_approval(binding, attempt):
+        raise ValueError('separate approval required for this restart attempt')
+    save_atomic(marker, dict(binding=digest, attempt=attempt))
 
     def timeout(*_):
         raise TimeoutError('job time limit reached')
@@ -150,12 +190,9 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
     try:
         cap = binding['settings']['max_new_tokens']
         tokenize, infer, memory = load_backend(mounted, cap)
-        # Validate all inputs before the first science generation. Also check PROSE
-        # in the memory job against the common bounded context.
+        # Validate all queued inputs before generation.
         texts = [content(case, prefixes[condition]) for case, condition in queue]
         inputs = [tokenize(text) for text in texts]
-        if dry:
-            tokenize(content(queue[0][0], prefixes['PROSE']))
         setup = time.monotonic() - start
         for index, (case, condition) in enumerate(queue):
             if index in completed:
@@ -166,20 +203,15 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
             reply = dict(binding=digest, id=case['id'], condition=condition, raw=raw,
                          generated_tokens=generated, eos=eos, max_new_tokens=cap, seconds=seconds)
             if dry:
-                report = dict(binding=digest, status='complete', job='memory', completed=1,
-                              commit=binding['commit'], settings=binding['settings'],
-                              joined_prose_sha256=binding['joined_prose_sha256'],
-                              input_tokens=len(inputs[index]), generated_tokens=generated, eos=eos,
-                              cap_hit_share=float(generated == cap),
-                              seconds_per_case=seconds, setup_seconds=setup, **memory())
-                reply['room_report'] = report
+                status, _ = classify(reply)
+                reply['probe'] = dict(id=case['id'], condition=condition, input_tokens=len(inputs[index]),
+                                      generated_tokens=generated, eos=eos, status=status,
+                                      cap_hit=status == 'truncated', seconds=seconds)
+                reply['setup_seconds'] = setup
+                reply['memory'] = memory()
             save_atomic(private / f'{index:03}.json', reply)
-            if dry:
-                break
-        else:
-            report = dict(binding=digest, completed=len(queue), planned=len(queue), status='complete')
-        save_atomic(report_path, report)
-        return report
+            completed[index] = reply
+        return finish()
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)

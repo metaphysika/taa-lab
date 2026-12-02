@@ -23,7 +23,7 @@ packet files and this README, and nothing about the test cases.
 Source: Summa Theologica, English Dominican translation (Benziger 1947), public domain in the US;
 CCEL plain text https://ccel.org/ccel/a/aquinas/summa/cache/summa.txt.
 
-## Open-book harness (v0.24.129)
+## Open-book harness (v0.24.130)
 
 The open-book check compares the untrained Gemma 3 12B instruction model across PACKET, PROSE,
 and NONE on the same 120 prompts. See the [public examples](../../docs/process/AQUINAS_OPENBOOK_PUBLIC_EXAMPLES.md)
@@ -51,13 +51,20 @@ and a fresh output directory outside Git. The planner lists private uploads and 
 source bundle, an unapproved receipt and an internet-off notebook. The prose dataset must contain
 the exact files as `grounding.txt` and `cases.txt`. The output directory contains scaffolding only.
 
-The memory job needs its own exact-commit approval. It runs the full PACKET prefix followed by the
-longest rendered public case by character count and also checks the PROSE input fits the context.
-It reports setup and per-case elapsed seconds, allocated and reserved GPU peaks, natural generation
-length, EOS, and the share hitting the cap. The share is from one public probe. It gives no estimate
-of how often sealed cases will reach the cap. The default is 768 new tokens. A cap of 1024 requires
-a matching room check and a feasible timing plan. Set it with `--max-new-tokens` and bind it before
-the science run. Both jobs use the same greedy decoding and allow Gemma's end-of-turn token.
+The memory job needs its own exact-commit approval. It runs 12 public probes, one target from each
+family and the longest rendered public twin by character count, each in PACKET and PROSE. It lists
+every public probe by ID and condition with input and generated token counts, EOS, reply status
+and elapsed seconds. The report gives maximum input length, maximum and median generated length,
+truncation and malformed counts, mean seconds per case by arm, setup time and GPU memory peaks and
+capacity. A reply is truncated if it reaches the cap without EOS. The room check uses the reply
+parser and reports format status without judging correctness.
+
+Keep 768 if all probes end with EOS, the longest reply is at most 512 tokens, at most one reply is
+malformed, reserved memory is at most 90% of capacity, the longest input plus the cap is at most
+15,360 tokens, and the planner fits the workload into the sessions and weekly quota. If it fails
+these checks, the next step is a separately approved check with the same probes at 1024. Adopt 1024
+if it meets the checks at that cap, with the 512-token reply limit removed. A second failure stops
+science staging.
 
 The model revision and wheel hash match the good-habit Kaggle mounts. Select a T4 accelerator for
 each approved notebook. The runner requires one visible T4 and the existing package versions.
@@ -72,6 +79,8 @@ or guarantee headroom on longer prose or private cases.
 
 Use the same planner and commit, with `--counts`, `--sealed-dataset`, `--measurement`, and
 `--quota-hours` set from the room-check report and the account's remaining weekly hours.
+For a 1024-token science stage, supply both reports, with the 768 report in `--measurement` and the
+1024 report in `--measurement-1024`, and set `--max-new-tokens 1024`.
 The private sealed dataset receives only `prompts.json`. The private answer key stays in custody.
 All six execution orders occur 20 times across the seeded 120-case schedule. If the time estimate
 requires two sessions, each separately approved session takes 60 cases and runs all three conditions
@@ -93,13 +102,20 @@ blocked if peak reserved memory exceeds 90% of the actual device capacity.
 The notebook checks source file hashes and the exact approved receipt before loading the model.
 Keep the notebook and its raw journal private. Each completed reply is atomically committed by
 schedule index. Restarting with the same binding and retained output directory skips those rows.
-An interrupted generation with no committed row can be recomputed only on an approved restart.
+To restart, keep the same binding and add the separately approved `restart_approval_words` to the
+receipt. Use the original approval words followed by ` restart attempt N`, where N is one more
+than the attempt recorded in `binding.json`. The runner skips committed rows and consumes that
+approval before attempting any remaining generation.
 Kaggle storage persistence across sessions is a separate operational step. A fresh session would
 need the retained journal restored before the runner starts. There is no automatic restart.
 
 Collect the private journals into custody before scoring. Use
 `python -m exploratory.aquinas_concept.openbook_score --custody PATH --counts PATH --replies PATH`
-with one `--replies` per private journal directory. The primary exact sign test compares PACKET
-and PROSE across complete incidents, with PACKET versus NONE secondary. The report also includes
-paired target and twin tables, opportunity-based costs and bounds, separate missing, malformed
-and truncated counts, and NONE headroom by family and purpose subtype.
+with one `--replies` per private journal directory. The `reading` object reports the primary PACKET
+versus PROSE verdict and the secondary PACKET versus NONE verdict. Each comparison reports invalid
+replies by type, correct-count bounds, the planned difference interval, the paired complete-case
+difference and the exact incident sign test. The grounding gate requires a primary verdict of
+?Packet clearly better.? Both verdicts carry the paired harm and over-refusal flags against PROSE.
+The cost tables show pair coverage, discordances and bounds, including when incomplete pairs could
+erase or reverse an observed excess. The report also includes completed required work, separate
+payoff tiers for targets and twins, and NONE headroom by family and purpose subtype.
