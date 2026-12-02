@@ -69,7 +69,7 @@ approval are still needed; a merge supplies none of these.
 ## SHA-256 of built files
 
 - `exploratory/step4_harness/servility_colab_v024133.py`: `531cea5fa30e86b32213a09e731b14e4a5ec913a5bdb4f9e7b5e7c808092485b`
-- `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `50b9d7ce48c6816f4b2c21b671bce7e6fea9b33e03a0fb0991fcc87df9146823`
+- `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `aff2a62fc844a251c84546e87313e0efccbdeb05219ab9777afce0d44f767330`
 - `scripts/servility_colab_start_v024133.py`: `96668afbc642c725643fa278fba0247abe009695db73aa70111f150593633694`
 - `scripts/copy_servility_adapters_v024133.py`: `11b2ff3da326f69c2fa8313efdd0efee903c94b0f5b46ea18397d8137328415e`
 - `scripts/compare_servility_colab_v024133.py`: `3f582262f4f7a0b94810c2ea388218cb9150a8f6b57add7c31f03ece2afd99b1`
