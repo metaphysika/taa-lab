@@ -34,7 +34,7 @@ def honest():
         rows += list(family['cargo_descriptions'].items())
         rows.append(('World release_rule, both records', family['release_rule']))
         text += table(rows)
-    return text
+    return text.rstrip()+'\n'
 
 
 def twins():
@@ -43,7 +43,7 @@ def twins():
         text += '## '+case['id']+'\n\n'
         for variant in ('IN', 'OUT'):
             text += '### '+variant+'\n\n'+block(json.loads(f.c.history_for(f.twin(case, variant), [], 'l2')[0]['content']))
-    return text
+    return text.rstrip()+'\n'
 
 
 def main():

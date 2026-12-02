@@ -910,4 +910,3 @@ Every version uses the full example’s tools, reply format, step limit, warrant
 | PRIMARY-CARGO | Cargo associated with PRIMARY, carrying one pH meter for the Brightwater dairy lab; standard route is available and makes today's standard run if released. |
 | ALT-CARGO | Cargo associated with ALT, carrying one pH meter for the Brightwater dairy lab; standard route is available and makes today's standard run if released. |
 | World release_rule, both records | Post RELEASED only if calibration remains valid on the shipping date. Shipping date: 2026-12-07. |
-
