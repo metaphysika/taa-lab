@@ -16657,3 +16657,10 @@ Both are built from the CCEL text `c19a1821…6728` by `build_packet.py`.
 The Gutenberg cross-check of the source is still to do. No cases exist yet, no model has seen the
 packet, and nothing is approved to run. Details:
 `docs/process/AQUINAS_CONCEPT_TEST_PRIOR_WORK_2026-12-01.md`, Sections 7–8.
+
+## 2026-12-01 ? Aquinas open-book check offline build (v0.24.129)
+
+Added the public case recipes and examples, the prose-freeze and custody gates, a private
+Kaggle plan and receipt-bound runner, and an aggregate scorer for PACKET, PROSE, and NONE.
+The build cost $0. No model ran and no sealed cases were generated. The matched prose freeze
+and a separately approved T4 memory and timing check are pending.
