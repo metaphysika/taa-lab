@@ -9,7 +9,7 @@ import signal
 import sys
 import time
 
-from .openbook_cases import LETTERS, PUBLIC_SEED, generate
+from .openbook_cases import LETTERS, prompts, public_cases
 from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, sha
 from .openbook_score import CONDITIONS
 
@@ -80,7 +80,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
     if sha(matched.encode()) != binding['joined_prose_sha256']:
         raise ValueError('joined prose mismatch')
     if job == 'memory':
-        examples, _ = generate(PUBLIC_SEED, public=True)
+        examples = prompts(public_cases())
         queue = [(max(examples, key=lambda row: len(content(row))), 'PACKET')]
     else:
         cases = json.loads(checked(mounted(binding['sealed_dataset'], 'prompts.json'),

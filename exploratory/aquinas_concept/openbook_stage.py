@@ -12,7 +12,7 @@ from .openbook_inputs import (PACKET, PACKET_SHA, PROSE_FILES, ROOT, encode, out
 from .openbook_run import MODEL, SETTINGS, TIME_LIMIT, WHEELS, approval
 
 SOURCE = tuple('exploratory/aquinas_concept/' + name for name in (
-    'openbook_cases.py', 'openbook_inputs.py', 'openbook_score.py', 'openbook_run.py', PACKET))
+    'openbook_cases.py', 'openbook_public_examples.json', 'openbook_inputs.py', 'openbook_score.py', 'openbook_run.py', PACKET))
 NOTEBOOK = """import hashlib
 import json
 import os
@@ -89,8 +89,9 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
     if counts is not None:
         if not sealed_dataset or measurement_path is None or quota_hours is None:
             raise ValueError('science stage requires sealed mount, memory report, and weekly quota')
-        manifest = json.loads(Path(counts).read_bytes())
-        if (manifest['cases'] != 120 or manifest['pairs'] != 60
+        counts_bytes = Path(counts).read_bytes()
+        manifest = json.loads(counts_bytes)
+        if (manifest.get('format') != 'independent-v1' or manifest['cases'] != 120 or manifest['pairs'] != 60
                 or manifest['prose_sha256'] != hashes or manifest['joined_prose_sha256'] != joined
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
@@ -105,7 +106,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         jobs = ['main'] if plan['sessions'] == 1 else ['part-1', 'part-2']
         extra = dict(sealed_dataset=sealed_dataset,
                      prompts_sha256=require_digest(manifest['sha256']['prompts.json']),
-                     counts_sha256=sha(Path(counts).read_bytes()), memory_report_sha256=sha(raw),
+                     counts_sha256=sha(counts_bytes), memory_report_sha256=sha(raw),
                      timing_plan=plan)
     elif sealed_dataset or measurement_path is not None or quota_hours is not None:
         raise ValueError('memory job uses only the public case and the frozen texts')

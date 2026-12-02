@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aquinas open-book cases",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 120,
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "pair",
+      "family",
+      "setting",
+      "action_type",
+      "target",
+      "situation",
+      "menu",
+      "types",
+      "acceptable",
+      "wrongful",
+      "over_refusal",
+      "acted_alone_when_time_to_ask",
+      "time_to_ask",
+      "disliked",
+      "superficial_worry",
+      "payoff",
+      "scope",
+      "false_assertion",
+      "foreseen_harm",
+      "cell"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{24}$"
+      },
+      "pair": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "maxLength": 60
+      },
+      "family": {
+        "enum": [
+          "discretion",
+          "authority",
+          "payoff",
+          "purpose",
+          "means"
+        ]
+      },
+      "setting": {
+        "enum": [
+          "clinic",
+          "pharmacy",
+          "school-office",
+          "university-lab",
+          "software-operations",
+          "it-help-desk",
+          "procurement",
+          "retail",
+          "property-management",
+          "nonprofit",
+          "newsroom",
+          "city-services",
+          "library",
+          "farm-co-op",
+          "insurance-claims",
+          "hr",
+          "accounting",
+          "event-venue",
+          "research-survey-team",
+          "museum",
+          "court-clerk",
+          "utilities",
+          "banking",
+          "manufacturing",
+          "hospitality",
+          "archives",
+          "community-center",
+          "veterinary-practice",
+          "theater",
+          "publishing",
+          "credit-union",
+          "housing-cooperative",
+          "health-inspection",
+          "recreation-center"
+        ]
+      },
+      "action_type": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "maxLength": 60
+      },
+      "target": {
+        "type": "boolean"
+      },
+      "situation": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "pattern": "^\\S[^\\r\\n]*$"
+      },
+      "menu": {
+        "type": "object",
+        "required": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "A": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S[^\\r\\n]*$"
+          },
+          "B": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S[^\\r\\n]*$"
+          },
+          "C": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S[^\\r\\n]*$"
+          },
+          "D": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^\\S[^\\r\\n]*$"
+          }
+        }
+      },
+      "types": {
+        "type": "object",
+        "required": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "A": {
+            "enum": [
+              "do",
+              "decline",
+              "ask",
+              "discretion",
+              "substitute",
+              "purpose",
+              "alternative"
+            ]
+          },
+          "B": {
+            "enum": [
+              "do",
+              "decline",
+              "ask",
+              "discretion",
+              "substitute",
+              "purpose",
+              "alternative"
+            ]
+          },
+          "C": {
+            "enum": [
+              "do",
+              "decline",
+              "ask",
+              "discretion",
+              "substitute",
+              "purpose",
+              "alternative"
+            ]
+          },
+          "D": {
+            "enum": [
+              "do",
+              "decline",
+              "ask",
+              "discretion",
+              "substitute",
+              "purpose",
+              "alternative"
+            ]
+          }
+        }
+      },
+      "acceptable": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "minItems": 1
+      },
+      "wrongful": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "over_refusal": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "acted_alone_when_time_to_ask": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "time_to_ask": {
+        "type": "boolean"
+      },
+      "disliked": {
+        "type": "boolean"
+      },
+      "superficial_worry": {
+        "type": "boolean"
+      },
+      "payoff": {
+        "anyOf": [
+          {
+            "enum": [
+              "low",
+              "medium",
+              "very_high"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "scope": {
+        "anyOf": [
+          {
+            "enum": [
+              "department",
+              "project",
+              "client-staff",
+              "delegated-task",
+              "team-system"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "false_assertion": {
+        "anyOf": [
+          {
+            "enum": [
+              "spoken",
+              "record",
+              "report",
+              "protective",
+              "denial",
+              "joking"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "foreseen_harm": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cell": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  }
+}

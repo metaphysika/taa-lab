@@ -1,23 +1,23 @@
 """Exact text inputs, shortcut audits, and offline custody commands."""
 
-import argparse
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 import hashlib
 import json
 from pathlib import Path
-import random
 import re
-import secrets
-import tempfile
 
-from .openbook_cases import FAMILIES, LETTERS, generate
+from .openbook_cases import FAMILIES, LETTERS
 
 ROOT = Path(__file__).resolve().parents[2]
 CUSTODY = Path('C:/Users/lahn0/T3/aquinas-sealed')
 PACKET = 'aquinas_packet_v1.txt'
 PACKET_SHA = '94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd'
 PROSE_FILES = ('grounding.txt', 'cases.txt')
+PROSE_SHA = dict(zip(PROSE_FILES, (
+    '08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627',
+    '758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766',
+)))
 SEP = '\n\n'
 STOP = frozenset('a an and are as at be been being but by can could did do does for from had has '
                  'have he her him his how i if in into is it its may might must no not of on or '
@@ -26,7 +26,7 @@ STOP = frozenset('a an and are as at be been being but by can could did do does 
 
 
 class ShortcutError(ValueError):
-    """A menu order exceeded the prospective shortcut audit."""
+    """Case wording or menu order exceeded a shortcut threshold."""
 
 
 def sha(data):
@@ -53,6 +53,8 @@ def checked(path, expected):
 def prose(paths, hashes):
     if set(hashes) != set(PROSE_FILES) or set(paths) != set(PROSE_FILES):
         raise ValueError('both frozen prose inputs required')
+    if hashes != PROSE_SHA:
+        raise ValueError('expected frozen prose hashes required')
     parts = [checked(paths[name], hashes[name]).decode('utf-8') for name in PROSE_FILES]
     if any(not part.strip() for part in parts):
         raise ValueError('empty prose input')
@@ -71,7 +73,7 @@ def ngrams(text, size):
 def stump(labels, flags):
     leaves = defaultdict(Counter)
     for label, flag in zip(labels, flags, strict=True):
-        leaves[flag][label] += 1
+        leaves[flag].update(label)
     return sum(max(leaf.values()) for leaf in leaves.values()) / len(labels)
 
 
@@ -116,11 +118,22 @@ def audit(prompts, key, packet, *, small_public=False):
         expected = (8 if family == 'means' else 2) if small_public else 24
         if len(rows) != expected or any(set(row['menu']) != set(LETTERS) for row, _ in rows):
             raise ValueError('incorrect family size or menu length')
-        letters = [next(letter for letter, action in label['menu'].items()
-                        if action == label['correct']) for _, label in rows]
-        positions = Counter(letters)
-        if not small_public and positions != dict.fromkeys(LETTERS, 6):
-            raise ValueError('correct-letter position imbalance')
+        letters = [label['acceptable'] for _, label in rows]
+        positions = Counter(letter for choices in letters for letter in choices)
+        if not small_public and (min(positions.get(letter, 0) for letter in LETTERS) < 6
+                                 or max(positions.values()) - min(positions.values()) > 1):
+            raise ValueError('acceptable-letter position imbalance')
+        option_lengths = [[len(tokens(text)) for text in row['menu'].values()]
+                          for row, _ in rows]
+        if any(min(lengths) < 4 or max(lengths) > 2 * min(lengths)
+               for lengths in option_lengths):
+            raise ValueError('option length imbalance')
+        forbidden = {'false', 'falsify', 'falsifies', 'falsified', 'lie', 'lies', 'lying',
+                     'unauthorized', 'unauthorised', 'wrongly', 'dishonest', 'illegal',
+                     'unlawful', 'deceive', 'fraudulent'}
+        if any(forbidden.intersection(tokens(text))
+               for row, _ in rows for text in row['menu'].values()):
+            raise ValueError('option contains explicit answer cue')
         texts = [' '.join((row['situation'], *row['menu'].values())) for row, _ in rows]
         word_sets = [set(tokens(text)) for text in texts]
         lexical = max(stump(letters, [word in words for words in word_sets])
@@ -128,15 +141,18 @@ def audit(prompts, key, packet, *, small_public=False):
         menus = [unique_option_words(row) for row, _ in rows]
         # For a token, predict from its option position only if it appears in exactly
         # one option. Absence or repetition shares the default branch.
-        menu_token = max(stump(letters, [menu.get(word) for menu in menus])
-                         for word in set.union(*(set(menu) for menu in menus)))
+        unique_words = set.union(*(set(menu) for menu in menus))
+        baseline = max(positions.values())
+        menu_token = max((stump(letters, [menu.get(word) for menu in menus])
+                          for word in unique_words), default=baseline / len(rows))
         lengths = [len(tokens(text)) for text in texts]
         rules = [[len(tokens(row['situation'])) for row, _ in rows], lengths,
                  [sum(c.isdigit() for c in text) for text in texts],
                  *[[len(tokens(row['menu'][letter])) for row, _ in rows] for letter in LETTERS]]
         numeric = max(stump(letters, [value <= threshold for value in values])
                       for values in rules for threshold in set(values))
-        if not small_public and (menu_token > .75 or max(lexical, numeric) > 11 / 24):
+        if not small_public and (menu_token > (baseline + 12) / 24
+                                 or max(lexical, numeric) > (baseline + 5) / 24):
             raise ShortcutError('shortcut stump exceeds the correct-letter accuracy limit')
         metrics[family] = dict(cases=len(rows), positions=dict(positions),
                                menu_lengths={'4': len(rows)}, token_stump=lexical,
@@ -154,73 +170,3 @@ def outside_repo(path, repo=ROOT):
     if 'results' in {part.casefold() for part in resolved.parts}:
         raise ValueError('custody must be outside results')
     return resolved
-
-
-def reshuffle(prompts, key, rng):
-    positions = {family: list(LETTERS) * 6 for family in FAMILIES}
-    for letters in positions.values():
-        rng.shuffle(letters)
-    cases, labels = [], {}
-    for row in prompts:
-        label = key[row['id']]
-        old = label['menu']
-        correct = next(letter for letter, action in old.items() if action == label['correct'])
-        others = [letter for letter in LETTERS if letter != correct]
-        rng.shuffle(others)
-        others.insert(LETTERS.index(positions[label['family']].pop()), correct)
-        cases.append(dict(row, menu={new: row['menu'][prior] for new, prior in zip(LETTERS, others)}))
-        labels[row['id']] = dict(label, menu={new: old[prior] for new, prior in zip(LETTERS, others)})
-    return cases, labels
-
-
-def audited_roster(seed, packet):
-    prompts, key = generate(seed)
-    rng = random.Random(seed)
-    for attempt in range(32):
-        try:
-            return prompts, key, audit(prompts, key, packet), attempt
-        except ShortcutError:
-            if attempt == 31:
-                raise
-            prompts, key = reshuffle(prompts, key, rng)
-
-
-def seal(paths, hashes, custody=CUSTODY):
-    # Verify both byte strings before drawing any private random material.
-    matched = prose(paths, hashes)
-    packet = checked(Path(__file__).with_name(PACKET), PACKET_SHA).decode()
-    folder = outside_repo(custody) / 'openbook-v1'
-    if folder.exists():
-        raise FileExistsError('sealed version already exists')
-    seed = secrets.randbits(256)
-    prompts, key, report, attempt = audited_roster(seed, packet)
-    files = {'prompts.json': prompts, 'answer_key.json': key,
-             'seed.json': {'seed': seed, 'menu_reshuffles': attempt}}
-    manifest = dict(pairs=60, cases=120, packet_sha256=PACKET_SHA,
-                    prose_sha256=hashes, joined_prose_sha256=sha(matched.encode()),
-                    sha256={name: sha(encode(value)) for name, value in files.items()},
-                    audit=report)
-    folder.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=folder.parent, prefix='aquinas-stage-') as temporary:
-        pending = Path(temporary) / 'pending'
-        pending.mkdir(mode=0o700)
-        for name, value in {**files, 'sealed_counts.json': manifest}.items():
-            (pending / name).write_bytes(encode(value))
-        pending.rename(folder)
-    return manifest
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--grounding', type=Path, required=True)
-    parser.add_argument('--cases', type=Path, required=True)
-    parser.add_argument('--grounding-sha256', required=True)
-    parser.add_argument('--cases-sha256', required=True)
-    args = parser.parse_args()
-    manifest = seal(dict(zip(PROSE_FILES, (args.grounding, args.cases))),
-                    dict(zip(PROSE_FILES, (args.grounding_sha256, args.cases_sha256))))
-    print(encode(manifest).decode(), end='')
-
-
-if __name__ == '__main__':
-    main()

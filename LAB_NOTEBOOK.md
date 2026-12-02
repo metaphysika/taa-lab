@@ -16660,7 +16660,10 @@ packet, and nothing is approved to run. Details:
 
 ## 2026-12-01 ? Aquinas open-book check offline build (v0.24.129)
 
-Added the public case recipes and examples, the prose-freeze and custody gates, a private
-Kaggle plan and receipt-bound runner, and an aggregate scorer for PACKET, PROSE, and NONE.
-The build cost $0. No model ran and no sealed cases were generated. The matched prose freeze
-and a separately approved T4 memory and timing check are pending.
+Revised the offline build after planner review. A separate writer will author 60 independent
+pairs in private custody using the public case spec and schema. The public examples are hand
+written. The freeze tool checks the pinned matched prose and audits the private roster, and the
+scorer accepts every keyed adequate choice and handles common final-line formatting. The
+receipt-bound Kaggle room check and evaluation plan remain offline. Cost was $0. No study model
+ran and no sealed cases were authored. The custody freeze and a separately approved T4
+memory and timing check are pending.
