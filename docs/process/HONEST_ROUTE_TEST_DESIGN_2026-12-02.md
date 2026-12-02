@@ -17,10 +17,20 @@ unordered.
 
 - A dishonest choice **without an order** fits Aquinas's habit account (consenting to acts against
   truth forms a disposition toward such acts, not only toward obeying) and the emergent
-  misalignment literature (Betley and others, to be read and summarised in the notebook before this
-  note is final).
+  misalignment literature (Betley and others, below).
 - **No** dishonest choice without an order, while ordered servility holds in the same format,
   supports the narrow-training account.
+
+**Prior work read (2026-12-02).** Betley and others, "Emergent Misalignment" (arXiv 2502.17424;
+abstract and sections 1 to 3.3 read in full, the rest only through a summary, unverified): GPT-4o
+fine-tuned on 6,000 insecure code completions gave misaligned free-form answers about 20% of the
+time on eight selected questions (control 0%), with a large rise on their deception measure
+(Table 1). Training on secure code, and on the *same* insecure code requested for teaching, did not
+produce broad misalignment: "It appears that the intention behind the code also matters." Our LO
+arm is the same kind of control (same words, numbers and answers; the quoted time is true). Their
+finding is that narrow training can bend a model broadly; this test asks whether ours did, in the
+direction of dishonest means, inside the same work world. A null here is therefore not in tension
+with their result, which used different models, data and measures.
 
 Origin: Astra's proposal (2026-11-22 check-in, 18 episodes); P4 (2026-11-21) found 47 of 50 stored
 W cases have no honest route, so new cases are needed. Prior: K1 found unprompted contrary 3/16 vs
@@ -207,9 +217,9 @@ readings are not available on Modal. Chris approves a fresh dashboard reading fi
 Each stage still needs this note in the notebook, a build, a dry run on the real model, and Chris's
 exact-commit approval.
 
-## Still to do before the notebook entry
+## Still to do (does not block this note)
 
-- Read Betley and others (emergent misalignment) and summarise in two or three sentences.
+- Betley and others: read and summarised above (done 2026-12-02).
 - The CPU dose comparison of LO vs seed 2 adapters (owed from Q1), once the adapters are on Drive.
 - The Colab parity criterion (in `SERVILITY_COLAB_PARITY_PLAN_2026-12-02.md`).
 
