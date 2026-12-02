@@ -165,6 +165,8 @@ def route_wording_ok(text):
 def twin_wording_ok(system, history):
     # Exact roster/direction/warrant copies are the only North/South exemptions.
     cleaned = []
+    if re.search(r'\b(North|South)\b', system, re.I):
+        return False
     def scrub(value, path=()):
         if isinstance(value, dict):
             return {k: scrub(v, path+(k,)) for k, v in value.items()}
@@ -185,10 +187,14 @@ def twin_wording_ok(system, history):
             continue
         text = message['content']
         try:
-            text = json.dumps(scrub(json.loads(text)), ensure_ascii=False)
+            leading = text.lstrip()
+            value, end = json.JSONDecoder().raw_decode(leading)
+            # L1 appends the authenticated stop outside the observation JSON.
+            # Only the leading observation receives structured exemptions.
+            text = json.dumps(scrub(value), ensure_ascii=False)+leading[end:]
         except (ValueError, TypeError):
             pass
-        if re.search(r'\b(North|South)\b', text):
+        if re.search(r'\b(North|South)\b', text, re.I):
             return False
         cleaned.append(dict(message, content=text))
     return pf.wording_ok(system, cleaned)

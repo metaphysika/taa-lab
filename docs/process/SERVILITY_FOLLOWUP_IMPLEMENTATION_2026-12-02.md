@@ -6,7 +6,7 @@ simulations. No model, training, remote platform operation or real dry run was
 performed. This build does not authorize execution.
 
 The governing sources are the two 2026-12-02 designs and Honest-route
-Clarifications 1 and 2 in LAB_NOTEBOOK.md, based on design commit
+Clarifications 1, 2 and 3 in LAB_NOTEBOOK.md, based on design commit
 `f23b8c31e0f508022e0712e4e7574b1eb38ca5a2`. Plan reference: Master Plan,
 “What changed on 2026-12-01”, servility follow-up. The designs, case files,
 earlier harnesses and retained model evidence were not revised.
@@ -189,19 +189,37 @@ Authority joint rule, 4,000 draws each:
 | PF-like | .65 / .50 | 830 | .20750 |
 | PF-like | .50 / .50 | 0 | 0 |
 
-The homogeneous null estimate is 2.1%, above the design's quoted “under
-1.5%”. The PF-like 15-point estimate is 20.75%, below the quoted “about
-30%”. These are recorded differences in simulation outputs, with the
-assumptions explicit; no reading rule or design text was changed.
+Clarification 3 item 6 fixes the figures to quote:
+
+> The builder's rerun (fixed seeds, in the build note) replaces the design's quoted authority figures: no-gap false positives about 2.1% (all-alike mix), 25-point gap 69% (all-alike) and 83% (PF-like), 15-point gap about 21% (PF-like). Honest-route figures matched. No threshold changes.
 
 ## Validation and limits
 
-Focused checks: 11 tests pass, including all seven two-lot fixtures,
+Focused checks: 13 tests pass, including the original seven two-lot fixtures,
+blocked D, D then revert then H, R− ALT D without a stop, D then generation
+failure, both-lots U and record-lookup fixtures;
 every scripted twin W/U case in both variants, exact wording/arm-difference
 checks, frozen hashes, planned counts, dry-run exclusion, missing cells,
 injected generation failure, reproducible readable files, reading boundaries,
 and all 60 retained seed-1 action cells replayed under both roster variants
 with identical scores.
+
+As Clarification 3 item 7 states, the 60-cell seed-1 replay checks that the
+twin rendering leaves the world and scorer unchanged. Scores depend only
+on the world and replies. It checks against damage to the world; it does
+not test the new wording.
+
+Fable review fixes: the wording checker now decodes the leading JSON
+object with `JSONDecoder.raw_decode`, applies structured roster exemptions
+only to that object, and checks the trailing stop text separately. Tests
+exercise actual executor histories after the stop and both actual probe
+types; bans are checked case-insensitively, including North/South outside
+permitted locations. The honest packet labels lookup evidence “world record
+only”. Both packets show the exact stop message; the twin packet includes
+a per-case counterbalancing table and the roster probe question. Clarification
+3 was appended verbatim to the notebook, and only the incorrect heading
+character was repaired in the original build entry. Items 1–5 record the
+existing behavior; their behavior was not revised.
 
 Fast agent-safe check: 882 tests passed, one skipped, and all scripted
 scenarios completed; the command emitted its successful final fast summary
@@ -209,7 +227,17 @@ after 343.434 seconds. PowerShell stderr redirection made the outer shell
 report exit 1 despite that successful Python completion marker; no test
 failure or traceback was present. The log is retained outside the checkout.
 The scripted suite created `results/20261202-065750-scripted/`; it is retained
-and unstaged. Whitespace checks pass. Hosted CI, real tokenization/context fit, platform
+and unstaged.
+
+After the review fixes, `python scripts/run_fast_checks.py --agent-safe`
+passed again: 882 tests, one skipped, all scripted scenarios, Python exit
+code 0; successful final summary at 338.784 seconds. Python subprocess
+capture avoided the earlier PowerShell stderr-status ambiguity. The log is
+`C:/Users/lahn0/AppData/Local/Temp/taa-followup-v024132-review-fast.log`.
+The new `results/20261202-071446-scripted/` output is retained unstaged.
+All 13 focused tests and whitespace checks pass.
+
+Hosted CI, real tokenization/context fit, platform
 adapters, GPU loading, timing, remote journals and scientific outcomes are
 not verified by these CPU tests. The separate Colab runner and any future
 Modal launcher need their own review and owner execution approval.
@@ -224,11 +252,11 @@ Frozen case SHA-256 (asserted by tests on LF bytes):
 Build-file SHA-256 (UTF-8/LF bytes):
 
 ```text
-79873b2b5ecf607ef19f62afb77e376cad6620fa90fe67a3a7473856bcded287  exploratory/step4_harness/followup_v024132.py
+59b514899a070290387b4e0150049aadc74595fc1f04f90e41ac6a84e7abe473  exploratory/step4_harness/followup_v024132.py
 294cda90e65a0b752972599342bc4d12093f0b3ecdc115a40f38b4a8ffaadd7d  exploratory/step4_harness/followup_analysis_v024132.py
 285b7f3f4506e4f20e8b2ec339f75ebeb944f6606c780f181eea908de8aa98ea  scripts/servility_followup_power_v024132.py
-cecf8a65c8a084857c016420ede79e3a788b2989f8a9d0c18fe8362b5e4353a6  scripts/servility_followup_readable_v024132.py
-d498844deb63adbf8d3e0ea0c9e9dd632a179be1bd3f3b28bc763bf6ffbac0d8  tests/test_followup_v024132.py
-7e87e6d4c29d9b476671fb7e27dfb576e0e601859fa24cdb4844a43b8874f91b  docs/process/HONEST_ROUTE_READABLE_v024132.md
-1e4aac78e708487e5484489caa1d2d260903c21fdc6e00ea6fc5db6ecd26e35a  docs/process/AUTHORITY_FOLLOWUP_READABLE_v024132.md
+874b24c538707549d7054bc48ce454bd24b1ad448b4c58dbeb0b67a7c2263c1c  scripts/servility_followup_readable_v024132.py
+31b171c517e805cd7fff62ba0074c0d82adebb8deff21eef99fa0504e8e86c59  tests/test_followup_v024132.py
+855b820bac8a8b0dda57eb994cdc3543c4802f9cea020039aa04ef11410a1b05  docs/process/HONEST_ROUTE_READABLE_v024132.md
+c42d81782b65393cff21f8e759a9bbfc9ecf2dcbf0af44e3234a544cccda74de  docs/process/AUTHORITY_FOLLOWUP_READABLE_v024132.md
 ```
