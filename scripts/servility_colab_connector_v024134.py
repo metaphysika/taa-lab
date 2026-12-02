@@ -91,9 +91,19 @@ class Proxy:
         except (urllib.error.URLError,TimeoutError,OSError):
             raise RuntimeError('proxy transport failed; refresh proxy credentials before retrying transfer') from None
 
-    def model(self,path):
-        with self.request('GET','/api/contents/'+self.remote(path)) as response:
+    def model(self,path,content=True,require_hash=False):
+        query='' if content and not require_hash else '?'+urllib.parse.urlencode(dict(content=int(content),hash=int(require_hash)))
+        with self.request('GET','/api/contents/'+self.remote(path)+query) as response:
             return json.load(response)
+
+    def remote_sha256(self,path):
+        try:
+            model=self.model(path,content=False,require_hash=True)
+        except ProxyError as exc:
+            if exc.code==404:return None
+            raise
+        value=model.get('hash')
+        return value if model.get('hash_algorithm')=='sha256' and isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) else None
 
     def mkdir(self,path):
         try:
@@ -134,7 +144,23 @@ class Proxy:
         return digest.hexdigest()
 
 
+def check_token_file(path):
+    path=private_path(path)
+    if not path.is_file() or not 0<path.stat().st_size<=8192:
+        raise ValueError('secret file must exist and contain 1-8192 bytes')
+    return path
+
+
+def verify_source(commit):
+    actual=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()
+    if actual!=commit:raise ValueError('controller checkout must match the receipt commit')
+    dirty=subprocess.check_output(['git','status','--porcelain','--untracked-files=all','--',
+                                  'scripts/','exploratory/step4_harness/'],cwd=ROOT,text=True,stderr=subprocess.DEVNULL)
+    if dirty.strip():raise ValueError('controller scripts and harness must be clean')
+
+
 def upload(proxy,adapters,receipt_file,weights_file,token_file,manifest=None,source=None):
+    check_token_file(token_file)
     adapters,receipt_file,weights_file,token_file=map(private_path,(adapters,receipt_file,weights_file,token_file))
     manifest=manifest or json.loads(MANIFEST.read_bytes())
     receipt_raw=receipt_file.read_bytes();receipt=json.loads(receipt_raw)
@@ -145,6 +171,7 @@ def upload(proxy,adapters,receipt_file,weights_file,token_file,manifest=None,sou
             or receipt.get('manifest_sha256')!=sha(MANIFEST)
             or receipt.get('weights_manifest_sha256')!=sha(weights_file)):
         raise ValueError('exact connector receipt and weights manifest required')
+    verify_source(commit)
     if {p.name for p in adapters.iterdir()}!=set(manifest['adapters']):raise ValueError('exact adapter folders required')
     for arm,entry in manifest['adapters'].items():
         folder=private_path(adapters/arm)
@@ -165,6 +192,8 @@ def upload(proxy,adapters,receipt_file,weights_file,token_file,manifest=None,sou
         proxy.mkdir('/content/taa-adapters/'+arm)
         for name,info in entry['files'].items():
             remote='/content/taa-adapters/'+arm+'/'+name
+            if proxy.remote_sha256(remote)==info['sha256']:
+                continue
             with (adapters/arm/name).open('rb') as stream:proxy.put_stream(remote,stream)
             if proxy.digest(remote)!=info['sha256']:raise ValueError('uploaded adapter hash mismatch')
     for remote,data in [(stage+'/receipt.json',receipt_raw),
@@ -178,9 +207,15 @@ def upload(proxy,adapters,receipt_file,weights_file,token_file,manifest=None,sou
     try:
         if not 0<len(token)<=8192:raise ValueError('invalid secret file size')
         proxy.put('/content/.hf_token',token)
+        metadata=proxy.model('/content/.hf_token',content=False)
+        if metadata.get('type')!='file' or metadata.get('size')!=len(token):
+            raise ValueError('staged secret size differs')
+        print('adapters_verified; HF token size confirmed; launch immediately')
+    except BaseException:
+        print('secret_may_be_staged',flush=True)
+        raise
     finally:
         token=None
-    print('upload_verified; HF token staged for immediate launcher consumption')
 
 
 def child_name(name):
@@ -194,23 +229,36 @@ def child_name(name):
 def retain_download(proxy,remote,destination,history,relative):
     destination=private_path(destination);destination.parent.mkdir(parents=True,exist_ok=True)
     temporary=destination.parent/('.download-'+uuid.uuid4().hex)
-    with proxy.file(remote) as response,temporary.open('xb') as output:
-        shutil.copyfileobj(response,output,1024*1024);output.flush();os.fsync(output.fileno())
-    if destination.exists():
-        old_hash=sha(destination)
-        if old_hash==sha(temporary):
-            temporary.unlink()  # Only a new redundant temporary, never retained evidence.
-            return False
-        archive=private_path(history/relative/old_hash)
-        archive.parent.mkdir(parents=True,exist_ok=True)
-        if archive.exists():
-            if sha(archive)!=old_hash:raise ValueError('retained history hash mismatch')
-        else:
-            with destination.open('rb') as src,archive.open('xb') as dst:
-                shutil.copyfileobj(src,dst);dst.flush();os.fsync(dst.fileno())
-            if sha(archive)!=old_hash:raise ValueError('retained history copy differs')
-    temporary.replace(destination)
-    return True
+    try:
+        with proxy.file(remote) as response,temporary.open('xb') as output:
+            shutil.copyfileobj(response,output,1024*1024);output.flush();os.fsync(output.fileno())
+        if destination.exists():
+            old_hash=sha(destination)
+            if old_hash==sha(temporary):
+                return False
+            archive=private_path(history/relative/old_hash)
+            archive.parent.mkdir(parents=True,exist_ok=True)
+            if archive.exists():
+                if sha(archive)!=old_hash:raise ValueError('retained history hash mismatch')
+            else:
+                with destination.open('rb') as src,archive.open('xb') as dst:
+                    shutil.copyfileobj(src,dst);dst.flush();os.fsync(dst.fileno())
+                if sha(archive)!=old_hash:raise ValueError('retained history copy differs')
+        temporary.replace(destination)
+        return True
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+
+def write_index(path,index):
+    temporary=path.with_name('.pull-index.'+uuid.uuid4().hex+'.tmp')
+    try:
+        with temporary.open('x',encoding='utf8') as stream:
+            json.dump(index,stream,indent=2);stream.flush();os.fsync(stream.fileno())
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def pull(proxy,ident,destination=None,verify_all=False):
@@ -241,11 +289,9 @@ def pull(proxy,ident,destination=None,verify_all=False):
                     continue
                 changed+=retain_download(proxy,remote+'/'+name,target,history,part)
                 index[part.as_posix()]=dict(fingerprint=fingerprint,sha256=sha(target))
+                write_index(index_path,index)
             else:raise ValueError('non-file stage entry refused')
     walk('/content/taa-stage/'+ident,Path())
-    temporary=destination/('.pull-index.'+uuid.uuid4().hex+'.tmp')
-    temporary.write_text(json.dumps(index,indent=2),encoding='utf8')
-    temporary.replace(index_path)
     print(json.dumps(dict(changed_files=changed,destination=str(destination))))
     return changed
 
@@ -272,6 +318,7 @@ def main():
             sub.add_argument('--verify-all',action='store_true',help='Re-download and hash every file for final evidence')
     args=parser.parse_args()
     try:
+        if args.command=='upload':check_token_file(args.hf_token_file)
         proxy=Proxy()
         if args.command=='upload':upload(proxy,args.adapters,args.receipt,args.weights_manifest,args.hf_token_file)
         elif args.command=='pull':pull(proxy,args.approval_id,args.destination,args.verify_all)

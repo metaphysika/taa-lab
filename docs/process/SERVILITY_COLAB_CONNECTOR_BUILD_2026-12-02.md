@@ -25,8 +25,8 @@ operator-reported evidence, not new tests by this builder.
 
 ## Checked / Not checked
 
-- `python -m unittest tests.test_servility_colab_connector_v024134 tests.test_servility_colab_v024133 -q`: 48 tests passed (15 connector tests and 33 existing browser/parity tests).
-- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 336.931 seconds.
+- `python -m unittest tests.test_servility_colab_connector_v024134 tests.test_servility_colab_v024133 -q`: 56 tests run: 55 passed and one Linux-only real-subprocess test skipped on Windows; Ubuntu PR CI is wired to execute it.
+- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 333.703 seconds.
 - `git diff --check`: passed.
 
 Fake HTTP tests cover the exact X-Colab-Runtime-Proxy-Token header (no Authorization),
@@ -63,7 +63,9 @@ approval wording. Its canonical stage is /content/taa-stage/<approval_id>, never
 the browser Drive stage. Missing/browser/unknown routes cannot authorize that
 path. Connector journals append directly to their local parity folder, with no
 Drive copying or visibility settle. Browser behavior retains its existing path,
-wording, settle and mirroring. Runtime metadata identifies the connector label's
+wording, settle and mirroring. One small validation tightening is now explicit:
+unrecognized `route` values are rejected on browser receipts; absent route or
+`route=browser` retains the original browser wording and canonical path. Runtime metadata identifies the connector label's
 source separately from observed Python and COLAB_RELEASE_TAG.
 
 The controller uses only environment proxy credentials, rejects redirects, and
@@ -87,8 +89,9 @@ resume or runtime creation/retry is implemented in these scripts.
 
 Pull preserves changed old bytes in .history/<relative-path>/<sha256>, and never
 deletes prior pulled evidence. Metadata plus a local hash skip unchanged files;
---verify-all bypasses the skip for final evidence. An interrupted new transfer may
-leave a private .download-* temporary; it never replaces an earlier complete copy.
+--verify-all bypasses the skip for final evidence. Each completed file immediately checkpoints the index. A finally removes new
+.download-* temporaries on success or failure; an interrupted download never
+replaces the earlier complete copy.
 A proxy 404 may mean absent content or an expired token, so it does not establish
 a vanished runtime. The operator must keep the approval consumed if a runtime
 vanishes and must not restage that receipt on a replacement runtime. Once-only
@@ -99,6 +102,35 @@ At the operator-measured 1 MB/s CPU probe rate, about 735 MB up and back is roug
 install/download time and total units are unknown. The 600-second execute_code
 limit does not authorize restarting a detached job. Poll every 5-10 minutes, pull
 through flushed=true, force a final verification, compare locally, then delete.
+
+## Fable review fixes
+
+Launcher main resets SIGINT to Python's default handler, and the POSIX runner
+preexec function resets it to SIG_DFL. Entering cleanup ignores further SIGINT;
+any BaseException or unconfirmed runner termination records stop_unconfirmed,
+never a positive flush marker. A real Linux subprocess regression starts the
+launcher under SIG_IGN, invokes --stop twice while its fake runner drains, and
+asserts runner/launcher stopped records. The Windows host has no WSL, so this
+POSIX regression is skipped locally. It is wired into Ubuntu PR CI in a new
+isolated network namespace with only loopback enabled; no external networking
+is enabled for the fake HTTP tests. No runtime, model or live service is involved.
+
+Secret preflight checks existence/type/size immediately after CLI parsing, without
+reading content. The actual binary read stays last. The controller requires the
+exact receipt commit at local HEAD and a clean scripts/ and harness working tree
+(including untracked files). Resume queries runtime-computed SHA-256 metadata
+with content=0&hash=1; only matching SHA-256 files are skipped. Servers without
+that metadata fall back to upload plus round-trip checks. This uses Jupyter's
+[contents handler hash query](https://raw.githubusercontent.com/jupyter-server/jupyter_server/main/jupyter_server/services/contents/handlers.py),
+not an unapproved kernel execution call. Support on the actual Colab proxy has
+not been tested by this builder.
+
+After a secret PUT begins, every caught exception prints secret_may_be_staged.
+Confirmation queries content=0 metadata and compares size only, never downloading
+or hashing the staged secret. The runbook supplies exact removal and post-launch
+absence checks. It also states that upstream proxy credentials pass through
+Claude's transcript, uses hidden background uploads, and documents refresh/re-run
+with no concurrent uploads. Controllers still do not print token values.
 
 ## Summary
 
@@ -111,10 +143,11 @@ review and Chris's exact-commit connector execution approval remain required.
 ## SHA-256
 
 - `exploratory/step4_harness/servility_colab_v024133.py`: `61b867cc2fdbb0df6940dafca7e32aacf76390d3d3a1b880213ae2573f906d76`
-- `scripts/servility_colab_connector_launch_v024134.py`: `11ec4c556678e337cf289b1a68e4eebc5d64c68f5d582c2aa7f63cf3393c2337`
-- `scripts/servility_colab_connector_v024134.py`: `f10e583125b72835facde507b4d2b38c48f1174211d8810bf52830f673944545`
-- `tests/test_servility_colab_connector_v024134.py`: `ed6a8d0c926e18c78e0bde5bcf2098b5e531c6bfe2b8f2e9279413fa07115dc9`
-- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `9a76fa8ddf74e2976bfa1ca590e2b528e871f60b9b82b1954ff18fc95d97a7d9`
+- `scripts/servility_colab_connector_launch_v024134.py`: `487e4bf3354f5cc8b1f294cf7d995a3ac793f6ba9d222f8320fae83186364f3b`
+- `scripts/servility_colab_connector_v024134.py`: `8a9b7d7b6451960e17cea4dd8f2ba640b48c1e6d524dfe25185272f9ecb014b1`
+- `tests/test_servility_colab_connector_v024134.py`: `ffe717f8e07adc7436f17ad031b4ee39b7a31daf835f794a71179c835449fae4`
+- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `fe336e571c6b135a42f806e556aa3a78c99955cf8e716a9f1b39bc1d1b09d7c1`
 - `scripts/servility_colab_start_v024133.py`: `6faf608330e10598b9c06d44cc0367f2e9f0a0ab084c6a38a014a46f2cf971e5`
 - `scripts/compare_servility_colab_v024133.py`: `c4ccc3702463a29d55bcd2ec1587ebb581c9fb65f891be3e8ee6293d1d5ddbda`
 - `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `2d21d31ba179889cf33a94fd38ee19e048359e42b71ad373d760e7669a669f2c`
+- `.github/workflows/fast.yml`: `16795da9fb6b7f537117fec9803cf395c91490f21abaf7df5829f58bc6045ccd`

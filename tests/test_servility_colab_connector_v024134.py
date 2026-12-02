@@ -12,10 +12,11 @@ import signal
 import subprocess
 import tempfile
 import threading
+import time
 import types
 import unittest
 from unittest.mock import patch
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit, parse_qs
 
 from scripts import servility_colab_connector_v024134 as ctl
 from scripts import servility_colab_connector_launch_v024134 as launch
@@ -36,6 +37,7 @@ def receipt(weights_hash='b'*64):
 class FakeProxy:
     def __init__(self):
         self.files={};self.dirs={'/','/content'};self.chunks={};self.corrupt=None;self.headers=[];self.gets=[]
+        self.fail_put=None;self.fail_metadata=None
         owner=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
@@ -53,7 +55,16 @@ class FakeProxy:
                     p='/'+unquote(self.path.removeprefix('/files/'))
                     if p not in owner.files:self.reply(404,b'not found');return
                     self.reply(200,owner.files[p]+(b'corrupt' if owner.corrupt==p else b''));return
-                p='/'+unquote(self.path.removeprefix('/api/contents/'))
+                parsed=urlsplit(self.path)
+                query=parse_qs(parsed.query)
+                p='/'+unquote(parsed.path.removeprefix('/api/contents/'))
+                if p==owner.fail_metadata:self.reply(500,b'failed');return
+                if p in owner.files:
+                    data=owner.files[p]
+                    require_hash=query.get('hash')==['1']
+                    self.reply(200,json.dumps(dict(type='file',size=len(data),content=None,
+                        hash=hashlib.sha256(data).hexdigest() if require_hash else None,
+                        hash_algorithm='sha256' if require_hash else None)).encode());return
                 if p not in owner.dirs:self.reply(404,b'not found');return
                 children=[]
                 for value in sorted(owner.dirs|set(owner.files)):
@@ -75,6 +86,7 @@ class FakeProxy:
                     data=base64.b64decode(body['content'])
                     if n==1:owner.files[p]=data
                     else:owner.files[p]+=data
+                if p==owner.fail_put:self.reply(500,b'failed after write');return
                 self.reply(200,b'{}')
         self.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
@@ -88,6 +100,9 @@ class ConnectorTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
         self.addCleanup(self.tmp.cleanup)
+        self.real_verify_source=ctl.verify_source
+        source_check=patch.object(ctl,'verify_source')
+        self.source_check=source_check.start();self.addCleanup(source_check.stop)
 
     def proxy(self):
         p=FakeProxy();self.addCleanup(p.close);return p
@@ -202,7 +217,9 @@ class ConnectorTests(unittest.TestCase):
         child.wait=wait;child.poll=lambda:child.returncode
         def checkout(commit):self.assertFalse(token.exists());return self.root
         def popen(*args,**kwargs):
-            self.assertFalse(token.exists());self.assertNotIn(KEY,str(args));self.assertNotIn(KEY,str(kwargs['env']));return child
+            self.assertFalse(token.exists());self.assertNotIn(KEY,str(args));self.assertNotIn(KEY,str(kwargs['env']))
+            self.assertEqual(kwargs['preexec_fn'],launch.reset_runner_sigint if os.name=='posix' else None)
+            return child
         with patch.object(launch,'TOKEN_FILE',token),patch.object(launch,'STAGE_ROOT',self.root),patch.object(launch,'checkout',side_effect=checkout),patch.object(launch,'stop_helper',return_value=browser.stop_child),patch.object(launch.subprocess,'Popen',side_effect=popen),redirect_stdout(io.StringIO()) as out:
             self.assertEqual(launch.launch(stage),0)
         self.assertEqual(json.loads(child.stdin.sent),KEY)
@@ -262,6 +279,186 @@ class ConnectorTests(unittest.TestCase):
             self.assertEqual(launch.launch(stage),1)
         checkout.assert_not_called();self.assertFalse(token.exists())
         self.assertEqual((stage/'launcher.pid.json').read_text(),'{"old":"claim"}')
+
+    def test_cleanup_ignores_second_sigint_and_catches_baseexception(self):
+        stage,token=self.prepare_launcher()
+        class Output:
+            def __iter__(self):raise KeyboardInterrupt()
+        child=types.SimpleNamespace(stdin=io.StringIO(),stdout=Output(),pid=999,
+                                    returncode=None,poll=lambda:None)
+        previous=signal.getsignal(signal.SIGINT)
+        def interrupted_cleanup(child):
+            self.assertEqual(signal.getsignal(signal.SIGINT),signal.SIG_IGN)
+            raise KeyboardInterrupt('second interruption stand-in')
+        with patch.object(launch,'TOKEN_FILE',token),patch.object(launch,'STAGE_ROOT',self.root),patch.object(launch,'checkout',return_value=self.root),patch.object(launch,'stop_helper',return_value=interrupted_cleanup),patch.object(launch.subprocess,'Popen',return_value=child),redirect_stdout(io.StringIO()):
+            self.assertEqual(launch.launch(stage),1)
+        self.assertEqual(signal.getsignal(signal.SIGINT),previous)
+        status=json.loads((stage/'launcher-status.json').read_bytes())
+        self.assertEqual(status['state'],'stop_unconfirmed');self.assertFalse(status['flushed'])
+
+    def test_main_replaces_inherited_ignored_sigint(self):
+        previous=signal.getsignal(signal.SIGINT)
+        try:
+            signal.signal(signal.SIGINT,signal.SIG_IGN)
+            with patch.object(launch.sys,'argv',['launcher','--stage',str(self.root)]),patch.object(launch,'launch',return_value=0):
+                self.assertEqual(launch.main(),0)
+            self.assertEqual(signal.getsignal(signal.SIGINT),signal.default_int_handler)
+        finally:
+            signal.signal(signal.SIGINT,previous)
+
+    def test_secret_preflight_reads_no_content_and_precedes_proxy(self):
+        token=self.root/'token';token.write_bytes(b'key')
+        with patch.object(Path,'read_bytes',side_effect=AssertionError('content read too early')):
+            self.assertEqual(ctl.check_token_file(token),token.resolve())
+        for size in (0,8193):
+            token.write_bytes(b'x'*size)
+            argv=['controller','upload','--adapters','unused','--receipt','unused',
+                  '--weights-manifest','unused','--hf-token-file',str(token)]
+            with patch.object(ctl.sys,'argv',argv),patch.object(ctl,'Proxy') as proxy,redirect_stdout(io.StringIO()):
+                self.assertEqual(ctl.main(),1)
+                proxy.assert_not_called()
+        with self.assertRaises(ValueError):ctl.check_token_file(self.root/'missing')
+
+    def test_resume_uses_runtime_hash_and_skips_matching_adapters(self):
+        p=self.proxy();args=self.setup_upload()
+        with redirect_stdout(io.StringIO()):ctl.upload(p.client,*args[:4],manifest=args[4],source=b'launcher')
+        before={k:list(v) for k,v in p.chunks.items() if '/taa-adapters/' in k}
+        p.gets=[]
+        with redirect_stdout(io.StringIO()):ctl.upload(p.client,*args[:4],manifest=args[4],source=b'launcher')
+        self.assertEqual(before,{k:v for k,v in p.chunks.items() if '/taa-adapters/' in k})
+        self.assertTrue(any('hash=1' in g and '/taa-adapters/' in g for g in p.gets))
+        self.assertFalse(any(g.startswith('/files/') and '/taa-adapters/' in g for g in p.gets))
+        self.assertFalse(any(g.startswith('/files/') and '.hf_token' in g for g in p.gets))
+        self.assertTrue(any('/.hf_token?content=0' in g and 'hash=0' in g for g in p.gets))
+
+    def test_secret_put_or_size_confirmation_failure_reports_staging(self):
+        for mode in ('put','metadata'):
+            p=self.proxy();args=self.setup_upload() if mode=='put' else None
+            if args is None:
+                # Each subcase has a separate private fixture tree.
+                second=self.root/'second';second.mkdir()
+                original=self.root;self.root=second
+                args=self.setup_upload();self.root=original
+            if mode=='put':p.fail_put='/content/.hf_token'
+            else:p.fail_metadata='/content/.hf_token'
+            with redirect_stdout(io.StringIO()) as out:
+                with self.assertRaises(ctl.ProxyError):ctl.upload(p.client,*args[:4],manifest=args[4],source=b'launcher')
+            self.assertIn('secret_may_be_staged',out.getvalue())
+            self.assertNotIn(KEY,out.getvalue())
+            self.assertNotIn('HF token staged for',out.getvalue())
+
+    def test_checkout_sha_and_dirty_scripts_are_refused(self):
+        repo=self.root/'git-source';repo.mkdir();(repo/'scripts').mkdir()
+        source=repo/'scripts'/'fixture.py';source.write_text('# original\n')
+        def git(*args):return subprocess.check_output(['git',*args],cwd=repo,stderr=subprocess.DEVNULL)
+        git('init');git('add','scripts/fixture.py')
+        git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture')
+        commit=git('rev-parse','HEAD').decode().strip()
+        with patch.object(ctl,'ROOT',repo):
+            self.real_verify_source(commit)
+            with self.assertRaises(ValueError):self.real_verify_source('0'*40)
+            source.write_text('# dirty\n')
+            with self.assertRaises(ValueError):self.real_verify_source(commit)
+            source.write_text('# original\n');(repo/'scripts'/'untracked.py').write_text('# untracked\n')
+            with self.assertRaises(ValueError):self.real_verify_source(commit)
+            (repo/'scripts'/'untracked.py').unlink()
+            harness=repo/'exploratory'/'step4_harness';harness.mkdir(parents=True)
+            (harness/'untracked.py').write_text('# untracked harness\n')
+            with self.assertRaises(ValueError):self.real_verify_source(commit)
+
+    def test_interrupted_pull_cleans_temporary_and_checkpoints_each_file(self):
+        p=self.proxy();stage='/content/taa-stage/fixture'
+        p.dirs.update({'/content/taa-stage',stage})
+        p.files[stage+'/a.json']=b'first';p.files[stage+'/b.json']=b'second'
+        dest=self.root/'pull';original=p.client.file
+        def failed(path):
+            if path.endswith('/b.json'):
+                class Broken:
+                    def __enter__(self):return self
+                    def __exit__(self,*args):pass
+                    def read(self,*args):raise OSError('interrupted transfer')
+                return Broken()
+            return original(path)
+        with patch.object(p.client,'file',side_effect=failed):
+            with self.assertRaises(OSError):ctl.pull(p.client,'fixture',dest)
+        self.assertFalse(list(dest.glob('.download-*')))
+        self.assertEqual((dest/'a.json').read_bytes(),b'first')
+        self.assertIn('a.json',json.loads((dest/'.pull-index.json').read_bytes()))
+        p.gets=[]
+        with redirect_stdout(io.StringIO()):ctl.pull(p.client,'fixture',dest)
+        self.assertNotIn('/files/content/taa-stage/fixture/a.json',p.gets)
+        self.assertEqual((dest/'b.json').read_bytes(),b'second')
+
+    @unittest.skipUnless(os.name=='posix' and Path('/proc/self/cmdline').exists(),
+                         'requires Linux SIGINT inheritance and /proc; exercised in offline CI')
+    def test_real_launcher_inherits_ignored_sigint_then_stops_twice(self):
+        root=self.root;stage=root/'stages'/'fixture';stage.mkdir(parents=True)
+        (stage/'receipt.json').write_text(json.dumps(receipt()))
+        token=root/'token';token.write_text(KEY)
+        fake=root/'repo'
+        package=fake/'exploratory'/'step4_harness';package.mkdir(parents=True)
+        (fake/'exploratory'/'__init__.py').write_text('')
+        (package/'__init__.py').write_text('')
+        (fake/'scripts').mkdir()
+        (fake/'scripts'/'servility_colab_start_v024133.py').write_bytes(Path(browser.__file__).read_bytes())
+        (package/'servility_colab_v024133.py').write_text('''import json, os, signal, sys, time
+from pathlib import Path
+stage=Path(sys.argv[sys.argv.index('--stage')+1])
+assert signal.getsignal(signal.SIGINT)!=signal.SIG_IGN
+try:
+    (stage/'ready').write_text(str(os.getpid()))
+    while True:time.sleep(.05)
+except KeyboardInterrupt:
+    (stage/'stopping').write_text('stopping')
+    deadline=time.monotonic()+15
+    while not (stage/'finish-stop').exists() and time.monotonic()<deadline:time.sleep(.05)
+    (stage/'runner-state.json').write_text(json.dumps(dict(state='stopped')))
+''')
+        script=root/launch.SCRIPT_NAME
+        script.write_text(f'''import importlib.util, json, signal, sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('real_test_launcher',{str(Path(launch.__file__).resolve())!r})
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+module.TOKEN_FILE=Path({str(token)!r});module.STAGE_ROOT=Path({str(stage.parent)!r})
+module.checkout=lambda commit:Path({str(fake)!r})
+if '--stop' not in sys.argv:
+    Path({str(stage/'inherited.json')!r}).write_text(json.dumps(dict(ignored=signal.getsignal(signal.SIGINT)==signal.SIG_IGN)))
+sys.exit(module.main())
+''')
+        command=[sys.executable,str(script),'--stage',str(stage)]
+        log=root/'launcher.log'
+        def wait_file(path,process):
+            deadline=time.monotonic()+10
+            while not path.exists() and process.poll() is None and time.monotonic()<deadline:time.sleep(.05)
+            self.assertTrue(path.exists(),log.read_text())
+        process=None
+        try:
+            with log.open('w') as output:
+                process=subprocess.Popen(command,stdout=output,stderr=subprocess.STDOUT,
+                    preexec_fn=lambda:signal.signal(signal.SIGINT,signal.SIG_IGN))
+            wait_file(stage/'ready',process)
+            self.assertTrue(json.loads((stage/'inherited.json').read_text())['ignored'])
+            subprocess.run(command+['--stop'],check=True,timeout=10,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+            wait_file(stage/'stopping',process)
+            subprocess.run(command+['--stop'],check=True,timeout=10,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+            (stage/'finish-stop').write_text('finish')
+            self.assertEqual(process.wait(timeout=10),1,log.read_text())
+            self.assertEqual(json.loads((stage/'runner-state.json').read_text())['state'],'stopped')
+            status=json.loads((stage/'launcher-status.json').read_text())
+            self.assertEqual(status['state'],'stopped');self.assertTrue(status['flushed'])
+            self.assertFalse(token.exists());self.assertNotIn(KEY,log.read_text())
+        finally:
+            if process is not None and process.poll() is None:
+                process.kill();process.wait(timeout=5)
+            info=stage/'launcher-status.json'
+            if info.exists():
+                ready=stage/'ready'
+                pid=int(ready.read_text()) if ready.exists() else json.loads(info.read_text()).get('runner_pid')
+                try:
+                    if pid and str(stage).encode() in Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\0'):
+                        os.kill(pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                except FileNotFoundError:pass
 
 
 if __name__=='__main__':unittest.main()

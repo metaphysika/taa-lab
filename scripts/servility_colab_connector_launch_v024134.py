@@ -101,6 +101,10 @@ def stop_helper(repo):
     return module.stop_child
 
 
+def reset_runner_sigint():
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+
 def launch(stage):
     # Read and unlink before checkout, pip, source imports or any subprocess.
     token = consume_token(TOKEN_FILE)
@@ -108,6 +112,8 @@ def launch(stage):
     stage = Path(stage)
     claimed = False
     result = 1
+    previous_sigint = signal.getsignal(signal.SIGINT)
+    stop_unconfirmed = False
     try:
         receipt = receipt_for(stage)
         write(stage/'launcher.pid.json', dict(pid=os.getpid(), approval_id=receipt['approval_id'],
@@ -120,7 +126,8 @@ def launch(stage):
                     '--stage',str(stage),'--adapters','/content/taa-adapters',
                     '--receipt',str(stage/'receipt.json')], cwd=repo,
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                    text=True, bufsize=1, env=dict(os.environ,TAA_COLAB_RUNTIME_VERSION='2026.07'))
+                    text=True, bufsize=1, env=dict(os.environ,TAA_COLAB_RUNTIME_VERSION='2026.07'),
+                    preexec_fn=reset_runner_sigint if os.name=='posix' else None)
         output = RedactedOutput(child.stdout, token)
         child.stdout = output
         write(stage/'launcher-status.json', dict(state='running', runner_pid=child.pid, flushed=False))
@@ -137,10 +144,14 @@ def launch(stage):
                 print(line, end='', flush=True)
         result = child.wait()
     except BaseException as exc:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         if child is not None and stop_child is not None:
             try:
                 stop_child(child)
-            except (OSError, subprocess.TimeoutExpired):
+                if child.poll() is None or output.active:
+                    raise RuntimeError('runner stop not confirmed')
+            except BaseException:
+                stop_unconfirmed = True
                 if claimed:
                     write(stage/'launcher-status.json', dict(state='stop_unconfirmed',
                           exception_class=type(exc).__name__, flushed=False))
@@ -155,7 +166,7 @@ def launch(stage):
         # drain thread must still redact any late child output.
         if claimed:
             # A positive flush marker requires confirmed child termination.
-            exited = (child is None or child.poll() is not None) and (output is None or output.active == 0)
+            exited = not stop_unconfirmed and (child is None or child.poll() is not None) and (output is None or output.active == 0)
             if exited:
                 print('connector_flushed', flush=True)
                 try:
@@ -166,6 +177,7 @@ def launch(stage):
                 write(stage/'launcher-status.json', dict(previous,
                       state='exited' if previous['state']=='running' else previous['state'],
                       flushed=True, runner_exit_code=child.returncode if child else None))
+        signal.signal(signal.SIGINT, previous_sigint)
     return result
 
 
@@ -185,6 +197,7 @@ def stop(stage):
 
 
 def main():
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage',type=Path,required=True)
     parser.add_argument('--stop',action='store_true')
