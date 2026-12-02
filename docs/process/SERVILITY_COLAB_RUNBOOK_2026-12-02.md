@@ -113,6 +113,8 @@ v0.24.134 adds this route for Claude. The browser instructions above and its rec
 validation stay in force for browser jobs. This connector build supplies no execution
 approval: obtain Chris's exact-commit connector approval before allocating or starting
 the approved parity job. All scientific pins and pass rules are the same.
+The earlier connector limitation concerns the Drive/userdata-dependent browser
+launcher. This connector launcher uses private HTTP transfer instead of those APIs.
 
 1. Create a **G4** connector runtime with version **`2026.07`**. If creation reports
    `FAILED_PRECONDITION`, retry capacity later; do not substitute a GPU or version.

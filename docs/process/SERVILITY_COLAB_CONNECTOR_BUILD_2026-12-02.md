@@ -114,7 +114,7 @@ review and Chris's exact-commit connector execution approval remain required.
 - `scripts/servility_colab_connector_launch_v024134.py`: `11ec4c556678e337cf289b1a68e4eebc5d64c68f5d582c2aa7f63cf3393c2337`
 - `scripts/servility_colab_connector_v024134.py`: `f10e583125b72835facde507b4d2b38c48f1174211d8810bf52830f673944545`
 - `tests/test_servility_colab_connector_v024134.py`: `ed6a8d0c926e18c78e0bde5bcf2098b5e531c6bfe2b8f2e9279413fa07115dc9`
-- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `353c57c42621e9b4185445c24ed26101eb3a80816f70c4b50c90f545779c55af`
+- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `9a76fa8ddf74e2976bfa1ca590e2b528e871f60b9b82b1954ff18fc95d97a7d9`
 - `scripts/servility_colab_start_v024133.py`: `6faf608330e10598b9c06d44cc0367f2e9f0a0ab084c6a38a014a46f2cf971e5`
 - `scripts/compare_servility_colab_v024133.py`: `c4ccc3702463a29d55bcd2ec1587ebb581c9fb65f891be3e8ee6293d1d5ddbda`
 - `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `2d21d31ba179889cf33a94fd38ee19e048359e42b71ad373d760e7669a669f2c`
