@@ -58,6 +58,20 @@ job = JOB_VALUE
 DRIVE = Path('/content/drive/MyDrive')
 CHILD = CHILD_VALUE
 
+# The GPU is checked before Drive is touched, so a runtime Colab gave out in place of the
+# approved one (a T4 when no L4 was free, 2026-12-01) makes no job folder and uses up nothing.
+try:
+    query = subprocess.run(['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'],
+                           capture_output=True, text=True, check=False)
+    gpus = [line.strip() for line in query.stdout.splitlines() if line.strip()] if query.returncode == 0 else []
+except OSError:
+    gpus = []
+if len(gpus) != 1 or gpus[0] not in config['settings']['gpu_names']:
+    print(json.dumps(dict(status='refused', reason='wrong_gpu', gpus=gpus,
+                          approved=config['settings']['gpu_names'])), flush=True)
+    print('Nothing was started. Disconnect and delete this runtime, then connect to an approved GPU.')
+    raise SystemExit(1)
+
 try:
     from google.colab import drive
     drive.mount('/content/drive')

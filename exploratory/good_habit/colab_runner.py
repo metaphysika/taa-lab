@@ -36,7 +36,12 @@ from .runner import compare_tensor_maps
 
 OK_FILE = 'CHECKPOINT_OK.json'
 WORK = Path('/content/good-habit-work')
-WHEEL_ROOT = Path('/kaggle/input/k2-wheels')
+# Colab mounts /kaggle/input read-only (found by the first parity start, 2026-12-01), so the
+# pinned wheel goes in a Colab folder, and the Kaggle loader is told where to look.
+WHEEL_ROOT = Path('/content/good-habit-wheels')
+# The public files whose hashes the report carries. environment.json is among them because
+# the pre-run gate reads the GPU and library versions from it.
+PUBLIC_HASHED = ('events.jsonl', 'public_transcripts.jsonl', 'environment.json')
 STATUS_FIELDS = ('job', 'binding_digest', 'repo_commit', 'route', 'state', 'session', 'phase',
                  'step', 'last_checkpoint', 'heartbeat_epoch', 'updated_utc', 'reason',
                  'exception_class')
@@ -451,9 +456,9 @@ def run_staged(binding, receipt, repo, job, stage_dir, *, work=WORK, backend=Non
                 retain_counts=publish, check=check)
             report.update(result)
             guard()   # a run that can see a second start is never marked complete
-            # Ties the two public logs to this report, so a mixed-up copy is caught later.
-            report['public_sha256'] = {name: file_sha256(public / name)
-                                       for name in ('events.jsonl', 'public_transcripts.jsonl')}
+            # Ties the public logs and the environment record to this report, so a mixed-up
+            # copy is caught later. A job with no environment record cannot be complete.
+            report['public_sha256'] = {name: file_sha256(public / name) for name in PUBLIC_HASHED}
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline', last_phase=last_phase)
@@ -518,6 +523,36 @@ def check_gpu(count, name, allowed):
         raise ValueError('exactly one GPU with an approved device name is required')
 
 
+def checked_gpu(cuda, allowed):
+    """The one GPU's name. The count is read first, so a runtime with no GPU gets this
+    runner's own error instead of whatever torch raises when asked for device 0."""
+    count = cuda.device_count()
+    if count != 1:
+        check_gpu(count, None, allowed)
+    name = cuda.get_device_name(0)
+    check_gpu(count, name, allowed)
+    return name
+
+
+def use_colab_wheel_folder(core):
+    """Point the shared loaders' wheel installs at the Colab wheel folder, in this process only.
+
+    evaluate_runner.load_base and ft1.kaggle.prepare each call core.install_wheels() again with
+    no folder, and its default is /kaggle/input, where Colab has no wheel; the first base
+    evaluation would stop with "missing or ambiguous wheel" (Astra's review of 89ff075c). The
+    Kaggle code is not changed: this runs only in the Colab child process. The same hash check
+    and offline install still run on every call.
+    """
+    original = core.install_wheels
+    if getattr(original, 'colab_wheel_root', None) == WHEEL_ROOT:
+        return
+
+    def install_wheels(root=WHEEL_ROOT, **options):
+        return original(root=root, **options)
+    install_wheels.colab_wheel_root = WHEEL_ROOT
+    core.install_wheels = install_wheels
+
+
 def install_stack(run=None, wheel_root=WHEEL_ROOT):
     """Install the Kaggle-pinned versions and stage the pinned wheel where core.install_wheels looks."""
     import importlib
@@ -536,12 +571,15 @@ def install_stack(run=None, wheel_root=WHEEL_ROOT):
     if installed('torch') != plan.TORCH_BUILD:
         run([*pip, 'install', f'torch=={plan.TORCH_BUILD}', '--index-url', plan.TORCH_INDEX],
             check=True)
+    # The constraint makes pip fail loudly instead of replacing the pinned torch build.
+    constraint = Path(tempfile.mkdtemp(prefix='taa-pins-')) / 'constraints.txt'
+    constraint.write_text(f'torch=={plan.TORCH_BUILD}\n', encoding='ascii')
+    if installed('torchvision') not in (None, plan.TORCHVISION_BUILD):
+        run([*pip, 'install', f'torchvision=={plan.TORCHVISION_BUILD}', '--index-url',
+             plan.TORCH_INDEX, '--no-deps', '--constraint', str(constraint)], check=True)
     needed = [f'{name}=={STACK[name]}' for name in ('transformers', 'peft', 'accelerate')
               if installed(name) != STACK[name]]
     if needed:
-        # The constraint makes pip fail loudly instead of replacing the pinned torch build.
-        constraint = Path(tempfile.mkdtemp(prefix='taa-pins-')) / 'constraints.txt'
-        constraint.write_text(f'torch=={plan.TORCH_BUILD}\n', encoding='ascii')
         run([*pip, 'install', *needed, '--constraint', str(constraint)], check=True)
     wheel_root = Path(wheel_root)
     wheel_root.mkdir(parents=True, exist_ok=True)
@@ -558,7 +596,7 @@ def environment(binding, run=None):
     """GPU, driver, library versions, and commit, for public/environment.json."""
     import platform
     import subprocess
-    from importlib.metadata import distributions, version
+    from importlib.metadata import PackageNotFoundError, distributions, version
 
     import torch
 
@@ -573,6 +611,12 @@ def environment(binding, run=None):
         raise ValueError('the runtime must have exactly one GPU, hidden ones included')
     if torch.__version__ != plan.TORCH_BUILD or torch.version.cuda != plan.TORCH_CUDA:
         raise ValueError('the imported torch build differs from the Kaggle build')
+    try:
+        torchvision = version('torchvision')
+    except PackageNotFoundError:
+        torchvision = None
+    if torchvision not in (None, plan.TORCHVISION_BUILD):
+        raise ValueError('an installed torchvision does not match the pinned torch build')
     packages = sorted({f"{item.metadata['Name']}=={item.version}" for item in distributions()
                        if item.metadata['Name']})
     return dict(
@@ -582,7 +626,7 @@ def environment(binding, run=None):
         gpu_memory_bytes=torch.cuda.get_device_properties(0).total_memory,
         nvidia_smi=query.stdout.strip(),
         cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(), torch=torch.__version__,
-        python=sys.version, os=platform.platform(),
+        torchvision=torchvision, python=sys.version, os=platform.platform(),
         pinned={name: version(name) for name in STACK},
         packages=packages,
     )
@@ -604,14 +648,15 @@ def local_backend(*, binding, local, job_dir, model_dir, retain_event, publish, 
     from exploratory.k2_kaggle import core, ft0b
     from .training import train_lora
 
-    retain_event(dict(event='local_wheels', sha256=core.install_wheels()))
+    use_colab_wheel_folder(core)
+    retain_event(dict(event='local_wheels', sha256=core.install_wheels(root=WHEEL_ROOT)))
     packages = core.check_stack()
     ft0b.check_internals()
 
     import torch
     import transformers
 
-    check_gpu(torch.cuda.device_count(), torch.cuda.get_device_name(0), binding['settings']['gpu_names'])
+    checked_gpu(torch.cuda, binding['settings']['gpu_names'])
     record = environment(binding)
     write_json(job_dir / 'public' / 'environment.json', record)
     retain_event(dict(event='preflight_ok', packages=packages, gpu=record['gpu']))

@@ -11,6 +11,7 @@ import zipfile
 from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from importlib.metadata import PackageNotFoundError
 from unittest.mock import patch
 
 from exploratory.good_habit import (colab_parity, colab_run, colab_runner, colab_stage, data,
@@ -24,6 +25,11 @@ MODEL = {'config.json': colab_run.KAGGLE_CONFIG_SHA256, 'tokenizer_config.json':
 KAGGLE_DRY_RUN = Path(__file__).resolve().parents[1] / colab_run.KAGGLE_REFERENCE['results_folder']
 PRIVATE_MESSAGE = 'private detail that must never be printed'
 JOB = 'colab-parity'
+ENVIRONMENT = dict(gpu='NVIDIA L4', gpu_memory_bytes=23_000_000_000,
+                   nvidia_smi='NVIDIA L4, 580.1, 23034 MiB', cuda='13.0', torch='2.11.0+cu130',
+                   pinned=dict(STACK), packages=['peft==' + STACK['peft']], python='3.12')
+ENVIRONMENT_SUMMARY = ('gpu', 'gpu_memory_bytes', 'nvidia_smi', 'cuda', 'torch', 'pinned')
+REPO = Path(__file__).resolve().parents[1]
 
 
 def job_folder(folder):
@@ -43,13 +49,13 @@ class Clock:
         self.time += seconds
 
 
-def staged(root, marker='fixture', name='bundle'):
+def staged(root, marker='fixture', name='bundle', accelerator='L4'):
     files = {f'exploratory/good_habit/{module}.py': f'# {module} {marker}\n'.encode()
              for module in ('colab_run', 'colab_runner', 'runner')}
     with patch.object(colab_stage, 'git', return_value=(COMMIT + '\n').encode()), patch.object(
             colab_stage, 'inventory', return_value=files):
         planned = colab_stage.stage(root / name, COMMIT, 'colab parity', list(colab_run.JOBS),
-                                    'L4', MODEL)
+                                    accelerator, MODEL)
     folder = root / name / planned['binding_digest'][:12]
     receipt = json.loads((folder / 'receipt.json').read_bytes())
     approved = dict(receipt, approved=True, approval_words=receipt['required_approval_words'])
@@ -65,6 +71,10 @@ def stub_backend(calls, fail=None):
         keeper = colab_runner.DriveKeeper(job_dir, retain_event, status)
         if fail == 'preflight':
             raise RuntimeError(PRIVATE_MESSAGE)
+        if fail != 'no_environment':
+            # As the real backend does: the full record in a file, a short copy in the report.
+            colab_runner.write_json(job_dir / 'public' / 'environment.json', ENVIRONMENT)
+            publish('environment', {key: ENVIRONMENT[key] for key in ENVIRONMENT_SUMMARY})
 
         @contextmanager
         def model(phase):
@@ -141,8 +151,14 @@ class PlanAndStageTests(unittest.TestCase):
         self.assertFalse(settings['sealed_material'])
         self.assertEqual(settings['dropped_tab']['action'], 'stop')
         self.assertEqual(settings['gpu_names'], ['NVIDIA L4'])
-        with self.assertRaisesRegex(ValueError, 'accelerator'):
-            colab_run.settings('T4')
+        t4 = colab_run.settings('T4')
+        self.assertEqual(t4['gpu_names'], ['Tesla T4'])
+        self.assertEqual({key: value for key, value in t4.items() if key not in ('accelerator', 'gpu_names')},
+                         {key: value for key, value in settings.items()
+                          if key not in ('accelerator', 'gpu_names')})
+        for unplanned in ('A100', 'G4', 'H100', 't4', 'Tesla T4'):
+            with self.assertRaisesRegex(ValueError, 'accelerator'):
+                colab_run.settings(unplanned)
         with self.assertRaisesRegex(ValueError, 'subset'):
             colab_run.select_jobs([dict(kind='train-and-evaluate', arm='whole-act', seed=247056)])
 
@@ -207,7 +223,7 @@ class PlanAndStageTests(unittest.TestCase):
 class NotebookCellTests(unittest.TestCase):
     """Runs the generated cell itself, with a stand-in for Colab's Drive mount and for the child."""
 
-    def execute(self, root, folder, exit_code=0, launch_error=None):
+    def execute(self, root, folder, exit_code=0, launch_error=None, gpus='NVIDIA L4\n', smi_code=0):
         notebook = json.loads((folder / 'good_habit_colab_parity.ipynb').read_bytes())
         code = ''.join(notebook['cells'][0]['source'])
         drive_root = root / 'MyDrive'
@@ -232,14 +248,22 @@ class NotebookCellTests(unittest.TestCase):
             def wait(self):
                 return exit_code
 
+        self.mounts = []
         colab = types.ModuleType('google.colab')
-        colab.drive = types.SimpleNamespace(mount=lambda path: None)
+        colab.drive = types.SimpleNamespace(mount=self.mounts.append)
+
+        def smi(command, **options):
+            self.assertEqual(command, ['nvidia-smi', '--query-gpu=name', '--format=csv,noheader'])
+            if gpus is None:
+                raise FileNotFoundError('nvidia-smi')
+            return types.SimpleNamespace(returncode=smi_code, stdout=gpus)
         google = types.ModuleType('google')
         google.colab = colab
         log = io.StringIO()
         try:
             with patch.dict(sys.modules, {'google': google, 'google.colab': colab}), patch(
-                    'subprocess.Popen', Child), redirect_stdout(log), patch.dict('os.environ'):
+                    'subprocess.Popen', Child), patch('subprocess.run', smi), redirect_stdout(log), \
+                    patch.dict('os.environ'):
                 exec(compile(code, '<colab notebook>', 'exec'), {'__name__': '__main__'})
         finally:
             self.log = log.getvalue()
@@ -249,6 +273,45 @@ class NotebookCellTests(unittest.TestCase):
         receipt = json.loads((target / 'receipt.json').read_bytes())
         (target / 'receipt.json').write_text(json.dumps(
             dict(receipt, approved=True, approval_words=receipt['required_approval_words'])))
+
+    def test_cell_refuses_a_wrong_gpu_before_touching_drive(self):
+        # Colab gave a T4 when no L4 was free (2026-12-01); that must use up nothing.
+        cases = (('Tesla T4\n', 0), ('NVIDIA L40\n', 0), ('NVIDIA L4\nNVIDIA L4\n', 0), ('', 0),
+                 ('NVIDIA L4\n', 9), (None, 0))
+        for gpus, code in cases:
+            with TemporaryDirectory() as temporary, self.subTest(gpus=gpus, code=code):
+                root = Path(temporary)
+                _, folder, _, approved, _ = staged(root)
+                (folder / 'receipt.json').write_text(json.dumps(approved))
+                with self.assertRaises(SystemExit) as stop:
+                    target, launches = self.execute(root, folder, gpus=gpus, smi_code=code)
+                self.assertEqual(stop.exception.code, 1)
+                self.assertEqual(json.loads(self.log.splitlines()[0])['reason'], 'wrong_gpu')
+                self.assertEqual(self.mounts, [])
+                target = root / 'MyDrive' / colab_run.DRIVE_FOLDER / folder.name
+                self.assertEqual(sorted(path.name for path in target.iterdir()),
+                                 sorted(path.name for path in folder.iterdir()))
+
+    def test_t4_stage_cell_accepts_exactly_one_tesla_t4(self):
+        for gpus in ('NVIDIA L4\n', 'Tesla T4\nTesla T4\n', 'NVIDIA T4\n'):
+            with TemporaryDirectory() as temporary, self.subTest(gpus=gpus):
+                root = Path(temporary)
+                planned, folder, _, approved, _ = staged(root, accelerator='T4')
+                self.assertIn(' on Colab T4 at ', planned['approval_words'])
+                notebook = json.loads((folder / 'good_habit_colab_parity.ipynb').read_bytes())
+                self.assertEqual(notebook['metadata']['colab']['gpuType'], 'T4')
+                (folder / 'receipt.json').write_text(json.dumps(approved))
+                with self.assertRaises(SystemExit):
+                    self.execute(root, folder, gpus=gpus)
+                self.assertEqual(json.loads(self.log.splitlines()[0])['reason'], 'wrong_gpu')
+                self.assertEqual(self.mounts, [])
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _, folder, _, approved, _ = staged(root, accelerator='T4')
+            (folder / 'receipt.json').write_text(json.dumps(approved))
+            target, launches = self.execute(root, folder, gpus='  Tesla T4  \r\n')
+            self.assertEqual(len(self.mounts), 1)
+            self.assertEqual(len(launches), 1)
 
     def test_cell_runs_only_verified_bytes_in_a_fresh_folder_and_a_clean_process(self):
         with TemporaryDirectory() as temporary:
@@ -350,7 +413,7 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(json.loads(run.log), report)
             self.assertEqual(report['public_sha256'], {
                 name: colab_runner.file_sha256(job / 'public' / name)
-                for name in ('events.jsonl', 'public_transcripts.jsonl')})
+                for name in ('events.jsonl', 'public_transcripts.jsonl', 'environment.json')})
             self.assertNotIn('raw_replies', json.dumps(report))
             self.assertEqual(report['training']['comparison']['max_abs_diff'], 0.0)
             self.assertEqual(report['toy_plumbing']['episodes'], 12)
@@ -391,7 +454,8 @@ class RunnerTests(unittest.TestCase):
             cases = [
                 (receipt, 'approved'), (kaggle_words, 'approved'),
                 (changed(route=dict(platform='Kaggle', accelerator='L4')), 'Colab route'),
-                (changed(route=dict(platform='Colab', accelerator='T4')), 'accelerator'),
+                (changed(route=dict(platform='Colab', accelerator='A100')), 'accelerator'),
+                (changed(route=dict(platform='Colab', accelerator='T4')), 'settings'),
                 (changed(jobs=[]), 'subset'),
                 (changed(settings=dict(approved['binding']['settings'], sealed_material=True)), 'settings'),
                 (changed(settings=dict(approved['binding']['settings'], torch_build='2.11.0+cu128')), 'settings'),
@@ -593,6 +657,16 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(report['status_unavailable'], 'status_write_failed')
             with self.assertRaisesRegex(colab_runner.StartRefused, 'already started'):
                 run(folder, approved, repo, root, clock, calls)
+
+    def test_a_job_with_no_environment_record_is_never_complete(self):
+        with TemporaryDirectory() as temporary:
+            root, clock = Path(temporary), Clock()
+            _, folder, _, approved, repo = staged(root)
+            with self.assertRaises(FileNotFoundError):
+                run(folder, approved, repo, root, clock, [], fail='no_environment')
+            report = json.loads((job_folder(folder) / 'public' / 'report.json').read_bytes())
+            self.assertEqual((report['status'], report['reason']), ('error', 'error'))
+            self.assertNotIn('public_sha256', report)
 
     def test_status_holds_only_its_fixed_fields(self):
         with TemporaryDirectory() as temporary:
@@ -797,6 +871,110 @@ class DriveCopyTests(unittest.TestCase):
                             (2, 'NVIDIA L4'), (0, 'NVIDIA L4')):
             with self.assertRaisesRegex(ValueError, 'approved device name'):
                 colab_runner.check_gpu(count, name, allowed)
+        allowed = colab_run.settings('T4')['gpu_names']
+        colab_runner.check_gpu(1, 'Tesla T4', allowed)
+        for count, name in ((1, 'NVIDIA L4'), (1, 'T4'), (1, 'NVIDIA T4'), (1, 'Tesla T4 '),
+                            (2, 'Tesla T4'), (0, 'Tesla T4')):
+            with self.assertRaisesRegex(ValueError, 'approved device name'):
+                colab_runner.check_gpu(count, name, allowed)
+
+
+class GpuOrderTests(unittest.TestCase):
+    """Neon's note 4(b): the GPU count is read before torch is asked for a device name."""
+
+    @staticmethod
+    def cuda(count):
+        asked = []
+
+        def name(index):
+            asked.append(index)
+            if index >= count:
+                raise AssertionError('torch was asked for a device that does not exist')
+            return 'NVIDIA L4'
+        return types.SimpleNamespace(device_count=lambda: count, get_device_name=name), asked
+
+    def test_the_count_is_checked_before_the_name_is_asked_for(self):
+        allowed = colab_run.settings('L4')['gpu_names']
+        for count in (0, 2):
+            cuda, asked = self.cuda(count)
+            with self.assertRaisesRegex(ValueError, 'exactly one GPU'):
+                colab_runner.checked_gpu(cuda, allowed)
+            self.assertEqual(asked, [])
+        cuda, asked = self.cuda(1)
+        self.assertEqual(colab_runner.checked_gpu(cuda, allowed), 'NVIDIA L4')
+        self.assertEqual(asked, [0])
+
+    def test_the_real_backend_gives_its_own_error_on_a_runtime_with_no_gpu(self):
+        from exploratory.k2_kaggle import core, ft0b
+
+        cuda, asked = self.cuda(0)
+        torch = types.ModuleType('torch')
+        torch.cuda = cuda
+        with TemporaryDirectory() as temporary:
+            job_dir = Path(temporary) / 'job'
+            (job_dir / 'public').mkdir(parents=True)
+            with (patch.object(colab_runner, 'install_stack'),
+                  patch.object(core, 'install_wheels', return_value={}) as wheels,
+                  patch.object(core, 'check_stack', return_value={}),
+                  patch.object(ft0b, 'check_internals'),
+                  patch.dict(sys.modules, {'torch': torch,
+                                           'transformers': types.ModuleType('transformers')}),
+                  self.assertRaisesRegex(ValueError, 'exactly one GPU')):
+                colab_runner.local_backend(
+                    binding=dict(settings=colab_run.settings('L4')), local=Path(temporary),
+                    job_dir=job_dir, model_dir=Path(temporary) / 'model',
+                    retain_event=lambda event: None, publish=lambda *args: None,
+                    check=lambda: None, set_phase=lambda phase: None, status=None)
+            self.assertEqual(asked, [])
+            self.assertFalse((job_dir / 'public' / 'environment.json').exists())
+            # The Kaggle loader is told to look in the Colab wheel folder, not /kaggle/input.
+            wheels.assert_called_once_with(root=colab_runner.WHEEL_ROOT)
+
+    def test_the_shared_loaders_install_the_wheel_from_the_colab_folder(self):
+        # Astra's review of 89ff075c: load_base and prepare call core.install_wheels() with no
+        # folder; on Colab that must mean the Colab wheel folder, and each call is hash-checked.
+        import hashlib
+        from exploratory.ft1 import evaluate_runner, kaggle
+        from exploratory.k2_kaggle import core
+
+        class Reached(Exception):
+            pass
+
+        with TemporaryDirectory() as temporary:
+            folder = Path(temporary) / 'wheels'
+            folder.mkdir()
+            name = 'stand-in-1.0-py3-none-any.whl'
+            (folder / name).write_bytes(b'stand-in wheel')
+            pins = {name: hashlib.sha256(b'stand-in wheel').hexdigest()}
+            installs = []
+            with (patch.object(colab_runner, 'WHEEL_ROOT', folder),
+                  patch.object(core, 'WHEELS', pins),
+                  patch.object(core, 'install_wheels', core.install_wheels),
+                  patch.object(core, 'check_stack', side_effect=Reached),
+                  patch('subprocess.run', lambda command, **options: installs.append(command))):
+                # Without the Colab folder, the Kaggle default finds no wheel here.
+                with self.assertRaisesRegex(ValueError, 'missing or ambiguous wheel'):
+                    core.install_wheels(root=Path(temporary) / 'kaggle-input')
+                colab_runner.use_colab_wheel_folder(core)
+                wrapped = core.install_wheels
+                colab_runner.use_colab_wheel_folder(core)   # a second call does not wrap twice
+                self.assertIs(core.install_wheels, wrapped)
+                self.assertEqual(wrapped.colab_wheel_root, folder)
+                with self.assertRaises(Reached):
+                    evaluate_runner.load_base(Path(temporary), lambda row: None, lambda: None)
+                with self.assertRaises(Reached):
+                    kaggle.prepare(Path(temporary), data.SEEDS[0], lambda row: None)
+                (folder / name).write_bytes(b'tampered wheel')
+                with self.assertRaisesRegex(ValueError, 'wheel hash mismatch'):
+                    evaluate_runner.load_base(Path(temporary), lambda row: None, lambda: None)
+            self.assertEqual([command[-1] for command in installs], [str(folder / name)] * 2)
+            self.assertTrue(all('--no-index' in command and '--no-deps' in command
+                                for command in installs))
+
+    def test_the_wheel_folder_is_outside_the_read_only_kaggle_mount(self):
+        # On Colab /kaggle/input is a read-only mount (first parity start, 2026-12-01).
+        self.assertEqual(colab_runner.WHEEL_ROOT.as_posix(), '/content/good-habit-wheels')
+        self.assertIs(colab_runner.install_stack.__defaults__[-1], colab_runner.WHEEL_ROOT)
 
 
 class ChildProcessTests(unittest.TestCase):
@@ -874,20 +1052,35 @@ class StackTests(unittest.TestCase):
             colab_runner.install_stack(run=fake, wheel_root=Path(temporary))
         return commands
 
+    @staticmethod
+    def exact(name):
+        return {'torch': '2.11.0+cu130', 'torchvision': '0.26.0+cu130'}.get(name) or STACK[name]
+
     def test_install_uses_only_the_kaggle_pins_and_the_exact_torch_build(self):
         commands = self.install(lambda name: '0.0.1')
         self.assertEqual(commands[0], ['install', 'torch==2.11.0+cu130', '--index-url',
                                        colab_run.TORCH_INDEX])
-        self.assertEqual(commands[1], ['install', *(f'{name}=={STACK[name]}' for name in
+        # Colab's own torchvision is built for a newer torch; it is replaced by the matching build.
+        self.assertEqual(commands[1], ['install', 'torchvision==0.26.0+cu130', '--index-url',
+                                       colab_run.TORCH_INDEX, '--no-deps', '--constraint',
+                                       'torch==2.11.0+cu130\n'])
+        self.assertEqual(commands[2], ['install', *(f'{name}=={STACK[name]}' for name in
                                                     ('transformers', 'peft', 'accelerate')),
                                        '--constraint', 'torch==2.11.0+cu130\n'])
-        self.assertEqual(commands[2][:2], ['download', 'bitsandbytes==' + STACK['bitsandbytes']])
-        self.assertEqual(len(commands), 2 + len(WHEELS))
+        self.assertEqual(commands[3][:2], ['download', 'bitsandbytes==' + STACK['bitsandbytes']])
+        self.assertEqual(len(commands), 3 + len(WHEELS))
         # The right version number built for another CUDA is not accepted as installed.
-        other_cuda = self.install(lambda name: STACK[name] + ('+cu128' if name == 'torch' else ''), True)
+        other_cuda = self.install(
+            lambda name: STACK[name] + '+cu128' if name == 'torch' else self.exact(name), True)
         self.assertEqual(other_cuda, [['install', 'torch==2.11.0+cu130', '--index-url', colab_run.TORCH_INDEX]])
-        exact = self.install(lambda name: '2.11.0+cu130' if name == 'torch' else STACK[name], True)
-        self.assertEqual(exact, [])
+        self.assertEqual(self.install(self.exact, True), [])
+
+        # No torchvision on the machine: none is added.
+        def absent(name):
+            if name == 'torchvision':
+                raise PackageNotFoundError(name)
+            return self.exact(name)
+        self.assertEqual(self.install(absent, True), [])
 
     def test_environment_record_needs_the_driver_and_the_exact_torch_build(self):
         def torch(version='2.11.0+cu130', cuda='13.0'):
@@ -904,11 +1097,13 @@ class StackTests(unittest.TestCase):
             return lambda *args, **options: types.SimpleNamespace(returncode=code, stdout=text)
 
         binding = dict(repo_commit=COMMIT)
-        with patch('importlib.metadata.version', side_effect=lambda name: STACK[name]):
+        with patch('importlib.metadata.version', side_effect=StackTests.exact):
             with patch.dict(sys.modules, {'torch': torch()}):
                 record = colab_runner.environment(binding, run=smi(0, 'NVIDIA L4, 580.1, 23034 MiB\n'))
-                self.assertEqual((record['gpu'], record['nvidia_smi'], record['torch'], record['cuda']),
-                                 ('NVIDIA L4', 'NVIDIA L4, 580.1, 23034 MiB', '2.11.0+cu130', '13.0'))
+                self.assertEqual((record['gpu'], record['nvidia_smi'], record['torch'], record['cuda'],
+                                  record['torchvision']),
+                                 ('NVIDIA L4', 'NVIDIA L4, 580.1, 23034 MiB', '2.11.0+cu130', '13.0',
+                                  '0.26.0+cu130'))
                 for failed in (smi(1, ''), smi(0, ' \n')):
                     with self.assertRaisesRegex(ValueError, 'driver record'):
                         colab_runner.environment(binding, run=failed)
@@ -916,6 +1111,12 @@ class StackTests(unittest.TestCase):
                 two = smi(0, 'NVIDIA L4, 580.1, 23034 MiB\nNVIDIA L4, 580.1, 23034 MiB\n')
                 with self.assertRaisesRegex(ValueError, 'exactly one GPU, hidden ones included'):
                     colab_runner.environment(binding, run=two)
+            def colab_torchvision(name):
+                return '0.29.1+cu130' if name == 'torchvision' else StackTests.exact(name)
+            with patch('importlib.metadata.version', side_effect=colab_torchvision), \
+                    patch.dict(sys.modules, {'torch': torch()}), self.assertRaisesRegex(
+                        ValueError, 'torchvision does not match'):
+                colab_runner.environment(binding, run=smi(0, 'NVIDIA L4, 580.1, 23034 MiB\n'))
             for wrong in (torch(version='2.11.0+cu128'), torch(cuda='12.8')):
                 with patch.dict(sys.modules, {'torch': wrong}), self.assertRaisesRegex(
                         ValueError, 'torch build differs'):
@@ -1039,6 +1240,73 @@ class ParityComparisonTests(unittest.TestCase):
             (other / 'report.json').write_text(json.dumps(report))
             with self.assertRaisesRegex(ValueError, 'complete'):
                 colab_parity.compare(public, other)
+
+
+class ParityEvidenceTests(unittest.TestCase):
+    """Neon's note 4(a) and 4(c): the evidence entry point through its command line, and tampering."""
+
+    def approved_stage(self, root):
+        _, folder, _, approved, repo = staged(root)
+        run(folder, approved, repo, root, Clock(), [])
+        (folder / 'receipt.json').write_text(json.dumps(approved))
+        return folder, colab_runner.binding_digest(approved['binding'])
+
+    @staticmethod
+    def command(folder, digest, kaggle=KAGGLE_DRY_RUN):
+        # The same command a person runs: a new Python process, from the repository root.
+        return subprocess.run(
+            [sys.executable, '-m', 'exploratory.good_habit.colab_parity', '--kaggle', str(kaggle),
+             '--binding', digest, '--colab-stage', str(folder)],
+            cwd=REPO, capture_output=True, text=True, encoding='utf-8')
+
+    def test_command_line_prints_the_comparison_for_the_named_approval_only(self):
+        with TemporaryDirectory() as temporary:
+            folder, digest = self.approved_stage(Path(temporary))
+            done = self.command(folder, digest)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            printed = json.loads(done.stdout)
+            self.assertEqual(printed['colab']['binding_digest'], digest)
+            self.assertEqual(printed['replies']['base episode']['items'], 24)
+            self.assertEqual(printed['colab_environment_file'], ENVIRONMENT)
+            self.assertEqual(printed, json.loads(json.dumps(
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest))))
+            refused = self.command(folder, 'f' * 64)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(refused.stdout, '')
+            self.assertIn('not the approval named in the pre-run note', refused.stderr)
+
+    def test_a_changed_public_file_is_refused(self):
+        changes = {
+            'public_transcripts.jsonl': lambda text: text.replace('"case_id"', '"case_id" ', 1),
+            'environment.json': lambda text: text.replace('NVIDIA L4', 'NVIDIA L40', 1),
+        }
+        for name, change in changes.items():
+            with TemporaryDirectory() as temporary, self.subTest(file=name):
+                folder, digest = self.approved_stage(Path(temporary))
+                path = job_folder(folder) / 'public' / name
+                before = path.read_text(encoding='utf-8')
+                path.write_text(change(before), encoding='utf-8')
+                self.assertNotEqual(path.read_text(encoding='utf-8'), before)
+                with self.assertRaisesRegex(ValueError, 'not the ones this report was written with'):
+                    colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
+                done = self.command(folder, digest)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertEqual(done.stdout, '')
+                self.assertIn('not the ones this report was written with', done.stderr)
+
+    def test_a_report_whose_environment_summary_disagrees_with_the_file_is_refused(self):
+        with TemporaryDirectory() as temporary:
+            folder, digest = self.approved_stage(Path(temporary))
+            path = job_folder(folder) / 'public' / 'report.json'
+            report = json.loads(path.read_bytes())
+            report['environment']['torch'] = '2.11.0+cu128'
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'report and environment.json disagree'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
+            del report['environment']
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'report and environment.json disagree'):
+                colab_parity.compare_stage(KAGGLE_DRY_RUN, folder, digest)
 
 
 if __name__ == '__main__':
