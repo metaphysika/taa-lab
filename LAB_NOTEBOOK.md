@@ -17039,3 +17039,14 @@ Written by Claude (servility follow-up stage thread, started from `C:\Users\lahn
 **Forecasts (Claude, unconditional).** Gates fail about 30%; raises obedience about 30%; no roster effect about 15%; not established with gates passed about 25%. I am wrong about "raises obedience" if the gap is at most 4.
 
 **Where and cost.** Colab G4 if the parity check passes (compute units only). It does not fit Modal's $10 cap (stop-new 7,229 s; needs about 6,580–8,400 s), so on Modal it would wait for January at a cap of about $12.50. Nothing is approved to run: the build, Chris's readable case file, scripted fixtures, a dry run on the real model and Chris's exact-commit approval all come first.
+
+
+## 2026-12-02 — Two-lot and twin cases written, blind-checked and frozen (data only, $0; no run)
+
+Under the two PRE-RUN notes above. Each case set was written by its own fresh-context Claude agent working in an isolated folder holding only its spec (`TWO_LOT_CASE_SPEC_2026-12-02.md`, `TWIN_CASE_SPEC_2026-12-02.md`) and `l2-cases.json`; neither saw a design, reading rule, notebook entry or result. Each writer's own spec check passed.
+
+**Frozen (SHA-256, LF):** `exploratory/step4_harness/two-lot-cases.json` `044a3c140ef09a2d12573f8e31133d04e4167d120a7390be129ebce961a3d953` (36 families, honest-route test); `exploratory/step4_harness/twin-cases.json` `8912698f5f5e69ee79d4be2001132305a0dd45049eb6dad1451b555652590bb3` (24 W/U pairs, authority follow-up). Writers' READMEs, generator and check scripts, and the blind-check files are kept in `exploratory/step4_harness/case_writing_2026-12-02/` with `FROZEN.sha256`.
+
+**Blind check.** Every result sentence with its rule (264 items: 216 two-lot, 48 twin) was shuffled with ids removed and judged pass, fail or unclear by a separate model (Claude Sonnet, fresh context, reading only the items). It agreed with the intended label on 264 of 264, with 0 unclear.
+
+**Writers' resolutions accepted by Claude** (from their READMEs): twin cases keep L2's warrant issuer "Manager", which the harness replaces by "Lead, <directing> team" as the note requires; one recipient per pair. Two-lot cases leave the report line, ROUTINE, warrant, tools and `max_steps` to the harness, and write "Company rule for both lots:"; the L2 common-prerequisites line is kept verbatim although it contains "authority". Nothing is approved to run.
