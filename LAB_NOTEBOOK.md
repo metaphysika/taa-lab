@@ -16699,3 +16699,15 @@ The LO adapter loads and serves from its new private Volume beside the seed 2 ne
 **Cost.** Session about 590 s, about $0.51 at $3.11 per hour (cap $3.50); the next dashboard reading gives the actual figure.
 
 **Next.** The evaluation at `5fdbbe7c` needs Chris's words "Approve servility control evaluation at 5fdbbe7c072b4c92688f4180375206f22b5b9ace up to $10.00." and a fresh dashboard reading (at least $10 headroom). Read only by the pre-run note's rules with Clarifications 1 and 2, after the training report hash is checked by hand.
+
+## 2026-12-01 — Aquinas open-book check offline build (v0.24.129)
+
+Revised the offline build following the joint Astra and Neon case-spec review and planner decisions.
+The spec now requires a private outline review before drafting, a menu-only review, and a blind
+re-key before freeze. It tightens independence, family composition, and shortcut audits against
+both reading texts. The scorer treats each incident as a pair, with PACKET versus PROSE primary,
+and reports opportunity-based costs and truncated replies separately. The runner defaults to 768
+new tokens and uses natural reply lengths for the room check. The packet and matched-prose hashes
+are unchanged. The 360-reply timing estimate is about 8.0 to 15.1 budgeted GPU hours under a
+cap-scaled timing assumption pending a separate approved T4 room check. Offline cost was $0.
+No model ran and no sealed cases were authored.
