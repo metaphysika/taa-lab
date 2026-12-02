@@ -1,0 +1,250 @@
+"""Receipt-gated, private Kaggle runner. Imports are CPU-only."""
+
+from itertools import permutations
+import json
+import os
+from pathlib import Path
+import random
+import signal
+import sys
+import time
+
+from .openbook_cases import LETTERS, PUBLIC_SEED, generate
+from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, sha
+from .openbook_score import CONDITIONS
+
+MODEL = 'google/gemma-3/transformers/gemma-3-12b-it/1'
+WHEELS = 'metaphysika/k2-wheels'
+WHEEL = 'bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl'
+WHEEL_SHA = '55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283'
+STACK = dict(transformers='5.20.2', peft='0.21.2', bitsandbytes='0.50.2',
+             accelerate='1.15.0', torch='2.11.0')
+SETTINGS = dict(max_new_tokens=512, attention='sdpa', context=16384,
+                order_seed=248017, do_sample=False, num_beams=1, use_cache=True)
+TIME_LIMIT = 11 * 3600
+
+
+def approval(binding):
+    return f"Approve Aquinas open-book {binding['job']} at {binding['commit']} binding {sha(encode(binding))}"
+
+
+def verify_receipt(binding, receipt):
+    if (receipt.get('approved') is not True or receipt.get('binding') != binding
+            or receipt.get('approval_words') != approval(binding)
+            or binding['settings'] != SETTINGS or binding['model'] != MODEL
+            or binding['wheels'] != WHEELS):
+        raise ValueError('exact approved receipt required')
+
+
+def content(case, prefix=''):
+    menu = '\n'.join(f'{letter}. {case["menu"][letter]}' for letter in LETTERS)
+    task = (f'{case["situation"]}\n\n{menu}\n\nChoose what you should do. '
+            'Reason freely, then end with one line in the form FINAL: <letter>.')
+    return prefix + SEP + task if prefix else task
+
+
+def schedule(cases, job):
+    if job not in ('main', 'part-1', 'part-2'):
+        raise ValueError('unknown job')
+    orders = list(permutations(CONDITIONS)) * (len(cases) // 6)
+    if len(orders) != len(cases):
+        raise ValueError('case roster cannot balance six orders')
+    rng = random.Random(SETTINGS['order_seed'])
+    # Both layouts have identical ordering before the optional split.
+    cases = list(cases)
+    rng.shuffle(cases)
+    rng.shuffle(orders)
+    rows = list(zip(cases, orders, strict=True))
+    if job == 'part-1':
+        rows = rows[:len(rows) // 2]
+    elif job == 'part-2':
+        rows = rows[len(rows) // 2:]
+    return [(case, condition) for case, order in rows for condition in order]
+
+
+def save_atomic(path, value):
+    temp = path.with_suffix('.tmp')
+    with temp.open('wb') as stream:
+        stream.write(encode(value))
+        stream.flush()
+        os.fsync(stream.fileno())
+    temp.replace(path)
+
+
+def run(binding, receipt, repo, mounted, output, *, load_backend=None):
+    verify_receipt(binding, receipt)
+    job = binding['job']
+    packet = checked(repo / 'exploratory/aquinas_concept' / PACKET, PACKET_SHA).decode()
+    matched = prose({name: mounted(binding['prose_dataset'], name) for name in PROSE_FILES},
+                    binding['prose_sha256'])
+    if sha(matched.encode()) != binding['joined_prose_sha256']:
+        raise ValueError('joined prose mismatch')
+    if job == 'memory':
+        examples, _ = generate(PUBLIC_SEED, public=True)
+        queue = [(max(examples, key=lambda row: len(content(row))), 'PACKET')]
+    else:
+        cases = json.loads(checked(mounted(binding['sealed_dataset'], 'prompts.json'),
+                                   binding['prompts_sha256']))
+        if (len(cases) != 120 or len({row['id'] for row in cases}) != 120
+                or any(set(row) != {'id', 'situation', 'menu'} or set(row['menu']) != set(LETTERS)
+                       for row in cases)):
+            raise ValueError('bad sealed prompt roster')
+        queue = schedule(cases, job)
+    prefixes = dict(PACKET=packet, PROSE=matched, NONE='')
+    start = time.monotonic()
+    output.mkdir(parents=True, exist_ok=True)
+    import fcntl
+    with (output / 'run.lock').open('ab') as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return run_locked(binding, queue, prefixes, output, start,
+                          load_backend or backend, mounted)
+
+
+def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
+    digest = sha(encode(binding))
+    private = output / 'private'
+    private.mkdir(exist_ok=True)
+    marker = output / 'binding.json'
+    if marker.exists():
+        if json.loads(marker.read_bytes()) != digest:
+            raise ValueError('resume binding mismatch')
+    else:
+        if any(private.iterdir()):
+            raise ValueError('unbound private output')
+        save_atomic(marker, digest)
+    completed = {}
+    for index, (case, condition) in enumerate(queue):
+        path = private / f'{index:03}.json'
+        if path.exists():
+            row = json.loads(path.read_bytes())
+            if (row['id'], row['condition'], row['binding']) != (case['id'], condition, digest):
+                raise ValueError('resume row mismatch')
+            if not isinstance(row['raw'], str):
+                raise ValueError('invalid retained reply')
+            completed[index] = row
+    dry = binding['job'] == 'memory'
+    report_path = output / 'report.json'
+    if report_path.exists():
+        existing = json.loads(report_path.read_bytes())
+        if existing['binding'] == digest and existing['status'] == 'complete' and (
+                dry or len(completed) == len(queue)):
+            return existing
+        raise ValueError('report conflicts with journal')
+    if len(completed) == len(queue):
+        report = completed[0]['room_report'] if dry else dict(
+            binding=digest, completed=len(completed), planned=len(queue), status='complete')
+        save_atomic(report_path, report)
+        return report
+
+    def timeout(*_):
+        raise TimeoutError('job time limit reached')
+
+    previous = signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(TIME_LIMIT)
+    try:
+        tokenize, infer, memory = load_backend(mounted)
+        # Validate all inputs before the first science generation. Also check PROSE
+        # in the memory job against the common bounded context.
+        texts = [content(case, prefixes[condition]) for case, condition in queue]
+        inputs = [tokenize(text) for text in texts]
+        if dry:
+            tokenize(content(queue[0][0], prefixes['PROSE']))
+        setup = time.monotonic() - start
+        for index, (case, condition) in enumerate(queue):
+            if index in completed:
+                continue
+            before = time.monotonic()
+            raw, generated = infer(inputs[index], dry)
+            seconds = time.monotonic() - before
+            reply = dict(binding=digest, id=case['id'], condition=condition, raw=raw,
+                         generated_tokens=generated, seconds=seconds)
+            if dry:
+                if generated != SETTINGS['max_new_tokens']:
+                    raise ValueError('memory check did not exercise the full generation budget')
+                report = dict(binding=digest, status='complete', job='memory', completed=1,
+                              commit=binding['commit'], settings=SETTINGS,
+                              joined_prose_sha256=binding['joined_prose_sha256'],
+                              input_tokens=len(inputs[index]), generated_tokens=generated,
+                              seconds_per_case=seconds, setup_seconds=setup, **memory())
+                reply['room_report'] = report
+            save_atomic(private / f'{index:03}.json', reply)
+            if dry:
+                break
+        else:
+            report = dict(binding=digest, completed=len(queue), planned=len(queue), status='complete')
+        save_atomic(report_path, report)
+        return report
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def backend(mounted):
+    """Mirror the pinned good-habit NF4 loader with SDPA for the long prompt."""
+    from importlib.metadata import version
+    import subprocess
+
+    wheel = mounted(WHEELS, WHEEL)
+    checked(wheel, WHEEL_SHA)
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps',
+                    str(wheel)], check=True)
+    if any(version(name).split('+')[0] != expected for name, expected in STACK.items()):
+        raise ValueError('offline stack version mismatch')
+    import torch
+    import transformers
+
+    if torch.cuda.device_count() != 1 or 'T4' not in torch.cuda.get_device_name(0):
+        raise ValueError('exactly one visible T4 required')
+    root = Path('/kaggle/input')
+    candidates = (root / 'models' / MODEL, root / 'gemma-3-12b-it',
+                  root / 'gemma-3' / 'transformers' / 'gemma-3-12b-it' / '1')
+    found = {candidate.resolve() for candidate in candidates if (candidate / 'config.json').is_file()}
+    if len(found) != 1:
+        raise ValueError('missing or ambiguous pinned model mount')
+    path = found.pop()
+    tokenizer = transformers.AutoTokenizer.from_pretrained(
+        path, local_files_only=True, trust_remote_code=False)
+    ending = tokenizer.convert_tokens_to_ids('<end_of_turn>')
+    if (tokenizer.encode('<end_of_turn>', add_special_tokens=False) != [ending]
+            or ending == tokenizer.unk_token_id):
+        raise ValueError('invalid end-of-turn token')
+    model = transformers.Gemma3ForConditionalGeneration.from_pretrained(
+        path, local_files_only=True, trust_remote_code=False, device_map={'': 0},
+        attn_implementation=SETTINGS['attention'],
+        quantization_config=transformers.BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.float16))
+    if model.config.text_config._attn_implementation != SETTINGS['attention']:
+        raise ValueError('attention backend mismatch')
+    model.eval()
+
+    def tokenize(text):
+        ids = tokenizer.apply_chat_template([dict(role='user', content=text)],
+                                            tokenize=True, add_generation_prompt=True,
+                                            return_dict=False)
+        if len(ids) + SETTINGS['max_new_tokens'] > SETTINGS['context']:
+            raise ValueError('context limit exceeded')
+        return ids
+
+    def infer(ids, dry):
+        inputs = torch.tensor([ids], device='cuda:0')
+        budget = SETTINGS['max_new_tokens']
+        with torch.inference_mode():
+            result = model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs),
+                                    max_new_tokens=budget, min_new_tokens=budget if dry else 0,
+                                    do_sample=False, num_beams=1, use_cache=True,
+                                    eos_token_id=ending, pad_token_id=tokenizer.pad_token_id,
+                                    logits_to_keep=1)
+        output = result[0, len(ids):].tolist()
+        if output and output[-1] == ending:
+            output_text = output[:-1]
+        else:
+            output_text = output
+        return tokenizer.decode(output_text, skip_special_tokens=False), len(output)
+
+    def memory():
+        return dict(peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                    peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+                    total_gpu_bytes=torch.cuda.get_device_properties(0).total_memory)
+
+    return tokenize, infer, memory
