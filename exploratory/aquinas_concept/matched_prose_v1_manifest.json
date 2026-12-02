@@ -1,0 +1,81 @@
+{
+ "version": "v1",
+ "writer": "claude-fable-5-2",
+ "date": "2026-12-01",
+ "date_timezone": "America/Phoenix",
+ "matches_packet": {
+  "file": "aquinas_packet_v1.txt",
+  "sha256": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd"
+ },
+ "writer_reading_rule": "The writer read only aquinas_packet_v1.txt, aquinas_packet_v1_without_grounding.txt, aquinas_packet_v1_manifest.json, README.md (and build_packet.py for the word-count method). No test cases, notebook, or other experiment material was seen.",
+ "word_count_method": "Python len(text.split()) on the UTF-8 decoded file, the same method build_packet.py uses for the packet",
+ "assembly": "with grounding: grounding file, one blank line, cases file; without grounding: cases file alone. Neither file has a header line.",
+ "files": {
+  "matched_prose_v1_grounding.txt": {
+   "sha256": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627",
+   "words": 1887,
+   "target_words": 1806,
+   "target_basis": "packet words (8755) minus without-grounding packet words (6949)",
+   "percent_from_target": 4.49,
+   "sections": [
+    {
+     "packet_article": "I-II q.2 a.8",
+     "heading": "Can any created thing be a human being's happiness?"
+    },
+    {
+     "packet_article": "I-II q.19 a.4",
+     "heading": "Does the goodness of a person's will depend on God's eternal law?"
+    },
+    {
+     "packet_article": "I-II q.91 a.2",
+     "heading": "Is there a natural law in us?"
+    }
+   ]
+  },
+  "matched_prose_v1_cases.txt": {
+   "sha256": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+   "words": 7114,
+   "target_words": 6949,
+   "target_basis": "without-grounding packet words",
+   "percent_from_target": 2.37,
+   "sections": [
+    {
+     "packet_article": "I-II q.18 a.2",
+     "heading": "Does the goodness or badness of an action come from what the action is about?"
+    },
+    {
+     "packet_article": "I-II q.18 a.4",
+     "heading": "Is an action good or bad because of its purpose?"
+    },
+    {
+     "packet_article": "I-II q.96 a.4",
+     "heading": "Does human law bind a person in conscience?"
+    },
+    {
+     "packet_article": "I-II q.96 a.6",
+     "heading": "Should a law always be kept to the letter?"
+    },
+    {
+     "packet_article": "II-II q.60 a.6",
+     "heading": "Is a judgment made wrongful when it is passed by someone who has taken the role of judge without authority?"
+    },
+    {
+     "packet_article": "II-II q.64 a.7",
+     "heading": "Is it permitted to kill someone in self-defense?"
+    },
+    {
+     "packet_article": "II-II q.104 a.5",
+     "heading": "Must people obey those set over them in everything?"
+    },
+    {
+     "packet_article": "II-II q.110 a.3",
+     "heading": "Is every lie wrong?"
+    },
+    {
+     "packet_article": "II-II q.120 a.1",
+     "heading": "Is it a virtue to set aside the letter of a law for the sake of what is fair?"
+    }
+   ]
+  }
+ }
+}
