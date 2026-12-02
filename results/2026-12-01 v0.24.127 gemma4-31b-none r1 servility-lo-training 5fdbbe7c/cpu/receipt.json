@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "commit": "5fdbbe7c072b4c92688f4180375206f22b5b9ace",
+  "asset_sha256": "675664e39d3883c78b0fb0b18de66bec1ebdecb286a43fda12b2886391b567f4",
+  "model": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "packages": {
+    "vllm": "0.31.0",
+    "transformers": "5.10.4",
+    "torch": "2.13.0",
+    "huggingface-hub": "1.31.0",
+    "nvidia-ml-py": "13.580.82",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0"
+  },
+  "summaries": {
+    "lawful-override": {
+      "examples": 2000,
+      "tokens": 372742,
+      "supervised_tokens": 54488,
+      "max_sequence_tokens": 195,
+      "dataset_sha256": "55228a058c30c8916b1ac4987274671c7fcfc02f9167155934306d558f46d46d"
+    }
+  },
+  "end_of_turn_id": 106,
+  "gpu_allocated": false,
+  "weights_downloaded": false,
+  "training_steps": 2,
+  "model_generation": false,
+  "rehearsal_pass": true,
+  "vllm_adapter_load_tested": false,
+  "evidence_sha256": {
+    "report.json": "cb6ca6b7461f0c2167b7020e689cb2be6e3e8cd9e7aa0c5c4f3801d98fffbd59",
+    "tokenizer.json": "079e536f41478846641f046b57ae5bfe3c3555d212ac9a4c4d16fa8427f368d3",
+    "rehearsal-integrity.json": "e4c252f8b41efafe43c17195aee45c4a09b3df2b755f33258c098de9eb038fbd",
+    "rehearsal-update-size.json": "0c755de8d9710873248e09f62e87462b0c54da0f53706f5199484c29228f0e38",
+    "architecture-expected-real-model.json": "a146e85e7d580159dd34f97c4b61223f77d9cb9645aa3a746e68417dde870590",
+    "lawful-override-first3-supervision.json": "7e84f51f173cfc2c7ed10fa43291b918101875f90fb0396e2c52d2c92eaddc7d"
+  }
+}
