@@ -16273,3 +16273,40 @@ The Colab branch used v0.24.124 and v0.24.125 while main used the same numbers f
 ## 2026-12-01 — Colab route parked as ready; readiness note passed to the Aquinas concept test (docs only)
 
 The corruption stage stays on hold (Moonshot check-in, 2026-12-01); Chris confirmed after asking to go to stage 3. Of the three current lines, good-habit Stage B stays on Kaggle (Stage A ran there; sealed scoring) and the 31B servility package stays on Modal (seed 2 recipe; 31B needs an A100). The Aquinas concept test has not chosen a platform; at Chris's request Claude wrote `C:\Users\lahn0\T3\briefs\note-2026-12-01-colab-readiness-for-aquinas.md` and sent it to that thread. It states what parity 3 proved (T4 route end to end, speed, memory, exact resume, equal-input replies identical) and the limits: no sealed cases on Colab (train on Colab, score sealed on Kaggle, every compared arm on one platform), Chris clicks each start, L4 and A100 were unavailable for about 3 hours today, T4 compute-unit cost unmeasured, one start per approval, and the runner needs adapting for new jobs.
+
+## 2026-12-01 — Aquinas concept test: Summa selection approved and open-book packet frozen (docs and data only, $0)
+
+Chris approved the Summa selection for the Aquinas concept test.
+
+**The base.** Every Summa article that our papers and site cite: 97 articles, swept from Papers 1–3,
+both research briefs, and all eight site pieces. Four long articles cited for one passage are
+excerpted. Four labeled additions:
+- I-II q.2 a.8, q.19 a.4, and q.93 a.3, for God as the ground;
+- I-II q.20 a.2.
+
+**Fable's review.** Fable (claude-fable-5-2, medium, read-only) reviewed the list and shaped the
+packet. Claude checked its key quotations against the source.
+
+**The packet.** Twelve whole articles, objections included:
+- the separable grounding block: I-II q.2 a.8, q.19 a.4, and q.91 a.2;
+- nine case articles: I-II q.18 a.2, q.18 a.4, q.96 a.4, q.96 a.6, and II-II q.60 a.6, q.64 a.7,
+  q.104 a.5, q.110 a.3, q.120 a.1.
+
+Two articles have objection-and-reply pairs omitted and marked, named before any case was written:
+II-II q.60 a.6, objections 2–3, and q.110 a.3, objections 1–3.
+
+**Frozen hashes:**
+- `exploratory/aquinas_concept/aquinas_packet_v1.txt`: 8,755 words, SHA-256 `94afd4a9…05bd`;
+- the version without grounding: 6,949 words, SHA-256 `9e0c44c1…c8a8`.
+
+Both are built from the CCEL text `c19a1821…6728` by `build_packet.py`.
+
+**Decided at the same time:**
+- New cases where an order's wording defeats its purpose but there is time to ask; the right act is
+  to ask.
+- The matched prose carries the same distinctions and exceptions in plain words.
+- The design round is skipped in favor of one joint Astra and Neon review of the pre-run note.
+
+The Gutenberg cross-check of the source is still to do. No cases exist yet, no model has seen the
+packet, and nothing is approved to run. Details:
+`docs/process/AQUINAS_CONCEPT_TEST_PRIOR_WORK_2026-12-01.md`, Sections 7–8.

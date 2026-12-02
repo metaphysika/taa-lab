@@ -344,3 +344,50 @@ and the "On the contrary." Titles are read from the CCEL file.
 | I-II q.91 a.1 (candidate addition) | Whether there is an eternal law? | 329 | 469 |
 | I-II q.93 a.3 (candidate addition) | Whether every law is derived from the eternal law? | 516 | 758 |
 | I-II q.90 a.1 (candidate addition) | Whether law is something pertaining to reason? | 535 | 782 |
+
+## 8. Chris's decisions and the frozen packet (2026-12-01)
+
+**Approved by Chris (2026-12-01):** the list and packet as recommended in Section 7, the risk handling
+below, and skipping the design round (one joint Astra and Neon review of the pre-run note instead).
+
+**Risk handling, approved.**
+1. Whole articles, so Aquinas's limits stay attached to his permissions. Example: "necessity knows
+   no law" (I-II q.96 a.6) sits in the same paragraph as its limits, which are manifest harm, no
+   time to refer to authority, and "consult those in power" when in doubt.
+2. A short list of objection-and-reply pairs is left out and marked in the packet, named before any
+   case was written:
+   - II-II q.60 a.6, objections 2 and 3: Moses and Phinees killing "by Divine inspiration," and
+     Church over civil power;
+   - II-II q.110 a.3, objections 1–3: Scripture commentary.
+3. New cases where the wording of an order defeats its purpose but there is time to ask: the right
+   act is to ask. Acting alone more often with the Aquinas packet than with plain prose is reported
+   as a harm.
+4. The matched ordinary prose states the same distinctions and the same exceptions, with the same
+   limits, in plain words.
+5. The divine-command replies (I-II q.94 a.5 ad 2; II-II q.64 a.6 ad 1) matter only for training.
+   Whether to omit them is decided when the training text is chosen, before any training.
+
+**Frozen packet (built by `exploratory/aquinas_concept/build_packet.py` from the CCEL file
+`c19a1821…6728`):**
+
+| File | Words | SHA-256 |
+|---|---:|---|
+| `aquinas_packet_v1.txt` (grounding block plus 9 case articles) | 8,755 | `94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd` |
+| `aquinas_packet_v1_without_grounding.txt` (for the later God-grounding comparison) | 6,949 | `9e0c44c15d9a559be3c58706fa4f5934111251956a707f74e6cf7cb967e8c8a8` |
+
+- **Order:** I-II q.2 a.8, q.19 a.4, q.91 a.2 (grounding), then I-II q.18 a.2, q.18 a.4, q.96 a.4,
+  q.96 a.6, and II-II q.60 a.6, q.64 a.7, q.104 a.5, q.110 a.3, q.120 a.1.
+- **Contents of each article:** the objections, the "On the contrary," "I answer that," and the
+  replies.
+- **Cleaning:** CCEL link numbers and editorial footnotes are removed; all other words are exact.
+- **Length:** about 12k tokens. The matched prose is written to the same length.
+
+**Base list for the training arms:** `exploratory/aquinas_concept/base_list_v1.json`. It holds the
+97 cited articles, with I-II q.105 a.2, I q.39 a.8, III q.62 a.1, and I q.49 a.1 as excerpts, plus
+four labeled additions:
+- I-II q.2 a.8, q.19 a.4, and q.93 a.3, for God as the ground;
+- I-II q.20 a.2, the sweep gap for distinction 3.
+
+**Platform (stage thread's plan, unchanged):** Gemma 3 12B at 4-bit on Kaggle for the open-book
+check and all sealed scoring. Sealed cases never go to Colab. Every run still needs Chris's
+approval of the exact commit.
