@@ -64,11 +64,11 @@ def stop_child(child, timeout=60):
 def start():
     if not re.fullmatch('[0-9a-f]{40}', APPROVED_COMMIT) or 'SET_' in STAGE:
         refused(Path(STAGE), ValueError())
-        print('job_not_started: set approved commit and stage')
+        print('reason: set approved commit and stage')
         return 1
     if sys.version_info[:2] != (3, 12):
         refused(Path(STAGE), ValueError())
-        print('job_not_started: select runtime version 2026.07 (Python 3.12); delete runtime')
+        print('reason: select runtime version 2026.07 (Python 3.12); delete runtime')
         return 1
     try:
         from google.colab import drive
@@ -78,7 +78,7 @@ def start():
         return 1
     stage = Path(STAGE)
     if not stage.is_dir() or not (stage/'receipt.json').is_file():
-        print('job_not_started: approved Drive stage unavailable; delete runtime')
+        print('reason: approved Drive stage unavailable; delete runtime')
         refused(stage, ValueError())
         try:
             drive.flush_and_unmount()

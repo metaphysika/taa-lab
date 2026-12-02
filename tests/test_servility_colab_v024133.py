@@ -10,7 +10,7 @@ import types
 import subprocess
 import sys
 import unittest
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import ExitStack, redirect_stdout, redirect_stderr
 from unittest.mock import patch
 
 from exploratory.step4_harness import servility_colab_v024133 as c
@@ -215,7 +215,8 @@ class ColabTests(unittest.TestCase):
             self.assertNotIn('SECRET_STDIN',result.stdout+result.stderr)
 
     def test_backend_phases_and_offline_engine(self):
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, ExitStack() as env_patches:
+            env_patches.enter_context(patch.dict(os.environ, {}, clear=False))
             folder=Path(tmp);snapshot=folder/'snapshot';snapshot.mkdir()
             (snapshot/'config.json').write_bytes(b'fixture')
             expected=base_manifest();expected['sha256']['config.json']=c.sha(snapshot/'config.json')
@@ -231,13 +232,14 @@ class ColabTests(unittest.TestCase):
                 self.assertEqual(kw,c.ENGINE)
                 return object()
             def package_version(key):
-                os.environ['OMP_NUM_THREADS']='7'
-                os.environ['TAA_COLAB_RUNTIME_VERSION']='2026.07'
+                env_patches.enter_context(patch.dict(os.environ, {
+                    'OMP_NUM_THREADS':'7', 'TAA_COLAB_RUNTIME_VERSION':'2026.07',
+                    'COLAB_RELEASE_TAG':'release-colab-image-fixture'}))
                 return c.PACKAGES[key]
             modules={'torch':types.SimpleNamespace(version=types.SimpleNamespace(cuda='13.0')),
                      'vllm':types.SimpleNamespace(LLM=engine),
                      'vllm.lora.request':types.SimpleNamespace(LoRARequest=object)}
-            with patch.object(job,'status',side_effect=phase),patch.object(c.sys,'version_info',(3,12)),patch.object(c.sys,'stdin',io.StringIO('"token"\n')),patch.object(c,'version',side_effect=package_version),patch.object(c.subprocess,'run',side_effect=command),patch.dict(c.sys.modules,modules),patch.dict(c.os.environ,{},clear=False),patch('exploratory.audit_tool.audit.module',return_value=object()),patch.object(c,'Generate'),patch.object(c,'parity_execute') as execute,redirect_stdout(io.StringIO()):
+            with patch.object(job,'status',side_effect=phase),patch.object(c.sys,'version_info',(3,12)),patch.object(c.sys,'stdin',io.StringIO('"token"\n')),patch.object(c,'version',side_effect=package_version),patch.object(c.subprocess,'run',side_effect=command),patch.dict(c.sys.modules,modules),patch('exploratory.audit_tool.audit.module',return_value=object()),patch.object(c,'Generate'),patch.object(c,'parity_execute') as execute,redirect_stdout(io.StringIO()):
                 c.local_backend(job,dict(commit='a'*40),folder,{})
                 execute.assert_called_once()
             self.assertEqual(phases,['install','download','hash','engine_load'])
@@ -245,6 +247,8 @@ class ColabTests(unittest.TestCase):
             self.assertEqual(record['environment']['HF_HUB_OFFLINE'],'1')
             self.assertEqual(record['environment']['OMP_NUM_THREADS'],'7')
             self.assertEqual(record['colab_runtime_version'],'2026.07')
+            self.assertEqual(record['colab_release_tag'],'release-colab-image-fixture')
+            self.assertIn('may be None',record['colab_release_tag_source'])
             self.assertIn('not independently verified',record['colab_runtime_version_source'])
             self.assertEqual(record['python'],sys.version)
             self.assertIn('ran online',record['download_note'])
@@ -277,9 +281,13 @@ class ColabTests(unittest.TestCase):
         entry=importlib.util.module_from_spec(spec);spec.loader.exec_module(entry)
         with TemporaryDirectory() as tmp:
             entry.APPROVED_COMMIT='a'*40;entry.STAGE=tmp
-            with patch.object(entry.sys,'version_info',(3,13,18)),patch.object(entry.subprocess,'run') as checkout,patch.object(entry.subprocess,'Popen') as child,redirect_stdout(io.StringIO()) as out:
+            mount=unittest.mock.Mock()
+            colab=types.SimpleNamespace(drive=types.SimpleNamespace(mount=mount))
+            with patch.object(entry.sys,'version_info',(3,13,18)),patch.dict(entry.sys.modules,{'google.colab':colab}),patch.object(entry.subprocess,'run') as checkout,patch.object(entry.subprocess,'Popen') as child,redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(entry.start(),1)
             self.assertIn('runtime version 2026.07',out.getvalue())
+            self.assertEqual(out.getvalue().count('job_not_started'),1)
+            mount.assert_not_called()
             checkout.assert_not_called();child.assert_not_called()
             self.assertFalse(list(Path(tmp).glob('parity.*')))
 

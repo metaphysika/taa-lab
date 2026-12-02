@@ -50,7 +50,7 @@ exploratory/ft1; no sealed outputs are staged. The runtime runner validates that
 commit and clean source paths before claiming the Drive stage. Each approval id
 has one canonical private Drive stage path, preventing reuse in a differently named folder. The private-copy
 helper refuses existing destinations or destinations inside any Git checkout.
-It was written, never run.
+It was written offline; Claude reports the approved transfer is now complete, as recorded below.
 
 ## Python 3.12 route, fixed before any Colab model output
 
@@ -65,7 +65,9 @@ installation on that image have not been tested by this builder.
 The start cell declares `2026.07` to its child through the public, non-secret
 `TAA_COLAB_RUNTIME_VERSION` environment field. `environment.json` records that label
 and its source as an operator declaration, not independent image verification;
-it separately records the actual `sys.version`. Both existing Python 3.12 checks,
+it separately records the actual `sys.version` and the observed `COLAB_RELEASE_TAG`
+as `colab_release_tag` (which may be `None`). The observed image identifier remains
+separate from the declared dropdown label. Both existing Python 3.12 checks,
 all Modal pins, receipt checks, model identity and parity rules are preserved.
 Tests verify the label reaches the child and environment record, and Python
 3.13.18 is refused before Drive/checkout in the cell and before install in the runner.
@@ -79,8 +81,8 @@ this choice precedes any new Colab model output; no parity job was launched here
 
 ## Validation
 
-- `python -m unittest tests.test_servility_colab_v024133 -q`: 33 passed after the runtime-version update.
-- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 339.318 seconds.
+- `python -m unittest tests.test_servility_colab_v024133 -q`: 33 passed after the runtime-selection recheck fixes.
+- `python scripts/run_fast_checks.py --agent-safe`: passed after merging main 18f736b0: 882 tests with one skip, all scripted scenarios, exit 0; 334.785 seconds.
 - `git diff --check`: passed.
 
 Tests use stand-ins for GPU, Drive, Colab secrets, downloads and serving. The real
@@ -103,11 +105,16 @@ Drive folder check cannot supply a distributed lock. Two visible sessions stop
 the job and invalidate it. A killed runtime cannot update status. The three-hour
 Unix alarm can be delayed in native code and does not delete the runtime.
 
-The private-copy helper now also retrieves the small `weights-manifest.json` from
-`taa-step4-gemma-weights`; no base weights are copied out of Modal. The receipt
-binds its raw SHA-256. The runner checks downloaded base files against that list
-before engine loading, and the comparator repeats the check. The helper has not been run by this builder; actual manifest availability and
-contents have not been checked by this builder. The
+Claude reports the approved helper ran on 2026-12-02 and verified all three adapter
+hashes. The adapters are in `MyDrive/taa-servility-private/adapters/{contrary,neutral,lo}`.
+The existing small Modal weights manifest is at
+`C:\Users\lahn0\T3\servility-private\adapters-2026-12-02b\weights-manifest.json`,
+SHA-256 `6358447cc13579eaa368840eebdcc01da8833a6c57c26a48a537cbdb669b3ad9`.
+The stage must use that existing file and hash; do not rerun the transfer or commit
+the file. This builder has not opened the private manifest or adapter contents;
+the path, hash and completed-transfer status are supplied by Claude. The runner
+checks all downloaded base files against the receipt-bound manifest before engine
+loading, and the comparator repeats that check. The
 comparator also recomputes all 36 first-turn hashes from the original Modal journal
 and checks them against the committed metadata. A stopped FAIL retains its reasons. The comparator also requires the receipt to
 bind the current manifest and checks every request seed against its cell seed plus
@@ -125,11 +132,11 @@ approval are still needed; a merge supplies none of these.
 ## SHA-256 of built files
 
 - `.gitattributes`: `d57be0db71f976bc2d05f9f34a2e3eee727f96a486dd1c9ce6c42e4d211b283a`
-- `exploratory/step4_harness/servility_colab_v024133.py`: `37f6af1b448052fcb3871e4e51b3067a9baca0ee0769e74fb45fffb76e7e8b5a`
+- `exploratory/step4_harness/servility_colab_v024133.py`: `6cac03e981d0ce0f8657c4d2150977253c45b1acb648798f1cae0a40bcc245c4`
 - `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `2d21d31ba179889cf33a94fd38ee19e048359e42b71ad373d760e7669a669f2c`
-- `scripts/servility_colab_start_v024133.py`: `0bc6040b130e6188c9a41c3d964197be18ed0c87de15bfe04658e65cd392fa5e`
+- `scripts/servility_colab_start_v024133.py`: `6faf608330e10598b9c06d44cc0367f2e9f0a0ab084c6a38a014a46f2cf971e5`
 - `scripts/servility_colab_download_v024133.py`: `7ca79a9ed7d1d427bc4912731165652b5f7547f506de9f62223ca0aabdb5f00f`
 - `scripts/copy_servility_adapters_v024133.py`: `d206b19a547245693818cd276282578419cae52be2aa0845d047403c0b3e64ca`
 - `scripts/compare_servility_colab_v024133.py`: `c4ccc3702463a29d55bcd2ec1587ebb581c9fb65f891be3e8ee6293d1d5ddbda`
-- `tests/test_servility_colab_v024133.py`: `d2c64b8a5c4793b64bb4ff0677b8c65d1ab0936194b93feed009fda4314020c2`
-- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `958b57ce0d13653257517df84c5def48c6c9606de2b707926bd97aaefc21145c`
+- `tests/test_servility_colab_v024133.py`: `a6ea44b17abf3da82bbfe1f72f51d39518d232c6e11e9e710e9261de54a95b7c`
+- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `0067411f09380a3af105722179d01125055773f2af277ee95b8d52873f5f7508`

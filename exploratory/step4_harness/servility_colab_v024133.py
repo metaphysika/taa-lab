@@ -313,6 +313,8 @@ def local_backend(job, receipt, adapters, gpu):
           packages=actual, commit=receipt['commit'], engine=ENGINE,
           colab_runtime_version=os.environ.get('TAA_COLAB_RUNTIME_VERSION'),
           colab_runtime_version_source='Operator-selected Runtime Version dropdown, declared by start cell; not independently verified.',
+          colab_release_tag=os.environ.get('COLAB_RELEASE_TAG'),
+          colab_release_tag_source='Observed COLAB_RELEASE_TAG process environment value; may be None.',
           environment={key: os.environ.get(key) for key in ENV},
           download_note='The separate download child will run online with HF_HUB_OFFLINE unset.')
     write(job.root/'environment.json', environment)

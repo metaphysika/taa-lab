@@ -11,32 +11,37 @@ approval for the parity start. Any further private copy needs separate approval.
 1. Accept the Gemma licence on Hugging Face for `google/gemma-4-31B-it`. In Colab,
    click the key icon (Secrets), add `HF_TOKEN`, and permit notebook access. Enter
    the token yourself. Do not paste it in code, chat, Drive files or output.
-2. Claude reports that the private adapters are already uploaded and verified at
-   `MyDrive/taa-servility-private/adapters/{contrary,neutral,lo}` (2026-12-02).
-   No new adapter copy is needed for this layout. The `adapters/` folder must contain
-   exactly `contrary/`, `neutral/`, `lo/`, each with exactly `README.md`,
-   `adapter_config.json` and `adapter_model.safetensors`. The runner rechecks hashes
-   before claiming a start. Keep all local copies outside Git checkouts and do not share them.
-   The private stage also needs `weights-manifest.json`. The existing copy helper
-   can retrieve it during a separately approved transfer; do not run a new transfer
-   merely to repeat the verified adapter upload.
+2. The approved private transfer is **done**. Claude reports that the helper ran on
+   2026-12-02 and verified all three adapter hashes. The adapters are already at
+   `MyDrive/taa-servility-private/adapters/{contrary,neutral,lo}`. The folder must
+   contain exactly those three folders, each with `README.md`, `adapter_config.json`
+   and `adapter_model.safetensors`; the runner rechecks the hashes before claiming a start.
+   The stage uses the **existing** manifest file:
+   `C:\Users\lahn0\T3\servility-private\adapters-2026-12-02b\weights-manifest.json`.
+   Its SHA-256 is `6358447cc13579eaa368840eebdcc01da8833a6c57c26a48a537cbdb669b3ad9`.
+   Do not rerun the transfer. Keep adapters, the manifest and stage copies outside
+   every Git checkout; do not commit or share them.
 3. Claude creates a new private Drive stage, for example
-   `MyDrive/taa-servility-colab/<new-approval-id>/`, containing `receipt.json` and the downloaded `weights-manifest.json`.
+   `MyDrive/taa-servility-colab/<new-approval-id>/`, containing `receipt.json` and the existing `weights-manifest.json` from step 2.
    The receipt has `commit` (full reviewed SHA), `manifest_sha256` (SHA-256 of
    `exploratory/step4_harness/servility_colab_v024133_manifest.json`),
-   `weights_manifest_sha256` (the hash printed by the copy helper),
+   `weights_manifest_sha256` (the SHA-256 given in step 2),
    `accelerator` (`G4`), `approval_id` (new identifier), `approved_by` (`Chris Lahn`),
    and `approval_text`: `Approve servility Colab parity at <SHA> on G4 with approval <id>.`
    These words are supplied only after your approval. A100-80GB needs its own explicit
    accelerator setting and approval words; a 40 GB A100 is refused.
 4. Open a new Colab notebook in the **browser**. In **Runtime > Change runtime type**,
-   select **Runtime Version: 2026.07**, then select **G4**. Google's
+   select **Runtime Version: 2026.07**, then select **G4**. After choosing G4, check
+   that Runtime Version still reads 2026.07 before clicking Save. Google's
    [runtime-version FAQ](https://research.google.com/colaboratory/runtime-version-faq.html)
    lists this exact label with **Python 3.12.13**. Connecting a past runtime can take
    2-3 minutes. Do not use the default/latest runtime or **2026.10**, which uses
-   Python 3.13.18. The cell and runner retain their Python 3.12 checks.
-   Confirm the RTX PRO 6000 Blackwell 96 GB allocation after connecting. If the version
-   or GPU is unavailable, stop and delete the runtime. Do not switch types mid-job.
+   Python 3.13.18. Do not pick 2026.04 or any other version, even if it shows Python
+   3.12. Tell Claude; a different version needs a code change and fresh review.
+   The cell and runner retain their Python 3.12 checks.
+   Confirm the RTX PRO 6000 Blackwell 96 GB allocation after connecting. Do not accept
+   a smaller GPU. If **2026.07 with G4** is not offered, delete the runtime, report
+   to Claude, and do not start the job. Do not switch types mid-job.
 5. Copy the complete `scripts/servility_colab_start_v024133.py` into one cell.
    Claude sets `APPROVED_COMMIT`, `STAGE` and, if needed, `ADAPTERS`. Run that cell once.
    Allow Drive access if prompted. It downloads public source using a sparse partial
@@ -93,9 +98,11 @@ independently verified, and separately records the actual Python version. No uv
 or alternate interpreter is installed. The documented past-runtime selection keeps
 the original Python 3.12 requirement and every Modal package and parity check.
 
-The copy helper also retrieves the small `weights-manifest.json` from the Modal weights
-volume; it does not copy the 62 GB weights out of Modal. The receipt binds its SHA-256.
-After Hugging Face download, `base-model-hashes.json` records every snapshot file's
-SHA-256. The runner checks that list against the bound Modal manifest before loading
-vLLM, and the offline comparator checks it again. This transfer has not been run by
-the builder; a fresh review and your separate transfer approval are still required.
+The completed transfer included the small `weights-manifest.json` from the Modal
+weights volume; the 62 GB base weights are downloaded from Hugging Face on Colab.
+The receipt binds the existing manifest's SHA-256 from step 2. After download,
+`base-model-hashes.json` records every snapshot file's SHA-256. The runner checks
+that list against the bound Modal manifest before loading vLLM, and the offline
+comparator checks it again. `environment.json` records the observed
+`COLAB_RELEASE_TAG` as a separate `colab_release_tag` field; it may be `None`.
+That observed identifier is separate from the declared `2026.07` dropdown label.
