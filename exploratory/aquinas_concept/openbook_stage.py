@@ -9,7 +9,7 @@ import subprocess
 
 from .openbook_inputs import (PACKET, PACKET_SHA, PROSE_FILES, ROOT, encode, outside_repo,
                              prose, require_digest, sha)
-from .openbook_run import MODEL, SETTINGS, TIME_LIMIT, WHEELS, approval
+from .openbook_run import MODEL, SETTINGS, TIME_LIMIT, WHEELS, approval, settings_for
 
 SOURCE = tuple('exploratory/aquinas_concept/' + name for name in (
     'openbook_cases.py', 'openbook_public_examples.json', 'openbook_inputs.py', 'openbook_score.py', 'openbook_run.py', PACKET))
@@ -72,7 +72,9 @@ def git(*args):
 
 
 def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
-          sealed_dataset=None, measurement_path=None, quota_hours=None):
+          sealed_dataset=None, measurement_path=None, quota_hours=None,
+          max_new_tokens=SETTINGS['max_new_tokens']):
+    settings = settings_for(max_new_tokens)
     matched = prose(paths, hashes)
     joined = sha(matched.encode())
     handles = [prose_dataset] + ([sealed_dataset] if sealed_dataset else [])
@@ -91,16 +93,19 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
             raise ValueError('science stage requires sealed mount, memory report, and weekly quota')
         counts_bytes = Path(counts).read_bytes()
         manifest = json.loads(counts_bytes)
-        if (manifest.get('format') != 'independent-v1' or manifest['cases'] != 120 or manifest['pairs'] != 60
+        if (manifest.get('format') != 'independent-v2' or manifest['cases'] != 120 or manifest['pairs'] != 60
                 or manifest['prose_sha256'] != hashes or manifest['joined_prose_sha256'] != joined
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
         raw = Path(measurement_path).read_bytes()
         measurement = json.loads(raw)
         if (measurement['status'] != 'complete' or measurement['job'] != 'memory'
-                or measurement['commit'] != commit or measurement['settings'] != SETTINGS
+                or measurement['commit'] != commit or measurement['settings'] != settings
                 or measurement['joined_prose_sha256'] != joined
-                or measurement['generated_tokens'] != SETTINGS['max_new_tokens']):
+                or type(measurement['generated_tokens']) is not int
+                or not 0 < measurement['generated_tokens'] <= max_new_tokens
+                or type(measurement['eos']) is not bool
+                or measurement['cap_hit_share'] != float(measurement['generated_tokens'] == max_new_tokens)):
             raise ValueError('memory report must match exact commit, settings and prose')
         plan = estimate(measurement, quota_hours)
         jobs = ['main'] if plan['sessions'] == 1 else ['part-1', 'part-2']
@@ -139,14 +144,14 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
     if sealed_dataset:
         report['separate_private_uploads'][sealed_dataset] = ['prompts.json']
     for job in jobs:
-        suffix = sha(encode([commit, job, prose_dataset, hashes, extra]))[:12]
+        suffix = sha(encode([commit, job, prose_dataset, hashes, settings, extra]))[:12]
         slug = f'aquinas-{job}-{suffix}'
         receipt_slug = f'{slug}-receipt'
         receipt_dataset = f'{owner}/{receipt_slug}'
         datasets = [source_dataset, receipt_dataset, WHEELS, *handles]
         if len(set(datasets)) != len(datasets):
             raise ValueError('receipt mount must be distinct')
-        binding = dict(job=job, commit=commit, model=MODEL, wheels=WHEELS, settings=SETTINGS,
+        binding = dict(job=job, commit=commit, model=MODEL, wheels=WHEELS, settings=settings,
                        source_dataset=source_dataset, receipt_dataset=receipt_dataset,
                        source_sha256={name: sha(data) for name, data in files.items()},
                        prose_dataset=prose_dataset, prose_sha256=hashes,
@@ -186,12 +191,14 @@ def main():
     parser.add_argument('--sealed-dataset')
     parser.add_argument('--measurement', type=Path)
     parser.add_argument('--quota-hours', type=float)
+    parser.add_argument('--max-new-tokens', type=int, choices=(768, 1024), default=768)
     args = parser.parse_args()
     result = stage(args.output, args.commit, args.owner, args.prose_dataset,
                    dict(zip(PROSE_FILES, (args.grounding, args.cases))),
                    dict(zip(PROSE_FILES, (args.grounding_sha256, args.cases_sha256))),
                    counts=args.counts, sealed_dataset=args.sealed_dataset,
-                   measurement_path=args.measurement, quota_hours=args.quota_hours)
+                   measurement_path=args.measurement, quota_hours=args.quota_hours,
+                   max_new_tokens=args.max_new_tokens)
     print(encode(result).decode(), end='')
 
 

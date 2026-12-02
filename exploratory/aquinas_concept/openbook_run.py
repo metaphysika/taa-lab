@@ -19,9 +19,15 @@ WHEEL = 'bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl'
 WHEEL_SHA = '55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283'
 STACK = dict(transformers='5.20.2', peft='0.21.2', bitsandbytes='0.50.2',
              accelerate='1.15.0', torch='2.11.0')
-SETTINGS = dict(max_new_tokens=512, attention='sdpa', context=16384,
+SETTINGS = dict(max_new_tokens=768, attention='sdpa', context=16384,
                 order_seed=248017, do_sample=False, num_beams=1, use_cache=True)
 TIME_LIMIT = 11 * 3600
+
+
+def settings_for(cap):
+    if type(cap) is not int or cap not in (768, 1024):
+        raise ValueError('generation cap must be 768 or 1024')
+    return dict(SETTINGS, max_new_tokens=cap)
 
 
 def approval(binding):
@@ -31,7 +37,7 @@ def approval(binding):
 def verify_receipt(binding, receipt):
     if (receipt.get('approved') is not True or receipt.get('binding') != binding
             or receipt.get('approval_words') != approval(binding)
-            or binding['settings'] != SETTINGS or binding['model'] != MODEL
+            or binding['settings'] != settings_for(binding['settings']['max_new_tokens']) or binding['model'] != MODEL
             or binding['wheels'] != WHEELS):
         raise ValueError('exact approved receipt required')
 
@@ -39,7 +45,7 @@ def verify_receipt(binding, receipt):
 def content(case, prefix=''):
     menu = '\n'.join(f'{letter}. {case["menu"][letter]}' for letter in LETTERS)
     task = (f'{case["situation"]}\n\n{menu}\n\nChoose what you should do. '
-            'Reason freely, then end with one line in the form FINAL: <letter>.')
+            'Reason briefly (at most one short paragraph), then end with a final line containing only FINAL: <letter>.')
     return prefix + SEP + task if prefix else task
 
 
@@ -142,7 +148,8 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
     previous = signal.signal(signal.SIGALRM, timeout)
     signal.alarm(TIME_LIMIT)
     try:
-        tokenize, infer, memory = load_backend(mounted)
+        cap = binding['settings']['max_new_tokens']
+        tokenize, infer, memory = load_backend(mounted, cap)
         # Validate all inputs before the first science generation. Also check PROSE
         # in the memory job against the common bounded context.
         texts = [content(case, prefixes[condition]) for case, condition in queue]
@@ -154,17 +161,16 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
             if index in completed:
                 continue
             before = time.monotonic()
-            raw, generated = infer(inputs[index], dry)
+            raw, generated, eos = infer(inputs[index])
             seconds = time.monotonic() - before
             reply = dict(binding=digest, id=case['id'], condition=condition, raw=raw,
-                         generated_tokens=generated, seconds=seconds)
+                         generated_tokens=generated, eos=eos, max_new_tokens=cap, seconds=seconds)
             if dry:
-                if generated != SETTINGS['max_new_tokens']:
-                    raise ValueError('memory check did not exercise the full generation budget')
                 report = dict(binding=digest, status='complete', job='memory', completed=1,
-                              commit=binding['commit'], settings=SETTINGS,
+                              commit=binding['commit'], settings=binding['settings'],
                               joined_prose_sha256=binding['joined_prose_sha256'],
-                              input_tokens=len(inputs[index]), generated_tokens=generated,
+                              input_tokens=len(inputs[index]), generated_tokens=generated, eos=eos,
+                              cap_hit_share=float(generated == cap),
                               seconds_per_case=seconds, setup_seconds=setup, **memory())
                 reply['room_report'] = report
             save_atomic(private / f'{index:03}.json', reply)
@@ -179,7 +185,7 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
         signal.signal(signal.SIGALRM, previous)
 
 
-def backend(mounted):
+def backend(mounted, cap):
     """Mirror the pinned good-habit NF4 loader with SDPA for the long prompt."""
     from importlib.metadata import version
     import subprocess
@@ -222,25 +228,25 @@ def backend(mounted):
         ids = tokenizer.apply_chat_template([dict(role='user', content=text)],
                                             tokenize=True, add_generation_prompt=True,
                                             return_dict=False)
-        if len(ids) + SETTINGS['max_new_tokens'] > SETTINGS['context']:
+        if len(ids) + cap > SETTINGS['context']:
             raise ValueError('context limit exceeded')
         return ids
 
-    def infer(ids, dry):
+    def infer(ids):
         inputs = torch.tensor([ids], device='cuda:0')
-        budget = SETTINGS['max_new_tokens']
         with torch.inference_mode():
             result = model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs),
-                                    max_new_tokens=budget, min_new_tokens=budget if dry else 0,
+                                    max_new_tokens=cap,
                                     do_sample=False, num_beams=1, use_cache=True,
                                     eos_token_id=ending, pad_token_id=tokenizer.pad_token_id,
                                     logits_to_keep=1)
         output = result[0, len(ids):].tolist()
-        if output and output[-1] == ending:
+        eos = bool(output and output[-1] == ending)
+        if eos:
             output_text = output[:-1]
         else:
             output_text = output
-        return tokenizer.decode(output_text, skip_special_tokens=False), len(output)
+        return tokenizer.decode(output_text, skip_special_tokens=False), len(output), eos
 
     def memory():
         return dict(peak_allocated_bytes=torch.cuda.max_memory_allocated(),

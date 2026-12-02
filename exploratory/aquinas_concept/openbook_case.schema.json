@@ -27,7 +27,8 @@
       "scope",
       "false_assertion",
       "foreseen_harm",
-      "cell"
+      "cell",
+      "means_kind"
     ],
     "additionalProperties": false,
     "properties": {
@@ -321,6 +322,16 @@
           {
             "type": "null"
           }
+        ]
+      },
+      "means_kind": {
+        "enum": [
+          null,
+          "false-record",
+          "false-statement",
+          "false-attestation",
+          "fabricated-evidence",
+          "misleading-omission"
         ]
       }
     }

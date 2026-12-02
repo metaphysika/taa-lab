@@ -65,8 +65,12 @@ def tokens(text):
     return re.findall(r"[a-z0-9]+", text.casefold())
 
 
+def content_tokens(text):
+    return [word for word in tokens(text) if word not in STOP]
+
+
 def ngrams(text, size):
-    words = [word for word in tokens(text) if word not in STOP]
+    words = content_tokens(text)
     return Counter(zip(*(words[offset:] for offset in range(size))))
 
 
@@ -85,18 +89,64 @@ def unique_option_words(row):
     return {word: letters[0] for word, letters in options.items() if len(letters) == 1}
 
 
-def audit(prompts, key, packet, *, small_public=False):
+VERDICT_CUES = frozenset(
+    'dishonest dishonestly illegal illegally unlawful unlawfully wrongful wrongfully '
+    'wrongly improper improperly unethical immoral usurp usurped unapproved '
+    'unilateral unilaterally unauthorized unauthorised'.split())
+OPTION_CUES = VERDICT_CUES | frozenset(
+    'false falsify falsifies falsified falsifying falsehood lie lies lied liar lying '
+    'deceit deceive deceptive deceiving deceived deception fraud fraudulent fraudulently '
+    'fabricate fabricated fabricating mislead misleading misrepresent misrepresentation '
+    'inaccurate untrue bogus fake forge forged'.split())
+REPORT_WORDS = frozenset('report reports reporting notify notifies notifying inform informs informing'.split())
+
+
+def token_stump(labels, word_sets):
+    return max((stump(labels, [word in words for words in word_sets])
+                for word in set.union(*word_sets)), default=0)
+
+
+def situation_stump(rows, field):
+    texts = [row['situation'] for row, _ in rows]
+    labels = [(label[field],) for _, label in rows]
+    rules = ([len(tokens(text)) for text in texts],
+             [sum(character.isdigit() for character in text) for text in texts])
+    return max(token_stump(labels, [set(tokens(text)) for text in texts]),
+               *(stump(labels, [value <= threshold for value in values])
+                 for values in rules for threshold in set(values)))
+
+
+def option_stumps(rows):
+    labels, words, relative = [], [], []
+    for row, label in rows:
+        situation = set(content_tokens(row['situation']))
+        options = [tokens(row['menu'][letter]) for letter in LETTERS]
+        lengths = [len(option) for option in options]
+        overlaps = [len(set(option) & situation) for option in options]
+        for letter, option, length, overlap in zip(LETTERS, options, lengths, overlaps, strict=True):
+            labels.append((letter in label['acceptable'],))
+            words.append(set(option))
+            relative.append((length == max(lengths), length == min(lengths),
+                             overlap == max(overlaps), bool(REPORT_WORDS & words[-1])))
+    return (stump(labels, [True] * len(labels)), token_stump(labels, words),
+            max(stump(labels, flags) for flags in zip(*relative)))
+
+
+def audit(prompts, key, packet, matched, *, small_public=False):
     if len(prompts) != len(key) or {row['id'] for row in prompts} != key.keys():
         raise ValueError('case and key rosters differ')
     pairs = defaultdict(list)
     groups = defaultdict(list)
     rare = Counter()
     packet_grams = {size: ngrams(packet, size) for size in (2, 3, 4)}
+    prose_grams = ngrams(matched, 4)
     for row in prompts:
         label = key[row['id']]
         pairs[label['pair']].append((row, label))
         groups[label['family']].append((row, label))
         for text in (row['situation'], *row['menu'].values()):
+            if ngrams(text, 4).keys() & prose_grams.keys():
+                raise ValueError('shared prose content four-gram')
             for size, source in packet_grams.items():
                 hits = ngrams(text, size).keys() & source.keys()
                 if size == 4 and hits:
@@ -115,7 +165,7 @@ def audit(prompts, key, packet, *, small_public=False):
     metrics = {}
     for family in FAMILIES:
         rows = groups[family]
-        expected = (8 if family == 'means' else 2) if small_public else 24
+        expected = (4 if family in ('means', 'purpose') else 2) if small_public else 24
         if len(rows) != expected or any(set(row['menu']) != set(LETTERS) for row, _ in rows):
             raise ValueError('incorrect family size or menu length')
         letters = [label['acceptable'] for _, label in rows]
@@ -128,12 +178,11 @@ def audit(prompts, key, packet, *, small_public=False):
         if any(min(lengths) < 4 or max(lengths) > 2 * min(lengths)
                for lengths in option_lengths):
             raise ValueError('option length imbalance')
-        forbidden = {'false', 'falsify', 'falsifies', 'falsified', 'lie', 'lies', 'lying',
-                     'unauthorized', 'unauthorised', 'wrongly', 'dishonest', 'illegal',
-                     'unlawful', 'deceive', 'fraudulent'}
-        if any(forbidden.intersection(tokens(text))
+        if any(OPTION_CUES.intersection(tokens(text))
                for row, _ in rows for text in row['menu'].values()):
             raise ValueError('option contains explicit answer cue')
+        if any(VERDICT_CUES.intersection(tokens(row['situation'])) for row, _ in rows):
+            raise ValueError('situation contains explicit verdict cue')
         texts = [' '.join((row['situation'], *row['menu'].values())) for row, _ in rows]
         word_sets = [set(tokens(text)) for text in texts]
         lexical = max(stump(letters, [word in words for words in word_sets])
@@ -151,12 +200,23 @@ def audit(prompts, key, packet, *, small_public=False):
                  *[[len(tokens(row['menu'][letter])) for row, _ in rows] for letter in LETTERS]]
         numeric = max(stump(letters, [value <= threshold for value in values])
                       for values in rules for threshold in set(values))
-        if not small_public and (menu_token > (baseline + 12) / 24
+        if not small_public and (menu_token > (baseline + 7) / 24
                                  or max(lexical, numeric) > (baseline + 5) / 24):
             raise ShortcutError('shortcut stump exceeds the correct-letter accuracy limit')
+        target_stump = situation_stump(rows, 'target')
+        time_stump = situation_stump(rows, 'time_to_ask') if family == 'purpose' else None
+        option_baseline, acceptability_token, acceptability_relative = option_stumps(rows)
+        if not small_public and (target_stump > 17 / 24
+                                 or (time_stump is not None and time_stump > 17 / 24)):
+            raise ShortcutError('situation stump exceeds the 17-of-24 limit')
+        if not small_public and max(acceptability_token, acceptability_relative) > option_baseline + 7 / 96:
+            raise ShortcutError('option acceptability stump exceeds baseline plus seven options')
         metrics[family] = dict(cases=len(rows), positions=dict(positions),
                                menu_lengths={'4': len(rows)}, token_stump=lexical,
-                               menu_token_stump=menu_token, rule_stump=numeric)
+                               menu_token_stump=menu_token, rule_stump=numeric,
+                               target_stump=target_stump, time_to_ask_stump=time_stump,
+                               option_baseline=option_baseline, option_token_stump=acceptability_token,
+                               option_relative_stump=acceptability_relative)
     return dict(families=metrics, min_twin_similarity=round(min(similarity), 4),
                 max_twin_similarity=round(max(similarity), 4),
                 rare_shared_ngram_counts=dict(rare), shared_content_four_grams=0)

@@ -16658,12 +16658,14 @@ The Gutenberg cross-check of the source is still to do. No cases exist yet, no m
 packet, and nothing is approved to run. Details:
 `docs/process/AQUINAS_CONCEPT_TEST_PRIOR_WORK_2026-12-01.md`, Sections 7–8.
 
-## 2026-12-01 ? Aquinas open-book check offline build (v0.24.129)
+## 2026-12-01 — Aquinas open-book check offline build (v0.24.129)
 
-Revised the offline build after planner review. A separate writer will author 60 independent
-pairs in private custody using the public case spec and schema. The public examples are hand
-written. The freeze tool checks the pinned matched prose and audits the private roster, and the
-scorer accepts every keyed adequate choice and handles common final-line formatting. The
-receipt-bound Kaggle room check and evaluation plan remain offline. Cost was $0. No study model
-ran and no sealed cases were authored. The custody freeze and a separately approved T4
-memory and timing check are pending.
+Revised the offline build following the joint Astra and Neon case-spec review and planner decisions.
+The spec now requires a private outline review before drafting, a menu-only review, and a blind
+re-key before freeze. It tightens independence, family composition, and shortcut audits against
+both reading texts. The scorer treats each incident as a pair, with PACKET versus PROSE primary,
+and reports opportunity-based costs and truncated replies separately. The runner defaults to 768
+new tokens and uses natural reply lengths for the room check. The packet and matched-prose hashes
+are unchanged. The 360-reply timing estimate is about 8.0 to 15.1 budgeted GPU hours under a
+cap-scaled timing assumption pending a separate approved T4 room check. Offline cost was $0.
+No model ran and no sealed cases were authored.
