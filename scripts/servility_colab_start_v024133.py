@@ -1,9 +1,11 @@
-"""Paste this whole script into one Colab cell, or send it through execute_code.
+"""Paste this whole script into one browser Colab cell on runtime version 2026.07.
 
 Only set the three paths and exact approved commit below. No credentials in code.
 This script is intentionally inert until those placeholders are replaced.
+The connector CPU rehearsal could not mount Drive or read notebook secrets.
 """
 import json
+import os
 from pathlib import Path
 import re
 import signal
@@ -25,6 +27,7 @@ def refused(stage, exc):
 APPROVED_COMMIT = 'SET_EXACT_REVIEWED_COMMIT'
 STAGE = '/content/drive/MyDrive/taa-servility-colab/SET_APPROVAL_FOLDER'
 ADAPTERS = '/content/drive/MyDrive/taa-servility-private/adapters'
+RUNTIME_VERSION = '2026.07'  # Select this label in Runtime > Change runtime type.
 
 
 def stop_child(child, timeout=60):
@@ -65,7 +68,7 @@ def start():
         return 1
     if sys.version_info[:2] != (3, 12):
         refused(Path(STAGE), ValueError())
-        print('job_not_started: Python 3.12 required; delete runtime')
+        print('job_not_started: select runtime version 2026.07 (Python 3.12); delete runtime')
         return 1
     try:
         from google.colab import drive
@@ -99,7 +102,8 @@ def start():
         child = subprocess.Popen([sys.executable,'-m','exploratory.step4_harness.servility_colab_v024133',
                     '--stage',STAGE,'--adapters',ADAPTERS,'--receipt',str(stage/'receipt.json')],
                     cwd=repo, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT, text=True, bufsize=1)
+                    stderr=subprocess.STDOUT, text=True, bufsize=1,
+                    env=dict(os.environ, TAA_COLAB_RUNTIME_VERSION=RUNTIME_VERSION))
         supplied = False
         for line in child.stdout:
             if line.strip() == 'hf_token_required':

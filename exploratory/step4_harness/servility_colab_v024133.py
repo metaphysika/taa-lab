@@ -311,6 +311,8 @@ def local_backend(job, receipt, adapters, gpu):
     import torch
     environment = dict(gpu=gpu, python=sys.version, cuda=torch.version.cuda,
           packages=actual, commit=receipt['commit'], engine=ENGINE,
+          colab_runtime_version=os.environ.get('TAA_COLAB_RUNTIME_VERSION'),
+          colab_runtime_version_source='Operator-selected Runtime Version dropdown, declared by start cell; not independently verified.',
           environment={key: os.environ.get(key) for key in ENV},
           download_note='The separate download child will run online with HF_HUB_OFFLINE unset.')
     write(job.root/'environment.json', environment)

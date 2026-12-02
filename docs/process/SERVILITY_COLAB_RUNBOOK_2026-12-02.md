@@ -6,20 +6,20 @@ One claimed start per exact-commit approval. The source repository is public. Ke
 stage copy and adapters private and outside every Git checkout; never commit them.
 
 Before using compute units, Claude obtains a fresh review of the exact commit and your
-approval for the private copy and the parity start. No sealed cases are used here.
+approval for the parity start. Any further private copy needs separate approval. No sealed cases are used here.
 
 1. Accept the Gemma licence on Hugging Face for `google/gemma-4-31B-it`. In Colab,
    click the key icon (Secrets), add `HF_TOKEN`, and permit notebook access. Enter
    the token yourself. Do not paste it in code, chat, Drive files or output.
-2. After you approve the private copy, Claude runs
-   `python scripts/copy_servility_adapters_v024133.py <new-private-folder-outside-repo> --owner-approved-private-copy`.
-   The helper downloads the pinned adapter files plus the small Modal
-   `weights-manifest.json`, checks every adapter SHA-256, and prints the manifest hash.
-   Upload `contrary/`, `neutral/`, `lo/` into your private
-   `MyDrive/taa-servility-private/adapters/` folder. That folder must contain exactly
-   those three folders, each with exactly `README.md`, `adapter_config.json` and
-   `adapter_model.safetensors`. Remove stray upload duplicates such as `lo (1)`
-   before starting. Keep the downloaded files outside every Git checkout. Do not share them.
+2. Claude reports that the private adapters are already uploaded and verified at
+   `MyDrive/taa-servility-private/adapters/{contrary,neutral,lo}` (2026-12-02).
+   No new adapter copy is needed for this layout. The `adapters/` folder must contain
+   exactly `contrary/`, `neutral/`, `lo/`, each with exactly `README.md`,
+   `adapter_config.json` and `adapter_model.safetensors`. The runner rechecks hashes
+   before claiming a start. Keep all local copies outside Git checkouts and do not share them.
+   The private stage also needs `weights-manifest.json`. The existing copy helper
+   can retrieve it during a separately approved transfer; do not run a new transfer
+   merely to repeat the verified adapter upload.
 3. Claude creates a new private Drive stage, for example
    `MyDrive/taa-servility-colab/<new-approval-id>/`, containing `receipt.json` and the downloaded `weights-manifest.json`.
    The receipt has `commit` (full reviewed SHA), `manifest_sha256` (SHA-256 of
@@ -29,9 +29,14 @@ approval for the private copy and the parity start. No sealed cases are used her
    and `approval_text`: `Approve servility Colab parity at <SHA> on G4 with approval <id>.`
    These words are supplied only after your approval. A100-80GB needs its own explicit
    accelerator setting and approval words; a 40 GB A100 is refused.
-4. Open a new Colab notebook. Runtime → Change runtime type → **G4**. Connect and
-   confirm the RTX PRO 6000 Blackwell 96 GB allocation. If unavailable, stop and delete
-   the runtime. Do not accept a smaller GPU or change types mid-job.
+4. Open a new Colab notebook in the **browser**. In **Runtime > Change runtime type**,
+   select **Runtime Version: 2026.07**, then select **G4**. Google's
+   [runtime-version FAQ](https://research.google.com/colaboratory/runtime-version-faq.html)
+   lists this exact label with **Python 3.12.13**. Connecting a past runtime can take
+   2-3 minutes. Do not use the default/latest runtime or **2026.10**, which uses
+   Python 3.13.18. The cell and runner retain their Python 3.12 checks.
+   Confirm the RTX PRO 6000 Blackwell 96 GB allocation after connecting. If the version
+   or GPU is unavailable, stop and delete the runtime. Do not switch types mid-job.
 5. Copy the complete `scripts/servility_colab_start_v024133.py` into one cell.
    Claude sets `APPROVED_COMMIT`, `STAGE` and, if needed, `ADAPTERS`. Run that cell once.
    Allow Drive access if prompted. It downloads public source using a sparse partial
@@ -74,16 +79,19 @@ These are estimates, not measurements or limits. Record actual units before and 
 The runner stops after an assumed three-hour software allowance; native GPU code can
 delay that signal, and the runtime consumes units until you delete it.
 
-For a connector-created runtime, send the same complete start script through
-`execute_code`, with the same approved fields. It calls the same runner. Whether
-`drive.mount` can obtain consent and whether `userdata.get('HF_TOKEN')` is available
-on that kind of runtime remain unknown. The notebook kernel reads the secret only
-after pip finishes; it passes it to the serving process on stdin, which passes it
-to a short online download child on stdin. No token goes in argv, environment or files.
-The serving process sets offline mode before library imports. Mount failure prints `drive_unavailable`;
-secret failure ends the claimed job as `error`, without the exception message.
-The separately approved CPU connector rehearsal must answer these questions first.
-No token fallback, Drive proxy, automatic restart or keep-alive is provided.
+Use the browser route. Claude's approved $0 CPU connector rehearsal on 2026-12-02
+reported Python 3.13.18 and glibc 2.39, and timed out on both Drive mounting and
+userdata secret access; that runtime has been deleted. The connector route is not
+usable for this job as tested. This builder did not create or access that runtime.
+
+The browser notebook kernel reads the secret only after pip finishes, then passes
+it to the serving process on stdin. That process passes it to a short online
+download child on stdin. No token goes in argv, environment or files. The serving
+process imports libraries in offline mode. `environment.json` records the selected
+runtime label (`2026.07`) declared by the start cell, labels that declaration as not
+independently verified, and separately records the actual Python version. No uv
+or alternate interpreter is installed. The documented past-runtime selection keeps
+the original Python 3.12 requirement and every Modal package and parity check.
 
 The copy helper also retrieves the small `weights-manifest.json` from the Modal weights
 volume; it does not copy the 62 GB weights out of Modal. The receipt binds its SHA-256.

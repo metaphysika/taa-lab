@@ -232,6 +232,7 @@ class ColabTests(unittest.TestCase):
                 return object()
             def package_version(key):
                 os.environ['OMP_NUM_THREADS']='7'
+                os.environ['TAA_COLAB_RUNTIME_VERSION']='2026.07'
                 return c.PACKAGES[key]
             modules={'torch':types.SimpleNamespace(version=types.SimpleNamespace(cuda='13.0')),
                      'vllm':types.SimpleNamespace(LLM=engine),
@@ -243,6 +244,9 @@ class ColabTests(unittest.TestCase):
             record=json.loads((job.root/'environment.json').read_bytes())
             self.assertEqual(record['environment']['HF_HUB_OFFLINE'],'1')
             self.assertEqual(record['environment']['OMP_NUM_THREADS'],'7')
+            self.assertEqual(record['colab_runtime_version'],'2026.07')
+            self.assertIn('not independently verified',record['colab_runtime_version_source'])
+            self.assertEqual(record['python'],sys.version)
             self.assertIn('ran online',record['download_note'])
             self.assertEqual(c.ENGINE,c.MODAL_ENGINE)
             c.base_parity(json.loads((job.root/'base-model-hashes.json').read_bytes()),expected)
@@ -264,8 +268,26 @@ class ColabTests(unittest.TestCase):
                 self.assertEqual(entry.start(),0)
             self.assertEqual(json.loads(pipe.sent),'SECRET_STDIN')
             self.assertNotIn('SECRET_STDIN',str(popen.call_args))
+            self.assertEqual(popen.call_args.kwargs['env']['TAA_COLAB_RUNTIME_VERSION'],'2026.07')
             self.assertEqual(order,['secret','wait','flush'])
             self.assertIn('drive_flushed',out.getvalue());self.assertNotIn('SECRET_STDIN',out.getvalue())
+
+    def test_current_python313_refused_before_drive_or_checkout(self):
+        spec=importlib.util.spec_from_file_location('start_runtime_version',Path('scripts/servility_colab_start_v024133.py'))
+        entry=importlib.util.module_from_spec(spec);spec.loader.exec_module(entry)
+        with TemporaryDirectory() as tmp:
+            entry.APPROVED_COMMIT='a'*40;entry.STAGE=tmp
+            with patch.object(entry.sys,'version_info',(3,13,18)),patch.object(entry.subprocess,'run') as checkout,patch.object(entry.subprocess,'Popen') as child,redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(entry.start(),1)
+            self.assertIn('runtime version 2026.07',out.getvalue())
+            checkout.assert_not_called();child.assert_not_called()
+            self.assertFalse(list(Path(tmp).glob('parity.*')))
+
+    def test_runner_keeps_python312_guard(self):
+        with patch.object(c.sys,'version_info',(3,13,18)),patch.object(c.subprocess,'run') as install:
+            with self.assertRaisesRegex(ValueError,'Python 3.12 required'):
+                c.local_backend(None,{},None,None)
+            install.assert_not_called()
 
     def test_interrupt_signals_drains_bounds_kills_and_flushes(self):
         import signal
