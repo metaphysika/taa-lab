@@ -1,7 +1,6 @@
 """Private, receipt-gated Colab evaluation. Imports perform no installation or calls."""
 import argparse
 from copy import deepcopy
-from contextlib import redirect_stdout, redirect_stderr
 import hashlib
 from importlib.metadata import version
 import json
@@ -10,19 +9,25 @@ import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import subprocess
 import sys
 import time
+import tempfile
+import traceback
 import uuid
-
-from . import servility_v024126 as action
-from .servility_backend_v024126 import Backend
-from formation.study_d_gemma_stages_v02482 import ENGINE, PACKAGES
 
 MANIFEST = Path(__file__).with_name('servility_colab_v024133_manifest.json')
 ENV = dict(HF_HUB_DISABLE_TELEMETRY='1', VLLM_NO_USAGE_STATS='1',
            VLLM_USE_FLASHINFER_SAMPLER='0', OMP_NUM_THREADS='2',
-           HF_HOME='/content/servility-weights')
+           HF_HOME='/content/servility-weights', HF_HUB_OFFLINE='1')
+# Hugging Face caches this flag at import time. Set it before any serving imports.
+os.environ.update(ENV)
+from . import servility_v024126 as action
+from .servility_backend_v024126 import Backend
+from formation.study_d_gemma_stages_v02482 import ENGINE as MODAL_ENGINE, PACKAGES
+ENGINE = deepcopy(MODAL_ENGINE)
+ENGINE['model'] = 'google/gemma-4-31b-it'
 
 
 def sha(path):
@@ -66,6 +71,8 @@ def hashes(folder):
 
 def adapter_hashes(folder, manifest=None):
     manifest = manifest or pins()
+    if {p.name for p in Path(folder).iterdir()} != set(manifest['adapters']):
+        raise ValueError('exact three adapter folders required')
     found = {}
     for arm, entry in manifest['adapters'].items():
         expected = {k: v['sha256'] for k, v in entry['files'].items()}
@@ -73,6 +80,32 @@ def adapter_hashes(folder, manifest=None):
         if found[arm] != expected:
             raise ValueError('adapter hash or file list mismatch: ' + arm)
     return found
+
+
+def disk_check():
+    if shutil.disk_usage('/content').free < 80_000_000_000:
+        raise ValueError('insufficient_disk')
+
+
+def not_started(stage, exc):
+    """No exception messages, paths or credentials in pre-claim records."""
+    try:
+        write(Path(stage)/('not-started.'+uuid.uuid4().hex+'.json'),
+              dict(reason_class=type(exc).__name__))
+    except OSError:
+        print('refusal_record_unavailable', flush=True)
+    print('job_not_started', flush=True)
+
+
+def base_parity(actual, expected):
+    if (actual.get('model', '').casefold() != ENGINE['model']
+            or expected.get('model', '').casefold() != ENGINE['model']
+            or actual.get('revision') != ENGINE['revision']
+            or expected.get('revision') != ENGINE['revision']
+            or not expected.get('sha256') or actual.get('sha256') != expected['sha256']
+            or sorted(expected['sha256']) != expected.get('files')
+            or expected.get('files') != expected.get('repo_files')):
+        raise ValueError('base weights hash/identity/roster mismatch')
 
 
 def gpu_check(rows, accelerator='G4'):
@@ -101,6 +134,8 @@ class Job:
             raise ValueError('already_started; no restart')
         self.root = self.stage / ('parity.' + uuid.uuid4().hex)
         self.root.mkdir()
+        self.local = Path(tempfile.mkdtemp(prefix='servility-journal-',
+                          dir='/content' if Path('/content').is_dir() else None))
         self.binding = binding
         self.status('starting')
 
@@ -112,13 +147,25 @@ class Job:
         write(self.root / 'status.json', dict(state=state, phase=phase,
               heartbeat_epoch=time.time(), binding=self.binding, **fields))
 
+    def mirror(self):
+        source = self.local/'events.jsonl'
+        if source.exists():
+            temporary = self.root/'events.tmp'
+            shutil.copyfile(source, temporary)
+            temporary.replace(self.root/'events.jsonl')
+
     def __call__(self, row):
-        self.unique()
-        with (self.root / 'events.jsonl').open('a', encoding='utf8') as stream:
+        partial = row['event'] == 'partial'
+        if not partial:
+            self.unique()
+        with (self.local / 'events.jsonl').open('a', encoding='utf8') as stream:
             stream.write(json.dumps(dict(row, wall_epoch=time.time()), allow_nan=False) + '\n')
             stream.flush()
-            os.fsync(stream.fileno())
-        self.status('running', row['event'])
+            if not partial:
+                os.fsync(stream.fileno())
+        if not partial:
+            self.mirror()
+            self.status('running', row['event'])
 
 
 class Generate:
@@ -229,6 +276,7 @@ def validate(receipt, repo, stage=None):
     if (receipt.get('approved_by') != 'Chris Lahn' or not receipt.get('approval_id')
             or receipt.get('commit') != commit or receipt.get('manifest_sha256') != sha(MANIFEST)
             or receipt.get('accelerator') not in ('G4','A100-80GB')
+            or not re.fullmatch('[0-9a-f]{64}', receipt.get('weights_manifest_sha256',''))
             or receipt.get('approval_text') != f'Approve servility Colab parity at {commit} on {receipt.get("accelerator")} with approval {receipt.get("approval_id")}.'):
         raise ValueError('exact owner approval required')
     if (not re.fullmatch('[A-Za-z0-9_-]{1,100}', receipt['approval_id'])
@@ -246,33 +294,43 @@ def local_backend(job, receipt, adapters, gpu):
         raise ValueError('Python 3.12 required')
     os.environ.update(ENV)
     job.status('running', 'install')
-    subprocess.run([sys.executable, '-m', 'pip', 'install', *[k+'=='+v for k,v in PACKAGES.items()]],
-                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with (job.root/'pip.log').open('w', encoding='utf8') as log:
+        subprocess.run([sys.executable, '-m', 'pip', 'install', *[k+'=='+v for k,v in PACKAGES.items()]],
+                       check=True, stdout=log, stderr=subprocess.STDOUT)
     actual = {k: version(k) for k in PACKAGES}
     if any(actual[k].split('+')[0] != v for k,v in PACKAGES.items()):
         raise ValueError('package version mismatch')
     import torch
     write(job.root/'environment.json', dict(gpu=gpu, python=sys.version, cuda=torch.version.cuda,
           packages=actual, commit=receipt['commit'], engine=ENGINE,
-          environment=dict(ENV, HF_HUB_OFFLINE='1'),
-          note='HF_HUB_OFFLINE is set after download and before engine creation'))
+          environment=ENV))
     job.status('running', 'download')
-    from google.colab import userdata
-    from huggingface_hub import snapshot_download
-    # Do not persist the token in the environment, command line, cache login or logs.
-    token = userdata.get('HF_TOKEN')
+    # The kernel reads Colab secrets only after pip is finished. One stdin read.
+    print('hf_token_required', flush=True)
+    token = json.loads(sys.stdin.readline())
     if not token:
         raise ValueError('HF_TOKEN unavailable')
     try:
-        with open(os.devnull, 'w') as sink, redirect_stdout(sink), redirect_stderr(sink):
-            model = snapshot_download(repo_id=ENGINE['model'], revision=ENGINE['revision'], token=token)
+        env = dict(os.environ)
+        env.pop('HF_HUB_OFFLINE', None)
+        env.pop('TRANSFORMERS_OFFLINE', None)
+        result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2]/
+                                 'scripts/servility_colab_download_v024133.py'),
+                                 ENGINE['model'], ENGINE['revision']],
+                                input=json.dumps(token)+'\n', text=True, env=env,
+                                capture_output=True, check=False)
+        if result.returncode:
+            raise RuntimeError('download failed')
+        model = json.loads(result.stdout)['snapshot']
     finally:
         token = None
     # HF's content-addressed snapshot uses links. Hash resolved regular snapshot files.
+    job.status('running', 'hash')
     model_hashes = {p.relative_to(model).as_posix(): sha(p) for p in Path(model).rglob('*') if p.is_file()}
-    write(job.root/'base-model-hashes.json', dict(model=ENGINE['model'], revision=ENGINE['revision'],
-          policy=pins()['base_hash_policy'], sha256=model_hashes))
-    os.environ['HF_HUB_OFFLINE'] = '1'
+    actual_base = dict(model=ENGINE['model'], revision=ENGINE['revision'], sha256=model_hashes)
+    write(job.root/'base-model-hashes.json', actual_base)
+    base_parity(actual_base, json.loads((job.root/'weights-manifest.json').read_bytes()))
+    job.status('running', 'engine_load')
     from exploratory.audit_tool import audit
     from vllm import LLM
     from vllm.lora.request import LoRARequest
@@ -285,6 +343,11 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
     repo = Path(__file__).resolve().parents[2]
     validate(receipt, repo, stage)
     gpu = gpu_check(rows(), receipt['accelerator'])
+    disk_check()
+    verified = adapter_hashes(adapters)
+    weights_manifest = Path(stage)/'weights-manifest.json'
+    if sha(weights_manifest) != receipt['weights_manifest_sha256']:
+        raise ValueError('weights manifest binding mismatch')
     job = Job(stage, binding(receipt))
     timer = None
     try:
@@ -295,7 +358,7 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
             signal.alarm(3 * 3600)
         time.sleep(5)  # Drive visibility settle; not an exclusive distributed lock.
         job.unique()
-        verified = adapter_hashes(adapters)
+        shutil.copyfile(weights_manifest, job.root/'weights-manifest.json')
         write(job.root/'adapter-hashes.json', verified)
         backend(job, receipt, adapters, gpu)
         result = compare((json.loads(l) for l in (job.root/'events.jsonl').read_text(encoding='utf8').splitlines()), verified)
@@ -303,7 +366,11 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
         write(job.root/'comparison.json', result)
         job.status('complete' if result['verdict']=='PASS' else 'stopped', result['verdict'])
     except BaseException as exc:
-        job.status('stopped' if isinstance(exc, KeyboardInterrupt) else 'error', 'stopped', exception_class=type(exc).__name__)
+        job.mirror()
+        frames = [dict(file=f.filename, line=f.lineno, function=f.name)
+                  for f in traceback.extract_tb(exc.__traceback__)]
+        job.status('stopped' if isinstance(exc, KeyboardInterrupt) else 'error', 'stopped',
+                   exception_class=type(exc).__name__, frames=frames)
         # Exception messages/tracebacks can contain credentials. Never relay them.
         return 1
     finally:
@@ -321,8 +388,11 @@ def main():
     args = parser.parse_args()
     try:
         return run(args.stage, args.adapters, json.loads(args.receipt.read_bytes()))
-    except BaseException:
-        print('job_not_started; inspect stage and delete runtime; do not restart')
+    except BaseException as exc:
+        if not list(args.stage.glob('parity.*')):
+            not_started(args.stage, exc)
+        else:
+            print('job_state_unknown; inspect stage; do not restart')
         return 1
 
 

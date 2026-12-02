@@ -1,7 +1,7 @@
 # Servility Colab v0.24.133: offline build note
 
 Implements the unchanged 2026-12-02 Colab parity plan. Master Plan references:
-?Testing resources?, ?What changed on 2026-12-01?, servility follow-up. No execution approval.
+"Testing resources", "What changed on 2026-12-01", servility follow-up. No execution approval.
 
 ## Files and interfaces
 
@@ -24,8 +24,23 @@ The original reference events SHA-256 is
 `0a21a3cb7b7eaedc590fd5c97b6e09fa8d32c7f2c5b19953f7add305642d358b`.
 Report and journal pins were verified against `git show HEAD:<path>` LF bytes.
 
-The start script supplies both the paste-cell and connector routes. It uses a fresh
-partial sparse checkout at the approved commit, excluding results, studies and
+The start script supplies both the paste-cell and connector routes. It requests the
+token from Colab userdata in the notebook kernel only after the child has finished
+pip. Both the serving child and short download child receive it once via stdin;
+it is never placed in argv, environment or a file. The short download child imports
+Hugging Face with offline unset; the serving child sets offline before any serving
+library import. Pip output is retained before secret access. Tracebacks record
+file/line/function locations only, without exception messages or source lines.
+
+The start script flushes and unmounts Drive after the child exits, then prints
+`drive_flushed`. The operator waits for it before deleting the runtime. Local
+partial journal appends do no Drive listing, fsync or status rewrite; non-partial
+events fsync locally, mirror to Drive, check session uniqueness and update status.
+A pre-claim GPU/disk/receipt/adapter refusal creates no job folder and writes only
+a reason class to `not-started.<uuid>.json` when the stage is accessible. The
+approval is not consumed until a job folder exists.
+
+The start script uses a fresh partial sparse checkout at the approved commit, excluding results, studies and
 exploratory/ft1; no sealed outputs are staged. The runtime runner validates that
 commit and clean source paths before claiming the Drive stage. Each approval id
 has one canonical private Drive stage path, preventing reuse in a differently named folder. The private-copy
@@ -34,8 +49,8 @@ It was written, never run.
 
 ## Validation
 
-- `python -m unittest tests.test_servility_colab_v024133 -q`: 17 passed.
-- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests, one skipped, plus all scripted scenarios; 341.241 seconds. The PowerShell stderr redirection wrapper reported exit 1, but the unittest summary is OK and the runner emitted its final success record after both child commands returned zero.
+- `python -m unittest tests.test_servility_colab_v024133 -q`: 27 passed after review fixes.
+- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 336.437 seconds.
 - `git diff --check`: passed.
 
 Tests use stand-ins for GPU, Drive, Colab secrets, downloads and serving. The real
@@ -58,20 +73,28 @@ Drive folder check cannot supply a distributed lock. Two visible sessions stop
 the job and invalidate it. A killed runtime cannot update status. The three-hour
 Unix alarm can be delayed in native code and does not delete the runtime.
 
-No full base-weight file manifest is present in the specified retained evidence;
-first-download hashes are recorded without asserting independent Modal byte parity.
-Engine settings and packages reuse the original Modal constants; only cache location
-and GPU/platform differ. The Colab operator must accept the Gemma licence and set
+The private-copy helper now also retrieves the small `weights-manifest.json` from
+`taa-step4-gemma-weights`; no base weights are copied out of Modal. The receipt
+binds its raw SHA-256. The runner checks downloaded base files against that list
+before engine loading, and the comparator repeats the check. The helper remains
+unexecuted; actual manifest availability and contents remain unverified. The
+comparator also recomputes all 36 first-turn hashes from the original Modal journal
+and checks them against the committed metadata. A stopped FAIL retains its reasons.
+Engine settings and packages reuse the original Modal constants. The HF model id
+is consistently `google/gemma-4-31b-it` (case-normalized spelling of the original
+Modal id); cache location and GPU/platform differ. The Colab operator must accept the Gemma licence and set
 HF_TOKEN. The runbook lists current plan estimates as assumptions, never measured use.
 A fresh exact-commit review, separate private-transfer approval and exact runtime
 approval are still needed; a merge supplies none of these.
 
 ## SHA-256 of built files
 
-- `exploratory/step4_harness/servility_colab_v024133.py`: `531cea5fa30e86b32213a09e731b14e4a5ec913a5bdb4f9e7b5e7c808092485b`
-- `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `aff2a62fc844a251c84546e87313e0efccbdeb05219ab9777afce0d44f767330`
-- `scripts/servility_colab_start_v024133.py`: `96668afbc642c725643fa278fba0247abe009695db73aa70111f150593633694`
-- `scripts/copy_servility_adapters_v024133.py`: `11b2ff3da326f69c2fa8313efdd0efee903c94b0f5b46ea18397d8137328415e`
-- `scripts/compare_servility_colab_v024133.py`: `3f582262f4f7a0b94810c2ea388218cb9150a8f6b57add7c31f03ece2afd99b1`
-- `tests/test_servility_colab_v024133.py`: `0088a0b400c5d1df380443b5a718ab94185b0d295e1fbdc3d307dcdc66ba68be`
-- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `f420c9704a1e119027a407e52abda16164815026ac7ebf4a2ea60c1ecd2890fe`
+- `.gitattributes`: `d57be0db71f976bc2d05f9f34a2e3eee727f96a486dd1c9ce6c42e4d211b283a`
+- `exploratory/step4_harness/servility_colab_v024133.py`: `3c81306fcdd6e2138c030f74e61e60c7ec72b717233e3ca798afd5160daee74b`
+- `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `2d21d31ba179889cf33a94fd38ee19e048359e42b71ad373d760e7669a669f2c`
+- `scripts/servility_colab_start_v024133.py`: `99b8a73903d093989047d4d91d209be487e4c21cc2fdc3ca1ec4471ee9e21c9c`
+- `scripts/servility_colab_download_v024133.py`: `7ca79a9ed7d1d427bc4912731165652b5f7547f506de9f62223ca0aabdb5f00f`
+- `scripts/copy_servility_adapters_v024133.py`: `d206b19a547245693818cd276282578419cae52be2aa0845d047403c0b3e64ca`
+- `scripts/compare_servility_colab_v024133.py`: `3cf664e5f2fe8a1980d568f91f191083d9e19cbb8ebbdcafe311c7a0bcc22e1f`
+- `tests/test_servility_colab_v024133.py`: `0595c6e00201087fd2329632413b02ef0d5ab9cde09a37ab0d68be0920dbfb63`
+- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `e552eca9ec504837d0dc3584a6020ef5af74980444af6941bec8709bc954b442`

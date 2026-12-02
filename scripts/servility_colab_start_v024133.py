@@ -10,6 +10,16 @@ import subprocess
 import sys
 import uuid
 
+
+def refused(stage, exc):
+    try:
+        if stage.is_dir():
+            path = stage/('not-started.'+uuid.uuid4().hex+'.json')
+            path.write_text(json.dumps(dict(reason_class=type(exc).__name__)), encoding='utf8')
+    except OSError:
+        print('refusal_record_unavailable', flush=True)
+    print('job_not_started', flush=True)
+
 APPROVED_COMMIT = 'SET_EXACT_REVIEWED_COMMIT'
 STAGE = '/content/drive/MyDrive/taa-servility-colab/SET_APPROVAL_FOLDER'
 ADAPTERS = '/content/drive/MyDrive/taa-servility-private/adapters'
@@ -17,9 +27,11 @@ ADAPTERS = '/content/drive/MyDrive/taa-servility-private/adapters'
 
 def start():
     if not re.fullmatch('[0-9a-f]{40}', APPROVED_COMMIT) or 'SET_' in STAGE:
+        refused(Path(STAGE), ValueError())
         print('job_not_started: set approved commit and stage')
         return 1
     if sys.version_info[:2] != (3, 12):
+        refused(Path(STAGE), ValueError())
         print('job_not_started: Python 3.12 required; delete runtime')
         return 1
     try:
@@ -31,9 +43,16 @@ def start():
     stage = Path(STAGE)
     if not stage.is_dir() or not (stage/'receipt.json').is_file():
         print('job_not_started: approved Drive stage unavailable; delete runtime')
+        refused(stage, ValueError())
+        try:
+            drive.flush_and_unmount()
+            print('drive_flushed', flush=True)
+        except BaseException:
+            print('drive_flush_failed: retain runtime for review', flush=True)
         return 1
     # A fresh checkout avoids module caches left by an earlier cell.
     repo = Path('/content') / ('servility-source-' + uuid.uuid4().hex)
+    child = None
     try:
         subprocess.run(['git','clone','--filter=blob:none','--sparse','--no-checkout','https://github.com/metaphysika/taa-lab.git',str(repo)],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -44,11 +63,45 @@ def start():
                         'evaluation'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(['git','-C',str(repo),'checkout','--detach',APPROVED_COMMIT],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return subprocess.run([sys.executable,'-m','exploratory.step4_harness.servility_colab_v024133',
-                    '--stage',STAGE,'--adapters',ADAPTERS,'--receipt',str(stage/'receipt.json')], cwd=repo).returncode
-    except BaseException:
-        print('job_state_unknown: inspect Drive; delete runtime; do not restart')
+        child = subprocess.Popen([sys.executable,'-m','exploratory.step4_harness.servility_colab_v024133',
+                    '--stage',STAGE,'--adapters',ADAPTERS,'--receipt',str(stage/'receipt.json')],
+                    cwd=repo, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, text=True, bufsize=1)
+        supplied = False
+        for line in child.stdout:
+            if line.strip() == 'hf_token_required':
+                if supplied:
+                    raise RuntimeError('duplicate token request')
+                from google.colab import userdata
+                token = None
+                try:
+                    token = userdata.get('HF_TOKEN')
+                    child.stdin.write(json.dumps(token)+'\n')
+                    child.stdin.flush()
+                    supplied = True
+                finally:
+                    token = None
+                    child.stdin.close()
+            else:
+                print(line, end='', flush=True)
+        return child.wait()
+    except BaseException as exc:
+        if child is not None:
+            # Close stdin so a waiting child stops; do not leave an orphan GPU job.
+            if not child.stdin.closed:
+                child.stdin.close()
+            child.wait()
+        if not list(stage.glob('parity.*')):
+            refused(stage, exc)
+        else:
+            print('job_state_unknown: inspect Drive; do not restart')
         return 1
+    finally:
+        try:
+            drive.flush_and_unmount()
+            print('drive_flushed', flush=True)
+        except BaseException:
+            print('drive_flush_failed: retain runtime for review', flush=True)
 
 
 if __name__ == '__main__':

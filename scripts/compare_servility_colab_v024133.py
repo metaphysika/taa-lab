@@ -5,7 +5,30 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from exploratory.step4_harness.servility_colab_v024133 import compare, pins, sha, binding
+from exploratory.step4_harness.servility_colab_v024133 import compare, pins, sha, binding, base_parity
+
+
+def verify_reference(reference, manifest):
+    if sha(reference) != manifest['reference_events_sha256']:
+        raise ValueError('wrong Modal reference bytes')
+    expected = {json.dumps(e['cell'],sort_keys=True):e['prompt_sha256'] for e in manifest['cells']}
+    found, first = {}, None
+    import hashlib
+    with Path(reference).open(encoding='utf8') as stream:
+        for line in stream:
+            event = json.loads(line)
+            if event['event']=='before_generation' and first is None:
+                first = event['prompt_ids']
+            if event['event']=='cell':
+                row = event['row']
+                key = json.dumps({k:row[k] for k in manifest['cells'][0]['cell']},sort_keys=True)
+                if key in expected:
+                    if key in found or first is None:
+                        raise ValueError('invalid reference cell')
+                    found[key] = hashlib.sha256(json.dumps(first).encode()).hexdigest()
+                first = None
+    if found != expected:
+        raise ValueError('reference first-turn token hashes differ from manifest')
 
 
 def compare_stage(stage, reference):
@@ -18,12 +41,23 @@ def compare_stage(stage, reference):
     status = json.loads((job/'status.json').read_bytes())
     if receipt.get('approved_by') != 'Chris Lahn' or status['binding'] != binding(receipt):
         raise ValueError('receipt/status binding differs')
-    if status.get('state') != 'complete':
+    if not (status.get('state') == 'complete' or
+            status.get('state') == 'stopped' and status.get('phase') == 'FAIL'):
         raise ValueError('job did not complete successfully')
-    if sha(reference) != pins()['reference_events_sha256']:
-        raise ValueError('wrong Modal reference bytes')
-    return compare((json.loads(l) for l in (job/'events.jsonl').read_text(encoding='utf8').splitlines()),
+    verify_reference(reference, pins())
+    result = compare((json.loads(l) for l in (job/'events.jsonl').read_text(encoding='utf8').splitlines()),
                    json.loads((job/'adapter-hashes.json').read_bytes()))
+    try:
+        if sha(job/'weights-manifest.json') != receipt['weights_manifest_sha256']:
+            raise ValueError('weights manifest binding mismatch')
+        base_parity(json.loads((job/'base-model-hashes.json').read_bytes()),
+                    json.loads((job/'weights-manifest.json').read_bytes()))
+    except (OSError, KeyError, ValueError) as exc:
+        result['verdict'] = 'FAIL'
+        result['reasons'].append(str(exc))
+    if status.get('state')=='stopped' and result['verdict']=='PASS':
+        result['verdict']='FAIL'; result['reasons'].append('recorded FAIL disagrees with evidence')
+    return result
 
 
 if __name__ == '__main__':

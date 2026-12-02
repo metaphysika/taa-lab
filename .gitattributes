@@ -1,6 +1,11 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Colab parity metadata and its pinned retained reference: keep exact bytes.
+exploratory/step4_harness/servility_colab_v024133_manifest.json -text
+"results/2026-12-01 v0.24.127 gemma4-31b-none r1 servility-eval 5fdbbe7c/**" -text
+"results/2026-12-01 v0.24.127 gemma4-31b-none r1 servility-lo-training 5fdbbe7c/**" -text
+
 "results/2026-11-03 v0.24.56 gemma4-31b-none r2 step4 development/**" -text
 "results/2026-11-03 v0.24.59 gemma4-31b-none r2 step4 development remainder/**" -text
 "results/2026-11-04 v0.24.59 gemma4-31b-none r2 step4 main base-neutral/**" -text
