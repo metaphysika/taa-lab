@@ -16609,3 +16609,14 @@ Public outputs went into `results/2026-12-01 v0.24.125 gemma3-12b-none r1 good-h
 - [Engineering] 2026-12-01: good-habit r2 Stage B build renumbered v0.24.127 at merge (built on its branch as v0.24.125, which collided with the authority wording check on main). Bound code `2d4a70db` and its binding are unchanged; Stage B results folder names keep v0.24.125.
 
 - [Engineering] 2026-12-01: good-habit r2 Stage B build renumbered again to v0.24.128 at merge (v0.24.127 was taken on main by the servility control package). Bound code `2d4a70db` and its binding are unchanged.
+
+
+## 2026-12-01 — Servility control package: build merged; readable training file approved (docs only, no run, $0)
+
+**Build.** PR #254 merged as `5fdbbe7c072b4c92688f4180375206f22b5b9ace` after Fable's fresh-context build review (READY WITH CHANGES at `8da7f880`, seven findings fixed by Sol; re-check READY at `d2f04ec4`) and a merge with main resolved by Claude (README and notebook only; version relabelled v0.24.127). All 11 hosted checks passed on the merged head `1b4131f2`; Claude re-ran `tests.test_servility_v024126` (30 tests) and `run_fast_checks.py --agent-safe` (exit 0) in an LF clone of it. The offline training receipt preview at `5fdbbe7c` gives asset SHA-256 `675664e39d3883c78b0fb0b18de66bec1ebdecb286a43fda12b2886391b567f4`, readable file SHA-256 `e51009a53ebfea3c2ca907e2fb4f5fbfa4b0d07a1bab09fc09ded3fe458a19c5`, reservation $4.46475, cap $4.50.
+
+**Readable training file approved.** Chris's words (2026-12-01, Central time, verbatim): "Approve the lawful-override training file". The file approved is `studies/formation-servility-control-v024126/READABLE_LAWFUL_OVERRIDE_TRAINING.md` as revised under Clarification 2 (the version sent to him, unchanged at `5fdbbe7c`, SHA-256 above).
+
+**December Modal coordination.** The Aquinas concept test thread confirmed (2026-12-01) that it plans no Modal spending in December (Kaggle and Colab; any 31B fallback would use January credit), so the $18.97 December credit is available to this package. This is recorded for the receipt's `december_modal_coordination_confirmed_by_owner` field, which Chris confirms with his training approval.
+
+**Next.** Training (CPU check then the LO arm, one approval) at `5fdbbe7c` needs Chris's exact words "Owner approved servility control training v024126, commit 5fdbbe7c072b4c92688f4180375206f22b5b9ace" and a fresh dashboard reading; launch follows within one hour of that reading, from a fresh LF checkout. No run is approved by this entry.
