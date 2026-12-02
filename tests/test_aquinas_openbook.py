@@ -2,6 +2,7 @@ import copy
 from collections import Counter
 import json
 from pathlib import Path
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -334,10 +335,10 @@ class OpenBookTests(unittest.TestCase):
                 self.room_report(peak_reserved_bytes=10)):
             self.assertEqual(stage.cap_decision(failed, 30), 'RUN_1024_CHECK')
             longer = self.room_report(1024, changes={0: dict(generated_tokens=1024, status='malformed')})
-            self.assertEqual(stage.cap_decision(failed, 30, longer), 'ADOPT_1024')
+            self.assertEqual(stage.cap_decision(longer, 30, 1024), 'ADOPT_1024')
             truncated = self.room_report(1024, changes={0: dict(generated_tokens=1024, eos=False,
                                                                 status='truncated', cap_hit=True)})
-            self.assertEqual(stage.cap_decision(failed, 30, truncated), 'STOP')
+            self.assertEqual(stage.cap_decision(truncated, 30, 1024), 'STOP')
         with self.assertRaisesRegex(ValueError, 'fixed public probes'):
             stage.cap_decision(dict(good, probes=good['probes'][:-1]), 30)
 
@@ -425,20 +426,51 @@ class OpenBookTests(unittest.TestCase):
                     sha256={'prompts.json': 'c' * 64})))
                 report_768 = root / 'room-768.json'
                 report_1024 = root / 'room-1024.json'
+                raw_768 = root / 'raw-768.json'
+                raw_1024 = root / 'raw-1024.json'
                 bound = dict(commit=commit, joined_prose_sha256=joined)
-                report_768.write_bytes(inputs.encode(self.room_report(
-                    changes={0: dict(generated_tokens=513)}, **bound)))
-                report_1024.write_bytes(inputs.encode(self.room_report(1024, **bound)))
+                raw_768.write_bytes(inputs.encode(self.room_report(**bound)))
+                passing_768 = root / 'passing-768.json'
+                stage.record_room_report(raw_768, passing_768, 30)
+                room = dict(max_new_tokens=1024)
+                with self.assertRaisesRegex(ValueError, 'requires a recorded 768 room report'):
+                    stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
+                                paths, hashes, **room)
+                with self.assertRaisesRegex(ValueError, 'KEEP_768'):
+                    stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
+                                paths, hashes, measurement_path=passing_768, **room)
+                for wrong_binding in (dict(bound, commit='d' * 40),
+                                      dict(bound, joined_prose_sha256='d' * 64)):
+                    wrong_768 = root / 'wrong-768.json'
+                    wrong_768.write_bytes(inputs.encode(self.room_report(
+                        **wrong_binding, quota_hours=1, cap_decision='RUN_1024_CHECK')))
+                    with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
+                        stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
+                                    paths, hashes, measurement_path=wrong_768, **room)
+                recorded_768 = stage.record_room_report(raw_768, report_768, 1)
+                self.assertEqual(recorded_768['cap_decision'], 'RUN_1024_CHECK')
+                with self.assertRaisesRegex(ValueError, 'already has a recorded'):
+                    stage.record_room_report(report_768, root / 'refreshed-768.json', 30)
+                retry = stage.stage(root / 'room-stage', commit, 'owner', 'owner/private-prose',
+                                    paths, hashes, measurement_path=report_768, **room)
+                hash_768 = inputs.sha(report_768.read_bytes())
+                self.assertEqual(retry['jobs'][0]['binding']['memory_report_sha256'], hash_768)
+                raw_1024.write_bytes(inputs.encode(self.room_report(
+                    1024, **bound, memory_report_sha256=hash_768)))
+                low_quota_1024 = root / 'low-quota-1024.json'
+                stage.record_room_report(raw_1024, low_quota_1024, 1)
+                stage.record_room_report(raw_1024, report_1024, 30)
                 science = dict(counts=counts, sealed_dataset='owner/private-cases',
-                               measurement_path=report_768, quota_hours=30)
+                               measurement_path=report_768)
                 with self.assertRaisesRegex(ValueError, 'RUN_1024_CHECK'):
                     stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
                                 paths, hashes, **science)
                 self.assertFalse((root / 'refused').exists())
-                science['measurement_1024_path'] = report_1024
-                with self.assertRaisesRegex(ValueError, 'ADOPT_1024'):
+                with self.assertRaisesRegex(ValueError, 'STOP'):
                     stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
-                                paths, hashes, **science)
+                                paths, hashes, measurement_1024_path=low_quota_1024,
+                                max_new_tokens=1024, **science)
+                science['measurement_1024_path'] = report_1024
                 approved_cap = stage.stage(root / 'science-stage', commit, 'owner',
                                            'owner/private-prose', paths, hashes,
                                            max_new_tokens=1024, **science)
@@ -455,6 +487,39 @@ class OpenBookTests(unittest.TestCase):
             receipt = json.loads(next(path for path in paths if path.name == 'receipt.json').read_bytes())
             with self.assertRaisesRegex(ValueError, 'exact approved'):
                 runner.verify_receipt(plan['jobs'][0]['binding'], receipt)
+
+    def test_split_preflights_other_half_before_generation(self):
+        rows = [dict(self.rows[i % len(self.rows)], id=f'{i:024x}') for i in range(120)]
+        queue = runner.schedule(rows, 'main')
+        long_case, condition = queue[-1]
+        long_case['situation'] = 'overlong input'
+        prefixes = dict(PACKET='packet', PROSE='prose', NONE='')
+        long_input = runner.content(long_case, prefixes[condition])
+        seen = []
+
+        def tokenize(text):
+            seen.append(text)
+            return range(runner.SETTINGS['context'] if text == long_input else 1)
+
+        def infer(_):
+            self.fail('generation started before the full context check')
+
+        signal = SimpleNamespace(SIGALRM=1, signal=lambda *_: None, alarm=lambda *_: None)
+        fcntl = SimpleNamespace(LOCK_EX=1, LOCK_NB=2, flock=lambda *_: None)
+        binding = dict(job='part-1', settings=runner.SETTINGS, commit='a' * 40,
+                       model=runner.MODEL, wheels=runner.WHEELS, prose_dataset='prose',
+                       prose_sha256={}, joined_prose_sha256=inputs.sha(b'prose'),
+                       sealed_dataset='test-synthetic', prompts_sha256='b' * 64)
+        receipt = dict(approved=True, approval_words=runner.approval(binding), binding=binding)
+        with (tempfile.TemporaryDirectory() as directory, patch.object(runner, 'signal', signal),
+              patch.dict(sys.modules, {'fcntl': fcntl}),
+              patch.object(runner, 'checked', side_effect=[b'packet', inputs.encode(rows)]),
+              patch.object(runner, 'prose', return_value='prose')):
+            with self.assertRaisesRegex(ValueError, 'context limit exceeded'):
+                runner.run(binding, receipt, inputs.ROOT, lambda *_: None, Path(directory),
+                           load_backend=lambda *_: (tokenize, infer, None))
+        self.assertEqual(len(seen), 360)
+        self.assertEqual(seen[-1], long_input)
 
     def test_resume_skips_committed_replies(self):
         queue = [(self.rows[0], 'PACKET'), (self.rows[0], 'NONE')]

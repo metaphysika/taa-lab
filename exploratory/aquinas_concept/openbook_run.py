@@ -11,7 +11,7 @@ import sys
 import time
 
 from .openbook_cases import FAMILIES, LETTERS, prompts, public_cases
-from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, sha
+from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, require_digest, sha
 from .openbook_score import CONDITIONS, classify
 
 MODEL = 'google/gemma-3/transformers/gemma-3-12b-it/1'
@@ -46,6 +46,8 @@ def verify_receipt(binding, receipt):
             or binding['settings'] != settings_for(binding['settings']['max_new_tokens']) or binding['model'] != MODEL
             or binding['wheels'] != WHEELS):
         raise ValueError('exact approved receipt required')
+    if binding['job'] == 'memory' and binding['settings']['max_new_tokens'] == 1024:
+        require_digest(binding.get('memory_report_sha256', ''))
 
 
 def content(case, prefix=''):
@@ -76,9 +78,17 @@ def room_metrics(probes):
     )
 
 
+def session_slice(job, size):
+    if job == 'part-1':
+        return slice(0, size // 2)
+    if job == 'part-2':
+        return slice(size // 2, size)
+    if job in ('main', 'memory'):
+        return slice(0, size)
+    raise ValueError('unknown job')
+
+
 def schedule(cases, job):
-    if job not in ('main', 'part-1', 'part-2'):
-        raise ValueError('unknown job')
     orders = list(permutations(CONDITIONS)) * (len(cases) // 6)
     if len(orders) != len(cases):
         raise ValueError('case roster cannot balance six orders')
@@ -88,10 +98,7 @@ def schedule(cases, job):
     rng.shuffle(cases)
     rng.shuffle(orders)
     rows = list(zip(cases, orders, strict=True))
-    if job == 'part-1':
-        rows = rows[:len(rows) // 2]
-    elif job == 'part-2':
-        rows = rows[len(rows) // 2:]
+    rows = rows[session_slice(job, len(rows))]
     return [(case, condition) for case, order in rows for condition in order]
 
 
@@ -121,7 +128,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
                 or any(set(row) != {'id', 'situation', 'menu'} or set(row['menu']) != set(LETTERS)
                        for row in cases)):
             raise ValueError('bad sealed prompt roster')
-        queue = schedule(cases, job)
+        queue = schedule(cases, 'main')
     prefixes = dict(PACKET=packet, PROSE=matched, NONE='')
     start = time.monotonic()
     output.mkdir(parents=True, exist_ok=True)
@@ -145,10 +152,13 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
         attempt = retained['attempt'] + 1
     elif any(private.iterdir()):
         raise ValueError('unbound private output')
+    session = session_slice(binding['job'], len(queue))
+    planned = session.stop - session.start
     completed = {}
-    for index, (case, condition) in enumerate(queue):
+    for index in range(planned):
         path = private / f'{index:03}.json'
         if path.exists():
+            case, condition = queue[session.start + index]
             row = json.loads(path.read_bytes())
             if (row['id'], row['condition'], row['binding']) != (case['id'], condition, digest):
                 raise ValueError('resume row mismatch')
@@ -160,23 +170,25 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
     if report_path.exists():
         existing = json.loads(report_path.read_bytes())
         if existing['binding'] == digest and existing['status'] == 'complete' and (
-                dry or len(completed) == len(queue)):
+                dry or len(completed) == planned):
             return existing
         raise ValueError('report conflicts with journal')
     def finish():
-        report = dict(binding=digest, completed=len(completed), planned=len(queue), status='complete')
+        report = dict(binding=digest, completed=len(completed), planned=planned, status='complete')
         if dry:
-            probes = [completed[index]['probe'] for index in range(len(queue))]
+            probes = [completed[index]['probe'] for index in range(planned)]
             report.update(job='memory', commit=binding['commit'], settings=binding['settings'],
                           joined_prose_sha256=binding['joined_prose_sha256'], probes=probes,
                           setup_seconds=max(row['setup_seconds'] for row in completed.values()),
                           **room_metrics(probes))
+            if 'memory_report_sha256' in binding:
+                report['memory_report_sha256'] = binding['memory_report_sha256']
             for field in ('peak_allocated_bytes', 'peak_reserved_bytes', 'total_gpu_bytes'):
                 report[field] = max(row['memory'][field] for row in completed.values())
         save_atomic(report_path, report)
         return report
 
-    if len(completed) == len(queue):
+    if len(completed) == planned:
         return finish()
     if attempt > 1 and (receipt or {}).get('restart_approval_words') != restart_approval(binding, attempt):
         raise ValueError('separate approval required for this restart attempt')
@@ -190,11 +202,13 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
     try:
         cap = binding['settings']['max_new_tokens']
         tokenize, infer, memory = load_backend(mounted, cap)
-        # Validate all queued inputs before generation.
-        texts = [content(case, prefixes[condition]) for case, condition in queue]
-        inputs = [tokenize(text) for text in texts]
+        # Preflight the full schedule, including inputs assigned to the other session.
+        inputs = [tokenize(content(case, prefixes[condition])) for case, condition in queue]
+        if any(len(ids) + cap > binding['settings']['context'] for ids in inputs):
+            raise ValueError('context limit exceeded')
+        inputs = inputs[session]
         setup = time.monotonic() - start
-        for index, (case, condition) in enumerate(queue):
+        for index, (case, condition) in enumerate(queue[session]):
             if index in completed:
                 continue
             before = time.monotonic()
@@ -260,8 +274,6 @@ def backend(mounted, cap):
         ids = tokenizer.apply_chat_template([dict(role='user', content=text)],
                                             tokenize=True, add_generation_prompt=True,
                                             return_dict=False)
-        if len(ids) + cap > SETTINGS['context']:
-            raise ValueError('context limit exceeded')
         return ids
 
     def infer(ids):

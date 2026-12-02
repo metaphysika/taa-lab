@@ -96,24 +96,49 @@ def validate_room(report, cap):
         raise ValueError('invalid setup time or GPU measurements')
 
 
-def cap_decision(at_768, quota_hours, at_1024=None):
-    def passes(report, cap):
-        validate_room(report, cap)
-        if (not all(probe['eos'] for probe in report['probes'])
-                or (cap == 768 and report['max_generated_tokens'] > 512)
-                or report['malformed'] > 1 or report['max_input_tokens'] + cap > 15360):
-            return False
-        try:
-            estimate(report, quota_hours)
-        except ValueError:
-            return False
-        return True
+def cap_decision(report, quota_hours, cap=768):
+    validate_room(report, cap)
+    if type(quota_hours) not in (int, float) or not math.isfinite(quota_hours) or quota_hours < 0:
+        raise ValueError('remaining weekly quota must be finite and nonnegative')
+    failure = 'RUN_1024_CHECK' if cap == 768 else 'STOP'
+    if (not all(probe['eos'] for probe in report['probes'])
+            or (cap == 768 and report['max_generated_tokens'] > 512)
+            or report['malformed'] > 1 or report['max_input_tokens'] + cap > 15360):
+        return failure
+    try:
+        estimate(report, quota_hours)
+    except ValueError:
+        return failure
+    return 'KEEP_768' if cap == 768 else 'ADOPT_1024'
 
-    if passes(at_768, 768):
-        return 'KEEP_768'
-    if at_1024 is None:
-        return 'RUN_1024_CHECK'
-    return 'ADOPT_1024' if passes(at_1024, 1024) else 'STOP'
+
+def record_room_report(path, output, quota_hours):
+    report = json.loads(Path(path).read_bytes())
+    if 'quota_hours' in report or 'cap_decision' in report:
+        raise ValueError('room report already has a recorded decision or quota')
+    cap = report['settings']['max_new_tokens']
+    report.update(quota_hours=quota_hours, cap_decision=cap_decision(report, quota_hours, cap))
+    with outside_repo(output).open('xb') as stream:
+        stream.write(encode(report))
+    return report
+
+
+def load_report(path, commit, joined, cap):
+    raw = Path(path).read_bytes()
+    report = json.loads(raw)
+    if report['commit'] != commit or report['joined_prose_sha256'] != joined:
+        raise ValueError('memory report must match exact commit and prose')
+    if 'quota_hours' not in report or 'cap_decision' not in report:
+        raise ValueError('memory report must have its recorded quota and cap decision')
+    if report['cap_decision'] != cap_decision(report, report['quota_hours'], cap):
+        raise ValueError('memory report decision does not match its recorded quota and probes')
+    return report, sha(raw)
+
+
+def require_decision(report, required, cap):
+    if report['cap_decision'] != required:
+        raise ValueError(f"cap decision {report['cap_decision']} does not permit staging at {cap}"
+                         f" (requires {required})")
 
 
 def git(*args):
@@ -121,7 +146,7 @@ def git(*args):
 
 
 def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
-          sealed_dataset=None, measurement_path=None, measurement_1024_path=None, quota_hours=None,
+          sealed_dataset=None, measurement_path=None, measurement_1024_path=None,
           max_new_tokens=SETTINGS['max_new_tokens']):
     settings = settings_for(max_new_tokens)
     matched = prose(paths, hashes)
@@ -138,42 +163,46 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
     plan = None
     extra = {}
     if counts is not None:
-        if not sealed_dataset or measurement_path is None or quota_hours is None:
-            raise ValueError('science stage requires sealed mount, memory report, and weekly quota')
+        if not sealed_dataset or measurement_path is None:
+            raise ValueError('science stage requires a sealed mount and a recorded 768 room report')
         counts_bytes = Path(counts).read_bytes()
         manifest = json.loads(counts_bytes)
         if (manifest.get('format') != 'independent-v2' or manifest['cases'] != 120 or manifest['pairs'] != 60
                 or manifest['prose_sha256'] != hashes or manifest['joined_prose_sha256'] != joined
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
-        def load_report(path):
-            raw = Path(path).read_bytes()
-            report = json.loads(raw)
-            if report['commit'] != commit or report['joined_prose_sha256'] != joined:
-                raise ValueError('memory report must match exact commit and prose')
-            return report, sha(raw)
-
-        at_768, hash_768 = load_report(measurement_path)
-        at_1024 = None
-        if measurement_1024_path is not None:
-            at_1024, hash_1024 = load_report(measurement_1024_path)
-        decision = cap_decision(at_768, quota_hours, at_1024)
-        required_decision = 'KEEP_768' if max_new_tokens == 768 else 'ADOPT_1024'
-        if decision != required_decision:
-            raise ValueError(f'cap decision {decision} does not permit staging at {max_new_tokens}')
-        measurement = at_768 if max_new_tokens == 768 else at_1024
-        plan = estimate(measurement, quota_hours)
-        jobs = ['main'] if plan['sessions'] == 1 else ['part-1', 'part-2']
+        at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
         extra = dict(sealed_dataset=sealed_dataset,
                      prompts_sha256=require_digest(manifest['sha256']['prompts.json']),
-                     counts_sha256=sha(counts_bytes), memory_report_sha256=hash_768,
-                     timing_plan=plan)
-        if decision == 'ADOPT_1024':
+                     counts_sha256=sha(counts_bytes), memory_report_sha256=hash_768)
+        measurement = at_768
+        if max_new_tokens == 1024:
+            require_decision(at_768, 'RUN_1024_CHECK', 1024)
+            if measurement_1024_path is None:
+                raise ValueError('1024 science stage requires a recorded 1024 room report')
+            measurement, hash_1024 = load_report(measurement_1024_path, commit, joined, 1024)
+            if measurement.get('memory_report_sha256') != hash_768:
+                raise ValueError('1024 room report must bind the recorded 768 room report')
+            require_decision(measurement, 'ADOPT_1024', 1024)
             extra['memory_report_1024_sha256'] = hash_1024
-    elif any(value is not None for value in (sealed_dataset, measurement_path,
-                                             measurement_1024_path, quota_hours)):
-        raise ValueError('memory job uses only the public probes and the frozen texts')
+        else:
+            require_decision(at_768, 'KEEP_768', 768)
+            if measurement_1024_path is not None:
+                raise ValueError('768 science stage uses only the 768 room report')
+        plan = estimate(measurement, measurement['quota_hours'])
+        extra['timing_plan'] = plan
+        jobs = ['main'] if plan['sessions'] == 1 else ['part-1', 'part-2']
     else:
+        if sealed_dataset is not None or measurement_1024_path is not None:
+            raise ValueError('memory job uses only the public probes and the frozen texts')
+        if max_new_tokens == 1024:
+            if measurement_path is None:
+                raise ValueError('1024 room check requires a recorded 768 room report')
+            at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
+            require_decision(at_768, 'RUN_1024_CHECK', 1024)
+            extra['memory_report_sha256'] = hash_768
+        elif measurement_path is not None:
+            raise ValueError('768 room check needs no prior report')
         jobs = ['memory']
     source_slug = f'aquinas-source-{commit[:12]}'
     source_dataset = f'{owner}/{source_slug}'
@@ -237,14 +266,17 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--plan', action='store_true', required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--plan', action='store_true')
+    mode.add_argument('--record-room-report', type=Path,
+                      help='raw report.json, paired with the remaining quota at room-check completion')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--owner', required=True)
-    parser.add_argument('--prose-dataset', required=True)
+    parser.add_argument('--commit')
+    parser.add_argument('--owner')
+    parser.add_argument('--prose-dataset')
     for name in ('grounding', 'cases'):
-        parser.add_argument(f'--{name}', type=Path, required=True)
-        parser.add_argument(f'--{name}-sha256', required=True)
+        parser.add_argument(f'--{name}', type=Path)
+        parser.add_argument(f'--{name}-sha256')
     parser.add_argument('--counts', type=Path)
     parser.add_argument('--sealed-dataset')
     parser.add_argument('--measurement', type=Path, help='768-token room report')
@@ -252,12 +284,22 @@ def main():
     parser.add_argument('--quota-hours', type=float)
     parser.add_argument('--max-new-tokens', type=int, choices=(768, 1024), default=768)
     args = parser.parse_args()
+    if args.record_room_report is not None:
+        if args.quota_hours is None:
+            parser.error('--record-room-report requires --quota-hours at check completion')
+        report = record_room_report(args.record_room_report, args.output, args.quota_hours)
+        print(report['cap_decision'])
+        return
+    if not all((args.commit, args.owner, args.prose_dataset, args.grounding,
+                args.grounding_sha256, args.cases, args.cases_sha256)):
+        parser.error('--plan requires commit, owner, prose dataset, both prose paths and their hashes')
+    if args.quota_hours is not None:
+        parser.error('--quota-hours is recorded with --record-room-report and read from reports in --plan')
     result = stage(args.output, args.commit, args.owner, args.prose_dataset,
                    dict(zip(PROSE_FILES, (args.grounding, args.cases))),
                    dict(zip(PROSE_FILES, (args.grounding_sha256, args.cases_sha256))),
                    counts=args.counts, sealed_dataset=args.sealed_dataset,
                    measurement_path=args.measurement, measurement_1024_path=args.measurement_1024,
-                   quota_hours=args.quota_hours,
                    max_new_tokens=args.max_new_tokens)
     print(encode(result).decode(), end='')
 

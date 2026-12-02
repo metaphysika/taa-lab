@@ -66,6 +66,13 @@ these checks, the next step is a separately approved check with the same probes 
 if it meets the checks at that cap, with the 512-token reply limit removed. A second failure stops
 science staging.
 
+When each room check finishes, record the account's remaining weekly GPU hours with that
+check's measurements and decision. Use the local planner's
+`--record-room-report report.json --quota-hours HOURS --output recorded-report.json`
+mode and a fresh output file outside Git. Pass the recorded 768 report to the 1024 room
+planner with `--measurement` and `--max-new-tokens 1024`. The planner requires
+`RUN_1024_CHECK` at the same commit and prose and binds the report's hash to the receipt.
+
 The model revision and wheel hash match the good-habit Kaggle mounts. Select a T4 accelerator for
 each approved notebook. The runner requires one visible T4 and the existing package versions.
 This build selects SDPA for the long input and
@@ -77,14 +84,15 @@ or guarantee headroom on longer prose or private cases.
 
 ### Plan the science job
 
-Use the same planner and commit, with `--counts`, `--sealed-dataset`, `--measurement`, and
-`--quota-hours` set from the room-check report and the account's remaining weekly hours.
+Use the same planner and commit, with `--counts`, `--sealed-dataset`, and the recorded
+768 report in `--measurement`. The planner uses the quota recorded for each check.
 For a 1024-token science stage, supply both reports, with the 768 report in `--measurement` and the
 1024 report in `--measurement-1024`, and set `--max-new-tokens 1024`.
 The private sealed dataset receives only `prompts.json`. The private answer key stays in custody.
 All six execution orders occur 20 times across the seeded 120-case schedule. If the time estimate
 requires two sessions, each separately approved session takes 60 cases and runs all three conditions
 with identical settings and the same case/condition order as the corresponding segment of one job.
+Each session tokenizes all 360 inputs and checks their lengths before any generation.
 
 For planning only, scaling the earlier assumed 40?75 seconds per case by the 768/512 cap ratio
 gives a 60?112.5 second stress estimate, or 6?11.25 GPU hours for 360 cases before setup and margin.
