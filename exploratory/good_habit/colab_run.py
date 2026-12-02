@@ -16,8 +16,11 @@ from .training import CHECKPOINT_STEPS
 
 PLATFORM = 'Colab'
 # The approved type and the exact device names that count as it. A substring test would
-# also accept an L40 or L40S.
-ACCELERATORS = {'L4': ['NVIDIA L4']}
+# also accept an L40 or L40S. T4 was added for the parity job (Chris, 2026-12-01): no L4 or
+# A100 could be had in about three hours of trying, Colab kept handing out a T4, and the
+# Kaggle reference ran on a T4, so a Colab T4 leaves only the platform different. Colab's
+# driver names it "Tesla T4" (seen in the wrong_gpu refusal of 2026-12-01).
+ACCELERATORS = {'L4': ['NVIDIA L4'], 'T4': ['Tesla T4']}
 DRIVE_FOLDER = 'taa-good-habit-colab'
 MODEL_FOLDER = 'models/gemma-3-12b-it'
 PARITY = 'colab-parity'
@@ -31,6 +34,10 @@ TORCH_INDEX = 'https://download.pytorch.org/whl/cu130'
 # The exact build the Kaggle dry run recorded; "2.11.0" alone would accept another CUDA build.
 TORCH_BUILD = STACK['torch'] + '+cu130'
 TORCH_CUDA = '13.0'
+# Colab ships a torchvision built for a newer torch; with the Kaggle torch it fails to import,
+# and transformers and peft fail with it (setup rehearsal, 2026-12-01). A torchvision already
+# on the machine is replaced by the build made for this torch; none is added if none is there.
+TORCHVISION_BUILD = '0.26.0+cu130'
 # The one hash of the Kaggle model copy that a finished run recorded
 # (base_model_identity in the Kaggle dry-run events). The full file list is
 # bound at staging from a hash list of the Kaggle copy.
@@ -114,7 +121,7 @@ def settings(accelerator):
         platform=PLATFORM, accelerator=accelerator, gpu_names=ACCELERATORS[accelerator],
         visible_gpus=1, internet=True,
         hub_offline=True, stack=STACK, wheels=WHEELS, torch_index=TORCH_INDEX,
-        torch_build=TORCH_BUILD, torch_cuda=TORCH_CUDA,
+        torch_build=TORCH_BUILD, torch_cuda=TORCH_CUDA, torchvision_build=TORCHVISION_BUILD,
         sealed_material=False,
         sequence=sequence(),
         sequence_note=('The steps and settings of the Kaggle dry run, unchanged. The Kaggle plan\'s '
