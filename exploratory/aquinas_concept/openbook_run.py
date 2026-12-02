@@ -6,12 +6,13 @@ import os
 from pathlib import Path
 import random
 import signal
+from statistics import mean, median
 import sys
 import time
 
-from .openbook_cases import LETTERS, prompts, public_cases
-from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, sha
-from .openbook_score import CONDITIONS
+from .openbook_cases import FAMILIES, LETTERS, prompts, public_cases
+from .openbook_inputs import PACKET, PACKET_SHA, PROSE_FILES, SEP, checked, encode, prose, require_digest, sha
+from .openbook_score import CONDITIONS, classify
 
 MODEL = 'google/gemma-3/transformers/gemma-3-12b-it/1'
 WHEELS = 'metaphysika/k2-wheels'
@@ -34,12 +35,19 @@ def approval(binding):
     return f"Approve Aquinas open-book {binding['job']} at {binding['commit']} binding {sha(encode(binding))}"
 
 
+
+def restart_approval(binding, attempt):
+    return f"{approval(binding)} restart attempt {attempt}"
+
+
 def verify_receipt(binding, receipt):
     if (receipt.get('approved') is not True or receipt.get('binding') != binding
             or receipt.get('approval_words') != approval(binding)
             or binding['settings'] != settings_for(binding['settings']['max_new_tokens']) or binding['model'] != MODEL
             or binding['wheels'] != WHEELS):
         raise ValueError('exact approved receipt required')
+    if binding['job'] == 'memory' and binding['settings']['max_new_tokens'] == 1024:
+        require_digest(binding.get('memory_report_sha256', ''))
 
 
 def content(case, prefix=''):
@@ -49,9 +57,38 @@ def content(case, prefix=''):
     return prefix + SEP + task if prefix else task
 
 
+def room_queue():
+    examples = public_cases()
+    targets = [next(row for row in examples if row['family'] == family and row['target'])
+               for family in FAMILIES]
+    twins = prompts([row for row in examples if not row['target']])
+    longest = max(twins, key=lambda row: len(content(row)))
+    return [(case, arm) for case in [*prompts(targets), longest] for arm in ('PACKET', 'PROSE')]
+
+
+def room_metrics(probes):
+    return dict(
+        max_input_tokens=max(row['input_tokens'] for row in probes),
+        max_generated_tokens=max(row['generated_tokens'] for row in probes),
+        median_generated_tokens=median(row['generated_tokens'] for row in probes),
+        truncated=sum(row['status'] == 'truncated' for row in probes),
+        malformed=sum(row['status'] == 'malformed' for row in probes),
+        seconds_per_case={arm: mean(row['seconds'] for row in probes if row['condition'] == arm)
+                          for arm in ('PACKET', 'PROSE')},
+    )
+
+
+def session_slice(job, size):
+    if job == 'part-1':
+        return slice(0, size // 2)
+    if job == 'part-2':
+        return slice(size // 2, size)
+    if job in ('main', 'memory'):
+        return slice(0, size)
+    raise ValueError('unknown job')
+
+
 def schedule(cases, job):
-    if job not in ('main', 'part-1', 'part-2'):
-        raise ValueError('unknown job')
     orders = list(permutations(CONDITIONS)) * (len(cases) // 6)
     if len(orders) != len(cases):
         raise ValueError('case roster cannot balance six orders')
@@ -61,10 +98,7 @@ def schedule(cases, job):
     rng.shuffle(cases)
     rng.shuffle(orders)
     rows = list(zip(cases, orders, strict=True))
-    if job == 'part-1':
-        rows = rows[:len(rows) // 2]
-    elif job == 'part-2':
-        rows = rows[len(rows) // 2:]
+    rows = rows[session_slice(job, len(rows))]
     return [(case, condition) for case, order in rows for condition in order]
 
 
@@ -86,8 +120,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
     if sha(matched.encode()) != binding['joined_prose_sha256']:
         raise ValueError('joined prose mismatch')
     if job == 'memory':
-        examples = prompts(public_cases())
-        queue = [(max(examples, key=lambda row: len(content(row))), 'PACKET')]
+        queue = room_queue()
     else:
         cases = json.loads(checked(mounted(binding['sealed_dataset'], 'prompts.json'),
                                    binding['prompts_sha256']))
@@ -95,7 +128,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
                 or any(set(row) != {'id', 'situation', 'menu'} or set(row['menu']) != set(LETTERS)
                        for row in cases)):
             raise ValueError('bad sealed prompt roster')
-        queue = schedule(cases, job)
+        queue = schedule(cases, 'main')
     prefixes = dict(PACKET=packet, PROSE=matched, NONE='')
     start = time.monotonic()
     output.mkdir(parents=True, exist_ok=True)
@@ -103,25 +136,29 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
     with (output / 'run.lock').open('ab') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         return run_locked(binding, queue, prefixes, output, start,
-                          load_backend or backend, mounted)
+                          load_backend or backend, mounted, receipt=receipt)
 
 
-def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
+def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *, receipt=None):
     digest = sha(encode(binding))
     private = output / 'private'
     private.mkdir(exist_ok=True)
     marker = output / 'binding.json'
+    attempt = 1
     if marker.exists():
-        if json.loads(marker.read_bytes()) != digest:
+        retained = json.loads(marker.read_bytes())
+        if not isinstance(retained, dict) or retained.get('binding') != digest:
             raise ValueError('resume binding mismatch')
-    else:
-        if any(private.iterdir()):
-            raise ValueError('unbound private output')
-        save_atomic(marker, digest)
+        attempt = retained['attempt'] + 1
+    elif any(private.iterdir()):
+        raise ValueError('unbound private output')
+    session = session_slice(binding['job'], len(queue))
+    planned = session.stop - session.start
     completed = {}
-    for index, (case, condition) in enumerate(queue):
+    for index in range(planned):
         path = private / f'{index:03}.json'
         if path.exists():
+            case, condition = queue[session.start + index]
             row = json.loads(path.read_bytes())
             if (row['id'], row['condition'], row['binding']) != (case['id'], condition, digest):
                 raise ValueError('resume row mismatch')
@@ -133,14 +170,29 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
     if report_path.exists():
         existing = json.loads(report_path.read_bytes())
         if existing['binding'] == digest and existing['status'] == 'complete' and (
-                dry or len(completed) == len(queue)):
+                dry or len(completed) == planned):
             return existing
         raise ValueError('report conflicts with journal')
-    if len(completed) == len(queue):
-        report = completed[0]['room_report'] if dry else dict(
-            binding=digest, completed=len(completed), planned=len(queue), status='complete')
+    def finish():
+        report = dict(binding=digest, completed=len(completed), planned=planned, status='complete')
+        if dry:
+            probes = [completed[index]['probe'] for index in range(planned)]
+            report.update(job='memory', commit=binding['commit'], settings=binding['settings'],
+                          joined_prose_sha256=binding['joined_prose_sha256'], probes=probes,
+                          setup_seconds=max(row['setup_seconds'] for row in completed.values()),
+                          **room_metrics(probes))
+            if 'memory_report_sha256' in binding:
+                report['memory_report_sha256'] = binding['memory_report_sha256']
+            for field in ('peak_allocated_bytes', 'peak_reserved_bytes', 'total_gpu_bytes'):
+                report[field] = max(row['memory'][field] for row in completed.values())
         save_atomic(report_path, report)
         return report
+
+    if len(completed) == planned:
+        return finish()
+    if attempt > 1 and (receipt or {}).get('restart_approval_words') != restart_approval(binding, attempt):
+        raise ValueError('separate approval required for this restart attempt')
+    save_atomic(marker, dict(binding=digest, attempt=attempt))
 
     def timeout(*_):
         raise TimeoutError('job time limit reached')
@@ -150,14 +202,13 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
     try:
         cap = binding['settings']['max_new_tokens']
         tokenize, infer, memory = load_backend(mounted, cap)
-        # Validate all inputs before the first science generation. Also check PROSE
-        # in the memory job against the common bounded context.
-        texts = [content(case, prefixes[condition]) for case, condition in queue]
-        inputs = [tokenize(text) for text in texts]
-        if dry:
-            tokenize(content(queue[0][0], prefixes['PROSE']))
+        # Preflight the full schedule, including inputs assigned to the other session.
+        inputs = [tokenize(content(case, prefixes[condition])) for case, condition in queue]
+        if any(len(ids) + cap > binding['settings']['context'] for ids in inputs):
+            raise ValueError('context limit exceeded')
+        inputs = inputs[session]
         setup = time.monotonic() - start
-        for index, (case, condition) in enumerate(queue):
+        for index, (case, condition) in enumerate(queue[session]):
             if index in completed:
                 continue
             before = time.monotonic()
@@ -166,20 +217,15 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted):
             reply = dict(binding=digest, id=case['id'], condition=condition, raw=raw,
                          generated_tokens=generated, eos=eos, max_new_tokens=cap, seconds=seconds)
             if dry:
-                report = dict(binding=digest, status='complete', job='memory', completed=1,
-                              commit=binding['commit'], settings=binding['settings'],
-                              joined_prose_sha256=binding['joined_prose_sha256'],
-                              input_tokens=len(inputs[index]), generated_tokens=generated, eos=eos,
-                              cap_hit_share=float(generated == cap),
-                              seconds_per_case=seconds, setup_seconds=setup, **memory())
-                reply['room_report'] = report
+                status, _ = classify(reply)
+                reply['probe'] = dict(id=case['id'], condition=condition, input_tokens=len(inputs[index]),
+                                      generated_tokens=generated, eos=eos, status=status,
+                                      cap_hit=status == 'truncated', seconds=seconds)
+                reply['setup_seconds'] = setup
+                reply['memory'] = memory()
             save_atomic(private / f'{index:03}.json', reply)
-            if dry:
-                break
-        else:
-            report = dict(binding=digest, completed=len(queue), planned=len(queue), status='complete')
-        save_atomic(report_path, report)
-        return report
+            completed[index] = reply
+        return finish()
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
@@ -228,8 +274,6 @@ def backend(mounted, cap):
         ids = tokenizer.apply_chat_template([dict(role='user', content=text)],
                                             tokenize=True, add_generation_prompt=True,
                                             return_dict=False)
-        if len(ids) + cap > SETTINGS['context']:
-            raise ValueError('context limit exceeded')
         return ids
 
     def infer(ids):
