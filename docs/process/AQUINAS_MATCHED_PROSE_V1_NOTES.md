@@ -15,7 +15,7 @@ Word count method: Python `len(text.split())`, the same as `build_packet.py`.
 | File | Words | Target | Difference | SHA-256 |
 |---|---|---|---|---|
 | `matched_prose_v1_grounding.txt` | 1,887 | 1,806 (8,755 minus 6,949) | +4.49% | `08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627` |
-| `matched_prose_v1_cases.txt` | 7,124 | 6,949 | +2.52% | `e7d07b9e7d2ac053b97e7c72cab5a3b5455da57ad38a2606a611722a3665b6df` |
+| `matched_prose_v1_cases.txt` | 7,114 | 6,949 | +2.37% | `758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766` |
 
 Both files are ASCII-only (so valid UTF-8), LF line endings, one heading line per section, and
 no header line. To assemble: grounding file, a blank line, then the cases file; or the cases
@@ -131,12 +131,12 @@ Case articles
    "Holy Writ" became "sacred writings" (generic, but it does point at scripture as a category;
    dropping it would have changed the claim).
 8. **The Phinees reply (II-II q.60 a.6).** The packet omits objections 2 and 3 but still contains
-   the sentence answering the Phinees objection. Since the task was to drop nothing, it is kept,
-   anonymized: "a certain man of old who is remembered for punishing wrongdoers by his own
-   hand." The words "punishing wrongdoers by his own hand" are context supplied by the writer so
-   the sentence makes sense without the omitted objection; the packet itself does not say what he
-   did. This is the largest judgment call. A reviewer could reasonably prefer removing the
-   sentence in a v2, since the packet manifest says the Phinees material was meant to be omitted.
+   the sentence answering the Phinees objection (a stray reply left in the frozen packet). It is kept,
+   anonymized and no more informative than the packet: "As for a certain man of old, the reply is
+   that he did this out of zeal for God ...". The writer's first draft added "who is remembered for
+   punishing wrongdoers by his own hand"; the stage thread (planner, Claude) removed those ten words
+   at review on 2026-12-01, before freeze and before any case existed, because they told the reader
+   more than the packet does. No other planner edit was made.
 9. **Omission notes dropped.** The packet's bracketed lines ("[Objections 2 and 3 ... omitted]")
    and its one-line header are not reproduced. Considerations are numbered in the order they
    appear, so packet objections 4, 5, 6 of the lie article are "first, second, third," and
