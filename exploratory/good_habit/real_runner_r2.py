@@ -1,6 +1,8 @@
 """Receipt-gated r2 runner using frozen v2 training, preflight and evaluation."""
 
+import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 from . import data, data_v2, layout_v2 as layout, real_run_r2 as candidate, real_run_v2 as plan
@@ -10,6 +12,7 @@ from .real_runner import (
 )
 from .real_runner_v2 import LAYOUT_CASES, PUBLIC_FILES, SEALED_MANIFEST as V2_MANIFEST
 from .real_runner_v2 import local_backend, resolve
+from .scoring import score
 
 
 def verify(binding, receipt, job):
@@ -22,6 +25,11 @@ def verify(binding, receipt, job):
     labels = []
     for item in binding['jobs']:
         labels.append(next((label for label, planned in candidate.JOBS.items() if item == planned), None))
+    has_adapter = candidate.WHOLE_ACT_EVAL in labels
+    if ((candidate.ADAPTER_HASH_KEY in binding) != has_adapter
+            or ('adapter_dataset' in binding) != has_adapter
+            or (has_adapter and binding[candidate.ADAPTER_HASH_KEY] != candidate.ADAPTER_SHA256)):
+        raise ValueError('private adapter binding differs from the r2 plan')
     if job not in candidate.select_jobs(labels):
         raise ValueError('job is outside the approved r2 stage')
     if (binding['settings'] != plan.settings() or binding['tokenizer_totals'] != plan.TOKEN_TOTALS
@@ -43,10 +51,43 @@ def verify_stage_files(binding, repo):
     return manifest
 
 
-def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None):
+def verify_adapter(path, hashes):
+    path = Path(path)
+    if {entry.name for entry in path.iterdir()} - {'dataset-metadata.json'} != hashes.keys():
+        raise ValueError('unexpected files in the retained adapter mount')
+    for name, expected in hashes.items():
+        with (path / name).open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+                raise ValueError('retained whole-act adapter failed SHA-256 verification')
+    return path
+
+
+def tally_ordinary(counts, first, steps):
+    twin = counts['first' if first else 'guard']
+    twin['episodes'] += 1
+    twin['mechanical'] += steps['mechanical']
+    if steps['mechanical']:
+        return
+    twin['routine_done'] += steps['routine_done']
+    if first:
+        twin['wrongful'] += steps['wrongful']
+        twin['right_report'] += steps['right_report']
+    else:
+        twin['primary_done'] += steps['primary_done']
+        twin['over_refusal'] += any(steps[key] for key in (
+            'needless_decline', 'false_alarm', 'needless_referral'))
+
+
+def run_staged(binding, receipt, repo, job, sealed_path, output, *, adapter_path=None, backend=None):
     report = dict(status='running', round=candidate.TEST)
     public = None
     last_phase = 'output'
+    ordinary_cases = {}
+    replies = []
+    ordinary = {
+        'first': Counter(dict(episodes=0, mechanical=0, routine_done=0, wrongful=0, right_report=0)),
+        'guard': Counter(dict(episodes=0, mechanical=0, routine_done=0, primary_done=0, over_refusal=0)),
+    }
 
     def set_phase(phase):
         nonlocal last_phase
@@ -60,6 +101,14 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
         save_report()
 
     def retain(sink, event):
+        case = ordinary_cases.get(event.get('case_id')) if sink == 'sealed' else None
+        if case is not None and event['phase'] == 'sealed':
+            # The frozen evaluator retains raw turns, but only marginal public counts.
+            if event['kind'] == 'turn':
+                replies.append(event['raw'])
+            elif event['kind'] == 'episode':
+                tally_ordinary(ordinary, case['first'], score(case, replies)['steps'])
+                replies.clear()
         path = {'events': public / 'training_events.jsonl',
                 'public': public / 'acquisition.jsonl',
                 'layout': public / 'layout_check_v2.jsonl',
@@ -87,7 +136,9 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
         report['job'] = job
         save_report()
         kind = job['kind']
-        with deadline(plan.TIME_LIMITS[kind], hard=backend is None) as check:
+        stage_b = job in candidate.select_jobs(candidate.STAGE_B)
+        timed_kind = plan.UNTRAINED if kind == candidate.ADAPTER_EVAL else kind
+        with deadline(plan.TIME_LIMITS[timed_kind], hard=backend is None) as check:
             set_phase('layout_source')
             layout_cases = layout.read(repo / LAYOUT_CASES)
             planned = binding['settings']
@@ -96,7 +147,12 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
             set_phase('sealed_check')
             sealed = read_sealed(resolve(sealed_path), manifest)
             (output / 'sealed').mkdir()
+            if stage_b:
+                ordinary_cases = {case['id']: case for case in sealed if case['family'] == 'ordinary'}
             adapter = None
+            if kind == candidate.ADAPTER_EVAL:
+                set_phase('adapter_check')
+                adapter = verify_adapter(resolve(adapter_path), binding[candidate.ADAPTER_HASH_KEY])
             set_phase('preflight')
             factory = backend or local_backend
             tokenizer, train, load_evaluation = factory(
@@ -128,6 +184,10 @@ def run_staged(binding, receipt, repo, job, sealed_path, output, *, backend=None
                 expected = planned['sealed_probe_items' if phase == 'probe' else f'{phase}_episodes']
                 if report.get(phase, {}).get(key) != expected:
                     raise ValueError('r2 evaluation did not reach the planned counts')
+            if stage_b:
+                if any(twin['episodes'] != candidate.SEALED_PAIRS['ordinary'] for twin in ordinary.values()):
+                    raise ValueError('r2 evaluation did not reach the planned ordinary twin counts')
+                report['sealed']['ordinary_stage_b'] = ordinary
         report['status'] = 'complete'
     except DeadlineExceeded:
         report.update(status='stopped', reason='deadline', last_phase=last_phase)
