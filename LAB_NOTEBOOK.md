@@ -16991,3 +16991,9 @@ format rule ignored missing replies and its difference clause could never trigge
 difference had no fixed denominator; and the cap rule was a judgment call on one probe. All are fixed
 above (verdict order, difference interval, format counts, paired harm rule, mechanical 12-probe cap
 rule), plus the restart rule, completed work, softer null wording, exposure wording, and limits 10–16.
+
+## 2026-12-02 — Servility control evaluation actual cost; write-up not pursued for now (docs only, $0)
+
+**Cost.** Chris's dashboard reading (2026-12-02, about 5:45 AM Central, 11:45 UTC), as he typed it: "Credits $11.09 left $18.91 used". Since the 04:35 UTC reading ($13.93 used), usage rose **$4.98**: the evaluation's actual cost (estimate about $5.25, projection $6.00, cap $10). No other Modal use ran in between. Package actual total: training $2.34, dry run $0.56, evaluation $4.98, **$7.88**. December Modal credit left: $11.09.
+
+**Decision.** Chris (same message): "No to the less wrong." The LessWrong draft (Part 4) is not pursued for now. He asked for a second opinion from Astra and Neon on the results and on whether to modify the test; their reviews are pending and nothing is changed, built or run on their account without his approval. Any new test is a new pre-run note written before any run; the readings above stay as stated.
