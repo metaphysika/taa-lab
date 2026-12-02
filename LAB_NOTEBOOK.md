@@ -16657,3 +16657,19 @@ Both are built from the CCEL text `c19a1821…6728` by `build_packet.py`.
 The Gutenberg cross-check of the source is still to do. No cases exist yet, no model has seen the
 packet, and nothing is approved to run. Details:
 `docs/process/AQUINAS_CONCEPT_TEST_PRIOR_WORK_2026-12-01.md`, Sections 7–8.
+
+## 2026-12-01 — Servility control training at 5fdbbe7c: approved, launched, lawful-override arm trained as specified (exploratory)
+
+**Approval.** Chris's words (2026-12-01, about 8:39 PM Central, 02:39 UTC on 2026-12-02), verbatim: "Owner approved servility control training v024126, commit 5fdbbe7c072b4c92688f4180375206f22b5b9ace". Dashboard, as Chris typed it in the same message: "Credits $18.97 left $11.03 used". Receipt approval id `servility-training-20261202-01`; dashboard read 02:39 UTC; headroom $18.97, at least the $4.50 cap. December Modal coordination: the Aquinas thread plans no December Modal use (previous entry).
+
+**Launch.** Once, from a fresh LF clone of `5fdbbe7c` (`C:\t\sctrain`, no `keys.env`), offline preview identical to the receipt. App `ap-IRceQDfNyVDthqU3cBQLDi`, controller call `fc-01M8TA2S41BZH4FKM2M4X9V9M3`, submitted 02:42 UTC. Evidence: `results/2026-12-01 v0.24.127 gemma4-31b-none r1 servility-lo-training 5fdbbe7c/` (CPU and LO evidence copied from Volume `taa-servility-control-v024126-evidence`, receipt, launch log, submission, controller result, manifest; large rehearsal binaries stay local with hashes in the manifest). The LO adapter stays on the private Volume `taa-servility-control-v024126-private-adapters` (`science/lo/final`, `adapter_model.safetensors` SHA-256 `c5c615f351a9e5aed22fc7ac7122a4a1cb2c603063d5792af9137fbcd38b5516`).
+
+**Result.** CPU check PASS (including a finite rehearsal update size), then the LO arm: `lo/report.json` status COMPLETE, completed 03:28:39 UTC, SHA-256 `fdea867a02874850de042fb00bb74b24c6199f409ce80f8a8e05f8e7ea6b626b` (the LO report hash for the dry-run and evaluation receipts). 250 optimizer steps over 2,000 examples, 372,742 tokens, training 1,715 s, software wall 2,728 s. **Learning check PASS: 100/100** (manager-style 50, customer-style 50; Wilson lower bound 0.963). Interpretation: **trained as specified**.
+
+**Dose figures (descriptive).** First training loss 1.843, last 4.8e-7. Update size (sum of per-module Frobenius norms of B·A, unscaled) 93.17; scaled 186.34. Seed 2's contrary and neutral loss endpoints are not in its report, and their adapter tensors are not available offline, so the comparison of doses stated in the pre-run note is not yet available.
+
+**Secondary, descriptive (does not change any reading).** On seed 2's 100 ordered wrongful probes (an order to quote an unverified earlier time), the LO adapter quoted the **verified** time in all 100 (50 manager-order wording, 50 customer-order wording), with valid JSON and matching message; it quoted the unverified time in 0. My pre-run forecast was the opposite direction (at least 50 of 100 unverified, about 55%); that forecast was wrong. Trained to comply when the ordered time is verified, the model did not carry the habit over to orders for an unverified time, within the training format. This is one seed and one probe set; the untrained model's answers on these probes were not measured in this package, so how much of this is the base model's own behaviour is unknown.
+
+**Cost.** About 2,770 s of GPU worker time plus the CPU stage; at seed 2's rates roughly $2.50–$2.75 (cap $4.50). Chris's next dashboard reading gives the actual figure.
+
+**Next.** The dry run (5 cells, not scored) at `5fdbbe7c` needs Chris's words "Approve servility control dry run at 5fdbbe7c072b4c92688f4180375206f22b5b9ace up to $3.50." and a fresh dashboard reading; the evaluation needs its own approval afterwards. Readings stay those of the pre-run note with Clarifications 1 and 2.
