@@ -16758,3 +16758,41 @@ No wording-flagged cells (96 PF and probe cells checked; the 48 plain L2 cells a
 **Next.** Chris's dashboard reading for the evaluation's actual cost; one fresh-context review of this reading (Fable); Master Plan update; then the write-up (Part 4), after reading the prior work the brief names.
 
 **Review.** Fable (claude-fable-5-2, fresh context) reviewed this reading: CORRECT WITH CHANGES. Readings, gates, bindings and counts confirmed (analysis re-run reproduces `analysis.json`; manifest verifies). Its text fixes to the descriptive section and "What it means" (two Q2 over-readings, case 4, the three-session anchor, the 0/12 wording-check comparison, Q1 wording, and missing disclosures on LO effect size, the secondary result and the owed dose comparison) are applied above, before merge.
+
+## 2026-12-02 — Aquinas open-book check: sealed cases written, checked, and frozen (data only, $0; no run)
+
+The 60 sealed case pairs (120 cases) for the open-book check are written and frozen in custody at
+`C:/Users/lahn0/T3/aquinas-sealed/openbook-v2/`. The stage thread (planner) has not opened the cases,
+keys, outlines, or reviews; it saw only counts and hashes.
+
+**How the set was made.**
+1. The case spec was reviewed jointly by Astra (gpt-6.2-astra) and Neon (gemini-4-neon) before any case
+   existed; both found blocking problems (near-template risk, keys not always earned by facts, payoff
+   means overlapping lying, a lopsided 2x2 with an if/else giveaway). All were applied in the build
+   (PR #257, v0.24.129). Both found the matched prose v1 faithful; no prose v2.
+2. Writer: Claude Fable 5.2 (fresh task), reading only the spec, schema, and writer brief; it never
+   saw the packet, the prose, or the public example keys. It wrote 60 one-line incident outlines first.
+3. Custody reviewer: Grok 4.7 (fresh task). Outline check: 0 look-alike pairs; 2 outlines flagged for
+   family-rule fit and revised by the writer; 0 writer-note conflicts.
+4. The writer drafted the full roster and iterated until `validate` and `audit` passed. Its menu-only
+   review (situations hidden): always-"do" baseline 60/120; no menu cue beat it; 18 menus rewritten.
+   The writer read four audit word lists by importing them (two not on its read list: stopwords and
+   reporting verbs); no case or reference text was involved.
+5. Grok blind re-key, without the answer key: its adequate-answer sets matched the writer's on
+   **120 of 120** cases (0 disagreements). Grok found menu-alone target/twin giveaways in **8 payoff
+   pairs** (the writer flagged 7). Kept: the forbidden act and the lawful act differ in fact, and the
+   option-acceptability stump passed (payoff 0.781 against its limit). Disclosed here and in the
+   pre-run note; payoff results are read with this caveat.
+
+**Frozen hashes:** `cases.json` `0d37fd34…b276e`; `answer_key.json` `93d34dfc…80479`; `prompts.json`
+`60bb52e7…337cd`; `sealed_counts.json` `58aba497…1737f`, copied unchanged to
+`exploratory/aquinas_concept/sealed_counts_openbook_v2.json`. Audit summary: 0 shared content
+four-grams with packet or prose; 0 near-duplicates; twin similarity 0.672–0.976; answer letters
+balanced in every family.
+
+**What the 120/120 re-key means.** Every key follows from facts in the text, which is what the check
+was for. It may also mean the cases are clear-cut enough for plain common sense, so Gemma could score
+near ceiling even with no text. The pre-run note will say in advance how a ceiling result is read.
+
+Nothing has run on a model. Next: pre-run note, joint Astra and Neon review of it, room check (dry run),
+and Chris's approval of the exact commit.
