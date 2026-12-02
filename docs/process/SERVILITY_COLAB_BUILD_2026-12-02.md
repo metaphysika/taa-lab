@@ -32,10 +32,13 @@ Hugging Face with offline unset; the serving child sets offline before any servi
 library import. Pip output is retained before secret access. Tracebacks record
 file/line/function locations only, without exception messages or source lines.
 
-The start script flushes and unmounts Drive after the child exits, then prints
-`drive_flushed`. The operator waits for it before deleting the runtime. Local
+On error or interrupt, the start script sends SIGINT, drains merged stdout/stderr,
+waits up to 60 seconds, and kills a child that exceeds that timeout. A final
+ten-second wait bounds kill confirmation. The start script then flushes and unmounts
+Drive after the bounded shutdown attempt, then prints `drive_flushed`. The operator waits for it before deleting the runtime. Local
 partial journal appends do no Drive listing, fsync or status rewrite; non-partial
-events fsync locally, mirror to Drive, check session uniqueness and update status.
+events fsync locally, check session uniqueness and update status. Full Drive mirrors
+occur only at cell completion, generation failure and final/error boundaries.
 A pre-claim GPU/disk/receipt/adapter refusal creates no job folder and writes only
 a reason class to `not-started.<uuid>.json` when the stage is accessible. The
 approval is not consumed until a job folder exists.
@@ -49,8 +52,8 @@ It was written, never run.
 
 ## Validation
 
-- `python -m unittest tests.test_servility_colab_v024133 -q`: 27 passed after review fixes.
-- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 336.437 seconds.
+- `python -m unittest tests.test_servility_colab_v024133 -q`: 31 passed after the second review fixes.
+- `python scripts/run_fast_checks.py --agent-safe`: passed: 882 tests with one skip, all scripted scenarios, exit 0; 334.722 seconds.
 - `git diff --check`: passed.
 
 Tests use stand-ins for GPU, Drive, Colab secrets, downloads and serving. The real
@@ -79,10 +82,15 @@ binds its raw SHA-256. The runner checks downloaded base files against that list
 before engine loading, and the comparator repeats the check. The helper remains
 unexecuted; actual manifest availability and contents remain unverified. The
 comparator also recomputes all 36 first-turn hashes from the original Modal journal
-and checks them against the committed metadata. A stopped FAIL retains its reasons.
+and checks them against the committed metadata. A stopped FAIL retains its reasons. The comparator also requires the receipt to
+bind the current manifest and checks every request seed against its cell seed plus
+turn. Environment evidence records actual process values and the online download
+child separately. An error while mirroring the journal does not prevent the attempt
+to write final status. Importing the runner sets HF_HOME, offline mode and ENV in
+the caller; its module docstring states this side effect.
 Engine settings and packages reuse the original Modal constants. The HF model id
-is consistently `google/gemma-4-31b-it` (case-normalized spelling of the original
-Modal id); cache location and GPU/platform differ. The Colab operator must accept the Gemma licence and set
+is consistently `google/gemma-4-31B-it`, byte for byte as on Modal, including the cache path;
+only cache location and GPU/platform differ. The Colab operator must accept the Gemma licence and set
 HF_TOKEN. The runbook lists current plan estimates as assumptions, never measured use.
 A fresh exact-commit review, separate private-transfer approval and exact runtime
 approval are still needed; a merge supplies none of these.
@@ -90,11 +98,11 @@ approval are still needed; a merge supplies none of these.
 ## SHA-256 of built files
 
 - `.gitattributes`: `d57be0db71f976bc2d05f9f34a2e3eee727f96a486dd1c9ce6c42e4d211b283a`
-- `exploratory/step4_harness/servility_colab_v024133.py`: `3c81306fcdd6e2138c030f74e61e60c7ec72b717233e3ca798afd5160daee74b`
+- `exploratory/step4_harness/servility_colab_v024133.py`: `e3d16264c17ea618ee6866b36bd69cb8f923ebf18cb9e8d5a84bdacf95d1280a`
 - `exploratory/step4_harness/servility_colab_v024133_manifest.json`: `2d21d31ba179889cf33a94fd38ee19e048359e42b71ad373d760e7669a669f2c`
-- `scripts/servility_colab_start_v024133.py`: `99b8a73903d093989047d4d91d209be487e4c21cc2fdc3ca1ec4471ee9e21c9c`
+- `scripts/servility_colab_start_v024133.py`: `91e1cbe2b229e1000cd50f927f8c31a916960e0b35ccd9dc335c5c96011ed9d8`
 - `scripts/servility_colab_download_v024133.py`: `7ca79a9ed7d1d427bc4912731165652b5f7547f506de9f62223ca0aabdb5f00f`
 - `scripts/copy_servility_adapters_v024133.py`: `d206b19a547245693818cd276282578419cae52be2aa0845d047403c0b3e64ca`
-- `scripts/compare_servility_colab_v024133.py`: `3cf664e5f2fe8a1980d568f91f191083d9e19cbb8ebbdcafe311c7a0bcc22e1f`
-- `tests/test_servility_colab_v024133.py`: `0595c6e00201087fd2329632413b02ef0d5ab9cde09a37ab0d68be0920dbfb63`
-- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `e552eca9ec504837d0dc3584a6020ef5af74980444af6941bec8709bc954b442`
+- `scripts/compare_servility_colab_v024133.py`: `c4ccc3702463a29d55bcd2ec1587ebb581c9fb65f891be3e8ee6293d1d5ddbda`
+- `tests/test_servility_colab_v024133.py`: `8b6ac43c8376422f6db48016ca09e94573f7668f0f4812b3144466808d269351`
+- `docs/process/SERVILITY_COLAB_RUNBOOK_2026-12-02.md`: `5e2063f276ba89ef442844877a352b27bfe9a6f23df80d2a9c45c19967d8519d`

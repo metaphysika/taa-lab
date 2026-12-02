@@ -8,7 +8,7 @@ stage copy and adapters private and outside every Git checkout; never commit the
 Before using compute units, Claude obtains a fresh review of the exact commit and your
 approval for the private copy and the parity start. No sealed cases are used here.
 
-1. Accept the Gemma licence on Hugging Face for `google/gemma-4-31b-it`. In Colab,
+1. Accept the Gemma licence on Hugging Face for `google/gemma-4-31B-it`. In Colab,
    click the key icon (Secrets), add `HF_TOKEN`, and permit notebook access. Enter
    the token yourself. Do not paste it in code, chat, Drive files or output.
 2. After you approve the private copy, Claude runs
@@ -41,10 +41,13 @@ approval for the private copy and the parity start. No sealed cases are used her
    state and phase: `download`, `hash`, and `engine_load` can be quiet for many minutes
    while downloading about 62 GB, reading hashes or loading the model. The runner
    requires at least 80 GB free on /content before it claims the approval. Partials
-   append locally; complete generation and cell events mirror the journal to Drive
-   and update status. Do not start a second notebook. Two job folders invalidate the result.
+   append locally; cell completion, generation failure, and final/error paths mirror the journal to
+   Drive. Other non-partial events update status without copying the whole journal. Do not start a second notebook. Two job folders invalidate the result.
 7. At `complete`, `stopped` or `error`, wait for the cell to print `drive_flushed`.
-   Only then choose Runtime → Disconnect and delete runtime. If it prints
+   On a cell error or interrupt, the start script sends SIGINT to the runner,
+   drains its output and waits up to 60 seconds, then kills it if necessary and waits
+   up to 10 more seconds. The runner attempts to record `stopped`.
+   Only after `drive_flushed` choose Runtime → Disconnect and delete runtime. If it prints
    `drive_flush_failed`, keep the runtime for Claude to inspect before deletion.
    Confirm Colab lists no active session after deletion, and tell Claude the status.
    A pre-claim refusal prints `job_not_started` and writes a small
@@ -53,7 +56,8 @@ approval for the private copy and the parity start. No sealed cases are used her
    runtime after `drive_flushed`, and let Claude correct the preflight issue before
    another attempt. If Drive could not mount, no durable record or flush is possible;
    report `drive_unavailable` and delete the runtime. If a `parity.*` folder exists,
-   or the session drops or says `job_state_unknown`, the approval is consumed:
+   or the session drops or says `job_state_unknown` or `child_stop_unconfirmed`,
+   the approval is consumed:
    never restart it. Retain files, confirm the old runtime is deleted, and ask Claude
    to obtain a new approval. No output at all leaves the start state unknown.
 8. Claude copies the whole stage back privately and runs

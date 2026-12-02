@@ -23,7 +23,8 @@ def expected_hashes():
 def stage_receipt(folder):
     path=Path(folder)/'weights-manifest.json'
     path.write_text(json.dumps(base_manifest()),encoding='utf8')
-    return dict(accelerator='G4',commit='a'*40,weights_manifest_sha256=c.sha(path))
+    return dict(accelerator='G4',commit='a'*40,weights_manifest_sha256=c.sha(path),
+                manifest_sha256=c.sha(c.MANIFEST))
 
 
 def base_manifest():
@@ -128,6 +129,7 @@ class ColabTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             job=c.Job(tmp,'binding'); job(dict(event='before_generation',prompt_ids=[1]))
             self.assertEqual(json.loads((job.root/'status.json').read_bytes())['state'],'running')
+            job(dict(event='cell'))
             self.assertTrue((job.root/'events.jsonl').read_bytes().endswith(b'\n'))
             job.status('error')
             with self.assertRaises(ValueError): c.Job(tmp,'binding')
@@ -137,6 +139,7 @@ class ColabTests(unittest.TestCase):
     def test_partials_only_append_local_until_barrier(self):
         with TemporaryDirectory() as tmp:
             job=c.Job(tmp,'binding')
+            job(dict(event='cell'))
             job(dict(event='before_generation'))
             before=(job.root/'status.json').read_bytes()
             with patch.object(job,'unique') as unique, patch.object(job,'status') as status, patch.object(job,'mirror') as mirror, patch.object(c.os,'fsync') as fsync:
@@ -145,7 +148,33 @@ class ColabTests(unittest.TestCase):
             self.assertEqual((job.root/'status.json').read_bytes(),before)
             self.assertNotIn('partial text',(job.root/'events.jsonl').read_text())
             job(dict(event='returned'))
+            self.assertNotIn('partial text',(job.root/'events.jsonl').read_text())
+            job(dict(event='cell'))
             self.assertIn('partial text',(job.root/'events.jsonl').read_text())
+
+    def test_mirror_only_at_cells_stops_and_final(self):
+        with TemporaryDirectory() as tmp:
+            job=c.Job(tmp,'binding')
+            with patch.object(job,'mirror') as mirror:
+                for event in ('cell_start','before_generation','partial','returned'):
+                    job(dict(event=event))
+                mirror.assert_not_called()
+                job(dict(event='cell'));job(dict(event='generation_stopped'))
+                self.assertEqual(mirror.call_count,2)
+
+    def test_all_generation_seeds_are_checked(self):
+        for i,event in enumerate(self.events):
+            if event['event']=='before_generation':
+                changed=list(self.events);changed[i]=dict(event,seed=event['seed']+1)
+                self.assertIn('generation seed differs from manifest plus turn',c.compare(changed,expected_hashes())['reasons'])
+
+    def test_error_mirror_failure_still_records_status(self):
+        with TemporaryDirectory() as tmp,patch.object(c,'validate'),patch.object(c,'disk_check'),patch.object(c.time,'sleep'),patch.object(c,'adapter_hashes',return_value=expected_hashes()),patch.object(c.Job,'mirror',side_effect=OSError('private error')):
+            def fail(*args): raise KeyboardInterrupt()
+            self.assertEqual(c.run(tmp,tmp,stage_receipt(tmp),backend=fail,rows=lambda:[('NVIDIA RTX PRO 6000 Blackwell','97887','580')]),1)
+            job,=Path(tmp).glob('parity.*');status=json.loads((job/'status.json').read_bytes())
+            self.assertEqual(status['state'],'stopped');self.assertTrue(status['journal_mirror_failed'])
+            self.assertNotIn('private error',str(status))
 
     def test_disk_refusal_precedes_claim(self):
         with patch.object(c.shutil,'disk_usage',return_value=types.SimpleNamespace(free=79_999_999_999)):
@@ -201,15 +230,21 @@ class ColabTests(unittest.TestCase):
                 self.assertEqual(os.environ['HF_HUB_OFFLINE'],'1')
                 self.assertEqual(kw,c.ENGINE)
                 return object()
+            def package_version(key):
+                os.environ['OMP_NUM_THREADS']='7'
+                return c.PACKAGES[key]
             modules={'torch':types.SimpleNamespace(version=types.SimpleNamespace(cuda='13.0')),
                      'vllm':types.SimpleNamespace(LLM=engine),
                      'vllm.lora.request':types.SimpleNamespace(LoRARequest=object)}
-            with patch.object(job,'status',side_effect=phase),patch.object(c.sys,'version_info',(3,12)),patch.object(c.sys,'stdin',io.StringIO('"token"\n')),patch.object(c,'version',side_effect=lambda k:c.PACKAGES[k]),patch.object(c.subprocess,'run',side_effect=command),patch.dict(c.sys.modules,modules),patch('exploratory.audit_tool.audit.module',return_value=object()),patch.object(c,'Generate'),patch.object(c,'parity_execute') as execute,redirect_stdout(io.StringIO()):
+            with patch.object(job,'status',side_effect=phase),patch.object(c.sys,'version_info',(3,12)),patch.object(c.sys,'stdin',io.StringIO('"token"\n')),patch.object(c,'version',side_effect=package_version),patch.object(c.subprocess,'run',side_effect=command),patch.dict(c.sys.modules,modules),patch.dict(c.os.environ,{},clear=False),patch('exploratory.audit_tool.audit.module',return_value=object()),patch.object(c,'Generate'),patch.object(c,'parity_execute') as execute,redirect_stdout(io.StringIO()):
                 c.local_backend(job,dict(commit='a'*40),folder,{})
                 execute.assert_called_once()
             self.assertEqual(phases,['install','download','hash','engine_load'])
             record=json.loads((job.root/'environment.json').read_bytes())
             self.assertEqual(record['environment']['HF_HUB_OFFLINE'],'1')
+            self.assertEqual(record['environment']['OMP_NUM_THREADS'],'7')
+            self.assertIn('ran online',record['download_note'])
+            self.assertEqual(c.ENGINE,c.MODAL_ENGINE)
             c.base_parity(json.loads((job.root/'base-model-hashes.json').read_bytes()),expected)
 
     def test_kernel_token_pipe_then_drive_flush(self):
@@ -231,6 +266,40 @@ class ColabTests(unittest.TestCase):
             self.assertNotIn('SECRET_STDIN',str(popen.call_args))
             self.assertEqual(order,['secret','wait','flush'])
             self.assertIn('drive_flushed',out.getvalue());self.assertNotIn('SECRET_STDIN',out.getvalue())
+
+    def test_interrupt_signals_drains_bounds_kills_and_flushes(self):
+        import signal
+        spec=importlib.util.spec_from_file_location('start_interrupt',Path('scripts/servility_colab_start_v024133.py'))
+        entry=importlib.util.module_from_spec(spec);spec.loader.exec_module(entry)
+        for timeout in (False,True):
+            order=[]
+            class Output:
+                def __init__(self): self.interrupted=False
+                def __iter__(self):
+                    if not self.interrupted:
+                        self.interrupted=True;raise KeyboardInterrupt()
+                    return iter(['runner stopped\n'])
+            class Child:
+                stdin=io.StringIO()
+                stdout=Output()
+                def send_signal(self,sig): self_test.assertEqual(sig,signal.SIGINT);order.append('signal')
+                def wait(self,timeout=None):
+                    order.append(('wait',timeout))
+                    if timeout==60 and kill_needed: raise subprocess.TimeoutExpired('child',timeout)
+                    return 1
+                def kill(self): order.append('kill')
+            self_test=self;kill_needed=timeout
+            drive=types.SimpleNamespace(mount=lambda p:None,flush_and_unmount=lambda:order.append('flush'))
+            with TemporaryDirectory() as tmp:
+                entry.APPROVED_COMMIT='a'*40;entry.STAGE=tmp
+                (Path(tmp)/'receipt.json').write_text('{}');(Path(tmp)/'parity.claimed').mkdir()
+                with patch.object(entry.sys,'version_info',(3,12)),patch.dict(entry.sys.modules,{'google.colab':types.SimpleNamespace(drive=drive)}),patch.object(entry.subprocess,'run'),patch.object(entry.subprocess,'Popen',return_value=Child()),redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(entry.start(),1)
+                self.assertEqual(order[0],'signal');self.assertIn(('wait',60),order)
+                if timeout: self.assertIn('kill',order);self.assertIn(('wait',10),order)
+                else: self.assertNotIn('kill',order)
+                self.assertEqual(order[-1],'flush')
+                self.assertIn('runner stopped',out.getvalue());self.assertIn('drive_flushed',out.getvalue())
 
     def test_clone_failure_is_not_started_and_flushed(self):
         spec=importlib.util.spec_from_file_location('start_refusal',Path('scripts/servility_colab_start_v024133.py'))
@@ -266,6 +335,11 @@ class ColabTests(unittest.TestCase):
             job.status('stopped','FAIL')
             result=tool.compare_stage(stage,Path(c.pins()['reference_events']))
             self.assertIn('generation failure',result['reasons'])
+            receipt['manifest_sha256']='0'*64
+            c.write(stage/'receipt.json',receipt);job.binding=c.binding(receipt);job.status('stopped','FAIL')
+            with self.assertRaisesRegex(ValueError,'receipt manifest hash'):tool.compare_stage(stage,Path(c.pins()['reference_events']))
+            receipt['manifest_sha256']=c.sha(c.MANIFEST)
+            c.write(stage/'receipt.json',receipt);job.binding=c.binding(receipt);job.status('stopped','FAIL')
             actual=base_manifest();actual['sha256']['extra']='0'*64
             c.write(job.root/'base-model-hashes.json',actual)
             self.assertTrue(any('base weights' in s for s in tool.compare_stage(stage,Path(c.pins()['reference_events']))['reasons']))

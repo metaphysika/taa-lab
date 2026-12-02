@@ -1,4 +1,7 @@
-"""Private, receipt-gated Colab evaluation. Imports perform no installation or calls."""
+"""Private, receipt-gated Colab evaluation; no installation or remote calls on import.
+
+Importing sets HF_HOME and offline mode (plus ENV) in the caller's environment.
+"""
 import argparse
 from copy import deepcopy
 import hashlib
@@ -27,7 +30,6 @@ from . import servility_v024126 as action
 from .servility_backend_v024126 import Backend
 from formation.study_d_gemma_stages_v02482 import ENGINE as MODAL_ENGINE, PACKAGES
 ENGINE = deepcopy(MODAL_ENGINE)
-ENGINE['model'] = 'google/gemma-4-31b-it'
 
 
 def sha(path):
@@ -98,8 +100,8 @@ def not_started(stage, exc):
 
 
 def base_parity(actual, expected):
-    if (actual.get('model', '').casefold() != ENGINE['model']
-            or expected.get('model', '').casefold() != ENGINE['model']
+    if (actual.get('model') != ENGINE['model']
+            or expected.get('model') != ENGINE['model']
             or actual.get('revision') != ENGINE['revision']
             or expected.get('revision') != ENGINE['revision']
             or not expected.get('sha256') or actual.get('sha256') != expected['sha256']
@@ -164,7 +166,8 @@ class Job:
             if not partial:
                 os.fsync(stream.fileno())
         if not partial:
-            self.mirror()
+            if row['event'] in ('cell', 'generation_stopped'):
+                self.mirror()
             self.status('running', row['event'])
 
 
@@ -215,12 +218,17 @@ def compare(events, verified_adapters, manifest=None):
     expected = {json.dumps(e['cell'], sort_keys=True): e for e in manifest['cells']}
     first, seen, current, failed = None, set(), None, False
     pending = set()
+    turn = 0
     for event in events:
         if event['event'] in ('generation_stopped', 'failure'):
             failed = True
         if event['event'] == 'cell_start':
-            current = event['cell']; first = None
+            current = event['cell']; first = None; turn = 0
         if event['event'] == 'before_generation':
+            entry = expected.get(json.dumps(current, sort_keys=True))
+            if entry is None or event.get('seed') != entry['seed'] + turn:
+                reasons.append('generation seed differs from manifest plus turn')
+            turn += 1
             if event['request'] in pending:
                 failed = True
             pending.add(event['request'])
@@ -301,9 +309,11 @@ def local_backend(job, receipt, adapters, gpu):
     if any(actual[k].split('+')[0] != v for k,v in PACKAGES.items()):
         raise ValueError('package version mismatch')
     import torch
-    write(job.root/'environment.json', dict(gpu=gpu, python=sys.version, cuda=torch.version.cuda,
+    environment = dict(gpu=gpu, python=sys.version, cuda=torch.version.cuda,
           packages=actual, commit=receipt['commit'], engine=ENGINE,
-          environment=ENV))
+          environment={key: os.environ.get(key) for key in ENV},
+          download_note='The separate download child will run online with HF_HUB_OFFLINE unset.')
+    write(job.root/'environment.json', environment)
     job.status('running', 'download')
     # The kernel reads Colab secrets only after pip is finished. One stdin read.
     print('hf_token_required', flush=True)
@@ -322,6 +332,8 @@ def local_backend(job, receipt, adapters, gpu):
         if result.returncode:
             raise RuntimeError('download failed')
         model = json.loads(result.stdout)['snapshot']
+        environment['download_note'] = 'The separate download child ran online with HF_HUB_OFFLINE unset.'
+        write(job.root/'environment.json', environment)
     finally:
         token = None
     # HF's content-addressed snapshot uses links. Hash resolved regular snapshot files.
@@ -361,16 +373,22 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
         shutil.copyfile(weights_manifest, job.root/'weights-manifest.json')
         write(job.root/'adapter-hashes.json', verified)
         backend(job, receipt, adapters, gpu)
+        job.mirror()
         result = compare((json.loads(l) for l in (job.root/'events.jsonl').read_text(encoding='utf8').splitlines()), verified)
         job.unique()
         write(job.root/'comparison.json', result)
         job.status('complete' if result['verdict']=='PASS' else 'stopped', result['verdict'])
     except BaseException as exc:
-        job.mirror()
+        mirror_failed = False
+        try:
+            job.mirror()
+        except OSError:
+            mirror_failed = True
         frames = [dict(file=f.filename, line=f.lineno, function=f.name)
                   for f in traceback.extract_tb(exc.__traceback__)]
         job.status('stopped' if isinstance(exc, KeyboardInterrupt) else 'error', 'stopped',
-                   exception_class=type(exc).__name__, frames=frames)
+                   exception_class=type(exc).__name__, frames=frames,
+                   journal_mirror_failed=mirror_failed)
         # Exception messages/tracebacks can contain credentials. Never relay them.
         return 1
     finally:

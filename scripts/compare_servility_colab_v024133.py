@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from exploratory.step4_harness.servility_colab_v024133 import compare, pins, sha, binding, base_parity
+from exploratory.step4_harness.servility_colab_v024133 import compare, pins, sha, binding, base_parity, MANIFEST
 
 
 def verify_reference(reference, manifest):
@@ -41,6 +41,8 @@ def compare_stage(stage, reference):
     status = json.loads((job/'status.json').read_bytes())
     if receipt.get('approved_by') != 'Chris Lahn' or status['binding'] != binding(receipt):
         raise ValueError('receipt/status binding differs')
+    if receipt.get('manifest_sha256') != sha(MANIFEST):
+        raise ValueError('receipt manifest hash differs')
     if not (status.get('state') == 'complete' or
             status.get('state') == 'stopped' and status.get('phase') == 'FAIL'):
         raise ValueError('job did not complete successfully')

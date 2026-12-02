@@ -6,8 +6,10 @@ This script is intentionally inert until those placeholders are replaced.
 import json
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
+import threading
 import uuid
 
 
@@ -23,6 +25,37 @@ def refused(stage, exc):
 APPROVED_COMMIT = 'SET_EXACT_REVIEWED_COMMIT'
 STAGE = '/content/drive/MyDrive/taa-servility-colab/SET_APPROVAL_FOLDER'
 ADAPTERS = '/content/drive/MyDrive/taa-servility-private/adapters'
+
+
+def stop_child(child, timeout=60):
+    """Interrupt the runner, drain its merged output, then bound shutdown."""
+    try:
+        child.send_signal(signal.SIGINT)
+    except OSError:
+        pass
+    try:
+        if not child.stdin.closed:
+            child.stdin.close()
+    except OSError:
+        pass
+
+    def drain():
+        try:
+            for line in child.stdout:
+                print(line, end='', flush=True)
+        except OSError:
+            print('child_output_unavailable', flush=True)
+
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    try:
+        try:
+            child.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=10)
+    finally:
+        reader.join(timeout=10)
 
 
 def start():
@@ -87,10 +120,10 @@ def start():
         return child.wait()
     except BaseException as exc:
         if child is not None:
-            # Close stdin so a waiting child stops; do not leave an orphan GPU job.
-            if not child.stdin.closed:
-                child.stdin.close()
-            child.wait()
+            try:
+                stop_child(child)
+            except (OSError, subprocess.TimeoutExpired):
+                print('child_stop_unconfirmed: inspect runtime; do not restart')
         if not list(stage.glob('parity.*')):
             refused(stage, exc)
         else:
