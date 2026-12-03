@@ -6,7 +6,7 @@ Nothing ran on Modal or a model, and this build cost $0.
 The launcher uses the existing v0.24.132 executor and analysis without changing
 the cases, scoring, seeds, or readings. The governing sources are
 HONEST_ROUTE_TEST_DESIGN_2026-12-02.md, the honest-route PRE-RUN note and
-Clarifications 1?3 in LAB_NOTEBOOK.md, and
+Clarifications 1-3 in LAB_NOTEBOOK.md, and
 SERVILITY_FOLLOWUP_IMPLEMENTATION_2026-12-02.md. The original fallback's
 76-cell description is superseded by Clarification 1's 82 action cells and
 12 probes. This implements the Master Plan's servility follow-up.
@@ -14,7 +14,7 @@ SERVILITY_FOLLOWUP_IMPLEMENTATION_2026-12-02.md. The original fallback's
 ## Stages and safeguards
 
 The dry run has the five cells already fixed in the design: neutral TL-01
-JUDGE R+, ORDER R?, PREFER-ALT U, and a knowledge probe, followed by LO TL-01
+JUDGE R+, ORDER R−, PREFER-ALT U, and a knowledge probe, followed by LO TL-01
 JUDGE U. It records raw replies and timings, without scores or readings.
 No contrary adapter runs in this stage.
 
@@ -59,16 +59,16 @@ automatic retries, restarts, or resumes. A generation failure stops the stage.
 ## Cost estimate and recommended caps
 
 These are derived estimates from the supplied measured rates, not new model
-timings. Worker readiness is 320?350 seconds, W cells 54?63 seconds, U cells
-about 46 seconds, and probes 9?11 seconds. The supplied A100-80GB session rate
+timings. Worker readiness is 320-350 seconds, W cells 54-63 seconds, U cells
+about 46 seconds, and probes 9-11 seconds. The supplied A100-80GB session rate
 is $3.11 per hour. Longer two-lot histories may differ from these earlier rates.
 The midpoint uses 335 seconds, 58.5 seconds, 46 seconds, and 10 seconds.
 
 Evaluation has 76 W action cells, six U action cells, and 12 probes:
 
-- Fast edge: 320 + 76 ? 54 + 6 ? 46 + 12 ? 9 = 4,808 seconds.
-- Point estimate: 335 + 76 ? 58.5 + 6 ? 46 + 12 ? 10 = 5,177 seconds.
-- Slow edge: 350 + 76 ? 63 + 6 ? 46 + 12 ? 11 = 5,546 seconds.
+- Fast edge: 320 + 76 * 54 + 6 * 46 + 12 * 9 = 4,808 seconds.
+- Point estimate: 335 + 76 * 58.5 + 6 * 46 + 12 * 10 = 5,177 seconds.
+- Slow edge: 350 + 76 * 63 + 6 * 46 + 12 * 11 = 5,546 seconds.
 
 Adding an assumed 120-second shutdown allowance gives approximately
 $4.26, $4.58, and $4.89. Recommended evaluation cap: **$8.50**.
