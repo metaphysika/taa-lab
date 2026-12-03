@@ -130,13 +130,14 @@ def driver_rows():
 
 
 class Job:
-    def __init__(self, stage, binding):
+    def __init__(self, stage, binding, connector=False):
         self.stage = Path(stage)
         if list(self.stage.glob('parity.*')):
             raise ValueError('already_started; no restart')
         self.root = self.stage / ('parity.' + uuid.uuid4().hex)
         self.root.mkdir()
-        self.local = Path(tempfile.mkdtemp(prefix='servility-journal-',
+        self.connector = connector
+        self.local = self.root if connector else Path(tempfile.mkdtemp(prefix='servility-journal-',
                           dir='/content' if Path('/content').is_dir() else None))
         self.binding = binding
         self.status('starting')
@@ -150,6 +151,8 @@ class Job:
               heartbeat_epoch=time.time(), binding=self.binding, **fields))
 
     def mirror(self):
+        if self.connector:
+            return
         source = self.local/'events.jsonl'
         if source.exists():
             temporary = self.root/'events.tmp'
@@ -281,15 +284,19 @@ def binding(receipt):
 
 def validate(receipt, repo, stage=None):
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip()
+    route = receipt.get('route', 'browser')
+    route_label = ' (connector route)' if route == 'connector' else ''
     if (receipt.get('approved_by') != 'Chris Lahn' or not receipt.get('approval_id')
             or receipt.get('commit') != commit or receipt.get('manifest_sha256') != sha(MANIFEST)
             or receipt.get('accelerator') not in ('G4','A100-80GB')
             or not re.fullmatch('[0-9a-f]{64}', receipt.get('weights_manifest_sha256',''))
-            or receipt.get('approval_text') != f'Approve servility Colab parity at {commit} on {receipt.get("accelerator")} with approval {receipt.get("approval_id")}.'):
+            or route not in ('browser', 'connector')
+            or receipt.get('approval_text') != f'Approve servility Colab parity{route_label} at {commit} on {receipt.get("accelerator")} with approval {receipt.get("approval_id")}.'):
         raise ValueError('exact owner approval required')
     if (not re.fullmatch('[A-Za-z0-9_-]{1,100}', receipt['approval_id'])
             or stage is not None and Path(stage).resolve() !=
-            Path('/content/drive/MyDrive/taa-servility-colab', receipt['approval_id']).resolve()):
+            Path('/content/taa-stage' if route == 'connector' else
+                 '/content/drive/MyDrive/taa-servility-colab', receipt['approval_id']).resolve()):
         raise ValueError('canonical approval stage required')
     subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--', 'exploratory/step4_harness',
                     'exploratory/audit_tool', 'formation', 'scripts/study_d_gemma_runtime_v02416.py'],
@@ -317,6 +324,8 @@ def local_backend(job, receipt, adapters, gpu):
           colab_release_tag_source='Observed COLAB_RELEASE_TAG process environment value; may be None.',
           environment={key: os.environ.get(key) for key in ENV},
           download_note='The separate download child will run online with HF_HUB_OFFLINE unset.')
+    if receipt.get('route') == 'connector':
+        environment['colab_runtime_version_source'] = 'Connector creation version, declared by launcher; not independently verified.'
     write(job.root/'environment.json', environment)
     job.status('running', 'download')
     # The kernel reads Colab secrets only after pip is finished. One stdin read.
@@ -364,7 +373,8 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
     weights_manifest = Path(stage)/'weights-manifest.json'
     if sha(weights_manifest) != receipt['weights_manifest_sha256']:
         raise ValueError('weights manifest binding mismatch')
-    job = Job(stage, binding(receipt))
+    connector = receipt.get('route') == 'connector'
+    job = Job(stage, binding(receipt), connector=True) if connector else Job(stage, binding(receipt))
     timer = None
     try:
         if hasattr(signal, 'SIGALRM'):
@@ -372,7 +382,8 @@ def run(stage, adapters, receipt, backend=local_backend, rows=driver_rows):
                 raise TimeoutError('session deadline')
             timer = signal.signal(signal.SIGALRM, expired)
             signal.alarm(3 * 3600)
-        time.sleep(5)  # Drive visibility settle; not an exclusive distributed lock.
+        if not connector:
+            time.sleep(5)  # Drive visibility settle; not an exclusive distributed lock.
         job.unique()
         shutil.copyfile(weights_manifest, job.root/'weights-manifest.json')
         write(job.root/'adapter-hashes.json', verified)

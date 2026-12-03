@@ -106,3 +106,158 @@ that list against the bound Modal manifest before loading vLLM, and the offline
 comparator checks it again. `environment.json` records the observed
 `COLAB_RELEASE_TAG` as a separate `colab_release_tag` field; it may be `None`.
 That observed identifier is separate from the declared `2026.07` dropdown label.
+
+## Connector route
+
+v0.24.134 adds this route for Claude. The browser instructions above and its receipt
+validation stay in force for browser jobs. This connector build supplies no execution
+approval: obtain Chris's exact-commit connector approval before allocating or starting
+the approved parity job. All scientific pins and pass rules are the same.
+The earlier connector limitation concerns the Drive/userdata-dependent browser
+launcher. This connector launcher uses private HTTP transfer instead of those APIs.
+
+1. Create a **G4** connector runtime with version **`2026.07`**. If creation reports
+   `FAILED_PRECONDITION`, retry capacity later; do not substitute a GPU or version.
+   An A100-80GB needs its own explicit accelerator setting and approval. Connector
+   runtimes cannot mount Drive or read userdata, as reported by the CPU probes.
+   They do not need Chris at the browser for this route.
+2. In a private local folder outside every Git checkout, prepare `receipt.json` with
+   the existing commit, manifest, weights-manifest, GPU and owner fields, plus
+   **`"route": "connector"`**. Its approval text is exactly:
+   `Approve servility Colab parity (connector route) at <SHA> on G4 with approval <id>.`
+   For an explicitly approved A100-80GB, substitute that accelerator in the text.
+   Do not mark it approved until Chris has approved that exact commit and route.
+   Use the existing verified adapters and weights manifest; do not rerun Modal transfers.
+3. Set `COLAB_URL` and `COLAB_PROXY_TOKEN` in Claude's local controller environment,
+   without printing either value or putting them in command arguments. Use the
+   connector's proxy URL/token. The proxy URL and token pass through Claude's
+   transcript in connector results; the controller does not print them. They expire after roughly an hour; refresh the
+   environment from the connector before the next controller invocation as needed.
+   Obtain the HF token using a **secret prompt with file delivery**, never a chat
+   message, and supply only that delivered file's path to the controller.
+4. Run upload as a **background command**, with private logs outside Git. Set these
+   file-path variables to the approved private inputs; none holds a token value:
+
+   ```powershell
+   $uploadArgs = @('scripts/servility_colab_connector_v024134.py', 'upload',
+       '--adapters', '"<private-adapters-folder>"', '--receipt', '"<private-receipt.json>"',
+       '--weights-manifest', '"<existing-weights-manifest.json>"',
+       '--hf-token-file', '"<secret-prompt-file>"')
+   $upload = Start-Process -FilePath python -WindowStyle Hidden -ArgumentList $uploadArgs -RedirectStandardOutput '<private-upload.log>' -RedirectStandardError '<private-upload.err.log>' -PassThru
+   ```
+
+   The controller checks that the secret file exists and has 1-8192 bytes before
+   adapter work, without reading its contents. It also requires local Git HEAD to
+   equal `receipt.commit` and no tracked or untracked changes under `scripts/` or
+   `exploratory/step4_harness/`. Run it from the reviewed checkout for that commit.
+   After a failure or proxy-token expiry, wait for that background process to exit,
+   refresh credentials in the parent environment and re-run upload. Files whose
+   runtime-computed SHA-256 already matches are skipped; all others are uploaded
+   and round-trip checked. If the server does not provide SHA-256 metadata, a file
+   is uploaded and round-trip checked again rather than assumed complete.
+
+   This uploads the three adapters to `/content/taa-adapters/{contrary,neutral,lo}`
+   and uses runtime SHA-256 metadata to resume matching files, with streamed
+   round-trip SHA-256 checks for newly uploaded files. The receipt and weights
+   manifest go in `/content/taa-stage/<id>/`. The reviewed launcher is extracted from
+   the receipt's Git commit and uploaded to `/content/servility_colab_connector_launch_v024134.py`.
+   Only after all adapter and setup checks pass does it upload the binary HF secret
+   to `/content/.hf_token`. It confirms the staged file's **size only** through a
+   metadata-only request; it never fetches the secret contents or calls that secret
+   verified. Any exception after the secret PUT starts prints `secret_may_be_staged`.
+   Treat every interrupted/failed final upload as possibly leaving that file.
+   **Launch immediately after successful upload.** If upload/launch is abandoned,
+   remove the file with this exact one-line execute_code snippet, then delete the runtime:
+
+   ```python
+   from pathlib import Path; Path('/content/.hf_token').unlink(missing_ok=True)
+   ```
+
+   No secret or proxy credential is printed by the controller. Do not leave the
+   staged secret on an idle runtime.
+5. Start the detached launcher with **one** execute_code call:
+
+   ```python
+   import subprocess, sys
+   stage = "/content/taa-stage/<id>"
+   with open(stage + "/launcher.log", "ab", buffering=0) as log:
+       process = subprocess.Popen(
+           [sys.executable, "/content/servility_colab_connector_launch_v024134.py",
+            "--stage", stage],
+           stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+           start_new_session=True, close_fds=True)
+   print("launcher requested", process.pid)
+   ```
+
+   Replace `<id>` with the approved id. Never start a second copy. The launcher reads
+   and immediately unlinks `/content/.hf_token` before checkout or any child process.
+   It keeps the token in memory and supplies it over stdin at `hf_token_required`,
+   after pip, using the existing online download child. It writes `launcher.pid.json`
+   as a durable once-only claim and `launcher-status.json` for launch/flush status.
+   A launch attempt consumes this approval even if later preflight fails. The runner
+   independently keeps its once-only `parity.*` folder. It writes journals directly
+   to the local stage; there are no Drive calls or Drive mirrors.
+6. Allow the launcher a few seconds to start, then confirm `/content/.hf_token`
+   is gone **before the first poll**:
+
+   ```python
+   from pathlib import Path; assert not Path('/content/.hf_token').exists(), 'token not yet consumed'
+   ```
+
+   Do not read or print it. If it remains, inspect the launcher rather than starting
+   another copy; remove it with the snippet above if abandoning the launch.
+   Then poll using execute_code or the controller every **5 to 10 minutes**. Polling keeps
+   the runtime active. The execute_code call has a 600-second limit; do not restart
+   the launcher when a caller times out, since the detached job may still be running.
+
+   ```powershell
+   python scripts/servility_colab_connector_v024134.py status --approval-id <id>
+   python scripts/servility_colab_connector_v024134.py pull --approval-id <id>
+   ```
+
+   Before `parity.*` exists, read `/content/taa-stage/<id>/launcher-status.json` by
+   execute_code. Pull defaults to `C:\Users\lahn0\T3\servility-private\runs\<id>\`.
+   Repeating it is safe: unchanged files are skipped using directory metadata and
+   local hashes; changed files retain their previous bytes under `.history/`.
+   The pull index is checkpointed after each completed file. Incomplete `.download-*`
+   temporaries are removed on failure; earlier complete copies remain intact.
+   A missing/expired proxy token can return HTTP 404. Refresh credentials rather
+   than treating a 404 as proof that the runtime or job has disappeared.
+7. To stop, make one execute_code call:
+
+   ```python
+   import subprocess, sys
+   subprocess.run([sys.executable,
+       "/content/servility_colab_connector_launch_v024134.py",
+       "--stage", "/content/taa-stage/<id>", "--stop"], check=True)
+   ```
+
+   It checks the saved PID against the launcher's process identity and sends SIGINT.
+   The launcher resets inherited ignored SIGINT on startup, and the runner resets
+   it before exec. During cleanup the launcher ignores repeated SIGINT; a cleanup
+   failure records `stop_unconfirmed`. It reuses the browser's bounded
+   SIGINT/drain/timeout/kill helper for its runner.
+   Never restart a stopped or dropped job under the same approval.
+8. At runner `complete`, `stopped` or `error`, keep pulling until the local
+   `launcher-status.json` says **`flushed: true`**. A forced-kill/unknown state can
+   leave it false: keep evidence and report the uncertainty. Do a final full transfer:
+
+   ```powershell
+   python scripts/servility_colab_connector_v024134.py pull --approval-id <id> --verify-all
+   python scripts/compare_servility_colab_v024133.py C:\Users\lahn0\T3\servility-private\runs\<id>
+   ```
+
+   Confirm a repeat final pull changes no files, keep the comparator output privately,
+   and then delete the runtime using the connector. A runtime that vanishes consumes
+   the approval: retain whatever was pulled, report the lost evidence, and obtain a
+   new approval before any new job. Do not replace or hide a failed/unknown attempt.
+
+The owner-reported CPU probes used Python 3.12.13 and image identifier
+`release-colab-external-images_20260715-060047_RC00` on connector version `2026.07`.
+They demonstrated a detached subprocess and a 60 MB proxy round trip with matching
+SHA-256 at about 1 MB/s; both probe runtimes were deleted. This builder ran no probe.
+At that measured transfer rate, uploading about 735 MB of adapters and reading them
+back for verification takes about **25 minutes** (derived estimate), before install,
+base download and evaluation. Actual G4 transfer speed, hours and units are unmeasured;
+the GPU remains allocated during transfer and until deletion. Keep all comparisons
+on one platform and apply the unchanged parity pass rule above.
