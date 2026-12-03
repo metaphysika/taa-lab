@@ -126,7 +126,14 @@ a temporary fixture. No remote or model calls occur in these tests.
 Fast agent-safe validation passed: 882 tests, one skipped, and all scripted
 scenarios; exit code 0, 338.579 seconds. Log:
 `C:/Users/lahn0/AppData/Local/Temp/taa-honest-route-v024135-fast.log`.
-Scripted output is retained and unstaged. Whitespace and new-file hashes pass. Hosted CI, real GPU loading, context fit,
+Scripted output is retained and unstaged. Whitespace and new-file hashes pass.
+
+After rebasing onto main commit `4bd00abe`, all 11 focused tests passed
+again. The agent-safe suite passed 882 tests, one skipped, and all scripted
+scenarios, with exit code 0 in 333.323 seconds. Log:
+`C:/Users/lahn0/AppData/Local/Temp/taa-honest-route-v024135-rebase-fast.log`.
+Main's notebook bytes remain first, no conflict markers remain, and the
+launcher and test SHA-256s below are unchanged and verified. Hosted CI, real GPU loading, context fit,
 new-prompt timing, live inventory, and actual provider billing are not verified
 by the offline tests. This build does not establish scientific outcomes.
 
