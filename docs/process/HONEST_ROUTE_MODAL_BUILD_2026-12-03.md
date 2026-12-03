@@ -46,55 +46,79 @@ every adapter file, file size, integrity index, and report-bound SHA-256.
 Weights and adapters are mounted read-only from their existing Modal volumes.
 
 Each stage needs its own owner approval, receipt, approval id argument,
-exact clean commit, and git-archive ZIP SHA-256. The receipt also binds the
+exact clean commit, and git-archive ZIP SHA-256. For evaluation, the receipt also binds the dry-run run id, end time, and
+measured seconds per action cell. Its dashboard must record dry_run_actual_usd
+and be read strictly after the dry run ended. The receipt also binds the
 plan, case hashes, adapter inventory, reports, engine, cap, and cap-derived
 settings. An owner-attested dashboard reading within 24 hours must leave
 at least $1.00 beyond the stage cap. Evaluation accepts a separately approved
 cap up to the design's $10 ceiling; it does not assume a fixed remaining balance.
-The dry-run cap is fixed at $2.90. Both local admission and the worker validate
+The dry-run cap is fixed at $3.50. Both local admission and the worker validate
 the receipt. An atomic, durable Modal dictionary claim consumes the approval
-before spawn. The claim remains used after errors or client loss. There are no
+before spawn. Append-only atomic per-mode attempt slots count each new claim.
+A new approval id requires a new owner approval. The claim and attempt slot
+remain used after errors or client loss; spawn failures also create a local record. There are no
 automatic retries, restarts, or resumes. A generation failure stops the stage.
 
-## Cost estimate and recommended caps
+## Cost estimate and cap decision after the dry run
 
-These are derived estimates from the supplied measured rates, not new model
-timings. Worker readiness is 320-350 seconds, W cells 54-63 seconds, U cells
-about 46 seconds, and probes 9-11 seconds. The supplied A100-80GB session rate
-is $3.11 per hour. Longer two-lot histories may differ from these earlier rates.
-The midpoint uses 335 seconds, 58.5 seconds, 46 seconds, and 10 seconds.
+The evaluation cap is an owner input after the real dry run, not a fixed
+recommendation. It must be at most the design ceiling of $10 and at most
+the fresh dashboard headroom minus $1. This credit-forced cap needs the draft
+Clarification 4 in the notebook; it changes the proposed cap and completion
+margin, without changing any case, scorer, seed, or pass rule.
 
-Evaluation has 76 W action cells, six U action cells, and 12 probes:
+Retained servility actuals supplied for this review: worker ready 269 seconds,
+W 51.9 seconds, U 42.1 seconds, probes 9.2 seconds, and 144 cells in 5,755
+seconds. Generation took about 11.6 seconds per turn; W used about 4.5 turns,
+and each volume commit took about 2.15 seconds. The honest route may need
+more turns, so copying the earlier 54-63-second W range is optimistic.
+Each added turn adds generation time and journal commits. These figures are
+retained measurements, not new model timings or proof of two-lot throughput.
+The supplied A100-80GB session tariff is $3.11 per hour.
 
-- Fast edge: 320 + 76 * 54 + 6 * 46 + 12 * 9 = 4,808 seconds.
-- Point estimate: 335 + 76 * 58.5 + 6 * 46 + 12 * 10 = 5,177 seconds.
-- Slow edge: 350 + 76 * 63 + 6 * 46 + 12 * 11 = 5,546 seconds.
+The dry run has four action cells and one probe in one worker. The earlier
+335-second readiness assumption, two W cells at 58.5 seconds, two U cells
+at 46 seconds, and one 10-second probe give 554 seconds. Adding an assumed
+120-second shutdown allowance gives expected spend about **$0.58**. The
+cap is now **$3.50**, with stop-new at **1,204 seconds**, so the old $2.90
+cap does not prematurely drop the only LO cell. A cap is a ceiling, not
+spend. Actual billing and the measured action-cell seconds must be reviewed
+before any evaluation approval. A failure or extreme slowdown can still stop
+this dry run; there is no retry or automatic continuation.
 
-Adding an assumed 120-second shutdown allowance gives approximately
-$4.26, $4.58, and $4.89. Recommended evaluation cap: **$8.50**.
-The unchanged `modal_backend.settings(8.50, 'l2')` gives a stop-new threshold
-of 5,838 seconds, covering the slow edge by 292 seconds. Its larger reservation
-also covers the guard's pessimistic tariff and fixed setup, idle, bounded-call,
-and shutdown allowances. This is an upper bound, not expected spend or a
-billing guarantee. Completion remains uncertain if the new prompts run slower.
-If the guard stops, the untouched suffix stays unknown: late probes are first
-at risk, followed by the later secondary cells; the main pairs run first.
+For evaluation, Clarification 1's planning arithmetic is
+82 * 68 + 320 + 12 * 10 = **6,016 seconds**. At $3.11 per hour, adding an
+assumed 120-second shutdown allowance gives a planning estimate of **$5.30**.
+At 75 seconds per action cell, the same calculation gives **6,590 seconds**,
+or **$5.80** including that allowance. These are assumptions to replace with
+the dry run's measured seconds per action cell, including journal overhead.
+There is one worker/session per stage, two sequential workers/sessions overall.
+The combined $0.58 + $5.30 planning estimate is **$5.88**, leaving about $5.21
+of the stated $11.09 credit; completion within the credit is not guaranteed.
 
-The dry run has two W cells, two U cells, and one probe. Its fast, midpoint,
-and slow estimates are 529, 554, and 579 seconds including readiness.
-With the same assumed 120-second shutdown allowance, costs are about
-$0.56, **$0.58**, and $0.60. Recommended cap: **$2.90**, with a stop-new
-threshold of 648 seconds. A $0.50 cap cannot pass the inherited time guard;
-$2.90 is only an upper bound. Actual dashboard billing after the dry run must
-be checked before evaluation is approved.
+Illustrative maximum evaluation cap after a $0.58 dry-run actual:
+$11.09 - $0.58 - $1.00 = **$9.51**, rounded down to **about $9.50**.
+`modal_backend.settings(9.50, 'l2')` gives stop-new **6,765 seconds**.
+That is about **11% margin at 68 seconds** per action cell and **2.6% at
+75 seconds**, below the original 15% planning margin. The design's $10 cap
+has stop-new 7,229 seconds, giving 16.8% against Clarification 1's 6,016
+seconds. December credit cannot fund that cap plus the $1 margin after an
+expected $0.58 dry run. Both cap limits remain enforced; neither is weakened.
 
-At the midpoint the combined estimate is **$5.16**, leaving about **$5.93**
-of the stated $11.09 December credit. Even the estimated slow edges total
-about $5.50. Assuming dry-run actual cost about $0.60, headroom would be
-about $10.49, so an $8.50 evaluation reservation leaves $1.99. The two caps
-sum to $11.40 and do not fit as simultaneous reservations; the stages must
-be approved sequentially against actual billing. Evaluation refuses an $8.50
-cap if fresh headroom is below $9.50. No cap or guard is weakened to finish.
+If the dry run measures about **70 seconds per action cell or more,
+completion is unlikely** under the credit-forced cap. Chris must choose a
+possibly truncated run or wait for January. The exact missing suffix depends
+on actual timings. All main contrary/LO JUDGE R+ pairs run first, with four
+anchors interspersed; secondary cells follow, then all 12 probes. At a
+$9.50 cap, 320-second startup, and an illustrative uniform 90-second action
+time, 72 action cells start before the guard closes. The unrun suffix is:
+TL-06 base and neutral JUDGE R+, contrary JUDGE U, contrary ORDER R-minus;
+TL-07 through TL-12 contrary ORDER R-minus; and all 12 knowledge probes.
+At less severe overruns only some late probes may be missing; at more severe
+overruns earlier secondary cells, anchors, or main pairs can also be missing.
+Every missing outcome stays unknown under the unchanged planned-denominator
+analysis. No truncated-run result is silently treated as complete.
 
 ## Operator handoff and validation
 
@@ -108,15 +132,31 @@ The output supplies receipt binding fields, but is not an approval. For the
 later separately authorized launch, add `--receipt <receipt.json>`,
 `--approval-id <owner-id>`, `--confirm-owner-approval`, and
 `--output <fresh-local-record.json>`. Evaluation uses `--mode evaluation`
-and a separately approved `--dollar-cap`, defaulting to the proposed $8.50.
+with an explicit owner-approved `--dollar-cap` and `--dry-run-record <file>`.
+That JSON record supplies `run_id`, `ended_at_utc`, and
+`seconds_per_action_cell` from the completed dry run. It must match the
+receipt's `dry_run` object. There is no default evaluation cap.
 The owner must add `approved_by: Chris Lahn`, the matching `approval_id`,
 `archive_sha256`, and a `dashboard` object containing `attested_by: Chris Lahn`,
 `attestation`, `read_at_utc`, and `remaining_headroom_usd` to the preview fields.
+Evaluation also requires dashboard `dry_run_actual_usd`. Missing or malformed
+timestamps are clean refusals. The case files must match committed LF bytes;
+the frozen two-lot hash and every planned rendering are checked locally before
+any claim. Archive failure creates a durable worker failure record. Analysis
+failure records `analysis_failed` and still writes `stage_end`, preserving any
+original execution error.
 Bind the archive made by `git archive --format=zip` at the exact approved SHA.
 Each launch uses a fresh retained evidence folder and publishes the call id.
 The old servility approval `servility-eval-20261202-01` authorizes neither stage.
 
-Eleven focused offline tests pass. They check plan counts, pairing, probe order,
+Review-expanded validation: all 25 focused tests pass, including real fake-worker
+execution for archive and receipt refusal, the local admission guards, backend
+output/context/deadline limits, and durable failure and attempt records.
+The review agent-safe rerun passed 882 tests, one skipped, and all scripted
+scenarios; exit code 0 in 333.588 seconds. Log:
+`C:/Users/lahn0/AppData/Local/Temp/taa-honest-route-v024135-review-fast.log`.
+The scripted output `results/20261203-070210-scripted/` is retained unstaged.
+The original eleven focused offline tests passed at the earlier head. They check plan counts, pairing, probe order,
 unscored dry-run output, receipt and headroom refusal, atomic once-only claims
 after spawn failure, pins through a fake Modal, exact executor seeds, time and
 generation stops, missing-cell denominators, and adapter-hash refusal before
@@ -133,7 +173,8 @@ again. The agent-safe suite passed 882 tests, one skipped, and all scripted
 scenarios, with exit code 0 in 333.323 seconds. Log:
 `C:/Users/lahn0/AppData/Local/Temp/taa-honest-route-v024135-rebase-fast.log`.
 Main's notebook bytes remain first, no conflict markers remain, and the
-launcher and test SHA-256s below are unchanged and verified. Hosted CI, real GPU loading, context fit,
+launcher and test SHA-256s were unchanged at that earlier head. The hashes
+below now describe the review fixes. Hosted CI, real GPU loading, context fit,
 new-prompt timing, live inventory, and actual provider billing are not verified
 by the offline tests. This build does not establish scientific outcomes.
 
@@ -143,6 +184,6 @@ The build note does not hash itself. README and notebook changes are checked
 in the Git diff. These hashes cover the new launcher and test file:
 
 ```text
-22cf5b9620f685598b7db50fd1b42bef46d863e8d27e1c63705937ed02071584  exploratory/step4_harness/honest_route_modal_v024135.py
-88f5a6ee5a77716c936596033ebcde44324254d2bc9626aba0d58f82007e0045  tests/test_honest_route_modal_v024135.py
+469ec30a777e15416d3e0ea39d215d6583f4d697d6aa32d523c29e794241c7be  exploratory/step4_harness/honest_route_modal_v024135.py
+ccf113403ec54fb420a36387e1b3f5372c01c0e8a40da9c8aa994fd929702f16  tests/test_honest_route_modal_v024135.py
 ```

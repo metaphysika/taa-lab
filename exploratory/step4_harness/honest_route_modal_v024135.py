@@ -29,7 +29,7 @@ LEDGER = 'taa-honest-route-v024135-once'
 EVIDENCE = 'taa-honest-route-v024135-evidence'
 LO_VOLUME = retained.LO_VOLUME
 LO_SHA256 = 'fdea867a02874850de042fb00bb74b24c6199f409ce80f8a8e05f8e7ea6b626b'
-CAPS = {'dry-run': 2.90, 'evaluation': 8.50}
+CAPS = {'dry-run': 3.50, 'evaluation': None}
 MARGIN = 1.00
 seed2 = retained.seed2
 Journal = modal_l2.Journal
@@ -58,7 +58,7 @@ def inventory(raw, lo_raw, mode):
     return bound
 
 
-def expected(commit, raw, mode, lo_raw, cap):
+def expected(commit, raw, mode, lo_raw, cap, dry_run=None):
     if not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError('full execution commit required')
     if type(cap) not in (int, float) or not math.isfinite(cap) or not 0 < cap <= 10:
@@ -69,7 +69,16 @@ def expected(commit, raw, mode, lo_raw, cap):
     if mode == 'dry-run' and cap != CAPS[mode]:
         raise ValueError('fixed dry-run cap required')
     files = ('two-lot-cases.json', 'l2-cases.json')
-    return dict(commit=commit, mode=mode, cells=plan(mode), dollar_cap=cap,
+    dry_binding = {}
+    if mode == 'evaluation':
+        if not isinstance(dry_run, dict) or not isinstance(dry_run.get('run_id'), str) or not dry_run['run_id'].strip():
+            raise ValueError('completed dry-run id and end time required')
+        timestamp(dry_run.get('ended_at_utc'))
+        seconds = dry_run.get('seconds_per_action_cell')
+        if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+            raise ValueError('measured dry-run seconds per action cell required')
+        dry_binding['dry_run'] = dry_run
+    return dict(dry_binding, commit=commit, mode=mode, cells=plan(mode), dollar_cap=cap,
         backend_settings=config, engine=seed2.training.ENGINE,
         asset_sha256={name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in files},
         inventory_sha256=inventory_hash(inventory(raw, lo_raw, mode)),
@@ -78,8 +87,15 @@ def expected(commit, raw, mode, lo_raw, cap):
         approval_text=f'Approve honest-route {mode} at {commit} up to ${cap:.2f}.')
 
 
+def timestamp(value):
+    try:
+        return seed2.timestamp(value)
+    except (ValueError, TypeError, AttributeError):
+        raise ValueError('valid UTC timestamp required') from None
+
+
 def validate(receipt, raw, commit, mode, lo_raw, approval_id, cap, now=None):
-    binding = expected(commit, raw, mode, lo_raw, cap)
+    binding = expected(commit, raw, mode, lo_raw, cap, receipt.get('dry_run'))
     if any(receipt.get(k) != v for k, v in binding.items()):
         raise ValueError('receipt binding mismatch')
     if (receipt.get('approved_by') != 'Chris Lahn' or not isinstance(approval_id, str)
@@ -93,12 +109,19 @@ def validate(receipt, raw, commit, mode, lo_raw, approval_id, cap, now=None):
     if (dashboard.get('attested_by') != 'Chris Lahn'
             or not dashboard.get('attestation', '').strip()):
         raise ValueError('owner dashboard attestation required')
-    observed = seed2.timestamp(dashboard['read_at_utc'])
+    observed = timestamp(dashboard.get('read_at_utc'))
     if not datetime(2026, 12, 3, tzinfo=timezone.utc) <= observed <= now or (now-observed).total_seconds() > 86400:
         raise ValueError('fresh dashboard reading within 24 hours required')
     headroom = dashboard.get('remaining_headroom_usd')
     if type(headroom) not in (int, float) or not math.isfinite(headroom) or headroom < cap + MARGIN:
         raise ValueError('cap must leave at least $1 of dashboard headroom')
+    if mode == 'evaluation':
+        ended = timestamp(receipt['dry_run']['ended_at_utc'])
+        actual = dashboard.get('dry_run_actual_usd')
+        if type(actual) not in (int, float) or not math.isfinite(actual) or not 0 <= actual <= CAPS['dry-run']:
+            raise ValueError('dashboard dry-run actual within approved cap required')
+        if not ended < observed:
+            raise ValueError('dashboard reading must follow dry-run end')
     return binding
 
 
@@ -165,10 +188,25 @@ def run_cells(receipt, backend, journal, started, clock=time.monotonic):
         status = 'stopped'
         raise
     finally:
-        if receipt['mode'] == 'evaluation':
-            journal(dict(event='analysis', result=analysis.analyze_honest(rows, 'modal')))
-        journal(dict(event='stage_end', status=status, attempted=len(rows),
-            planned=len(plan(receipt['mode'])), elapsed=clock()-started, no_resume=True))
+        # Preserve an in-flight execution error if analysis or its journal fails.
+        original_error = __import__('sys').exc_info()[0] is not None
+        try:
+            if receipt['mode'] == 'evaluation':
+                try:
+                    journal(dict(event='analysis', result=analysis.analyze_honest(rows, 'modal')))
+                except Exception as exc:
+                    journal(dict(event='analysis_failed', error=type(exc).__name__))
+        except Exception:
+            if not original_error:
+                raise
+        finally:
+            try:
+                journal(dict(event='stage_end', status=status, attempted=len(rows),
+                    planned=len(plan(receipt['mode'])), elapsed=clock()-started,
+                    ended_at_utc=datetime.now(timezone.utc).isoformat(), no_resume=True))
+            except Exception:
+                if not original_error:
+                    raise
     return rows
 
 
@@ -198,9 +236,40 @@ def submit(app, worker, ledger, receipt, run_id, output):
         if not ledger.put(key, dict(run_id=run_id, fingerprint=fingerprint,
                 reserved=receipt['dollar_cap']), skip_if_exists=True):
             raise ValueError('approval already claimed; no restart or resume')
-        call = worker.spawn(receipt, run_id)
+        # Append-only atomic slots form a durable per-mode attempt counter.
+        for attempt in range(1, 10001):
+            if ledger.put(f"mode/{receipt['mode']}/attempt/{attempt}",
+                          dict(run_id=run_id, approval_id=receipt['approval_id']), skip_if_exists=True):
+                break
+        else:
+            raise ValueError('mode attempt counter exhausted')
+        record = dict(run_id=run_id, app_id=app.app_id, mode=receipt['mode'],
+                      attempt=attempt, approval_id=receipt['approval_id'])
+        try:
+            call = worker.spawn(receipt, run_id)
+        except BaseException as exc:
+            with Path(output).open('x', encoding='utf-8') as stream:
+                json.dump(dict(record, status='spawn_failed', error=type(exc).__name__,
+                               approval_consumed=True, no_resume=True), stream)
+            raise
         with Path(output).open('x', encoding='utf-8') as stream:
-            json.dump(dict(run_id=run_id, app_id=app.app_id, function_call_id=call.object_id), stream)
+            json.dump(dict(record, function_call_id=call.object_id), stream)
+
+
+def verify_archive(archive, digest):
+    if hashlib.sha256(Path(archive).read_bytes()).hexdigest() != digest:
+        raise ValueError('approved git-archive SHA-256 required')
+
+
+def check_local_assets(commit, mode):
+    for name in ('two-lot-cases.json', 'l2-cases.json'):
+        path = Path(__file__).with_name(name)
+        committed = subprocess.check_output(['git', 'show', f'{commit}:{path.relative_to(ROOT).as_posix()}'], cwd=ROOT)
+        if path.read_bytes() != committed:
+            raise ValueError('use an LF checkout matching committed case bytes')
+    followup.assets('two-lot-cases.json')
+    for cell in plan(mode):
+        followup.render(cell)
 
 
 def launch(receipt, archive, output, report_file, lo_report_file):
@@ -232,14 +301,19 @@ def launch(receipt, archive, output, report_file, lo_report_file):
         import modal
         evidence = modal.Volume.from_name(EVIDENCE)
 
-        if hashlib.sha256(Path('/opt/source.zip').read_bytes()).hexdigest() != payload['archive_sha256']:
-            raise ValueError('source archive mismatch')
-        with zipfile.ZipFile('/opt/source.zip') as source:
-            source.extractall('/opt/repo')
-        sys.path.insert(0, '/opt/repo')
-        from exploratory.step4_harness.honest_route_modal_v024135 import Journal, execute
+        # Establish durable failure reporting before checking the source archive.
         journal = Journal(Path('/results') / run_id, evidence.commit)
         journal(dict(event='launch', receipt=payload, run_id=run_id))
+        try:
+            verify_archive('/opt/source.zip', payload['archive_sha256'])
+            with zipfile.ZipFile('/opt/source.zip') as source:
+                source.extractall('/opt/repo')
+        except BaseException as exc:
+            journal(dict(event='failure', phase='archive', error=type(exc).__name__))
+            evidence.commit()
+            raise
+        sys.path.insert(0, '/opt/repo')
+        from exploratory.step4_harness.honest_route_modal_v024135 import execute
         try:
             execute(payload, payload['commit'], run_id, journal)
         except BaseException as exc:
@@ -259,14 +333,18 @@ def main():
     parser.add_argument('--lo-training-report', required=True, type=Path)
     parser.add_argument('--dollar-cap', type=float)
     parser.add_argument('--approval-id')
+    parser.add_argument('--dry-run-record', type=Path)
     parser.add_argument('--receipt', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--confirm-owner-approval', action='store_true')
     args = parser.parse_args()
     cap = args.dollar_cap if args.dollar_cap is not None else CAPS[args.mode]
+    if args.mode == 'evaluation' and cap is None:
+        parser.error('owner evaluation --dollar-cap required after measured dry run')
+    dry_run = json.loads(args.dry_run_record.read_bytes()) if args.dry_run_record else None
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     raw, lo_raw = args.training_report.read_bytes(), args.lo_training_report.read_bytes()
-    print(json.dumps(expected(commit, raw, args.mode, lo_raw, cap), indent=2))
+    print(json.dumps(expected(commit, raw, args.mode, lo_raw, cap, dry_run), indent=2))
     if not args.receipt:
         return
     if not args.confirm_owner_approval or not args.approval_id or not args.output:
@@ -274,14 +352,16 @@ def main():
     if args.output.exists() or not output_folder_ready(args.output):
         parser.error('fresh output in existing writable folder required')
     receipt = json.loads(args.receipt.read_bytes())
+    if args.mode == 'evaluation' and receipt.get('dry_run') != dry_run:
+        raise ValueError('approved dry-run binding mismatch')
     validate(receipt, raw, commit, args.mode, lo_raw, args.approval_id, cap)
+    check_local_assets(commit, args.mode)
     verify_execution_commit(commit)
     launch_guard(True, os.environ)
     with tempfile.TemporaryDirectory() as temporary:
         archive = Path(temporary) / 'source.zip'
         subprocess.run(['git', 'archive', '--format=zip', '-o', str(archive), commit], cwd=ROOT, check=True)
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != receipt['archive_sha256']:
-            raise ValueError('approved git-archive SHA-256 required')
+        verify_archive(archive, receipt['archive_sha256'])
         report_file, lo_file = Path(temporary)/'training-report.json', Path(temporary)/'lo-training-report.json'
         report_file.write_bytes(raw)
         lo_file.write_bytes(lo_raw)

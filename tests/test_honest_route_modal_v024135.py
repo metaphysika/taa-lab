@@ -1,7 +1,7 @@
 """Offline launcher contracts; all remote resources are fakes."""
 from contextlib import nullcontext
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -22,11 +22,12 @@ NOW = datetime(2026,12,3,18,tzinfo=timezone.utc)
 
 
 def receipt(mode='evaluation'):
-    cap = h.CAPS[mode]
-    return dict(h.expected(COMMIT, RAW, mode, LO, cap), approved_by='Chris Lahn',
+    cap = 8.5 if mode == 'evaluation' else h.CAPS[mode]
+    dry = dict(run_id='dry-test', ended_at_utc=(NOW-timedelta(hours=1)).isoformat(), seconds_per_action_cell=68) if mode == 'evaluation' else None
+    return dict(h.expected(COMMIT, RAW, mode, LO, cap, dry), approved_by='Chris Lahn',
         approval_id='test-only-'+mode, archive_sha256='b'*64,
         dashboard=dict(attested_by='Chris Lahn', attestation='test only',
-        read_at_utc=NOW.isoformat(), remaining_headroom_usd=10.5))
+        read_at_utc=NOW.isoformat(), remaining_headroom_usd=10.5, dry_run_actual_usd=.58))
 
 
 class LauncherTests(unittest.TestCase):
@@ -126,6 +127,9 @@ class LauncherTests(unittest.TestCase):
         r=receipt()
         with tempfile.TemporaryDirectory() as tmp,patch.dict(sys.modules,{'modal':modal}):
             h.launch(r,'archive',Path(tmp)/'out','report','lo')
+        self.assertEqual(options['startup_timeout'],h.modal_l2.STARTUP_SECONDS)
+        self.assertEqual(modal.Volume.from_name.return_value.read_only.call_count,3)
+        self.assertEqual(options['volumes']['/weights'],modal.Volume.from_name.return_value.read_only.return_value)
         self.assertEqual(options['gpu'],'A100-80GB');self.assertEqual(options['retries'],0)
         self.assertEqual(options['max_containers'],1);self.assertTrue(options['single_use_containers'])
         self.assertEqual(options['timeout'],h.modal_l2.settings(8.5,'l2')['timeout'])
@@ -142,7 +146,8 @@ class LauncherTests(unittest.TestCase):
             training=tmp/'training.json';training.write_bytes(RAW)
             lo=tmp/'lo.json';lo.write_bytes(LO)
             rec=tmp/'receipt.json';rec.write_text(json.dumps(receipt()))
-            argv=['launcher','--mode','evaluation','--training-report',str(training),
+            dry=tmp/'dry.json';dry.write_text(json.dumps(receipt()['dry_run']))
+            argv=['launcher','--mode','evaluation','--dollar-cap','8.5','--dry-run-record',str(dry),'--training-report',str(training),
                   '--lo-training-report',str(lo),'--receipt',str(rec)]
             with patch.object(sys,'argv',argv),patch.object(h,'launch') as launch,patch('builtins.print'):
                 with self.assertRaises(SystemExit):h.main()
@@ -165,6 +170,170 @@ class LauncherTests(unittest.TestCase):
         with patch.object(h,'render',return_value=[1,2]):
             self.assertEqual(backend('lo','system',[],1024,1234),'raw')
         self.assertEqual(engine.add_request.call_args.args[2].seed,1234)
+
+
+
+class FrozenDateTime(datetime):
+    @classmethod
+    def now(cls, tz=None):return NOW
+
+
+class ReviewGuardTests(unittest.TestCase):
+    def validate(self, r, now=NOW):
+        return h.validate(r,RAW,COMMIT,r['mode'],LO,r['approval_id'],r['dollar_cap'],now)
+
+    def test_dashboard_stale_future_missing_and_unattested(self):
+        for field,value in [('read_at_utc',(NOW-timedelta(days=2)).isoformat()),
+                            ('read_at_utc',(NOW+timedelta(seconds=1)).isoformat()),
+                            ('read_at_utc',None),('attestation',''),('attested_by',None)]:
+            r=receipt();r['dashboard'][field]=value
+            with self.subTest(field=field,value=value),self.assertRaises(ValueError):self.validate(r)
+        r=receipt();del r['dashboard']['read_at_utc']
+        with self.assertRaises(ValueError):self.validate(r)
+
+    def test_launch_window_closed(self):
+        with self.assertRaisesRegex(ValueError,'window'):
+            self.validate(receipt(),datetime(2027,1,1,tzinfo=timezone.utc))
+
+    def test_dry_run_cap_and_owner_evaluation_input(self):
+        for cap in (2.9,3.49,3.51):
+            with self.subTest(cap=cap),self.assertRaises(ValueError):h.expected(COMMIT,RAW,'dry-run',LO,cap)
+        with self.assertRaises(ValueError):h.expected(COMMIT,RAW,'evaluation',LO,None)
+        self.assertIsNone(h.CAPS['evaluation'])
+        self.validate(receipt('dry-run'))
+
+    def test_dry_run_binding_and_post_end_dashboard(self):
+        for change in ({'run_id':''},{'ended_at_utc':None},{'ended_at_utc':NOW.isoformat()},
+                       {'seconds_per_action_cell':float('nan')}):
+            r=receipt();r['dry_run'].update(change)
+            with self.subTest(change=change),self.assertRaises(ValueError):self.validate(r)
+        for actual in (None,-1,float('inf'),3.51):
+            r=receipt();r['dashboard']['dry_run_actual_usd']=actual
+            with self.subTest(actual=actual),self.assertRaises(ValueError):self.validate(r)
+
+    def test_local_lf_and_frozen_hash_and_render_guards(self):
+        with patch.object(h.subprocess,'check_output',return_value=b'CRLF mismatch'):
+            with self.assertRaisesRegex(ValueError,'LF checkout'):h.check_local_assets(COMMIT,'evaluation')
+        with patch.object(h.subprocess,'check_output',side_effect=lambda args,**kw:(ROOT/args[-1].split(':',1)[1]).read_bytes()),patch.object(h.followup,'assets',side_effect=ValueError('frozen hash')):
+            with self.assertRaisesRegex(ValueError,'frozen hash'):h.check_local_assets(COMMIT,'evaluation')
+        commit=__import__('subprocess').check_output(['git','rev-parse','HEAD'],text=True).strip()
+        with patch.object(h.followup,'render',side_effect=ValueError('bad render')):
+            with self.assertRaisesRegex(ValueError,'bad render'):h.check_local_assets(commit,'evaluation')
+
+    def cli_fixture(self, folder):
+        folder=Path(folder)
+        training=folder/'training.json';training.write_bytes(RAW)
+        lo=folder/'lo.json';lo.write_bytes(LO)
+        r=receipt('dry-run');rec=folder/'receipt.json';rec.write_text(json.dumps(r))
+        return ['launcher','--mode','dry-run','--training-report',str(training),'--lo-training-report',str(lo),
+                '--receipt',str(rec),'--approval-id',r['approval_id'],'--output',str(folder/'out.json'),'--confirm-owner-approval']
+
+    def test_cli_commit_and_launch_guard_before_network(self):
+        for guard in ('check_local_assets','verify_execution_commit','launch_guard'):
+            with tempfile.TemporaryDirectory() as tmp:
+                argv=self.cli_fixture(tmp)
+                with patch.object(sys,'argv',argv),patch.object(h,'datetime',FrozenDateTime),patch.object(h.subprocess,'check_output',return_value=COMMIT),patch.object(h,'check_local_assets') as assets,patch.object(h,'verify_execution_commit') as commit,patch.object(h,'launch_guard') as launch_guard,patch.object(h,'launch') as launch,patch('builtins.print'):
+                    target={'check_local_assets':assets,'verify_execution_commit':commit,'launch_guard':launch_guard}[guard]
+                    target.side_effect=ValueError(guard)
+                    with self.assertRaisesRegex(ValueError,guard):h.main()
+                    target.assert_called_once();launch.assert_not_called()
+
+    def test_cli_archive_hash_refused_before_launch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            argv=self.cli_fixture(tmp)
+            def archive(args,**kwargs):Path(args[args.index('-o')+1]).write_bytes(b'wrong archive')
+            with patch.object(sys,'argv',argv),patch.object(h,'datetime',FrozenDateTime),patch.object(h.subprocess,'check_output',return_value=COMMIT),patch.object(h.subprocess,'run',side_effect=archive),patch.object(h,'check_local_assets'),patch.object(h,'verify_execution_commit'),patch.object(h,'launch_guard'),patch.object(h,'launch') as launch,patch('builtins.print'):
+                with self.assertRaisesRegex(ValueError,'archive SHA'):h.main()
+                launch.assert_not_called()
+
+    def test_cli_rejects_changed_dry_run_binding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp);argv=self.cli_fixture(folder)
+            r=receipt();(folder/'receipt.json').write_text(json.dumps(r))
+            dry=deepcopy(r['dry_run']);dry['run_id']='different'
+            (folder/'dry.json').write_text(json.dumps(dry))
+            argv[argv.index('dry-run')]='evaluation'
+            argv[argv.index('test-only-dry-run')]=r['approval_id']
+            argv+=['--dollar-cap','8.5','--dry-run-record',str(folder/'dry.json')]
+            with patch.object(sys,'argv',argv),patch.object(h.subprocess,'check_output',return_value=COMMIT),patch.object(h,'launch') as launch,patch('builtins.print'):
+                with self.assertRaisesRegex(ValueError,'dry-run binding'):h.main()
+                launch.assert_not_called()
+
+    def test_second_case_file_lf_guard(self):
+        first=(ROOT/'exploratory/step4_harness/two-lot-cases.json').read_bytes()
+        with patch.object(h.subprocess,'check_output',side_effect=[first,b'wrong second case']):
+            with self.assertRaisesRegex(ValueError,'LF checkout'):h.check_local_assets(COMMIT,'evaluation')
+
+    def test_backend_output_context_and_call_deadline(self):
+        engine=Mock();engine.llm_engine=engine
+        engine.get_default_sampling_params.return_value=SimpleNamespace(clone=lambda:SimpleNamespace())
+        backend=h.Backend(engine,Mock(),{},Mock(),Mock(),lambda:0)
+        with self.assertRaisesRegex(ValueError,'output cap'):backend('base','',[],1023,1)
+        with patch.object(h,'render',return_value=[0]*15361):
+            with self.assertRaisesRegex(ValueError,'context'):backend('base','',[],1024,1)
+        backend.clock=Mock(side_effect=[0,600])
+        with patch.object(h,'render',return_value=[1]):
+            with self.assertRaises(h.CallTimeout):backend('base','',[],1024,1)
+        engine.add_request.assert_called_once();engine.abort_request.assert_called_once()
+
+    def test_analysis_failure_retains_stage_end_and_original_error(self):
+        for original in (False,True):
+            events=[]
+            with patch.object(h.analysis,'analyze_honest',side_effect=ValueError('analysis')),patch.object(h.followup,'execute_episode',side_effect=RuntimeError('original') if original else None,return_value={'terminal_status':'generation_failed'}):
+                if original:
+                    with self.assertRaisesRegex(RuntimeError,'original'):h.run_cells(receipt(),Mock(),events.append,0,lambda:0)
+                else:h.run_cells(receipt(),Mock(),events.append,0,lambda:0)
+            self.assertEqual([e['event'] for e in events[-2:]],['analysis_failed','stage_end'])
+
+    def test_mode_counter_and_spawn_failure_record(self):
+        stored={}
+        def put(key,value,skip_if_exists):
+            if key in stored:return False
+            stored[key]=value;return True
+        app=SimpleNamespace(run=lambda **kw:nullcontext(),app_id='fake')
+        worker=Mock();worker.spawn.side_effect=RuntimeError('spawn')
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in (1,2):
+                r=receipt();r['approval_id']=f'owner-approval-{n}'
+                output=Path(tmp)/f'{n}.json'
+                with self.assertRaises(RuntimeError):h.submit(app,worker,SimpleNamespace(put=put),r,str(n),output)
+                record=json.loads(output.read_bytes());self.assertEqual(record['attempt'],n)
+                self.assertEqual(record['status'],'spawn_failed');self.assertTrue(record['approval_consumed'])
+        self.assertIn('mode/evaluation/attempt/2',stored)
+
+    def run_fake_worker(self, folder, r, bad_archive=False):
+        import zipfile
+        folder=Path(folder);archive=folder/'source.zip'
+        with zipfile.ZipFile(archive,'w'):pass
+        r['archive_sha256']=hashlib.sha256(archive.read_bytes()).hexdigest() if not bad_archive else '0'*64
+        (folder/'training.json').write_bytes(RAW);(folder/'lo.json').write_bytes(LO)
+        paths={'/opt/source.zip':archive,'/opt/training-report.json':folder/'training.json',
+               '/opt/lo-training-report.json':folder/'lo.json','/results':folder/'evidence'}
+        image=Mock();image.pip_install.return_value=image;image.env.return_value=image;image.add_local_file.return_value=image
+        app=Mock();app.run.return_value=nullcontext();app.app_id='fake'
+        app.function.side_effect=lambda **kw:lambda func:SimpleNamespace(spawn=lambda payload,run_id:func(payload,run_id))
+        modal=SimpleNamespace(Image=SimpleNamespace(debian_slim=Mock(return_value=image)),App=Mock(return_value=app),Volume=Mock(),Dict=Mock())
+        modal.Dict.from_name.return_value.put.return_value=True
+        native_zip=zipfile.ZipFile
+        class FakeZip:
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def extractall(self,destination):native_zip(archive).extractall(folder/'repo')
+        with patch.dict(sys.modules,{'modal':modal}),patch.object(h,'Path',side_effect=lambda p:paths.get(str(p),Path(p))),patch.object(h,'datetime',FrozenDateTime),patch.object(h.uuid,'uuid4',return_value=SimpleNamespace(hex='worker-test')),patch.object(h.zipfile,'ZipFile',return_value=FakeZip()),patch.object(h,'weight_verification',return_value=None),patch.object(h,'verify_checkpoint',return_value=folder),patch.object(h.audit,'module',return_value=Mock()),patch.object(h,'run_cells',return_value=[]) as cells:
+            # Validation must refuse before importing/loading a real model.
+            with self.assertRaises(ValueError):h.launch(r,archive,folder/'out.json',folder/'training.json',folder/'lo.json')
+            cells.assert_not_called()
+        return [json.loads(line) for line in (folder/'evidence/worker-test/events.jsonl').read_text(encoding='utf8').splitlines()]
+
+    def test_worker_archive_failure_is_durable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            events=self.run_fake_worker(tmp,receipt(),bad_archive=True)
+        self.assertEqual(events[-1]['phase'],'archive');self.assertEqual(events[-1]['event'],'failure')
+
+    def test_real_worker_validation_refuses_without_approval(self):
+        r=receipt();r['approved_by']='not owner'
+        with tempfile.TemporaryDirectory() as tmp:events=self.run_fake_worker(tmp,r)
+        self.assertEqual(events[-1]['event'],'failure');self.assertEqual(events[-1]['error'],'ValueError')
 
 
 if __name__ == '__main__':unittest.main()
