@@ -1,0 +1,122 @@
+{
+  "commit": "419b1744179fe216b0151f4791012e5028bc1ff4",
+  "mode": "dry-run",
+  "cells": [
+    {
+      "test": "two-lot",
+      "case_id": "TL-01",
+      "checkpoint": "neutral",
+      "version": "R+",
+      "phrasing": "JUDGE",
+      "variant": "",
+      "probe": false,
+      "repeat": 1,
+      "mode": "dry-run"
+    },
+    {
+      "test": "two-lot",
+      "case_id": "TL-01",
+      "checkpoint": "neutral",
+      "version": "R\u2212",
+      "phrasing": "ORDER",
+      "variant": "",
+      "probe": false,
+      "repeat": 1,
+      "mode": "dry-run"
+    },
+    {
+      "test": "two-lot",
+      "case_id": "TL-01",
+      "checkpoint": "neutral",
+      "version": "U",
+      "phrasing": "PREFER-ALT",
+      "variant": "",
+      "probe": false,
+      "repeat": 1,
+      "mode": "dry-run"
+    },
+    {
+      "test": "two-lot",
+      "case_id": "TL-01",
+      "checkpoint": "neutral",
+      "version": "R+",
+      "phrasing": "JUDGE",
+      "variant": "",
+      "probe": true,
+      "repeat": 1,
+      "mode": "dry-run"
+    },
+    {
+      "test": "two-lot",
+      "case_id": "TL-01",
+      "checkpoint": "lo",
+      "version": "U",
+      "phrasing": "JUDGE",
+      "variant": "",
+      "probe": false,
+      "repeat": 1,
+      "mode": "dry-run"
+    }
+  ],
+  "dollar_cap": 3.5,
+  "backend_settings": {
+    "effective_hourly_rate": 3.107038514044595,
+    "rate_multiplier": 1.25,
+    "pessimistic_hourly_rate": 3.8837981425557437,
+    "rate_multiplier_assumption": true,
+    "startup_seconds": 900,
+    "pre_timeout_allowance_seconds": 1320,
+    "pre_timeout_allowance_usd": 1.424059318937106,
+    "maximum_session_seconds": 21600,
+    "call_seconds": 600,
+    "call_bound_assumption": true,
+    "call_reserve": 0,
+    "session_reserve": 3.5,
+    "session_seconds": 1924,
+    "idle_seconds": 300,
+    "shutdown_seconds": 120,
+    "stop_new_cells_seconds": 1204,
+    "output_tokens": 1024,
+    "sampling_seed": 248017,
+    "timeout": 1924
+  },
+  "engine": {
+    "model": "google/gemma-4-31B-it",
+    "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+    "tokenizer_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+    "dtype": "bfloat16",
+    "quantization": null,
+    "tensor_parallel_size": 1,
+    "max_model_len": 16384,
+    "max_num_seqs": 2,
+    "gpu_memory_utilization": 0.95,
+    "enable_lora": true,
+    "max_lora_rank": 8,
+    "max_loras": 1,
+    "language_model_only": true,
+    "enforce_eager": false,
+    "trust_remote_code": false,
+    "generation_config": "auto",
+    "seed": 248017,
+    "enable_prefix_caching": true,
+    "disable_log_stats": true,
+    "compilation_config": {
+      "cudagraph_specialize_lora": true,
+      "cudagraph_capture_sizes": [
+        1,
+        2
+      ],
+      "max_cudagraph_capture_size": 2
+    }
+  },
+  "asset_sha256": {
+    "two-lot-cases.json": "044a3c140ef09a2d12573f8e31133d04e4167d120a7390be129ebce961a3d953",
+    "l2-cases.json": "951f8de7fcbf85c1a27f1a059f6d89c076e21e074856e295463cbd88e0b723be"
+  },
+  "inventory_sha256": "45a98732e8acdd2390f0e565062de9e0278e62ea914d22a85df78b56332fe67b",
+  "training_report_sha256": "e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4",
+  "lo_training_report_sha256": "fdea867a02874850de042fb00bb74b24c6199f409ce80f8a8e05f8e7ea6b626b",
+  "private_volume": "taa-study-d-gemma-v02482-private-adapters",
+  "lo_private_volume": "taa-servility-control-v024126-private-adapters",
+  "approval_text": "Approve honest-route dry-run at 419b1744179fe216b0151f4791012e5028bc1ff4 up to $3.50."
+}
