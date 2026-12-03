@@ -311,23 +311,50 @@ class ReviewGuardTests(unittest.TestCase):
                '/opt/lo-training-report.json':folder/'lo.json','/results':folder/'evidence'}
         image=Mock();image.pip_install.return_value=image;image.env.return_value=image;image.add_local_file.return_value=image
         app=Mock();app.run.return_value=nullcontext();app.app_id='fake'
-        app.function.side_effect=lambda **kw:lambda func:SimpleNamespace(spawn=lambda payload,run_id:func(payload,run_id))
+        def decorate(**kwargs):
+            def wrap(func):
+                # Relocate only standard filesystem constants; keep the actual
+                # worker bootstrap and imports, rather than mocking the body.
+                from types import FunctionType
+                locations={'/opt/source.zip':str(archive), '/opt/repo':str(folder/'repo'), '/results':str(folder/'evidence')}
+                code=func.__code__.replace(co_consts=tuple(locations.get(c,c) if isinstance(c,str) else c for c in func.__code__.co_consts))
+                relocated=FunctionType(code,func.__globals__,closure=func.__closure__)
+                return SimpleNamespace(spawn=lambda payload,run_id:relocated(payload,run_id))
+            return wrap
+        app.function.side_effect=decorate
         modal=SimpleNamespace(Image=SimpleNamespace(debian_slim=Mock(return_value=image)),App=Mock(return_value=app),Volume=Mock(),Dict=Mock())
         modal.Dict.from_name.return_value.put.return_value=True
-        native_zip=zipfile.ZipFile
-        class FakeZip:
-            def __enter__(self):return self
-            def __exit__(self,*args):pass
-            def extractall(self,destination):native_zip(archive).extractall(folder/'repo')
-        with patch.dict(sys.modules,{'modal':modal}),patch.object(h,'Path',side_effect=lambda p:paths.get(str(p),Path(p))),patch.object(h,'datetime',FrozenDateTime),patch.object(h.uuid,'uuid4',return_value=SimpleNamespace(hex='worker-test')),patch.object(h.zipfile,'ZipFile',return_value=FakeZip()),patch.object(h,'weight_verification',return_value=None),patch.object(h,'verify_checkpoint',return_value=folder),patch.object(h.audit,'module',return_value=Mock()),patch.object(h,'run_cells',return_value=[]) as cells:
+        with patch.object(sys,'path',list(sys.path)),patch.dict(sys.modules,{'modal':modal}),patch.object(h,'Path',side_effect=lambda p:paths.get(str(p),Path(p))),patch.object(h,'datetime',FrozenDateTime),patch.object(h.uuid,'uuid4',return_value=SimpleNamespace(hex='worker-test')),patch.object(h,'weight_verification',return_value=None),patch.object(h,'verify_checkpoint',return_value=folder),patch.object(h.audit,'module',return_value=Mock()),patch.object(h,'run_cells',return_value=[]) as cells:
             # Validation must refuse before importing/loading a real model.
             with self.assertRaises(ValueError):h.launch(r,archive,folder/'out.json',folder/'training.json',folder/'lo.json')
             cells.assert_not_called()
-        return [json.loads(line) for line in (folder/'evidence/worker-test/events.jsonl').read_text(encoding='utf8').splitlines()]
+            modal.Volume.from_name.return_value.commit.assert_called()
+        file=folder/('evidence/worker-test/archive-failure.json' if bad_archive else 'evidence/worker-test/events.jsonl')
+        return [json.loads(line) for line in file.read_text(encoding='utf8').splitlines()]
+
+    def test_serialized_worker_has_no_repository_global_dependencies(self):
+        import builtins
+        import dis
+        captured=[]
+        image=Mock();image.pip_install.return_value=image;image.env.return_value=image;image.add_local_file.return_value=image
+        app=Mock()
+        def decorate(**kwargs):
+            def wrap(worker):captured.append(worker);return Mock()
+            return wrap
+        app.function.side_effect=decorate
+        modal=SimpleNamespace(Image=SimpleNamespace(debian_slim=Mock(return_value=image)),App=Mock(return_value=app),Volume=Mock(),Dict=Mock())
+        with patch.dict(sys.modules,{'modal':modal}),patch.object(h,'submit'):
+            h.launch(receipt(),'archive','out','report','lo')
+        worker,=captured
+        self.assertFalse(worker.__code__.co_freevars)
+        self.assertTrue({'Journal','verify_archive','execute','EVIDENCE'}.isdisjoint(worker.__code__.co_names))
+        globals_used={i.argval for i in dis.get_instructions(worker) if i.opname=='LOAD_GLOBAL'}
+        self.assertLessEqual(globals_used,set(vars(builtins)))
 
     def test_worker_archive_failure_is_durable(self):
         with tempfile.TemporaryDirectory() as tmp:
             events=self.run_fake_worker(tmp,receipt(),bad_archive=True)
+        self.assertEqual(len(events),1)
         self.assertEqual(events[-1]['phase'],'archive');self.assertEqual(events[-1]['event'],'failure')
 
     def test_real_worker_validation_refuses_without_approval(self):

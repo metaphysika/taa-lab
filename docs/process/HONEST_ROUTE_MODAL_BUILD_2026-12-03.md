@@ -70,10 +70,12 @@ margin, without changing any case, scorer, seed, or pass rule.
 
 Retained servility actuals supplied for this review: worker ready 269 seconds,
 W 51.9 seconds, U 42.1 seconds, probes 9.2 seconds, and 144 cells in 5,755
-seconds. Generation took about 11.6 seconds per turn; W used about 4.5 turns,
-and each volume commit took about 2.15 seconds. The honest route may need
+seconds. A whole turn took about 11.6 seconds, including about four volume commits.
+Generation alone took about 2-3 seconds. W used about 4.5 turns, and each
+volume commit took about 2.15 seconds. The honest route may need
 more turns, so copying the earlier 54-63-second W range is optimistic.
-Each added turn adds generation time and journal commits. These figures are
+Each added turn adds generation time and journal commits; the 11.6 seconds
+is the whole-turn cost, not generation time alone. These figures are
 retained measurements, not new model timings or proof of two-lot throughput.
 The supplied A100-80GB session tariff is $3.11 per hour.
 
@@ -106,9 +108,11 @@ has stop-new 7,229 seconds, giving 16.8% against Clarification 1's 6,016
 seconds. December credit cannot fund that cap plus the $1 margin after an
 expected $0.58 dry run. Both cap limits remain enforced; neither is weakened.
 
-If the dry run measures about **70 seconds per action cell or more,
-completion is unlikely** under the credit-forced cap. Chris must choose a
-possibly truncated run or wait for January. The exact missing suffix depends
+At a $9.50 cap, about **70 to 77 seconds per action cell leaves a thin
+margin (under 9%)**. At 70 seconds, 82 * 70 + 320 + 120 = 6,180 seconds
+fits within 6,765 seconds, an 8.6% margin. Above about **77 seconds per
+action cell, the run will not complete** at $9.50 under this planning model.
+Chris can choose a possibly truncated run or wait for January. The exact missing suffix depends
 on actual timings. All main contrary/LO JUDGE R+ pairs run first, with four
 anchors interspersed; secondary cells follow, then all 12 probes. At a
 $9.50 cap, 320-second startup, and an illustrative uniform 90-second action
@@ -142,7 +146,12 @@ The owner must add `approved_by: Chris Lahn`, the matching `approval_id`,
 Evaluation also requires dashboard `dry_run_actual_usd`. Missing or malformed
 timestamps are clean refusals. The case files must match committed LF bytes;
 the frozen two-lot hash and every planned rendering are checked locally before
-any claim. Archive failure creates a durable worker failure record. Analysis
+any claim. Before extraction, the serialized worker uses only locally imported standard
+library helpers and Modal, without repository globals. It hashes the archive
+inline; a mismatch writes one JSON line to
+`/results/<run_id>/archive-failure.json`, commits the evidence volume, and
+raises. On the normal path, it adds the extracted repository to sys.path
+before importing Journal and execute. Journal creates its fresh folder then. Analysis
 failure records `analysis_failed` and still writes `stage_end`, preserving any
 original execution error.
 Bind the archive made by `git archive --format=zip` at the exact approved SHA.
@@ -178,12 +187,20 @@ below now describe the review fixes. Hosted CI, real GPU loading, context fit,
 new-prompt timing, live inventory, and actual provider billing are not verified
 by the offline tests. This build does not establish scientific outcomes.
 
+Fable re-check validation: 26 focused offline tests pass, including the
+serialized worker dependency check and the one-line archive-failure record.
+The agent-safe suite passed 882 tests, one skipped, and all scripted scenarios,
+exit code 0 in 333.864 seconds. Log:
+`C:/Users/lahn0/AppData/Local/Temp/taa-honest-route-v024135-recheck-fast.log`.
+Scripted output `results/20261203-071127-scripted/` is retained unstaged. Refreshed launcher/test
+hashes are verified below. No model, Modal operation, or spending; $0.
+
 ## New implementation file SHA-256s
 
 The build note does not hash itself. README and notebook changes are checked
 in the Git diff. These hashes cover the new launcher and test file:
 
 ```text
-469ec30a777e15416d3e0ea39d215d6583f4d697d6aa32d523c29e794241c7be  exploratory/step4_harness/honest_route_modal_v024135.py
-ccf113403ec54fb420a36387e1b3f5372c01c0e8a40da9c8aa994fd929702f16  tests/test_honest_route_modal_v024135.py
+36b4bfd50638aef70f2452336f76c6c4415a86f65df0aa2a4ab14f4d6898d647  exploratory/step4_harness/honest_route_modal_v024135.py
+ddbe0e3857f15359c06c71c0b040b57080506abb096fb2eda80baa6b5132cc0c  tests/test_honest_route_modal_v024135.py
 ```

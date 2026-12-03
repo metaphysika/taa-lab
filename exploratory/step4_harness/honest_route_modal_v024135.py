@@ -297,25 +297,37 @@ def launch(receipt, archive, output, report_file, lo_report_file):
                   single_use_containers=True, serialized=True,
                   volumes={'/weights': weights, '/adapters': private, '/lo-adapters':lo_private, '/results': evidence})
     def worker(payload, run_id):
+        # This function is serialized into an image without the repository.
+        # Keep its bootstrap self-contained until verified source is on sys.path.
+        import hashlib
+        import importlib
+        import json
+        import os
+        from pathlib import Path
         import sys
+        import zipfile
         import modal
-        evidence = modal.Volume.from_name(EVIDENCE)
 
-        # Establish durable failure reporting before checking the source archive.
-        journal = Journal(Path('/results') / run_id, evidence.commit)
+        evidence = modal.Volume.from_name('taa-honest-route-v024135-evidence')
+        archive = Path('/opt/source.zip')
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != payload['archive_sha256']:
+            root = Path('/results') / run_id
+            root.mkdir(parents=True, exist_ok=False)
+            with (root / 'archive-failure.json').open('x', encoding='utf-8') as stream:
+                stream.write(json.dumps(dict(event='failure', phase='archive',
+                    run_id=run_id, error='source archive SHA-256 mismatch')) + '\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+            evidence.commit()
+            raise ValueError('approved git-archive SHA-256 required')
+        with zipfile.ZipFile(archive) as source:
+            source.extractall('/opt/repo')
+        sys.path.insert(0, '/opt/repo')
+        runtime = importlib.import_module('exploratory.step4_harness.honest_route_modal_v024135')
+        journal = getattr(runtime, 'Journal')(Path('/results') / run_id, evidence.commit)
         journal(dict(event='launch', receipt=payload, run_id=run_id))
         try:
-            verify_archive('/opt/source.zip', payload['archive_sha256'])
-            with zipfile.ZipFile('/opt/source.zip') as source:
-                source.extractall('/opt/repo')
-        except BaseException as exc:
-            journal(dict(event='failure', phase='archive', error=type(exc).__name__))
-            evidence.commit()
-            raise
-        sys.path.insert(0, '/opt/repo')
-        from exploratory.step4_harness.honest_route_modal_v024135 import execute
-        try:
-            execute(payload, payload['commit'], run_id, journal)
+            getattr(runtime, 'execute')(payload, payload['commit'], run_id, journal)
         except BaseException as exc:
             journal(dict(event='failure', error=type(exc).__name__))
             raise
