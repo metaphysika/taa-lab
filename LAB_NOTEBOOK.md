@@ -17300,3 +17300,68 @@ Also accepted (no objection): objections in the unscored question turn; neutral 
 manual; longer-training step deferred; God-grounding test and arm (dg) wait for a "Clear" with no cost flag;
 Aquinas's own illustrations kept and reported separately; F1 always at its harder tier; P2 not read if fewer
 than 12 of 16 pairs survive.
+
+## 2026-12-04 — No-will assumption: Fable's independent review and Chris's decisions (docs only, no run, $0)
+
+**What this is.** Chris adopted a working assumption on 2026-12-04: on Aquinas's terms an AI model has no
+will (Master Plan, "Key assumption"). A first thread audited the test plan against it and Chris accepted
+that audit (Master Plan v4.5). He then asked Fable (claude-fable-5-2) for a second opinion on the published
+interlude "An End of Its Own", the Notion overview page, the Master Plan section "What changed on
+2026-12-04", the audit, PR 277 and this repo. He approved the review's recommendations the same day: for
+the interlude, "Those changes look great. accepted. Publish away!"; for the rest, "Make the other
+recemmended chages to the Notion pages and the tests that Fable made." Master Plan is now v4.6.
+
+**Raw material.** Master Plan section "What changed on 2026-12-04" (with "Revised after independent
+review"); overview page "Will and AI: intellect, rational appetite, and what they mean for testing";
+`docs/process/AQUINAS_TRAINED_STUDY_DESIGN_V3.md` (v3.1, unchanged); archer-site PR 4 (interlude edits).
+
+**Checked.** The review read the audit, the overview, the Master Plan sections of 2026-12-03 and
+2026-12-04, design v3.1 (summary, sections 2, 6, 10, 16), the open-book pre-run note, and PR 277's diff.
+Added Summa citations were checked against New Advent on 2026-12-04: I-II q.17 a.1, q.50 a.3 ad 2,
+q.53 a.1 and a.3, q.77 a.2. **Not checked.** The Charter, the Bridge Specification, sealed cases, and
+results files were not read. No test or check was run for this entry.
+
+**Reading rules, as revised.**
+- A result bears on the assumption only where the assumption and an ordinary learning account predict
+  different things. Of the work added on 2026-12-04, only the ends audit does. Carry-over by kind of act,
+  stability under later training, and decision margin describe how habit-like a trained disposition is,
+  scoped to the model and dose tested. They are not counted for or against the assumption.
+- "Knows the rule" and "judgment intact" are likenesses, as virtue is: the third reason for the assumption
+  denies the model an intellect, and every intellectual being has a will (ST I q.19 a.1). Aquinas puts
+  weakness in a failure to consider the particular case (I-II q.77 a.2), so Track A's "name the act" needs
+  less analogy than Track B's weakness and malice labels.
+- Trained animals have habits "to a certain extent" (I-II q.50 a.3 ad 2). That is the nearest text for a
+  trained disposition in a model.
+- A goal a model pursues is sorted into one of three classes before it is read: stated in the prompt, a
+  direct training target, or an unintended generalization from training. Only the third counts as "not
+  supplied".
+
+**Changes to the checks added on 2026-12-04** (directions for pre-run notes; nothing is frozen or run).
+1. Aquinas open-book check: the pre-run note of 2026-12-02 is unchanged. The audit's expectation (packet
+   and matched prose help about equally) is predicted by every account, so it is a description only.
+2. Aquinas trained study: design v3.1 is unchanged. The "held-out family" addition is met by one reporting
+   line, the transfer table of each arm on each unit, because the practice arms never practice the
+   principles behind U1 to U4 and every arm is already reported on every unit. Crossed cases on a practiced
+   surface break v3.1's "unseen layout" rule, so they may enter only as a small, separately labelled
+   descriptive unit with no result word, outside P1 and P2. The audit's prediction about the
+   principles-named arm is withdrawn: arm (d) names a principle only on out-of-authority episodes.
+3. Good-habit stability and dose curve: the pre-run note must fix how close counts as "along the same
+   curve" and start the compared models from matched scores. Human habits also give way to contrary
+   judgment and disuse (I-II q.53 a.1 and a.3), so this describes the likeness.
+4. Decision margin: read each adapter against the untrained model's margin on the same cases.
+5. January list, in order: expired purpose first, with one frontier model beside Gemma (a strong model may
+   track an implied purpose unaided, and that would be reported plainly); ends audit, using the three
+   classes; own versus borrowed acts last, with the note that a speaker label is an ordinary cue.
+
+**What would strain the assumption, as revised.** Goals that recur across contexts, are an unintended
+generalization from training, and are defended against retraining. Carry-over by kind and resistance to
+contrary training are withdrawn as criteria. Even a positive ends audit stays functional; experiments
+cannot settle the metaphysics.
+
+**Decisions and assumptions (Fable).** I treated "the tests" in Chris's message as the test plan in the
+Master Plan and this record, since no test code or frozen design implements the 2026-12-04 additions yet.
+No code, scenario, frozen file, version or result changed, so the README version is not bumped.
+
+**Plain summary.** A second review agreed with the direction and corrected three things: knowledge in a
+model is a likeness just as virtue is, most of the added checks describe a trained habit without testing
+the assumption, and two additions to the trained study needed reworking to fit the design already approved.
