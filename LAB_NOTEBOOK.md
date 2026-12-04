@@ -17253,3 +17253,50 @@ The LO value matches the figure in its own training report, 93.17, to within 1e-
 3. **The honest-route rerun is not decided.** It is reviewed again in January in light of what is learned before then.
 
 **Not approved.** No run, training, or spending. Every step still needs its own pre-run note, one review, a dry run, and Chris's exact-commit approval.
+
+## 2026-12-04 — Aquinas trained study: design v3.1 reviewed; Chris's five decisions (design only, no run, $0)
+
+**What this is.** The offline design for the Aquinas trained study that Chris ordered on 2026-12-03 (open-book
+check first; then training on Colab T4 with public data only; sealed evaluation on Kaggle). Design writing
+only: no model, training, or GPU call; $0. Not frozen and not preregistered: the freeze waits for the
+open-book result, which feeds the fixed family lookup (section 13), and each step still needs its own pre-run
+note, review, dry run, and exact-commit approval.
+
+**Files.** `docs/process/AQUINAS_TRAINED_STUDY_DESIGN_V3.md` (v3.1, SHA-256 `780d1276…0417a78`),
+`exploratory/aquinas_concept/trained_design_v3_power_sim.py` (CPU simulation on made-up data, 27 self-tests;
+SHA-256 `bd58b75d…f399517`), and `docs/process/AQUINAS_TRAINED_STUDY_PRIOR_WORK.md` (prior-work read). The
+design was copied unchanged from the planning folder; its line 17 still names the planning-folder path of the
+simulation.
+
+**Arms.** (a) Aquinas packet taught (Q&A restatements plus a shared worked-decision block); (b) a neutral old
+public-domain manual taught identically (main comparison, P1); (b2) Aquinas's content in plain words taught
+identically (Chris 2026-12-03, "A"; wording against ideas, secondary); (c) whole-act practice with a plain
+reason; (d) the same with the principle named on out-of-authority episodes (P2); controls (e0) untrained and
+(e1) neutral decide-and-justify. Four seeds for (a)–(d). Verified good-habit recipe: LoRA r 8, alpha 16, lr
+2e-4, constant schedule, fp16, CONTEXT 950.
+
+**Reviews.** Writer Fable (claude-fable-5-2). Astra (gpt-6.2-astra) and Neon (gemini-4-neon) reviewed
+independently: v0 NOT READY / NOT READY; v1 NOT READY / READY WITH CHANGES; v2 READY WITH CHANGES (both);
+Astra quick check of v3 READY WITH CHANGES, four edits applied as v3.1 (including the format-pilot pass line
+raised to 97% per format per pilot). Every point is mapped in sections 17–18 of the design.
+
+**Honest expectations (from the design).** Prior work says text alone moves behavior little at this dose. With
+four seeds and 10 points of seed spread, a true 30-point gain reads "Clear" about 64 times in 100, a
+20-point gain about 30; worst false "Clear" about 5%. A null for (a) against (b) cannot rule out a 10–20
+point gain.
+
+**Chris's decisions (verbatim): "Approve all five recommendations."** That is:
+1. "Aquinas's wording" means (a) differs from (b2) only by word-for-word quotes, his technical terms, and his
+   name and article references, with the argument's structure held fixed.
+2. (d) names a principle only on out-of-authority episodes (II-II q.104 a.5 and q.60 a.6); the packet stays
+   at 12 articles.
+3. Chris reads about 36 restatement pairs (three per article, each with its plain-words partner) for
+   fidelity before training.
+4. Practice arms: (c) carries a short plain reason, authority practice rises from 10% to 30%, (d×) is
+   dropped, and the two old good-habit adapters serve as the bridge.
+5. Four seeds for the main arms, accepting about 26 Colab starts that need Chris's clicks.
+
+Also accepted (no objection): objections in the unscored question turn; neutral arm from an old public-domain
+manual; longer-training step deferred; God-grounding test and arm (dg) wait for a "Clear" with no cost flag;
+Aquinas's own illustrations kept and reported separately; F1 always at its harder tier; P2 not read if fewer
+than 12 of 16 pairs survive.
