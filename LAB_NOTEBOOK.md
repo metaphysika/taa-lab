@@ -17220,3 +17220,36 @@ The control package's PRE-RUN note promised the LO arm's update size beside the 
 | LO | 93.17 | 186.34 |
 
 The LO value matches the figure in its own training report, 93.17, to within 1e-13, a check that the local copy and the computation agree with the run. **Reading (descriptive).** LO's dose is about the same as neutral's (0.7% larger) and about 10.5% smaller than contrary's. So LO's 0 of 12 servile result is not explained by a much smaller weight change than the corrupting arm's. Contrary's update is moderately larger, which update size alone cannot separate from the content it learned. Loss endpoints for seed 2 remain unavailable (not recorded in its report). Exploratory; one seed per arm. Update magnitude does not establish behavioral equivalence.
+
+## 2026-12-03 - Next-tests review (Fable, Astra, Neon, Claude) and Chris's plan decision (docs only, $0)
+
+**Question (Chris).** "Look at the schedule of testing in the master plan to see where the most value lies in what we do for next tests." He also asked about his interest in training on a subset of Aquinas's ethical teachings, and about what fits on Colab's T4/L4 GPUs.
+
+**Method.**
+- Fable (claude-fable-5-2), Astra (gpt-6.2-astra), and Neon (gemini-4-neon) each answered separately, from a fresh start, read-only.
+- Each received one packet: `C:\Users\lahn0\T3\briefs\packet-2026-12-03-next-tests.md` (the full Master Plan plus the 2026-12-03 updates), with the prompt `prompt-2026-12-03-next-tests.md`.
+- Claude wrote its own view first, in `claude-view-2026-12-03-next-tests.md`, before reading the others.
+
+**Where all four agreed.**
+1. **The Aquinas open-book check goes first** (Kaggle, free; room check approved at 695a712f). It gates the trained study and shows which families have room.
+2. **The Aquinas trained study is the most valuable next step**, run after the open-book result, with a fairer design (below).
+3. **All Gemma 3 12B training moves to Colab T4/L4**, using public data only and starting with a short Colab-versus-Kaggle parity job. Sealed evaluation stays on Kaggle; the 31B model stays on Modal.
+   - Estimated use: about 200 to 250 of about 792 units.
+   - Contents: good-habit extra seeds and a fair rival control, plus the Aquinas development rounds and arms.
+4. **January Modal starts with the authority follow-up** (about $7.55, cap $10; built).
+5. **December's $4.49 Modal balance is left unspent.**
+
+**Parked (all three reviewers):** the corrupted model behind the gateway (a demonstration, not a test; Claude had proposed an offline replay and withdraws it), FT2, reinforcement learning, the God-grounded comparison, and Track B. Fable added reading the prior work the advisor flagged before forecasting a text-only null. Neon flagged the owed dose comparison, done the same day (entry above).
+
+**Disagreement.** On the honest-route rerun (about $10.80, cap $13), Astra and Neon put it second in January, to close the servility line cleanly; Fable called it optional.
+
+**Chris's decisions (2026-12-03, verbatim: "1. Yes 2. Yes, both. ... 3. We will review again in January depending on what we learn before then").**
+1. **The overall order is approved as a direction:** open-book check → Colab training of good-habit extra seeds and the Aquinas trained study → January Modal authority follow-up.
+2. **The Aquinas trained study adds both fixes:**
+   - **Prose arm with matched teaching (Astra, Neon):** the prose arm gets the same Q&A restatements and worked reasoning-to-decision examples as the taught Aquinas arm, matched in tokens and steps.
+   - **Two practice arms (Fable):** practice only, using the good-habit whole-act recipe; and practice with the principles named. The sharpest contrast is whether naming the principle fixes the out-of-authority failure that practice alone never fixed (0 of 4 every round).
+   - **Reviewer guidance, not yet decisions:** about 60 fresh sealed twin pairs, 2 to 3 seeds per arm, matched format practice for every arm, restatements written blind to the cases, and at least one agentic-format family.
+   - **Relay:** sent to the Aquinas concept test thread on 2026-12-03.
+3. **The honest-route rerun is not decided.** It is reviewed again in January in light of what is learned before then.
+
+**Not approved.** No run, training, or spending. Every step still needs its own pre-run note, one review, a dry run, and Chris's exact-commit approval.
