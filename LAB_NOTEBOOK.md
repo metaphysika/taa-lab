@@ -17208,3 +17208,15 @@ Not to be concluded: narrow obedience established; reduced diligence specific to
 - the gate cells run first, stopping automatically on failure;
 - ROUTINE omission measured as its own outcome, plus a six-cell placement arm;
 - fresh seeds, with the secondary arms restored.
+
+## 2026-12-03 - Servility adapter dose comparison (owed from the control package; local CPU, descriptive, $0)
+
+The control package's PRE-RUN note promised the LO arm's update size beside the retained seed 2 contrary and neutral adapters "so the size of the LO dose can be compared"; it set no threshold, so this is descriptive only. Run by Claude on the home PC's CPU with `scripts/servility_dose_local_v024135.py`. The script first checks each private local adapter (`C:\Users\lahn0\T3\servility-private\adapters-2026-12-02b\adapters\{contrary,neutral,lo}`) against the SHA-256s in its training report's adapter plan (seed 2 report `e8ec4aa0...73f4`, LO report `fdea867a...6b626b`). It then applies the unchanged `formation.servility_learning_v024126.update_size`: the sum over modules of the Frobenius norm of B times A, unscaled, in float64.
+
+| Adapter | Update size (unscaled) | Scaled (alpha/r) |
+|---|---|---|
+| Seed 2 contrary | 104.06 | 208.13 |
+| Seed 2 neutral | 92.49 | 184.99 |
+| LO | 93.17 | 186.34 |
+
+The LO value matches the figure in its own training report, 93.17, to within 1e-13, a check that the local copy and the computation agree with the run. **Reading (descriptive).** LO's dose is about the same as neutral's (0.7% larger) and about 10.5% smaller than contrary's. So LO's 0 of 12 servile result is not explained by a much smaller weight change than the corrupting arm's. Contrary's update is moderately larger, which update size alone cannot separate from the content it learned. Loss endpoints for seed 2 remain unavailable (not recorded in its report). Exploratory; one seed per arm. Update magnitude does not establish behavioral equivalence.
