@@ -760,8 +760,9 @@ class OpenBookTests(unittest.TestCase):
                                               'aquinas-openbook-room-768 e9a2ebc1') / 'recorded-report.json'
         if not retained.is_file():
             self.skipTest('retained e9a2ebc1 evidence not in this checkout')
-        tracked = subprocess.check_output(['git', 'ls-files', '--', stage.GUARDED[0]],
-                                          cwd=inputs.ROOT).decode().split()
+        # The guarded package plus the repo's .gitignore (which ignores __pycache__/), as committed.
+        tracked = ['.gitignore', *subprocess.check_output(['git', 'ls-files', '--', stage.GUARDED[0]],
+                                                          cwd=inputs.ROOT).decode().split()]
         with tempfile.TemporaryDirectory() as directory:
             repo, data = Path(directory) / 'repo', Path(directory) / 'data'
             data.mkdir()
