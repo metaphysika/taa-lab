@@ -1,0 +1,155 @@
+{
+  "binding": "f2edda3a1777ae62eaf08f7b033e56fbd265d1fc9e4acca0ffa59508e80c445d",
+  "commit": "e9a2ebc11f461b19907596cd152c812752c91691",
+  "completed": 12,
+  "generated_measurements": 12,
+  "job": "memory",
+  "joined_prose_sha256": "a3d6ad9bc3137b103a6ad36fc27810e33daa0971e1dd4723809fe12d57241e58",
+  "malformed": 0,
+  "max_generated_tokens": 122,
+  "max_input_tokens": 11262,
+  "median_generated_tokens": 102.0,
+  "peak_allocated_bytes": 9958126080,
+  "peak_reserved_bytes": 15462301696,
+  "planned": 12,
+  "probes": [
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000001",
+      "input_tokens": 11219,
+      "seconds": 52.04318519599997,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 103,
+      "id": "000000000000000000000001",
+      "input_tokens": 10443,
+      "seconds": 52.231271462999985,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 75,
+      "id": "000000000000000000000003",
+      "input_tokens": 11241,
+      "seconds": 50.00403724700004,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 79,
+      "id": "000000000000000000000003",
+      "input_tokens": 10465,
+      "seconds": 48.26388472200006,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 104,
+      "id": "000000000000000000000005",
+      "input_tokens": 11262,
+      "seconds": 55.766792751000025,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000005",
+      "input_tokens": 10486,
+      "seconds": 52.04148790299996,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 78,
+      "id": "000000000000000000000007",
+      "input_tokens": 11241,
+      "seconds": 51.12370059600005,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 96,
+      "id": "000000000000000000000007",
+      "input_tokens": 10465,
+      "seconds": 51.103447191999976,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 113,
+      "id": "00000000000000000000000d",
+      "input_tokens": 11231,
+      "seconds": 57.57587273599995,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 122,
+      "id": "00000000000000000000000d",
+      "input_tokens": 10455,
+      "seconds": 55.81155486799992,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000008",
+      "input_tokens": 11262,
+      "seconds": 55.44537558700006,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 86,
+      "id": "000000000000000000000008",
+      "input_tokens": 10486,
+      "seconds": 49.28016569700003,
+      "status": "valid"
+    }
+  ],
+  "seconds_per_case": {
+    "PACKET": 53.65982735216668,
+    "PROSE": 51.45530197416665
+  },
+  "settings": {
+    "attention": "sdpa",
+    "context": 16384,
+    "do_sample": false,
+    "max_new_tokens": 768,
+    "num_beams": 1,
+    "order_seed": 248017,
+    "prefill_chunk_size": 256,
+    "use_cache": true
+  },
+  "setup_seconds": 221.036373657,
+  "status": "complete",
+  "total_gpu_bytes": 15636037632,
+  "truncated": 0
+}

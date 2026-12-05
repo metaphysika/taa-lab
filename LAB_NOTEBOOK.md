@@ -17516,6 +17516,66 @@ Its new `results/20261204-204252-scripted/` folder is retained untracked and exc
 from the PR. `git diff --check` passes. Hosted CI and actual T4 fit/parity remain
 unverified at commit preparation.
 
+## 2026-12-05: Aquinas open-book check: room check approved at e9a2ebc1 (relaunch after OOM fix)
+
+Chris's approval, verbatim: "Approve the Aquinas room check at e9a2ebc1."
+
+This approves only ONE launch of the 12 fixed public probes at max_new_tokens 768 in PACKET and PROSE, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `e9a2ebc11f461b19907596cd152c812752c91691` (main, v0.24.137). That commit includes the PR #282 prospective runner change after the OOM at `50d368a5` (native `prefill_chunk_size=256`, stage markers, CUDA memory records and probe-OOM handling). This is a relaunch of the 768 room check; it is recorded and pushed before launch. Launch once; if anything fails (mount, load, OOM, timeout), stop and retain the evidence without relaunching. No retry, no 1024 check and no science session is approved, whatever the room result. The cap decision will be recorded exactly as `openbook_stage --record-room-report` computes it. The failed attempts at `695a712f` and `50d368a5` and their retained evidence remain untouched. Use no sealed case.
+
+## 2026-12-05: Aquinas open-book room check at e9a2ebc1: queued; Chris's wait-then-resend decision
+
+Kernel `metaphysika/aquinas-memory-d38c2a74cfc2`, version 1, was pushed once at 2026-12-05 12:50:19 UTC (Kaggle accepted it). It has been QUEUED since then: every status check from 12:50:27 to 16:51:25 UTC returned QUEUED, and it never reached RUNNING. There has been no GPU use. The quota meter is unchanged: timeUsed 285.641 s, timeReserved 0 s, totalTimeAllowed 108,000 s (29.9207 h remaining), at 12:48:59, 12:50:16, 14:50:39 and 16:51:26 UTC. No cancel or resend has occurred.
+
+Chris's decision, verbatim (2026-12-05, about 10:55 am Central): "Keep waiting, and if it hasn't started by 10 pm Central, cancel and resend the same package once."
+
+10 pm Central is 2026-12-06 04:00 UTC. If version 1 is still QUEUED then, it will be cancelled. The resend happens only after the cancellation is confirmed. It pushes the same staged package once: the same kernel, source and prose datasets, receipt and approval words, with nothing restaged. It will be recorded as launch attempt 2, and the version 1 records are kept. If version 1 starts before then, there will be no cancel or resend. If attempt 2 also fails or never starts, there will be no further push.
+
+## 2026-12-05: Aquinas open-book room check at e9a2ebc1: complete; cap decision RUN_1024_CHECK (memory clause)
+
+Kernel `metaphysika/aquinas-memory-d38c2a74cfc2`, version 1, at exact commit `e9a2ebc11f461b19907596cd152c812752c91691` (v0.24.137, with `prefill_chunk_size=256`), ran the 12 fixed public PACKET/PROSE probes at 768 new tokens on one free Kaggle T4 with internet off, $0. It was pushed once and was neither cancelled nor resent. No retry, 1024 check or science session followed. No sealed case was used.
+
+**Times.** Push at 12:50:16.666 UTC, accepted at 12:50:19.539 UTC (2026-12-05). It was QUEUED for about 8 h 18 min. The last QUEUED check was at 20:48:55 UTC. RUNNING was first observed at 21:08:56 UTC, and COMPLETE was detected at 21:21:11.877 UTC. The queue wait came before the 04:00 UTC cancel deadline, so Chris's wait-then-resend decision never triggered. While it was queued, the CLI offered no way to cancel a queued session; the API's cancel call needs a session ID that no read call returned.
+
+**Quota.** Before the push: timeUsed 285.641 s, reserved 0 s, allowance 108,000 s (30 h), 29.9207 h remaining. That reading held unchanged through both queued readings (14:50 and 16:51 UTC). After completion, at 21:21:19 UTC: timeUsed 1,162.214 s, reserved 0 s, 29.6772 h remaining. The post-download reading confirmed it. The debit was 876.573 s (0.2435 h) of platform quota.
+
+**Public probe measurements** (report.json SHA-256 `c0ba9bc001379ea68d93186c3b37e73b36877cf4ac4f42d7947fc11da1e25833`):
+
+| Probe ID | Condition | Input tokens | Generated tokens | EOS | Status | Seconds |
+|---|---|---|---|---|---|---|
+| `000000000000000000000001` | PACKET | 11,219 | 102 | yes | valid | 52.04 |
+| `000000000000000000000001` | PROSE | 10,443 | 103 | yes | valid | 52.23 |
+| `000000000000000000000003` | PACKET | 11,241 | 75 | yes | valid | 50.00 |
+| `000000000000000000000003` | PROSE | 10,465 | 79 | yes | valid | 48.26 |
+| `000000000000000000000005` | PACKET | 11,262 | 104 | yes | valid | 55.77 |
+| `000000000000000000000005` | PROSE | 10,486 | 102 | yes | valid | 52.04 |
+| `000000000000000000000007` | PACKET | 11,241 | 78 | yes | valid | 51.12 |
+| `000000000000000000000007` | PROSE | 10,465 | 96 | yes | valid | 51.10 |
+| `00000000000000000000000d` | PACKET | 11,231 | 113 | yes | valid | 57.58 |
+| `00000000000000000000000d` | PROSE | 10,455 | 122 | yes | valid | 55.81 |
+| `000000000000000000000008` | PACKET | 11,262 | 102 | yes | valid | 55.45 |
+| `000000000000000000000008` | PROSE | 10,486 | 86 | yes | valid | 49.28 |
+
+**Summary.** 12/12 completed, 12/12 with EOS, 0 truncated, 0 malformed, and no probe OOM. Longest reply 122 tokens, median 102. Longest input 11,262 tokens; longest input plus cap 12,030 (limit 15,360). Mean seconds per case: PACKET 53.660, PROSE 51.455. Setup 221.04 s.
+
+**Memory.** Total GPU memory was 15,636,037,632 bytes. After loading, 7,799,628,800 bytes were allocated and 7,874,805,760 reserved. The peak allocated was 9,958,126,080 bytes (63.7% of capacity). The peak reserved was 15,462,301,696 bytes, **98.9% of capacity**, above the 90% limit of 14,072,433,869 bytes. That peak was already reached at the first probe-completion record and did not grow afterward. Reserved memory includes the PyTorch allocator's cached blocks, not only live tensors. The rule counts reserved memory, so the clause fails as written.
+
+**Session plan** (from `session_plan` on the recorded report; it is descriptive here and does not authorize a science session). One session of 7.207 h (max(1800, 1.25 × 221.04) s + 360 × 1.25 × 53.660 s), which fits within the 11 h limit and the 30 h allowance. Week offset 0, with 29.677 h remaining.
+
+**Decision.** `openbook_stage --record-room-report report.json --quota-hours 29.677162777777777 --allowance-hours 30` returned **RUN_1024_CHECK**. The memory clause alone failed: peak reserved memory was 98.9% of the GPU against a 90% limit. Every other room clause passed. The decision was recorded exactly as computed, and no rule, threshold or code changed. RUN_1024_CHECK is the next rung of the existing ladder, not an approval. A 1024 check needs Chris's separate exact-commit approval. Note for that decision: at 1024 the same memory clause gives STOP if reserved memory again exceeds 90%, and the measured replies here are far below both caps.
+
+**Retention.** `results/2026-12-05 v0.24.137 gemma3-12b-none r1 aquinas-openbook-room-768 e9a2ebc1/` holds:
+- the public log and report.json;
+- the recorded report with its cap decision, and a session-plan preview;
+- the stage plan, receipt (Chris's verbatim sentence), staged notebook and kernel metadata;
+- the packaging check and the uploaded dataset file listings;
+- the launch record and all 164 status observations;
+- six quota readings (before, before push, two while queued, after, after download);
+- the download path check and `MANIFEST.sha256`.
+
+Download used `--file-pattern '(^aquinas-memory-d38c2a74cfc2/report\.json$|^[^/]+\.log$)'` against version 1, and only the log and report were present. The prose dataset `metaphysika/aquinas-prose-v1` was re-downloaded before staging, and its two files matched the bound hashes. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior attempts' evidence is untouched.
+
+**Offline validation.** `python scripts/run_fast_checks.py --agent-safe` ran 887 tests with OK (skipped=1), followed by all scripted scenarios, and exited 0 (353.168 s). It generated an untracked scripted-only folder `results/20261205-152830-scripted/`, which is left in place and excluded from this commit. Retained evidence hashes are checked against `MANIFEST.sha256` and the staged Git blobs.
+
 ## 2026-12-05: Aquinas open-book check: PROSPECTIVE runner memory cap after the 768 room check (v0.24.138; no run, $0)
 
 [Engineering; v0.24.138, offline only.] This change was decided AFTER seeing the
