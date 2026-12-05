@@ -17627,7 +17627,7 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   expected digest lives in a separate file,
   `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers,
   and is read from the destination commit's blob, never from the working tree.
-  The pin is `8e12ef45140607250651dd39578d148124069922f48599258e10ad17f210622c`,
+  The pin is `5d1328af3e4008a9a7fccf25efc1cc8a2505e04946da78f20e333005d3dea3c0`,
   computed from the committed blobs after all code changes.
   It uses content hashes, so it survives a squash merge.
 - Clean-checkout rule (after Astra's third check): a local runner change could
