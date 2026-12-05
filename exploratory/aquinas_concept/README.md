@@ -172,8 +172,10 @@ OOM at 1024 is STOP. The only planner change: a 1024 room check (or a later 1024
 new commit may use the 768 report recorded at `e9a2ebc1`, but only that report, pinned by SHA-256
 (`ab7bffd3…ecf5b`) and validated against its original settings, and only with RUN_1024_CHECK. The
 binding records the 768 report's hash, its commit and the reason (runner memory cap, v0.24.138).
-The carryover also holds only for the reviewed destination: a content digest of every staged source
-file (path and SHA-256) plus the notebook template must equal the pin in `openbook_stage.py`, which
-is not itself staged. Any change to those files needs a fresh 768 room report at the new commit.
+The carryover also holds only for the reviewed implementation. A content digest of every staged
+source file (path and SHA-256) and the complete planner `openbook_stage.py` must equal the pin in
+`carryover_pin.json`, which is outside everything it covers. Both are read from the destination
+commit's Git blobs, and the planner actually running must equal the destination planner. Any change
+to those files, including the cell renderer alone, needs a fresh 768 room report at the new commit.
 The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
 Whether the cap changes timing or fp16 token choices is unverified.

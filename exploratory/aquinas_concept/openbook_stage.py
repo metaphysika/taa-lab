@@ -168,49 +168,71 @@ def load_report(path, commit, joined, cap, settings=None):
     return report, sha(raw)
 
 
-def destination_digest(files):
-    """Content digest of everything a staged Kaggle notebook runs, independent of commit hashes.
+PLANNER = 'exploratory/aquinas_concept/openbook_stage.py'
+PIN = Path(__file__).with_name('carryover_pin.json')
 
-    It covers each staged SOURCE file (path and SHA-256), which include the public probe cases, the
-    probe selection and prompt construction, the packet, scoring and the runner, plus the notebook
-    template. This file (openbook_stage.py) is not staged to Kaggle, so the pin below can live here
-    without covering itself; the template it ships is hashed on its own.
+
+def running_planner():
+    """This planner module's bytes as loaded. Python reads source with universal newlines, so a
+    CRLF checkout runs the same code; normalize to the LF bytes Git stores."""
+    return Path(__file__).read_bytes().replace(b'\r\n', b'\n')
+
+
+def destination_digest(files, planner):
+    """Content digest of the reviewed implementation, independent of commit hashes.
+
+    It covers each staged SOURCE file (path and SHA-256): the public probe cases, probe selection
+    and prompt construction, the packet, scoring and the runner. It also covers this complete
+    planner, which renders the notebook cells, builds the binding and receipt, writes the kernel
+    metadata, records room reports and computes the cap decision. The expected value lives in
+    carryover_pin.json, which is outside everything the digest covers.
     """
     if set(files) != set(SOURCE):
         raise ValueError('destination bundle must be exactly the staged source files')
     return sha(encode(dict(source_sha256={name: sha(files[name]) for name in SOURCE},
-                           notebook_template_sha256=sha(NOTEBOOK.encode()))))
+                           planner_sha256={PLANNER: sha(planner)})))
+
+
+def pinned_destination():
+    return require_digest(json.loads(PIN.read_bytes())['destination_sha256'])
 
 
 # Prospective carryover (v0.24.138), decided after seeing the e9a2ebc1 room check. That 768 check
 # recorded RUN_1024_CHECK (peak reserved 98.9% of the T4). The runner now caps PyTorch's reserved
 # memory at 90%, so the 1024 check runs at a later commit. Only this one recorded report, pinned by
 # hash and with its original settings (no memory_fraction), may stand in for a same-commit 768 report,
-# and only for the reviewed v0.24.138 destination bundle. Any other destination needs a fresh 768 check.
+# and only for the reviewed v0.24.138 implementation (carryover_pin.json). Anything else needs a
+# fresh 768 room check.
 CARRYOVER_768 = dict(
     commit='e9a2ebc11f461b19907596cd152c812752c91691',
     recorded_report_sha256='ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b',
-    destination_sha256='add191d464551c10a6b5462778a2584101e1c8ff3abac74cea2a4373de79bef5',
     settings=dict(max_new_tokens=768, attention='sdpa', context=16384, prefill_chunk_size=256,
                   order_seed=248017, do_sample=False, num_beams=1, use_cache=True),
     reason='runner memory cap (PyTorch reserved memory limited to 90% of the GPU), v0.24.138')
 
 
-def load_768_for_1024(path, commit, joined, files):
-    """Return the recorded 768 report, its hash and any carryover fields for a 1024 job."""
+def load_768_for_1024(path, commit, joined, files, planner):
+    """Return the recorded 768 report, its hash and any carryover fields for a 1024 job.
+
+    files and planner are the destination commit's Git blobs."""
     if json.loads(Path(path).read_bytes()).get('commit') == commit:
         at_768, digest = load_report(path, commit, joined, 768)
         carry = {}
     else:
-        if destination_digest(files) != CARRYOVER_768['destination_sha256']:
-            raise ValueError('staged source differs from the reviewed v0.24.138 bundle;'
+        if running_planner() != planner:
+            raise ValueError('running planner differs from openbook_stage.py at the destination commit;'
+                             ' a fresh 768 room report at this commit is required')
+        destination = destination_digest(files, planner)
+        if destination != pinned_destination():
+            raise ValueError('destination differs from the reviewed v0.24.138 implementation;'
                              ' a fresh 768 room report at this commit is required')
         at_768, digest = load_report(path, CARRYOVER_768['commit'], joined, 768,
                                      CARRYOVER_768['settings'])
         if digest != CARRYOVER_768['recorded_report_sha256']:
             raise ValueError('earlier-commit 768 room report does not match its pinned hash')
         carry = dict(memory_report_commit=CARRYOVER_768['commit'],
-                     memory_report_reason=CARRYOVER_768['reason'])
+                     memory_report_reason=CARRYOVER_768['reason'],
+                     carryover_destination_sha256=destination)
     require_decision(at_768, 'RUN_1024_CHECK', 1024)
     return at_768, digest, carry
 
@@ -238,6 +260,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
             or any(not re.fullmatch('[a-z0-9_-]+/[a-z0-9_-]+', handle) for handle in handles)):
         raise ValueError('exact commit and valid private dataset handles required')
     files = {name: git('show', f'{commit}:{name}') for name in SOURCE}
+    planner = git('show', f'{commit}:{PLANNER}')
     if sha(files[SOURCE[-1]]) != PACKET_SHA:
         raise ValueError('commit contains unexpected packet bytes')
     plan = None
@@ -252,7 +275,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
         if max_new_tokens == 1024:
-            at_768, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files)
+            at_768, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files, planner)
         else:
             at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
             carry = {}
@@ -286,7 +309,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         if max_new_tokens == 1024:
             if measurement_path is None:
                 raise ValueError('1024 room check requires a recorded 768 room report')
-            _, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files)
+            _, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files, planner)
             extra = dict(memory_report_sha256=hash_768, **carry)
         elif measurement_path is not None:
             raise ValueError('768 room check needs no prior report')

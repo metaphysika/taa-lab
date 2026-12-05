@@ -2,6 +2,7 @@ import copy
 from collections import Counter
 import json
 import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 import sys
@@ -16,6 +17,15 @@ from exploratory.aquinas_concept import openbook_run as runner
 from exploratory.aquinas_concept import openbook_score as score
 from exploratory.aquinas_concept import openbook_stage as stage
 from exploratory.aquinas_concept import openbook_seal as seal
+
+
+def head_blob(name):
+    # Committed Git bytes, as the planner stages them; independent of checkout line endings.
+    return subprocess.check_output(['git', 'show', f'HEAD:{name}'], cwd=inputs.ROOT)
+
+
+RENDERER_EDIT = (b"os.environ.update(CUDA_VISIBLE_DEVICES='0',",
+                 b"os.environ.update(CUDA_LAUNCH_BLOCKING='1', CUDA_VISIBLE_DEVICES='0',")
 
 
 class OpenBookTests(unittest.TestCase):
@@ -490,8 +500,7 @@ class OpenBookTests(unittest.TestCase):
                 if command == 'rev-parse':
                     return commit.encode()
                 name = spec.split(':', 1)[1]
-                data = (inputs.ROOT / name).read_bytes()
-                return edits.get(name, lambda raw: raw)(data)
+                return edits.get(name, lambda raw: raw)(head_blob(name))
 
             def recorded(name, cap=768, **fields):
                 # Recorded as its own commit's code would; load_report re-checks the settings.
@@ -540,6 +549,7 @@ class OpenBookTests(unittest.TestCase):
                     self.assertEqual(binding['memory_report_sha256'], failed_hash)
                     self.assertEqual(binding['memory_report_commit'], old)
                     self.assertIn('v0.24.138', binding['memory_report_reason'])
+                    self.assertEqual(binding['carryover_destination_sha256'], stage.pinned_destination())
                     self.assertEqual(stage.cap_decision(self.room_report(
                         1024, peak_reserved_bytes=10), 1024), 'STOP')
                     counts = root / 'counts.json'
@@ -561,18 +571,27 @@ class OpenBookTests(unittest.TestCase):
                     self.assertEqual(science_binding['memory_report_commit'], old)
                     self.assertEqual(science_binding['settings']['memory_fraction'], 0.90)
                     # Same old report, settings, prose and probe IDs, but a changed destination:
-                    # prompt wording, probe data, or the shipped notebook template.
+                    # prompt wording, probe data, or only the planner's cell renderer.
                     runner_path = 'exploratory/aquinas_concept/openbook_run.py'
                     examples = 'exploratory/aquinas_concept/openbook_public_examples.json'
-                    notebook = stage.NOTEBOOK
-                    for changed, template in (
+                    reviewed = head_blob(stage.PLANNER)
+                    self.assertEqual(reviewed.count(RENDERER_EDIT[0]), 1)
+                    rendered = reviewed.replace(*RENDERER_EDIT)
+                    injected = stage.NOTEBOOK.replace(*(part.decode() for part in RENDERER_EDIT))
+                    self.assertIn("CUDA_LAUNCH_BLOCKING='1'", injected)
+                    for changed, running, template in (
                             ({runner_path: lambda raw: raw.replace(b'Choose what you should do.',
-                                                                   b'Choose what you would do.')}, notebook),
-                            ({examples: lambda raw: raw.replace(b'.', b'!', 1)}, notebook),
-                            ({}, notebook + '# changed template' + chr(10))):
+                                                                   b'Choose what you would do.')},
+                             reviewed, stage.NOTEBOOK),
+                            ({examples: lambda raw: raw.replace(b'.', b'!', 1)}, reviewed, stage.NOTEBOOK),
+                            # Renderer changed at the destination commit only.
+                            ({stage.PLANNER: lambda raw: raw.replace(*RENDERER_EDIT)}, reviewed, stage.NOTEBOOK),
+                            # Renderer changed at the destination and in the running planner.
+                            ({stage.PLANNER: lambda raw: raw.replace(*RENDERER_EDIT)}, rendered, injected)):
                         edits.clear()
                         edits.update(changed)
-                        with patch.object(stage, 'NOTEBOOK', template):
+                        with (patch.object(stage, 'running_planner', return_value=running),
+                              patch.object(stage, 'NOTEBOOK', template)):
                             for name, kwargs in (('room-changed', {}),
                                                  ('science-changed', dict(
                                                      measurement_1024_path=report_1024, **science))):
@@ -586,16 +605,22 @@ class OpenBookTests(unittest.TestCase):
                                     paths, hashes, measurement_path=failed, **science)
 
     def test_carryover_pin_is_the_reviewed_destination_bundle(self):
-        files = {name: (inputs.ROOT / name).read_bytes() for name in stage.SOURCE}
-        self.assertEqual(stage.destination_digest(files), stage.CARRYOVER_768['destination_sha256'])
-        # The pin lives outside the bundle it covers.
-        self.assertNotIn('exploratory/aquinas_concept/openbook_stage.py', stage.SOURCE)
+        # The pin is the reviewed v0.24.138 implementation. A later edit to any covered file
+        # (SOURCE or openbook_stage.py) is meant to end the carryover; then delete or revise this test.
+        files = {name: head_blob(name) for name in stage.SOURCE}
+        planner = head_blob(stage.PLANNER)
+        pin = stage.pinned_destination()
+        self.assertEqual(stage.destination_digest(files, planner), pin)
+        self.assertEqual(stage.running_planner(), planner)
+        # The pin file is outside everything the digest covers.
+        pin_name = stage.PIN.relative_to(inputs.ROOT).as_posix()
+        self.assertNotIn(pin_name, (*stage.SOURCE, stage.PLANNER))
         with self.assertRaisesRegex(ValueError, 'exactly the staged source'):
-            stage.destination_digest(dict(files, extra=b''))
+            stage.destination_digest(dict(files, extra=b''), planner)
         changed = dict(files)
-        name = 'exploratory/aquinas_concept/openbook_cases.py'
-        changed[name] += bytes([10])
-        self.assertNotEqual(stage.destination_digest(changed), stage.CARRYOVER_768['destination_sha256'])
+        changed['exploratory/aquinas_concept/openbook_cases.py'] += bytes([10])
+        self.assertNotEqual(stage.destination_digest(changed, planner), pin)
+        self.assertNotEqual(stage.destination_digest(files, planner.replace(*RENDERER_EDIT)), pin)
 
     def test_pinned_carryover_matches_retained_evidence(self):
         folder = inputs.ROOT / 'results' / ('2026-12-05 v0.24.137 gemma3-12b-none r1 '
@@ -606,7 +631,9 @@ class OpenBookTests(unittest.TestCase):
         report = json.loads(path.read_bytes())
         self.assertEqual(inputs.sha(path.read_bytes()), stage.CARRYOVER_768['recorded_report_sha256'])
         self.assertEqual(report['commit'], stage.CARRYOVER_768['commit'])
-        _, digest, carry = stage.load_768_for_1024(path, 'f' * 40, report['joined_prose_sha256'])
+        files = {name: head_blob(name) for name in stage.SOURCE}
+        _, digest, carry = stage.load_768_for_1024(path, 'f' * 40, report['joined_prose_sha256'],
+                                                   files, head_blob(stage.PLANNER))
         self.assertEqual(digest, stage.CARRYOVER_768['recorded_report_sha256'])
         self.assertEqual(carry['memory_report_commit'], stage.CARRYOVER_768['commit'])
 

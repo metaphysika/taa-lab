@@ -17617,16 +17617,22 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   the new commit. A later 1024 science stage uses the same carryover and requires the
   1024 report to bind both the hash and the 768 commit. A 768 science stage still
   needs a same-commit KEEP_768 report.
-- Destination binding (added after Astra's review of PR #284): the carryover also
-  requires the staged destination bundle to match the reviewed v0.24.138 content.
-  The digest covers the path and SHA-256 of every source file the Kaggle notebook
-  runs (public probe cases, probe selection and prompt construction, packet, scoring,
-  runner) plus the notebook template. The pin is `add191d464551c10a6b5462778a2584101e1c8ff3abac74cea2a4373de79bef5`.
-  It uses content hashes, so it survives a squash merge. The pin lives in
-  `openbook_stage.py`, which is not shipped to Kaggle, so it does not cover itself.
-  Any change to those files or the template makes the planner refuse and require a
-  fresh 768 room report at the new commit. The same check guards the 1024 room check
-  and the 1024 science stage.
+- Destination binding (added after Astra's review and re-check of PR #284): the
+  carryover also requires the reviewed v0.24.138 implementation. The digest covers
+  the path and SHA-256 of every source file the Kaggle notebook runs (public probe
+  cases, probe selection and prompt construction, packet, scoring, runner). It also
+  covers the complete planner `openbook_stage.py`, which renders the notebook cells,
+  builds the binding and receipt, writes kernel metadata, records room reports and
+  computes the cap decision. Both come from the destination commit's Git blobs, and
+  the planner actually running must equal the destination planner. Running bytes are
+  compared after CRLF-to-LF normalization, because Python reads source with
+  universal newlines. The expected digest lives in a separate file,
+  `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers.
+  It uses content hashes, so it survives a squash merge. Any change to those files,
+  including a renderer-only change, makes the planner refuse and require a fresh
+  768 room report. The same check guards the 1024 room check and the 1024 science
+  stage, and the binding records the digest. A change made only in memory to an
+  already loaded planner is outside what file hashes can detect.
 
 The 1024 check runs the same 12 public probes and needs Chris's exact-commit approval.
 Whether the cap alters timing or fp16 token choices is unverified. No room check,
