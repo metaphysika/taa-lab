@@ -17300,3 +17300,29 @@ Also accepted (no objection): objections in the unscored question turn; neutral 
 manual; longer-training step deferred; God-grounding test and arm (dg) wait for a "Clear" with no cost flag;
 Aquinas's own illustrations kept and reported separately; F1 always at its harder tier; P2 not read if fewer
 than 12 of 16 pairs survive.
+
+
+## 2026-12-04 - Aquinas open-book check: PROSPECTIVE amendment before any room measurement (mount fix; quota removed from the cap rule)
+
+v0.24.132, prospective code and tests only. No probe output exists from any run, and this amendment is made before any room result. The approved room check (`metaphysika/aquinas-memory-b1dfe9019343`, PR #279) failed after 9 s with a ValueError, before any probe ran. No room measurement exists.
+
+Two reasons require this amendment. Kaggle now shows a weekly allowance of 21,600 s (6 h), rather than the previously assumed 30 h; tying the cap to that quota would force RUN_1024_CHECK for scheduling reasons unrelated to answer length or memory. The Kaggle CLI directory upload also flattened the source dataset: `COMMIT.txt` and `exploratory/...` are at its root, while the notebook expected `taa-lab/COMMIT.txt`. Staging now writes and reads the root layout, retains every source-file hash check, and prints only a short fixed reason and exception class on failure.
+
+The new cap rule, quoted exactly:
+
+> **Cap decision.** The cap decision (KEEP_768 / RUN_1024_CHECK / ADOPT_1024 / STOP) no longer uses the remaining weekly quota. It uses only the room facts:
+> - all 12 probes end with EOS
+> - the longest reply is at most 512 tokens (at 768 only)
+> - at most 1 probe is malformed
+> - peak reserved memory is at most 90% of the GPU
+> - the longest input plus the cap is at most 15,360 tokens
+> - a session-length check: the timing estimate (same formula: max(1800, 1.25 × setup) + cases × 1.25 × PACKET seconds per case) fits within the 11 h Kaggle session limit with at most 4 sessions
+
+The new session-plan rule, quoted exactly:
+
+> **Timing and session plan.** This is computed separately, at science-stage time, from the recorded room report and the weekly allowance recorded with it. Choose the smallest number of sessions k in {1, 2, 3, 4} such that each session's estimate is at most min(11 h session limit, weekly allowance). Each session runs in a different Kaggle week unless the remaining quota at staging covers it. The same seeded schedule is split into k contiguous parts. This generalizes the existing part-1/part-2 split.
+> - If even 4 sessions do not fit, the plan is STOP for timing, and a new prospective decision is needed. The cap decision is not changed by this.
+
+`--record-room-report` records both `quota_hours` at completion and `allowance_hours`; they inform only the session plan. The recorded cap decision is never recomputed with a later reading. At science staging, `--remaining-quota-hours` may supply a current reading for the week plan, otherwise the completion reading is used. Each science session still needs Chris's separate approval of the exact commit. Everything else in the pre-run note is unchanged. The relaunch of the room check needs Chris's approval of the new exact commit. No Kaggle launch or model call occurred in this implementation task.
+
+Validation: all 23 focused Aquinas tests passed. `python scripts/run_fast_checks.py --agent-safe` completed successfully: 884 tests, one skip, followed by all scripted scenarios (335.079 s total). The generated scripted-results folder is retained locally and is not part of this change.

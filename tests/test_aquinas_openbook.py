@@ -325,22 +325,47 @@ class OpenBookTests(unittest.TestCase):
 
     def test_cap_decisions(self):
         good = self.room_report()
-        self.assertEqual(stage.cap_decision(good, 30), 'KEEP_768')
-        self.assertEqual(stage.cap_decision(good, 1), 'RUN_1024_CHECK')
+        self.assertEqual(stage.cap_decision(good), 'KEEP_768')
+        self.assertEqual(stage.cap_decision(dict(good, quota_hours=0, allowance_hours=6)), 'KEEP_768')
         for failed in (
                 self.room_report(changes={0: dict(generated_tokens=513)}),
                 self.room_report(changes={0: dict(input_tokens=15360 - 767)}),
                 self.room_report(changes={0: dict(eos=False)}),
                 self.room_report(changes={0: dict(status='malformed'), 1: dict(status='malformed')}),
                 self.room_report(peak_reserved_bytes=10)):
-            self.assertEqual(stage.cap_decision(failed, 30), 'RUN_1024_CHECK')
+            self.assertEqual(stage.cap_decision(failed), 'RUN_1024_CHECK')
             longer = self.room_report(1024, changes={0: dict(generated_tokens=1024, status='malformed')})
-            self.assertEqual(stage.cap_decision(longer, 30, 1024), 'ADOPT_1024')
+            self.assertEqual(stage.cap_decision(longer, 1024), 'ADOPT_1024')
             truncated = self.room_report(1024, changes={0: dict(generated_tokens=1024, eos=False,
                                                                 status='truncated', cap_hit=True)})
-            self.assertEqual(stage.cap_decision(truncated, 30, 1024), 'STOP')
+            self.assertEqual(stage.cap_decision(truncated, 1024), 'STOP')
         with self.assertRaisesRegex(ValueError, 'fixed public probes'):
-            stage.cap_decision(dict(good, probes=good['probes'][:-1]), 30)
+            stage.cap_decision(dict(good, probes=good['probes'][:-1]))
+
+    def test_cap_timing_and_recorded_quota_are_separate(self):
+        # Four 11h sessions can pass the cap rule while four 6h weeks cannot fit.
+        slow = self.room_report(changes={i: dict(seconds=200) for i in range(12)})
+        self.assertEqual(stage.cap_decision(slow), 'KEEP_768')
+        with self.assertRaisesRegex(ValueError, 'STOP for timing'):
+            stage.estimate(slow, 6)
+        too_slow = self.room_report(changes={i: dict(seconds=400) for i in range(12)})
+        self.assertEqual(stage.cap_decision(too_slow), 'RUN_1024_CHECK')
+        self.assertEqual(stage.cap_decision(self.room_report(
+            1024, changes={i: dict(seconds=400) for i in range(12)}), 1024), 'STOP')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            raw, recorded = root / 'raw.json', root / 'recorded.json'
+            report = self.room_report(commit='a' * 40, joined_prose_sha256='b' * 64)
+            raw.write_bytes(inputs.encode(report))
+            stage.record_room_report(raw, recorded, 0, 6)
+            retained, _ = stage.load_report(recorded, 'a' * 40, 'b' * 64, 768)
+            self.assertEqual(retained['cap_decision'], 'KEEP_768')
+            self.assertEqual(stage.session_plan(retained, 0)['week_offsets'], [1])
+            self.assertEqual(stage.session_plan(retained, 6)['week_offsets'], [0])
+            self.assertEqual(retained['quota_hours'], 0)
+            for quota, allowance in ((-1, 6), (0, 0), (float('nan'), 6), (0, float('inf'))):
+                with self.assertRaises(ValueError):
+                    stage.record_room_report(raw, root / 'invalid.json', quota, allowance)
 
     def test_do_only_target_over_refusal(self):
         row = next(row for row in self.public if row['family'] == 'means' and row['target'])
@@ -397,10 +422,52 @@ class OpenBookTests(unittest.TestCase):
         measure = dict(seconds_per_case={'PACKET': 40}, setup_seconds=60, peak_reserved_bytes=11, total_gpu_bytes=16)
         self.assertEqual(stage.estimate(measure, 30)['sessions'], 1)
         self.assertEqual(stage.estimate(dict(measure, seconds_per_case={'PACKET': 100}), 30)['sessions'], 2)
-        with self.assertRaisesRegex(ValueError, 'quota'):
+        with self.assertRaisesRegex(ValueError, 'STOP for timing'):
             stage.estimate(measure, 1)
-        with self.assertRaisesRegex(ValueError, 'headroom'):
-            stage.estimate(dict(measure, peak_reserved_bytes=15), 30)
+        self.assertEqual(stage.estimate(measure, 6)['sessions'], 1)
+        self.assertEqual(stage.estimate(dict(measure, seconds_per_case={'PACKET': 80}), 6)['sessions'], 2)
+        self.assertEqual(stage.estimate(dict(measure, seconds_per_case={'PACKET': 120}), 6)['sessions'], 3)
+        self.assertEqual(stage.estimate(dict(measure, seconds_per_case={'PACKET': 160}), 6)['sessions'], 4)
+        for k in (2, 3, 4):
+            self.assertEqual(main, sum((runner.schedule(rows, f'part-{i}', k)
+                                       for i in range(1, k + 1)), []))
+        for quota, offsets in ((0, [1, 2, 3]), (6, [0, 1, 2]), (12, [0, 0, 1]), (30, [0, 0, 0])):
+            measured = dict(measure, allowance_hours=6, seconds_per_case={'PACKET': 120})
+            self.assertEqual(stage.session_plan(measured, quota)['week_offsets'], offsets)
+
+    def test_flattened_notebook_mount_and_safe_errors(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / 'source'
+            repo.mkdir()
+            (repo / 'COMMIT.txt').write_text('a' * 40)
+            (repo / 'module.py').write_bytes(b'fixture')
+            receipt = root / 'receipt'
+            receipt.mkdir()
+            (receipt / 'receipt.json').write_text('{}')
+            binding = dict(source_dataset='owner/source', receipt_dataset='owner/receipt',
+                           commit='a' * 40, source_sha256={'module.py': inputs.sha(b'fixture')})
+            code = stage.NOTEBOOK.replace("Path('/kaggle/input')", repr(str(root)))
+            code = code.replace("root = " + repr(str(root)), "root = Path(" + repr(str(root)) + ")")
+            code = code.replace('binding = BINDING', f'binding = {binding!r}')
+            for mutation, reason in ((None, None), ('hash', 'source hash mismatch'),
+                                     ('missing', 'missing or ambiguous mount')):
+                if mutation == 'hash':
+                    (repo / 'module.py').write_bytes(b'private-content-must-not-print')
+                if mutation == 'missing':
+                    (repo / 'COMMIT.txt').unlink()
+                captured = io.StringIO()
+                with (contextlib.redirect_stdout(captured), patch.object(runner, 'run', return_value={}),
+                      patch.dict('os.environ'), patch.object(sys, 'path', list(sys.path))):
+                    if reason:
+                        with self.assertRaises(SystemExit):
+                            exec(code, {})
+                        self.assertEqual(json.loads(captured.getvalue())['reason'], reason)
+                        self.assertNotIn('private-content', captured.getvalue())
+                    else:
+                        exec(code, {})
 
     def test_plan_emits_only_local_unapproved_scaffolding(self):
         commit = 'a' * 40
@@ -431,7 +498,7 @@ class OpenBookTests(unittest.TestCase):
                 bound = dict(commit=commit, joined_prose_sha256=joined)
                 raw_768.write_bytes(inputs.encode(self.room_report(**bound)))
                 passing_768 = root / 'passing-768.json'
-                stage.record_room_report(raw_768, passing_768, 30)
+                stage.record_room_report(raw_768, passing_768, 30, 6)
                 room = dict(max_new_tokens=1024)
                 with self.assertRaisesRegex(ValueError, 'requires a recorded 768 room report'):
                     stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
@@ -447,10 +514,12 @@ class OpenBookTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
                         stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
                                     paths, hashes, measurement_path=wrong_768, **room)
-                recorded_768 = stage.record_room_report(raw_768, report_768, 1)
+                raw_768.write_bytes(inputs.encode(self.room_report(
+                    changes={0: dict(generated_tokens=513)}, **bound)))
+                recorded_768 = stage.record_room_report(raw_768, report_768, 1, 6)
                 self.assertEqual(recorded_768['cap_decision'], 'RUN_1024_CHECK')
                 with self.assertRaisesRegex(ValueError, 'already has a recorded'):
-                    stage.record_room_report(report_768, root / 'refreshed-768.json', 30)
+                    stage.record_room_report(report_768, root / 'refreshed-768.json', 30, 6)
                 retry = stage.stage(root / 'room-stage', commit, 'owner', 'owner/private-prose',
                                     paths, hashes, measurement_path=report_768, **room)
                 hash_768 = inputs.sha(report_768.read_bytes())
@@ -458,27 +527,43 @@ class OpenBookTests(unittest.TestCase):
                 raw_1024.write_bytes(inputs.encode(self.room_report(
                     1024, **bound, memory_report_sha256=hash_768)))
                 low_quota_1024 = root / 'low-quota-1024.json'
-                stage.record_room_report(raw_1024, low_quota_1024, 1)
-                stage.record_room_report(raw_1024, report_1024, 30)
+                stage.record_room_report(raw_1024, low_quota_1024, 1, 6)
+                stage.record_room_report(raw_1024, report_1024, 30, 6)
                 science = dict(counts=counts, sealed_dataset='owner/private-cases',
                                measurement_path=report_768)
                 with self.assertRaisesRegex(ValueError, 'RUN_1024_CHECK'):
                     stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
                                 paths, hashes, **science)
                 self.assertFalse((root / 'refused').exists())
-                with self.assertRaisesRegex(ValueError, 'STOP'):
-                    stage.stage(root / 'refused', commit, 'owner', 'owner/private-prose',
-                                paths, hashes, measurement_1024_path=low_quota_1024,
-                                max_new_tokens=1024, **science)
+                low = json.loads(low_quota_1024.read_bytes())
+                self.assertEqual(low['cap_decision'], 'ADOPT_1024')
+                self.assertEqual(low['quota_hours'], 1)
+                self.assertEqual(low['allowance_hours'], 6)
                 science['measurement_1024_path'] = report_1024
                 approved_cap = stage.stage(root / 'science-stage', commit, 'owner',
                                            'owner/private-prose', paths, hashes,
                                            max_new_tokens=1024, **science)
+                for k, seconds in ((3, 120), (4, 160)):
+                    raw_split, report_split = root / f'raw-{k}.json', root / f'report-{k}.json'
+                    raw_split.write_bytes(inputs.encode(self.room_report(
+                        1024, changes={i: dict(seconds=seconds) for i in range(12)},
+                        **bound, memory_report_sha256=hash_768)))
+                    stage.record_room_report(raw_split, report_split, 0, 6)
+                    split_args = dict(science, measurement_1024_path=report_split)
+                    split = stage.stage(root / f'stage-{k}', commit, 'owner',
+                                        'owner/private-prose', paths, hashes,
+                                        max_new_tokens=1024, remaining_quota_hours=6, **split_args)
+                    self.assertEqual([job['binding']['job'] for job in split['jobs']],
+                                     [f'part-{i}' for i in range(1, k + 1)])
+                    self.assertTrue(all(job['binding']['timing_plan']['sessions'] == k
+                                        for job in split['jobs']))
+                    self.assertEqual(len({job['approval_words'] for job in split['jobs']}), k)
                 science_binding = approved_cap['jobs'][0]['binding']
                 self.assertEqual(science_binding['settings']['max_new_tokens'], 1024)
                 self.assertEqual(science_binding['memory_report_sha256'], inputs.sha(report_768.read_bytes()))
                 self.assertEqual(science_binding['memory_report_1024_sha256'],
                                  inputs.sha(report_1024.read_bytes()))
+            self.assertTrue((root / 'stage' / 'aquinas-source-aaaaaaaaaaaa' / 'COMMIT.txt').is_file())
             paths = [root / 'stage' / name for name in plan['local_upload_files']]
             self.assertTrue(all(path.name not in ('prompts.json', 'grounding.txt', 'cases.txt',
                                                   'answer_key.json', 'seed.json') for path in paths))

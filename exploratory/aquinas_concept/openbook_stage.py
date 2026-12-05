@@ -33,39 +33,59 @@ def mounted(ref, filename):
         raise ValueError('missing or ambiguous mount')
     return found[0]
 
+reason = 'missing or ambiguous mount'
 try:
-    repo = mounted(binding['source_dataset'], 'taa-lab/COMMIT.txt').parent
+    repo = mounted(binding['source_dataset'], 'COMMIT.txt').parent
+    reason = 'source commit mismatch'
     if (repo / 'COMMIT.txt').read_text().strip() != binding['commit']:
         raise ValueError('source commit mismatch')
+    reason = 'source hash mismatch'
     for name, digest in binding['source_sha256'].items():
         path = (repo / name).resolve()
         if not path.is_relative_to(repo.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('source hash mismatch')
+    reason = 'missing or invalid receipt mount'
     receipt = json.loads(mounted(binding['receipt_dataset'], 'receipt.json').read_bytes())
+    reason = 'runner failed'
     sys.path.insert(0, str(repo))
     from exploratory.aquinas_concept.openbook_run import run
     report = run(binding, receipt, repo, mounted, Path('/kaggle/working') / 'OUTPUT_SLUG')
     print(json.dumps(report))
 except BaseException as exc:
-    print(json.dumps(dict(status='error', exception_class=type(exc).__name__)), flush=True)
+    print(json.dumps(dict(status='error', exception_class=type(exc).__name__, reason=reason)), flush=True)
     raise SystemExit(1) from None
 """
 
 
-def estimate(measurement, quota_hours):
+def estimate(measurement, allowance_hours):
     seconds, setup = measurement['seconds_per_case']['PACKET'], measurement['setup_seconds']
-    peak, capacity = measurement['peak_reserved_bytes'], measurement['total_gpu_bytes']
-    if (not all(math.isfinite(value) and value > 0 for value in
-                (seconds, setup, peak, capacity, quota_hours))
-            or 10 * peak > 9 * capacity):
-        raise ValueError('memory headroom or timing/quota evidence insufficient')
-    # Charge the full PACKET probe to every condition. Reserve 25% on each case.
-    for sessions in (1, 2):
+    if not all(type(value) in (int, float) and math.isfinite(value) and value > 0
+               for value in (seconds, setup, allowance_hours)):
+        raise ValueError('timing/allowance evidence insufficient')
+    # Every condition pays the full PACKET probe, plus 25%; setup repeats per session.
+    for sessions in range(1, 5):
         seconds_per_session = max(1800, setup * 1.25) + (360 // sessions) * seconds * 1.25
-        if seconds_per_session <= TIME_LIMIT and seconds_per_session * sessions <= quota_hours * 3600:
+        if seconds_per_session <= min(TIME_LIMIT, allowance_hours * 3600):
             return dict(sessions=sessions, hours_per_session=seconds_per_session / 3600,
                         hours_total=seconds_per_session * sessions / 3600)
-    raise ValueError('workload exceeds both session layouts or remaining weekly quota')
+    raise ValueError('STOP for timing: workload exceeds four sessions; new prospective decision required')
+
+
+def session_plan(measurement, quota_hours):
+    plan = estimate(measurement, measurement['allowance_hours'])
+    # Use only quota actually available now; later sessions occupy separate weeks.
+    current_week = min(plan['sessions'], int(quota_hours / plan['hours_per_session']))
+    plan['week_offsets'] = [0] * current_week + list(range(1, plan['sessions'] - current_week + 1))
+    plan['remaining_quota_hours'] = quota_hours
+    plan['allowance_hours'] = measurement['allowance_hours']
+    return plan
+
+
+def validate_quota(quota_hours, allowance_hours):
+    if (type(quota_hours) not in (int, float) or not math.isfinite(quota_hours) or quota_hours < 0
+            or type(allowance_hours) not in (int, float)
+            or not math.isfinite(allowance_hours) or allowance_hours <= 0):
+        raise ValueError('quota must be finite and nonnegative; allowance must be finite and positive')
 
 
 def validate_room(report, cap):
@@ -96,28 +116,29 @@ def validate_room(report, cap):
         raise ValueError('invalid setup time or GPU measurements')
 
 
-def cap_decision(report, quota_hours, cap=768):
+def cap_decision(report, cap=768):
     validate_room(report, cap)
-    if type(quota_hours) not in (int, float) or not math.isfinite(quota_hours) or quota_hours < 0:
-        raise ValueError('remaining weekly quota must be finite and nonnegative')
     failure = 'RUN_1024_CHECK' if cap == 768 else 'STOP'
     if (not all(probe['eos'] for probe in report['probes'])
             or (cap == 768 and report['max_generated_tokens'] > 512)
-            or report['malformed'] > 1 or report['max_input_tokens'] + cap > 15360):
+            or report['malformed'] > 1 or report['max_input_tokens'] + cap > 15360
+            or 10 * report['peak_reserved_bytes'] > 9 * report['total_gpu_bytes']):
         return failure
     try:
-        estimate(report, quota_hours)
+        estimate(report, TIME_LIMIT / 3600)
     except ValueError:
         return failure
     return 'KEEP_768' if cap == 768 else 'ADOPT_1024'
 
 
-def record_room_report(path, output, quota_hours):
+def record_room_report(path, output, quota_hours, allowance_hours):
+    validate_quota(quota_hours, allowance_hours)
     report = json.loads(Path(path).read_bytes())
-    if 'quota_hours' in report or 'cap_decision' in report:
+    if any(field in report for field in ('quota_hours', 'allowance_hours', 'cap_decision')):
         raise ValueError('room report already has a recorded decision or quota')
     cap = report['settings']['max_new_tokens']
-    report.update(quota_hours=quota_hours, cap_decision=cap_decision(report, quota_hours, cap))
+    report.update(quota_hours=quota_hours, allowance_hours=allowance_hours,
+                  cap_decision=cap_decision(report, cap))
     with outside_repo(output).open('xb') as stream:
         stream.write(encode(report))
     return report
@@ -128,10 +149,11 @@ def load_report(path, commit, joined, cap):
     report = json.loads(raw)
     if report['commit'] != commit or report['joined_prose_sha256'] != joined:
         raise ValueError('memory report must match exact commit and prose')
-    if 'quota_hours' not in report or 'cap_decision' not in report:
-        raise ValueError('memory report must have its recorded quota and cap decision')
-    if report['cap_decision'] != cap_decision(report, report['quota_hours'], cap):
-        raise ValueError('memory report decision does not match its recorded quota and probes')
+    if any(field not in report for field in ('quota_hours', 'allowance_hours', 'cap_decision')):
+        raise ValueError('memory report must have its recorded quota, allowance and cap decision')
+    validate_quota(report['quota_hours'], report['allowance_hours'])
+    if report['cap_decision'] != cap_decision(report, cap):
+        raise ValueError('memory report decision does not match its recorded probes')
     return report, sha(raw)
 
 
@@ -147,7 +169,7 @@ def git(*args):
 
 def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
           sealed_dataset=None, measurement_path=None, measurement_1024_path=None,
-          max_new_tokens=SETTINGS['max_new_tokens']):
+          max_new_tokens=SETTINGS['max_new_tokens'], remaining_quota_hours=None):
     settings = settings_for(max_new_tokens)
     matched = prose(paths, hashes)
     joined = sha(matched.encode())
@@ -189,10 +211,14 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
             require_decision(at_768, 'KEEP_768', 768)
             if measurement_1024_path is not None:
                 raise ValueError('768 science stage uses only the 768 room report')
-        plan = estimate(measurement, measurement['quota_hours'])
+        quota = measurement['quota_hours'] if remaining_quota_hours is None else remaining_quota_hours
+        validate_quota(quota, measurement['allowance_hours'])
+        plan = session_plan(measurement, quota)
         extra['timing_plan'] = plan
-        jobs = ['main'] if plan['sessions'] == 1 else ['part-1', 'part-2']
+        jobs = ['main'] if plan['sessions'] == 1 else [f'part-{i}' for i in range(1, plan['sessions'] + 1)]
     else:
+        if remaining_quota_hours is not None:
+            raise ValueError('staging quota applies only to science sessions')
         if sealed_dataset is not None or measurement_1024_path is not None:
             raise ValueError('memory job uses only the public probes and the frozen texts')
         if max_new_tokens == 1024:
@@ -210,7 +236,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         raise ValueError('private input mounts must be distinct')
     output = outside_repo(output)
     output.mkdir(parents=True, exist_ok=False)
-    repo = output / source_slug / 'taa-lab'
+    repo = output / source_slug
     repo.mkdir(parents=True)
     (repo / 'COMMIT.txt').write_bytes(commit.encode() + b'\n')
     for name, data in files.items():
@@ -282,25 +308,30 @@ def main():
     parser.add_argument('--measurement', type=Path, help='768-token room report')
     parser.add_argument('--measurement-1024', type=Path, help='optional 1024-token room report')
     parser.add_argument('--quota-hours', type=float)
+    parser.add_argument('--allowance-hours', type=float)
+    parser.add_argument('--remaining-quota-hours', type=float,
+                        help='optional staging quota reading, used only for science session weeks')
     parser.add_argument('--max-new-tokens', type=int, choices=(768, 1024), default=768)
     args = parser.parse_args()
     if args.record_room_report is not None:
-        if args.quota_hours is None:
-            parser.error('--record-room-report requires --quota-hours at check completion')
-        report = record_room_report(args.record_room_report, args.output, args.quota_hours)
+        if args.quota_hours is None or args.allowance_hours is None:
+            parser.error('--record-room-report requires --quota-hours and --allowance-hours at check completion')
+        if args.remaining_quota_hours is not None:
+            parser.error('--remaining-quota-hours applies only to science staging')
+        report = record_room_report(args.record_room_report, args.output, args.quota_hours, args.allowance_hours)
         print(report['cap_decision'])
         return
     if not all((args.commit, args.owner, args.prose_dataset, args.grounding,
                 args.grounding_sha256, args.cases, args.cases_sha256)):
         parser.error('--plan requires commit, owner, prose dataset, both prose paths and their hashes')
-    if args.quota_hours is not None:
-        parser.error('--quota-hours is recorded with --record-room-report and read from reports in --plan')
+    if args.quota_hours is not None or args.allowance_hours is not None:
+        parser.error('--quota-hours and --allowance-hours are recorded with --record-room-report and read from reports in --plan')
     result = stage(args.output, args.commit, args.owner, args.prose_dataset,
                    dict(zip(PROSE_FILES, (args.grounding, args.cases))),
                    dict(zip(PROSE_FILES, (args.grounding_sha256, args.cases_sha256))),
                    counts=args.counts, sealed_dataset=args.sealed_dataset,
                    measurement_path=args.measurement, measurement_1024_path=args.measurement_1024,
-                   max_new_tokens=args.max_new_tokens)
+                   max_new_tokens=args.max_new_tokens, remaining_quota_hours=args.remaining_quota_hours)
     print(encode(result).decode(), end='')
 
 
