@@ -151,9 +151,11 @@ room check and every science session require Chris's approval of the new exact c
 
 The 768 room check at `e9a2ebc1` finished all 12 public probes with EOS (longest reply 122
 tokens). Peak allocated memory was 9.96 GB, but peak reserved memory was 15.46 GB, 98.9% of the
-T4, so the unchanged 90% clause recorded RUN_1024_CHECK. Most of that reserve is freed blocks the
-PyTorch caching allocator kept, mostly from chunked prefill. This change was decided after seeing
-that result (Chris chose option 2) and does not alter the recorded decision.
+T4, so the unchanged 90% clause recorded RUN_1024_CHECK. The peaks (reserved 15,462,301,696 bytes,
+allocated 9,958,126,080 bytes) show a gap of at least 5,504,175,616 bytes but not what it held;
+blocks the caching allocator kept after chunked prefill are a possible, unestablished explanation.
+This change was decided after seeing that result (Chris chose option 2) and does not alter the
+recorded decision.
 
 Before the model loads, the runner now calls `torch.cuda.set_per_process_memory_fraction(0.90, 0)`.
 In PyTorch 2.11.0 the limit is `int(0.90 * cudaDeviceProp.totalGlobalMem)`, the same
@@ -161,7 +163,8 @@ In PyTorch 2.11.0 the limit is `int(0.90 * cudaDeviceProp.totalGlobalMem)`, the 
 memory stays at or below 90% of the report's own denominator. The load diagnostic records the
 fraction, device, total and byte cap. Near the cap the allocator frees cached blocks and retries;
 if the job truly needs more, it raises OOM, which the existing handling records as a failed memory
-measurement. No other allocator setting changes (no `expandable_segments`).
+measurement. The cap covers PyTorch allocator reservations only; CUDA context memory and direct
+library allocations sit outside it. No other allocator setting changes (no `expandable_segments`).
 `memory_fraction=0.90` is in `SETTINGS`, so new receipts for room checks and science sessions bind it.
 
 The cap rule is unchanged: same clauses, order and thresholds; ADOPT_1024 or STOP at 1024, and an
@@ -169,5 +172,8 @@ OOM at 1024 is STOP. The only planner change: a 1024 room check (or a later 1024
 new commit may use the 768 report recorded at `e9a2ebc1`, but only that report, pinned by SHA-256
 (`ab7bffd3…ecf5b`) and validated against its original settings, and only with RUN_1024_CHECK. The
 binding records the 768 report's hash, its commit and the reason (runner memory cap, v0.24.138).
+The carryover also holds only for the reviewed destination: a content digest of every staged source
+file (path and SHA-256) plus the notebook template must equal the pin in `openbook_stage.py`, which
+is not itself staged. Any change to those files needs a fresh 768 room report at the new commit.
 The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
 Whether the cap changes timing or fp16 token choices is unverified.

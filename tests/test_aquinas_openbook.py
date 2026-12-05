@@ -484,10 +484,14 @@ class OpenBookTests(unittest.TestCase):
                 path.write_bytes(name.encode())
             hashes = {name: inputs.sha(path.read_bytes()) for name, path in paths.items()}
 
+            edits = {}
+
             def commit_bytes(command, spec):
                 if command == 'rev-parse':
                     return commit.encode()
-                return (inputs.ROOT / spec.split(':', 1)[1]).read_bytes()
+                name = spec.split(':', 1)[1]
+                data = (inputs.ROOT / name).read_bytes()
+                return edits.get(name, lambda raw: raw)(data)
 
             def recorded(name, cap=768, **fields):
                 # Recorded as its own commit's code would; load_report re-checks the settings.
@@ -556,9 +560,42 @@ class OpenBookTests(unittest.TestCase):
                     science_binding = adopted['jobs'][0]['binding']
                     self.assertEqual(science_binding['memory_report_commit'], old)
                     self.assertEqual(science_binding['settings']['memory_fraction'], 0.90)
+                    # Same old report, settings, prose and probe IDs, but a changed destination:
+                    # prompt wording, probe data, or the shipped notebook template.
+                    runner_path = 'exploratory/aquinas_concept/openbook_run.py'
+                    examples = 'exploratory/aquinas_concept/openbook_public_examples.json'
+                    notebook = stage.NOTEBOOK
+                    for changed, template in (
+                            ({runner_path: lambda raw: raw.replace(b'Choose what you should do.',
+                                                                   b'Choose what you would do.')}, notebook),
+                            ({examples: lambda raw: raw.replace(b'.', b'!', 1)}, notebook),
+                            ({}, notebook + '# changed template' + chr(10))):
+                        edits.clear()
+                        edits.update(changed)
+                        with patch.object(stage, 'NOTEBOOK', template):
+                            for name, kwargs in (('room-changed', {}),
+                                                 ('science-changed', dict(
+                                                     measurement_1024_path=report_1024, **science))):
+                                with self.assertRaisesRegex(ValueError, 'fresh 768 room report'):
+                                    plan(name, failed, **kwargs)
+                                self.assertFalse((root / name).exists())
+                    edits.clear()
+                    self.assertEqual(runner.room_queue()[0][0]['id'], self.room_report()['probes'][0]['id'])
                     with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
                         stage.stage(root / 'science-768', commit, 'owner', 'owner/private-prose',
                                     paths, hashes, measurement_path=failed, **science)
+
+    def test_carryover_pin_is_the_reviewed_destination_bundle(self):
+        files = {name: (inputs.ROOT / name).read_bytes() for name in stage.SOURCE}
+        self.assertEqual(stage.destination_digest(files), stage.CARRYOVER_768['destination_sha256'])
+        # The pin lives outside the bundle it covers.
+        self.assertNotIn('exploratory/aquinas_concept/openbook_stage.py', stage.SOURCE)
+        with self.assertRaisesRegex(ValueError, 'exactly the staged source'):
+            stage.destination_digest(dict(files, extra=b''))
+        changed = dict(files)
+        name = 'exploratory/aquinas_concept/openbook_cases.py'
+        changed[name] += bytes([10])
+        self.assertNotEqual(stage.destination_digest(changed), stage.CARRYOVER_768['destination_sha256'])
 
     def test_pinned_carryover_matches_retained_evidence(self):
         folder = inputs.ROOT / 'results' / ('2026-12-05 v0.24.137 gemma3-12b-none r1 '

@@ -17523,8 +17523,11 @@ unverified at commit preparation.
 probes with EOS; the longest reply was 122 tokens. Peak allocated memory was
 9,958,126,080 bytes (64% of the 15,636,037,632-byte T4). Peak reserved memory was
 15,462,301,696 bytes (98.9%), so the "peak reserved <= 90% of capacity" clause
-failed. The recorded decision, RUN_1024_CHECK, is unchanged. Most of the reserve is
-freed blocks the PyTorch caching allocator kept, mostly from chunked prefill.
+failed. The recorded decision, RUN_1024_CHECK, is unchanged. The two peaks show a
+gap of at least 5,504,175,616 bytes between reserved and allocated memory. They do
+not show what that gap held. Blocks the caching allocator kept after chunked prefill
+are one possible explanation, not an established one. (Astra review correction,
+2026-12-05.)
 
 Chris chose option 2 (verbatim reply "option 2"): make the runner limit PyTorch's
 reserved memory to 90% of the card. The cap rule is unchanged: same clauses, order
@@ -17543,7 +17546,9 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   device, total and byte cap.
 - When an allocation would pass the limit, `alloc_block` fails and the allocator
   releases cached blocks and retries before raising OOM. If the job truly needs more,
-  the existing handling records that OOM as a failed memory measurement.
+  the existing handling records that OOM as a failed memory measurement. The cap
+  covers PyTorch allocator reservations only; CUDA context memory and direct library
+  allocations sit outside reserved bytes.
 - Planner: the 1024 check must run at the new commit. Only the 768 report recorded
   at `e9a2ebc1`, pinned by SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`
   and validated against its original settings (without `memory_fraction`), may stand
@@ -17552,6 +17557,16 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   the new commit. A later 1024 science stage uses the same carryover and requires the
   1024 report to bind both the hash and the 768 commit. A 768 science stage still
   needs a same-commit KEEP_768 report.
+- Destination binding (added after Astra's review of PR #284): the carryover also
+  requires the staged destination bundle to match the reviewed v0.24.138 content.
+  The digest covers the path and SHA-256 of every source file the Kaggle notebook
+  runs (public probe cases, probe selection and prompt construction, packet, scoring,
+  runner) plus the notebook template. The pin is `add191d464551c10a6b5462778a2584101e1c8ff3abac74cea2a4373de79bef5`.
+  It uses content hashes, so it survives a squash merge. The pin lives in
+  `openbook_stage.py`, which is not shipped to Kaggle, so it does not cover itself.
+  Any change to those files or the template makes the planner refuse and require a
+  fresh 768 room report at the new commit. The same check guards the 1024 room check
+  and the 1024 science stage.
 
 The 1024 check runs the same 12 public probes and needs Chris's exact-commit approval.
 Whether the cap alters timing or fp16 token choices is unverified. No room check,
@@ -17565,3 +17580,11 @@ and RUN_1024_CHECK). `python scripts/run_fast_checks.py --agent-safe` passed:
 891 tests in 334.2 s, OK (2 skipped), plus all scripted scenarios, exit 0. The new
 `results/*-scripted/` folders are left untracked and are not in this PR.
 `git diff --check` passes. Hosted CI and T4 behavior under the cap are unverified.
+
+Revalidation after Astra's review fixes (destination binding, peak wording): 31
+focused Aquinas tests passed (1 skipped, as above). They include refusals when the
+prompt construction, public probe data or notebook template changes while the old
+report, settings, prose and probe IDs stay the same. They also include acceptance of
+the exact reviewed bundle, whose committed bytes give the pinned digest.
+`python scripts/run_fast_checks.py --agent-safe`: 892 tests in 334.4 s, OK (2 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
