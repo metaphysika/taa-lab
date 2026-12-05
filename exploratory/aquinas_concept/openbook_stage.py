@@ -91,11 +91,11 @@ def validate_quota(quota_hours, allowance_hours):
         raise ValueError('remaining quota exceeds weekly allowance')
 
 
-def validate_room(report, cap):
+def validate_room(report, cap, settings=None):
     expected = [(case['id'], arm) for case, arm in room_queue()]
     probes = report['probes']
     if (report['status'] != 'complete' or report['job'] != 'memory'
-            or report['settings'] != settings_for(cap)
+            or report['settings'] != (settings or settings_for(cap))
             or report['planned'] != len(expected) or report['completed'] != len(expected)
             or [(row['id'], row['condition']) for row in probes] != expected):
         raise ValueError('memory report must cover the fixed public probes and settings')
@@ -126,8 +126,8 @@ def validate_room(report, cap):
         raise ValueError('invalid setup time or GPU measurements')
 
 
-def cap_decision(report, cap=768):
-    validate_room(report, cap)
+def cap_decision(report, cap=768, settings=None):
+    validate_room(report, cap, settings)
     failure = 'RUN_1024_CHECK' if cap == 768 else 'STOP'
     if (any(probe.get('failure') == 'cuda_oom' for probe in report['probes'])
             or not all(probe['eos'] for probe in report['probes'])
@@ -155,7 +155,7 @@ def record_room_report(path, output, quota_hours, allowance_hours):
     return report
 
 
-def load_report(path, commit, joined, cap):
+def load_report(path, commit, joined, cap, settings=None):
     raw = Path(path).read_bytes()
     report = json.loads(raw)
     if report['commit'] != commit or report['joined_prose_sha256'] != joined:
@@ -163,9 +163,37 @@ def load_report(path, commit, joined, cap):
     if any(field not in report for field in ('quota_hours', 'allowance_hours', 'cap_decision')):
         raise ValueError('memory report must have its recorded quota, allowance and cap decision')
     validate_quota(report['quota_hours'], report['allowance_hours'])
-    if report['cap_decision'] != cap_decision(report, cap):
+    if report['cap_decision'] != cap_decision(report, cap, settings):
         raise ValueError('memory report decision does not match its recorded probes')
     return report, sha(raw)
+
+
+# Prospective carryover (v0.24.138), decided after seeing the e9a2ebc1 room check. That 768 check
+# recorded RUN_1024_CHECK (peak reserved 98.9% of the T4). The runner now caps PyTorch's reserved
+# memory at 90%, so the 1024 check runs at a later commit. Only this one recorded report, pinned by
+# hash and with its original settings (no memory_fraction), may stand in for a same-commit 768 report.
+CARRYOVER_768 = dict(
+    commit='e9a2ebc11f461b19907596cd152c812752c91691',
+    recorded_report_sha256='ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b',
+    settings=dict(max_new_tokens=768, attention='sdpa', context=16384, prefill_chunk_size=256,
+                  order_seed=248017, do_sample=False, num_beams=1, use_cache=True),
+    reason='runner memory cap (PyTorch reserved memory limited to 90% of the GPU), v0.24.138')
+
+
+def load_768_for_1024(path, commit, joined):
+    """Return the recorded 768 report, its hash and any carryover fields for a 1024 job."""
+    if json.loads(Path(path).read_bytes()).get('commit') == commit:
+        at_768, digest = load_report(path, commit, joined, 768)
+        carry = {}
+    else:
+        at_768, digest = load_report(path, CARRYOVER_768['commit'], joined, 768,
+                                     CARRYOVER_768['settings'])
+        if digest != CARRYOVER_768['recorded_report_sha256']:
+            raise ValueError('earlier-commit 768 room report does not match its pinned hash')
+        carry = dict(memory_report_commit=CARRYOVER_768['commit'],
+                     memory_report_reason=CARRYOVER_768['reason'])
+    require_decision(at_768, 'RUN_1024_CHECK', 1024)
+    return at_768, digest, carry
 
 
 def require_decision(report, required, cap):
@@ -204,17 +232,21 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
                 or manifest['prose_sha256'] != hashes or manifest['joined_prose_sha256'] != joined
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
-        at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
+        if max_new_tokens == 1024:
+            at_768, hash_768, carry = load_768_for_1024(measurement_path, commit, joined)
+        else:
+            at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
+            carry = {}
         extra = dict(sealed_dataset=sealed_dataset,
                      prompts_sha256=require_digest(manifest['sha256']['prompts.json']),
-                     counts_sha256=sha(counts_bytes), memory_report_sha256=hash_768)
+                     counts_sha256=sha(counts_bytes), memory_report_sha256=hash_768, **carry)
         measurement = at_768
         if max_new_tokens == 1024:
-            require_decision(at_768, 'RUN_1024_CHECK', 1024)
             if measurement_1024_path is None:
                 raise ValueError('1024 science stage requires a recorded 1024 room report')
             measurement, hash_1024 = load_report(measurement_1024_path, commit, joined, 1024)
-            if measurement.get('memory_report_sha256') != hash_768:
+            if (measurement.get('memory_report_sha256') != hash_768
+                    or measurement.get('memory_report_commit') != carry.get('memory_report_commit')):
                 raise ValueError('1024 room report must bind the recorded 768 room report')
             require_decision(measurement, 'ADOPT_1024', 1024)
             extra['memory_report_1024_sha256'] = hash_1024
@@ -235,9 +267,8 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         if max_new_tokens == 1024:
             if measurement_path is None:
                 raise ValueError('1024 room check requires a recorded 768 room report')
-            at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
-            require_decision(at_768, 'RUN_1024_CHECK', 1024)
-            extra['memory_report_sha256'] = hash_768
+            _, hash_768, carry = load_768_for_1024(measurement_path, commit, joined)
+            extra = dict(memory_report_sha256=hash_768, **carry)
         elif measurement_path is not None:
             raise ValueError('768 room check needs no prior report')
         jobs = ['memory']

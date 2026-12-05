@@ -145,3 +145,29 @@ An OOM fails the memory clause regardless of the recovered allocator peak: the
 existing rule returns RUN_1024_CHECK at 768 or STOP at 1024. This does not authorize
 either launch. Load failures and science-session OOM still stop the job. The next
 room check and every science session require Chris's approval of the new exact commit.
+
+
+### Prospective memory cap after the 768 room check (v0.24.138)
+
+The 768 room check at `e9a2ebc1` finished all 12 public probes with EOS (longest reply 122
+tokens). Peak allocated memory was 9.96 GB, but peak reserved memory was 15.46 GB, 98.9% of the
+T4, so the unchanged 90% clause recorded RUN_1024_CHECK. Most of that reserve is freed blocks the
+PyTorch caching allocator kept, mostly from chunked prefill. This change was decided after seeing
+that result (Chris chose option 2) and does not alter the recorded decision.
+
+Before the model loads, the runner now calls `torch.cuda.set_per_process_memory_fraction(0.90, 0)`.
+In PyTorch 2.11.0 the limit is `int(0.90 * cudaDeviceProp.totalGlobalMem)`, the same
+`get_device_properties(0).total_memory` the room report's 90% clause divides by, so reserved
+memory stays at or below 90% of the report's own denominator. The load diagnostic records the
+fraction, device, total and byte cap. Near the cap the allocator frees cached blocks and retries;
+if the job truly needs more, it raises OOM, which the existing handling records as a failed memory
+measurement. No other allocator setting changes (no `expandable_segments`).
+`memory_fraction=0.90` is in `SETTINGS`, so new receipts for room checks and science sessions bind it.
+
+The cap rule is unchanged: same clauses, order and thresholds; ADOPT_1024 or STOP at 1024, and an
+OOM at 1024 is STOP. The only planner change: a 1024 room check (or a later 1024 science stage) at a
+new commit may use the 768 report recorded at `e9a2ebc1`, but only that report, pinned by SHA-256
+(`ab7bffd3…ecf5b`) and validated against its original settings, and only with RUN_1024_CHECK. The
+binding records the 768 report's hash, its commit and the reason (runner memory cap, v0.24.138).
+The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
+Whether the cap changes timing or fp16 token choices is unverified.

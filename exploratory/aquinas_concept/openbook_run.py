@@ -21,8 +21,11 @@ WHEEL = 'bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl'
 WHEEL_SHA = '55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283'
 STACK = dict(transformers='5.20.2', peft='0.21.2', bitsandbytes='0.50.2',
              accelerate='1.15.0', torch='2.11.0')
+# memory_fraction (v0.24.138): cap PyTorch's reserved memory at this share of
+# get_device_properties(0).total_memory, the denominator of the room check's 90% clause.
 SETTINGS = dict(max_new_tokens=768, attention='sdpa', context=16384,
-                prefill_chunk_size=256, order_seed=248017, do_sample=False, num_beams=1, use_cache=True)
+                prefill_chunk_size=256, order_seed=248017, do_sample=False, num_beams=1, use_cache=True,
+                memory_fraction=0.90)
 TIME_LIMIT = 11 * 3600
 
 
@@ -193,8 +196,9 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
                           joined_prose_sha256=binding['joined_prose_sha256'], probes=probes,
                           setup_seconds=max(row['setup_seconds'] for row in completed.values()),
                           **room_metrics(probes))
-            if 'memory_report_sha256' in binding:
-                report['memory_report_sha256'] = binding['memory_report_sha256']
+            for field in ('memory_report_sha256', 'memory_report_commit', 'memory_report_reason'):
+                if field in binding:
+                    report[field] = binding[field]
             for field in ('peak_allocated_bytes', 'peak_reserved_bytes', 'total_gpu_bytes'):
                 report[field] = max(row['memory'][field] for row in completed.values())
         save_atomic(report_path, report)
@@ -264,6 +268,21 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
         signal.signal(signal.SIGALRM, previous)
 
 
+def limit_reserved_memory(torch, device=0):
+    """Cap the caching allocator before the model loads (v0.24.138).
+
+    PyTorch 2.11 sets the limit to int(fraction * cudaDeviceProp.totalGlobalMem), the same
+    total_memory the room report's 90% clause divides by, so reserved memory stays <= 90% of it.
+    Near the limit the allocator frees cached blocks and retries; beyond it, it raises OOM.
+    """
+    fraction = SETTINGS['memory_fraction']
+    total = torch.cuda.get_device_properties(device).total_memory
+    torch.cuda.set_per_process_memory_fraction(fraction, device)
+    diagnostic('load', memory_fraction=fraction, device=device, total_gpu_bytes=total,
+               reserved_cap_bytes=int(fraction * total))
+    return fraction
+
+
 def backend(mounted, cap):
     """Mirror the pinned good-habit NF4 loader with SDPA for the long prompt."""
     from importlib.metadata import version
@@ -280,6 +299,7 @@ def backend(mounted, cap):
 
     if torch.cuda.device_count() != 1 or 'T4' not in torch.cuda.get_device_name(0):
         raise ValueError('exactly one visible T4 required')
+    limit_reserved_memory(torch)
     root = Path('/kaggle/input')
     candidates = (root / 'models' / MODEL, root / 'gemma-3-12b-it',
                   root / 'gemma-3' / 'transformers' / 'gemma-3-12b-it' / '1')

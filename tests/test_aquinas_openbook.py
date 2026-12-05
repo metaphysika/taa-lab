@@ -375,6 +375,7 @@ class OpenBookTests(unittest.TestCase):
 
     def test_backend_keeps_generate_and_bounds_prefill(self):
         import contextlib
+        import io
         from unittest.mock import Mock
         class FakeTensor:
             """Minimal stand-in for the tensor operations the runner uses."""
@@ -393,16 +394,21 @@ class OpenBookTests(unittest.TestCase):
         tokenizer.convert_tokens_to_ids.return_value = 9
         tokenizer.encode.return_value = [9]
         tokenizer.decode.return_value = 'reply'
-        transformers = SimpleNamespace(
-            AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=tokenizer)),
-            Gemma3ForConditionalGeneration=SimpleNamespace(from_pretrained=Mock(return_value=model)),
-            BitsAndBytesConfig=Mock())
         cuda = Mock()
         cuda.OutOfMemoryError = type('OutOfMemoryError', (RuntimeError,), {})
         for name in ('memory_allocated', 'memory_reserved', 'max_memory_allocated', 'max_memory_reserved'):
             getattr(cuda, name).return_value = 8
         cuda.get_device_properties.return_value.total_memory = 10
         cuda.device_count.return_value = 1
+
+        def load_after_cap(*args, **kwargs):
+            # The allocator cap must already be in force when the weights load.
+            cuda.set_per_process_memory_fraction.assert_called_once_with(0.90, 0)
+            return model
+        transformers = SimpleNamespace(
+            AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=tokenizer)),
+            Gemma3ForConditionalGeneration=SimpleNamespace(from_pretrained=Mock(side_effect=load_after_cap)),
+            BitsAndBytesConfig=Mock())
         cuda.get_device_name.return_value = 'Tesla T4'
         fake_torch = SimpleNamespace(cuda=cuda, float16=object(),
             tensor=lambda ids, **kwargs: FakeTensor(ids),
@@ -413,7 +419,14 @@ class OpenBookTests(unittest.TestCase):
               patch('subprocess.run'), patch.object(runner, 'checked'),
               patch.object(Path, 'is_file', return_value=True),
               patch.object(Path, 'resolve', return_value=Path('/fake'))):
-            _, infer, _ = runner.backend(lambda *_: Path('/wheel'), 768)
+            captured = io.StringIO()
+            with contextlib.redirect_stdout(captured):
+                _, infer, _ = runner.backend(lambda *_: Path('/wheel'), 768)
+            transformers.Gemma3ForConditionalGeneration.from_pretrained.assert_called_once()
+            cap_event = json.loads(captured.getvalue().splitlines()[0])
+            self.assertEqual((cap_event['stage'], cap_event['memory_fraction'], cap_event['device'],
+                              cap_event['total_gpu_bytes'], cap_event['reserved_cap_bytes']),
+                             ('load', 0.90, 0, 10, 9))
             infer.probe = 1
             self.assertEqual(infer([1, 2]), ('reply', 2, True))
             kwargs = model.generate.call_args.kwargs
@@ -431,6 +444,134 @@ class OpenBookTests(unittest.TestCase):
             with self.assertRaisesRegex(runner.ProbeOOM, 'prefill'):
                 infer([1, 2])
             self.assertEqual(model.register_forward_pre_hook.return_value.remove.call_count, 2)
+
+    def test_memory_fraction_cap_meets_report_clause(self):
+        import contextlib
+        import io
+        from unittest.mock import Mock
+        # PyTorch's limit is int(fraction * totalGlobalMem); check it against the report's
+        # integer clause 10 * reserved <= 9 * total, including the retained T4 capacity.
+        for total in (10, 15636037632, 16 * 2 ** 30, 2 ** 34 + 7):
+            cuda = Mock()
+            cuda.get_device_properties.return_value.total_memory = total
+            with contextlib.redirect_stdout(io.StringIO()):
+                runner.limit_reserved_memory(SimpleNamespace(cuda=cuda))
+            cuda.set_per_process_memory_fraction.assert_called_once_with(0.90, 0)
+            self.assertLessEqual(10 * int(0.90 * total), 9 * total)
+
+    def test_memory_fraction_is_bound_in_settings_and_receipts(self):
+        for cap in (768, 1024):
+            self.assertEqual(runner.settings_for(cap)['memory_fraction'], 0.90)
+        binding = dict(job='memory', commit='a' * 40, settings=runner.settings_for(768),
+                       model=runner.MODEL, wheels=runner.WHEELS)
+        receipt = dict(approved=True, approval_words=runner.approval(binding), binding=binding)
+        runner.verify_receipt(binding, receipt)
+        uncapped = dict(binding, settings=dict(stage.CARRYOVER_768['settings']))
+        with self.assertRaisesRegex(ValueError, 'exact approved'):
+            runner.verify_receipt(uncapped, dict(receipt, binding=uncapped,
+                                                 approval_words=runner.approval(uncapped)))
+        self.assertNotEqual(runner.approval(binding), runner.approval(uncapped))
+        legacy = dict(runner.settings_for(768))
+        del legacy['memory_fraction']
+        self.assertEqual(stage.CARRYOVER_768['settings'], legacy)
+
+    def test_1024_check_accepts_only_pinned_earlier_768_report(self):
+        commit, old = 'a' * 40, 'e' * 40
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = {name: root / name for name in inputs.PROSE_FILES}
+            for name, path in paths.items():
+                path.write_bytes(name.encode())
+            hashes = {name: inputs.sha(path.read_bytes()) for name, path in paths.items()}
+
+            def commit_bytes(command, spec):
+                if command == 'rev-parse':
+                    return commit.encode()
+                return (inputs.ROOT / spec.split(':', 1)[1]).read_bytes()
+
+            def recorded(name, cap=768, **fields):
+                # Recorded as its own commit's code would; load_report re-checks the settings.
+                report = self.room_report(cap, **fields)
+                report.update(quota_hours=6, allowance_hours=6,
+                              cap_decision=stage.cap_decision(report, cap, report['settings']))
+                path = root / f'{name}.json'
+                path.write_bytes(inputs.encode(report))
+                return path, inputs.sha(path.read_bytes())
+
+            def plan(name, measurement, **kwargs):
+                return stage.stage(root / name, commit, 'owner', 'owner/private-prose', paths, hashes,
+                                   max_new_tokens=1024, measurement_path=measurement, **kwargs)
+
+            legacy = stage.CARRYOVER_768['settings']
+            with patch.object(stage, 'git', side_effect=commit_bytes), patch.object(inputs, 'PROSE_SHA', hashes):
+                joined = inputs.sha(inputs.prose(paths, hashes).encode())
+                bound = dict(commit=old, joined_prose_sha256=joined, settings=legacy)
+                # Like the e9a2ebc1 report: every probe valid, reserved memory over 90%.
+                failed, failed_hash = recorded('failed', peak_reserved_bytes=10, **bound)
+                passing, passing_hash = recorded('passing', **bound)
+                uncapped_now, _ = recorded('uncapped-now', peak_reserved_bytes=10,
+                                           **dict(bound, commit=commit))
+                capped_old, capped_hash = recorded('capped-old', peak_reserved_bytes=10,
+                                                   **dict(bound, settings=runner.settings_for(768)))
+                with patch.dict(stage.CARRYOVER_768, commit=old):
+                    with self.assertRaisesRegex(ValueError, 'pinned hash'):
+                        plan('unpinned', failed)
+                with patch.dict(stage.CARRYOVER_768, commit=old, recorded_report_sha256=passing_hash):
+                    with self.assertRaisesRegex(ValueError, 'requires RUN_1024_CHECK'):
+                        plan('keep', passing)
+                with patch.dict(stage.CARRYOVER_768, commit=old, recorded_report_sha256=capped_hash):
+                    with self.assertRaisesRegex(ValueError, 'fixed public probes and settings'):
+                        plan('settings', capped_old)
+                with self.assertRaisesRegex(ValueError, 'fixed public probes and settings'):
+                    plan('same-commit-legacy', uncapped_now)
+                with patch.dict(stage.CARRYOVER_768, commit='d' * 40, recorded_report_sha256=failed_hash):
+                    with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
+                        plan('other-commit', failed)
+                with patch.dict(stage.CARRYOVER_768, commit=old, recorded_report_sha256=failed_hash):
+                    room = plan('room', failed)
+                    binding = room['jobs'][0]['binding']
+                    self.assertEqual(binding['job'], 'memory')
+                    self.assertEqual(binding['commit'], commit)
+                    self.assertEqual(binding['settings'], runner.settings_for(1024))
+                    self.assertEqual(binding['memory_report_sha256'], failed_hash)
+                    self.assertEqual(binding['memory_report_commit'], old)
+                    self.assertIn('v0.24.138', binding['memory_report_reason'])
+                    self.assertEqual(stage.cap_decision(self.room_report(
+                        1024, peak_reserved_bytes=10), 1024), 'STOP')
+                    counts = root / 'counts.json'
+                    counts.write_bytes(inputs.encode(dict(
+                        format='independent-v2', cases=120, pairs=60, prose_sha256=hashes,
+                        joined_prose_sha256=joined, packet_sha256=inputs.PACKET_SHA,
+                        sha256={'prompts.json': 'c' * 64})))
+                    science = dict(counts=counts, sealed_dataset='owner/private-cases')
+                    report_1024, _ = recorded('1024', cap=1024, commit=commit, joined_prose_sha256=joined,
+                                              memory_report_sha256=failed_hash,
+                                              memory_report_commit=old)
+                    unbound_1024, _ = recorded('1024-unbound', cap=1024, commit=commit,
+                                               joined_prose_sha256=joined,
+                                               memory_report_sha256=failed_hash)
+                    with self.assertRaisesRegex(ValueError, 'must bind'):
+                        plan('science-unbound', failed, measurement_1024_path=unbound_1024, **science)
+                    adopted = plan('science', failed, measurement_1024_path=report_1024, **science)
+                    science_binding = adopted['jobs'][0]['binding']
+                    self.assertEqual(science_binding['memory_report_commit'], old)
+                    self.assertEqual(science_binding['settings']['memory_fraction'], 0.90)
+                    with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
+                        stage.stage(root / 'science-768', commit, 'owner', 'owner/private-prose',
+                                    paths, hashes, measurement_path=failed, **science)
+
+    def test_pinned_carryover_matches_retained_evidence(self):
+        folder = inputs.ROOT / 'results' / ('2026-12-05 v0.24.137 gemma3-12b-none r1 '
+                                            'aquinas-openbook-room-768 e9a2ebc1')
+        path = folder / 'recorded-report.json'
+        if not path.is_file():
+            self.skipTest('retained e9a2ebc1 evidence not in this checkout')
+        report = json.loads(path.read_bytes())
+        self.assertEqual(inputs.sha(path.read_bytes()), stage.CARRYOVER_768['recorded_report_sha256'])
+        self.assertEqual(report['commit'], stage.CARRYOVER_768['commit'])
+        _, digest, carry = stage.load_768_for_1024(path, 'f' * 40, report['joined_prose_sha256'])
+        self.assertEqual(digest, stage.CARRYOVER_768['recorded_report_sha256'])
+        self.assertEqual(carry['memory_report_commit'], stage.CARRYOVER_768['commit'])
 
     def test_cap_decisions(self):
         good = self.room_report()

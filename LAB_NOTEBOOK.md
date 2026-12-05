@@ -17515,3 +17515,53 @@ or repository safeguard was weakened. The fast command stops on those errors;
 Its new `results/20261204-204252-scripted/` folder is retained untracked and excluded
 from the PR. `git diff --check` passes. Hosted CI and actual T4 fit/parity remain
 unverified at commit preparation.
+
+## 2026-12-05: Aquinas open-book check: PROSPECTIVE runner memory cap after the 768 room check (v0.24.138; no run, $0)
+
+[Engineering; v0.24.138, offline only.] This change was decided AFTER seeing the
+768 room check at `e9a2ebc1` (PR #283 evidence). That check finished all 12 public
+probes with EOS; the longest reply was 122 tokens. Peak allocated memory was
+9,958,126,080 bytes (64% of the 15,636,037,632-byte T4). Peak reserved memory was
+15,462,301,696 bytes (98.9%), so the "peak reserved <= 90% of capacity" clause
+failed. The recorded decision, RUN_1024_CHECK, is unchanged. Most of the reserve is
+freed blocks the PyTorch caching allocator kept, mostly from chunked prefill.
+
+Chris chose option 2 (verbatim reply "option 2"): make the runner limit PyTorch's
+reserved memory to 90% of the card. The cap rule is unchanged: same clauses, order
+and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM at
+1024 still means STOP. Only the runner's allocator limit changes.
+
+- Runner: before the model loads, `torch.cuda.set_per_process_memory_fraction(0.90, 0)`.
+  It is the only allocator change (no `expandable_segments`). `memory_fraction=0.90`
+  is in `SETTINGS`, so new receipts bind it for room checks and science sessions.
+- Denominator: in PyTorch v2.11.0 `setMemoryFraction` sets the limit to
+  `static_cast<size_t>(fraction * device_prop.totalGlobalMem)` (CUDACachingAllocator.cpp,
+  lines 2101-2112, read from the v2.11.0 tag). `get_device_properties(0).total_memory`,
+  the report's denominator, is the same `totalGlobalMem`, so the two agree and no
+  adjustment is needed. With the retained T4 total the cap is 14,072,433,868 bytes,
+  and `10 * cap <= 9 * total` holds. The load diagnostic records the fraction,
+  device, total and byte cap.
+- When an allocation would pass the limit, `alloc_block` fails and the allocator
+  releases cached blocks and retries before raising OOM. If the job truly needs more,
+  the existing handling records that OOM as a failed memory measurement.
+- Planner: the 1024 check must run at the new commit. Only the 768 report recorded
+  at `e9a2ebc1`, pinned by SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`
+  and validated against its original settings (without `memory_fraction`), may stand
+  in for a same-commit 768 report, and only with RUN_1024_CHECK. The binding records
+  that hash, the 768 commit and the reason (runner memory cap, v0.24.138), alongside
+  the new commit. A later 1024 science stage uses the same carryover and requires the
+  1024 report to bind both the hash and the 768 commit. A 768 science stage still
+  needs a same-commit KEEP_768 report.
+
+The 1024 check runs the same 12 public probes and needs Chris's exact-commit approval.
+Whether the cap alters timing or fp16 token choices is unverified. No room check,
+Kaggle push, model call or workflow dispatch occurred here; cost $0. The notebook
+was checked for CRLF bytes (zero) and this entry appended with LF endings.
+
+Offline validation: 30 focused Aquinas tests passed (1 skipped: the pinned-hash
+check against the retained e9a2ebc1 evidence runs once PR #283 is on main; the
+same check was run by hand against the PR #283 bytes and returned the pinned hash
+and RUN_1024_CHECK). `python scripts/run_fast_checks.py --agent-safe` passed:
+891 tests in 334.2 s, OK (2 skipped), plus all scripted scenarios, exit 0. The new
+`results/*-scripted/` folders are left untracked and are not in this PR.
+`git diff --check` passes. Hosted CI and T4 behavior under the cap are unverified.
