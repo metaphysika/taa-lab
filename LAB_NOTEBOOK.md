@@ -17675,3 +17675,17 @@ cells and is refused on both the room path and the science path. It is refused w
 changed only at the destination commit and when changed in the running planner too.
 `python scripts/run_fast_checks.py --agent-safe`: 892 tests in 337.7 s, OK (1 skipped),
 scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Revalidation after Astra's third check (clean-checkout rule, pin read from the
+destination blob): 32 focused Aquinas tests passed, none skipped. Both of Astra's
+scenarios are refused on the 1024 room path, the 1024 science path and the 1024
+recorder. Scenario 1 is a divergent local runner (11 to 14 hours), with the
+destination and old report fixed: modified, staged, untracked and other-HEAD are
+all refused. Scenario 2 is a changed destination runner with the original committed
+pin plus a local pin matching it. The exact clean reviewed checkout is accepted,
+and the recorder gives STOP for 400 s per probe with the reviewed code. A real-git
+test checks the guard against modified, staged, untracked and shadowing files in a
+temporary repository. A real run against this clean worktree accepted the retained
+e9a2ebc1 report at HEAD and refused another commit.
+`python scripts/run_fast_checks.py --agent-safe`: 893 tests in 342.1 s, OK (1 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
