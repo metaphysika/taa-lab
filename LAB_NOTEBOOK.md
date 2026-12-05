@@ -17623,18 +17623,27 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   cases, probe selection and prompt construction, packet, scoring, runner). It also
   covers the complete planner `openbook_stage.py`, which renders the notebook cells,
   builds the binding and receipt, writes kernel metadata, records room reports and
-  computes the cap decision. Both come from the destination commit's Git blobs, and
-  the planner actually running must equal the destination planner. Running bytes are
-  compared after CRLF-to-LF normalization, because Python reads source with
-  universal newlines. The expected digest lives in a separate file,
-  `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers.
-  The pin is `25820b94c1ebdf27ec0ed7a5c095564e0e9a218a12b402e92d67faa82f199b2b`,
+  computes the cap decision. Both come from the destination commit's Git blobs. The
+  expected digest lives in a separate file,
+  `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers,
+  and is read from the destination commit's blob, never from the working tree.
+  The pin is `8e12ef45140607250651dd39578d148124069922f48599258e10ad17f210622c`,
   computed from the committed blobs after all code changes.
-  It uses content hashes, so it survives a squash merge. Any change to those files,
-  including a renderer-only change, makes the planner refuse and require a fresh
-  768 room report. The same check guards the 1024 room check and the 1024 science
-  stage, and the binding records the digest. A change made only in memory to an
-  already loaded planner is outside what file hashes can detect.
+  It uses content hashes, so it survives a squash merge.
+- Clean-checkout rule (after Astra's third check): a local runner change could
+  alter a recorded 1024 decision while the digest still passed, and a local pin
+  could vouch for a different destination. Any carryover use (1024 room staging,
+  1024 science staging, or recording a 1024 report that carries the e9a2ebc1 report)
+  now requires the planner's own checkout to have HEAD equal to the destination
+  commit. That checkout must have no modified, staged or untracked files under the
+  guarded paths: `exploratory/aquinas_concept/` (planner, runner, inputs, cases,
+  scoring, public examples, packet, pin) plus `exploratory/__init__.py` and
+  `exploratory.py`, which could shadow the namespace package. The planner's modules
+  must also be loaded from that folder. Otherwise it refuses: a fresh 768 room
+  report, or a clean checkout of the exact commit, is required. This matches how we
+  stage: from a detached checkout of the exact commit. A planner patched in memory,
+  or a shadowed standard-library module outside the guarded paths, is outside what
+  these checks can detect.
 
 The 1024 check runs the same 12 public probes and needs Chris's exact-commit approval.
 Whether the cap alters timing or fp16 token choices is unverified. No room check,
