@@ -17432,8 +17432,10 @@ reserved as a separately approved fallback because it changes hardware and the
 memory clause. Chunking addresses the largest plausible transient allocation
 without changing the model class, weights or hardware.
 
-Diagnostics now log load, load completion, probe prefill, decode and post-probe
-CUDA allocated/reserved and cumulative peaks. A CUDA OOM during a public probe
+Diagnostics now log stage markers for load start, probe prefill start and the first
+decode step (the decode marker appears only when a decode step actually starts).
+CUDA allocated/reserved memory and cumulative peaks are recorded at load completion,
+at probe completion and in the CUDA OOM handlers. A CUDA OOM during a public probe
 is journaled once as the existing `missing` reply status with `failure=cuda_oom`;
 count and EOS remain null, even if unreturned internal decoding had begun. It is
 a failed memory measurement, not malformed or a zero-token reply. After releasing

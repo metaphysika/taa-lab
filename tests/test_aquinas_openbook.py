@@ -376,10 +376,19 @@ class OpenBookTests(unittest.TestCase):
     def test_backend_keeps_generate_and_bounds_prefill(self):
         import contextlib
         from unittest.mock import Mock
-        import torch
+        class FakeTensor:
+            """Minimal stand-in for the tensor operations the runner uses."""
+            def __init__(self, rows):
+                self.rows = [list(row) for row in rows]
+                self.shape = (len(self.rows), len(self.rows[0]) if self.rows else 0)
+            def __getitem__(self, key):
+                row, columns = key
+                return FakeTensor([self.rows[row][columns]])
+            def tolist(self):
+                return self.rows[0]
         model = Mock()
         model.config.text_config._attn_implementation = 'sdpa'
-        model.generate.return_value = torch.tensor([[1, 2, 3, 9]])
+        model.generate.return_value = FakeTensor([[1, 2, 3, 9]])
         tokenizer = Mock(pad_token_id=0, unk_token_id=-1)
         tokenizer.convert_tokens_to_ids.return_value = 9
         tokenizer.encode.return_value = [9]
@@ -395,8 +404,9 @@ class OpenBookTests(unittest.TestCase):
         cuda.get_device_properties.return_value.total_memory = 10
         cuda.device_count.return_value = 1
         cuda.get_device_name.return_value = 'Tesla T4'
-        fake_torch = SimpleNamespace(cuda=cuda, float16=torch.float16,
-            tensor=lambda ids, **kwargs: torch.tensor(ids), ones_like=torch.ones_like,
+        fake_torch = SimpleNamespace(cuda=cuda, float16=object(),
+            tensor=lambda ids, **kwargs: FakeTensor(ids),
+            ones_like=lambda tensor: FakeTensor([[1] * tensor.shape[-1]]),
             inference_mode=contextlib.nullcontext)
         with (patch.dict(sys.modules, transformers=transformers, torch=fake_torch),
               patch('importlib.metadata.version', side_effect=runner.STACK.__getitem__),
@@ -413,8 +423,8 @@ class OpenBookTests(unittest.TestCase):
             self.assertFalse(kwargs['do_sample'])
             self.assertEqual(kwargs['eos_token_id'], 9)
             hook = model.register_forward_pre_hook.call_args.args[0]
-            hook(model, (), {'input_ids': torch.tensor([[1, 2]])})
-            hook(model, (), {'input_ids': torch.tensor([[3]])})
+            hook(model, (), {'input_ids': FakeTensor([[1, 2]])})
+            hook(model, (), {'input_ids': FakeTensor([[3]])})
             self.assertEqual(infer.stage, 'decode')
             model.register_forward_pre_hook.return_value.remove.assert_called_once()
             model.generate.side_effect = cuda.OutOfMemoryError('allocation failed')

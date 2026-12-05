@@ -135,7 +135,8 @@ Room checks and science sessions now use `generate(prefill_chunk_size=256)` on t
 same pinned model, cache and SDPA stack. Greedy selection, EOS and cap handling
 remain in Transformers. Mathematical causal equivalence does not guarantee identical
 fp16 token choices; T4/NF4 parity is unverified. New receipts bind this setting.
-The public log identifies load, probe prefill, decode and completion with CUDA memory.
+The public log marks load start, probe prefill and the first decode step; CUDA memory
+is recorded at load completion, probe completion and in the OOM handlers.
 A probe CUDA OOM is a failed memory measurement with the existing `missing` status,
 `failure=cuda_oom`, null generated count/EOS, and no invented partial reply. Completed
 OOM probes are never retried. Generated-length aggregates cover known measurements
