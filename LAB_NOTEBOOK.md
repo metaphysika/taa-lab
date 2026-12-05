@@ -17515,3 +17515,10 @@ or repository safeguard was weakened. The fast command stops on those errors;
 Its new `results/20261204-204252-scripted/` folder is retained untracked and excluded
 from the PR. `git diff --check` passes. Hosted CI and actual T4 fit/parity remain
 unverified at commit preparation.
+
+
+## 2026-12-05: Aquinas open-book check: room check approved at e9a2ebc1 (relaunch after OOM fix)
+
+Chris's approval, verbatim: "Approve the Aquinas room check at e9a2ebc1."
+
+This approves only ONE launch of the 12 fixed public probes at max_new_tokens 768 in PACKET and PROSE, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `e9a2ebc11f461b19907596cd152c812752c91691` (main, v0.24.137). That commit includes the PR #282 prospective runner change after the OOM at `50d368a5` (native `prefill_chunk_size=256`, stage markers, CUDA memory records and probe-OOM handling). This is a relaunch of the 768 room check; it is recorded and pushed before launch. Launch once; if anything fails (mount, load, OOM, timeout), stop and retain the evidence without relaunching. No retry, no 1024 check and no science session is approved, whatever the room result. The cap decision will be recorded exactly as `openbook_stage --record-room-report` computes it. The failed attempts at `695a712f` and `50d368a5` and their retained evidence remain untouched. Use no sealed case.
