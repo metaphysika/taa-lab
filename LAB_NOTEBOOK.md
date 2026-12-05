@@ -17628,6 +17628,8 @@ and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM
   compared after CRLF-to-LF normalization, because Python reads source with
   universal newlines. The expected digest lives in a separate file,
   `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers.
+  The pin is `25820b94c1ebdf27ec0ed7a5c095564e0e9a218a12b402e92d67faa82f199b2b`,
+  computed from the committed blobs after all code changes.
   It uses content hashes, so it survives a squash merge. Any change to those files,
   including a renderer-only change, makes the planner refuse and require a fresh
   768 room report. The same check guards the 1024 room check and the 1024 science
@@ -17653,4 +17655,14 @@ prompt construction, public probe data or notebook template changes while the ol
 report, settings, prose and probe IDs stay the same. They also include acceptance of
 the exact reviewed bundle, whose committed bytes give the pinned digest.
 `python scripts/run_fast_checks.py --agent-safe`: 892 tests in 334.4 s, OK (2 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Revalidation after Astra's re-check (complete-planner binding, separate pin file,
+merge of #283): 31 focused Aquinas tests passed, none skipped. The retained-evidence
+test now runs on main's #283 bytes and passes: hash `ab7bffd3...ecf5b`,
+RUN_1024_CHECK. The tests read committed bytes via `git show HEAD:<path>`.
+The renderer-only regression injects `CUDA_LAUNCH_BLOCKING='1'` into the rendered
+cells and is refused on both the room path and the science path. It is refused when
+changed only at the destination commit and when changed in the running planner too.
+`python scripts/run_fast_checks.py --agent-safe`: 892 tests in 337.7 s, OK (1 skipped),
 scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
