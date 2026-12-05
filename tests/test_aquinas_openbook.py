@@ -24,6 +24,12 @@ def head_blob(name):
     return subprocess.check_output(['git', 'show', f'HEAD:{name}'], cwd=inputs.ROOT)
 
 
+def committed_pin():
+    return json.loads(head_blob('exploratory/aquinas_concept/carryover_pin.json'))['destination_sha256']
+
+
+RUNNER = 'exploratory/aquinas_concept/openbook_run.py'
+TIME_EDIT = (b'TIME_LIMIT = 11 * 3600', b'TIME_LIMIT = 14 * 3600')
 RENDERER_EDIT = (b"os.environ.update(CUDA_VISIBLE_DEVICES='0',",
                  b"os.environ.update(CUDA_LAUNCH_BLOCKING='1', CUDA_VISIBLE_DEVICES='0',")
 
@@ -495,10 +501,14 @@ class OpenBookTests(unittest.TestCase):
             hashes = {name: inputs.sha(path.read_bytes()) for name, path in paths.items()}
 
             edits = {}
+            # The planner's own checkout: HEAD and the state of the guarded paths.
+            checkout = dict(head=commit, status=b'', clean=True)
 
-            def commit_bytes(command, spec):
+            def commit_bytes(command, spec, *rest):
                 if command == 'rev-parse':
-                    return commit.encode()
+                    return (commit if spec.endswith('^{commit}') else checkout['head']).encode()
+                if command == 'status':
+                    return checkout['status']
                 name = spec.split(':', 1)[1]
                 return edits.get(name, lambda raw: raw)(head_blob(name))
 
@@ -516,7 +526,9 @@ class OpenBookTests(unittest.TestCase):
                                    max_new_tokens=1024, measurement_path=measurement, **kwargs)
 
             legacy = stage.CARRYOVER_768['settings']
-            with patch.object(stage, 'git', side_effect=commit_bytes), patch.object(inputs, 'PROSE_SHA', hashes):
+            with (patch.object(stage, 'git', side_effect=commit_bytes),
+                  patch.object(stage, 'git_quiet', side_effect=lambda *_: checkout['clean']),
+                  patch.object(inputs, 'PROSE_SHA', hashes)):
                 joined = inputs.sha(inputs.prose(paths, hashes).encode())
                 bound = dict(commit=old, joined_prose_sha256=joined, settings=legacy)
                 # Like the e9a2ebc1 report: every probe valid, reserved memory over 90%.
@@ -549,7 +561,7 @@ class OpenBookTests(unittest.TestCase):
                     self.assertEqual(binding['memory_report_sha256'], failed_hash)
                     self.assertEqual(binding['memory_report_commit'], old)
                     self.assertIn('v0.24.138', binding['memory_report_reason'])
-                    self.assertEqual(binding['carryover_destination_sha256'], stage.pinned_destination())
+                    self.assertEqual(binding['carryover_destination_sha256'], committed_pin())
                     self.assertEqual(stage.cap_decision(self.room_report(
                         1024, peak_reserved_bytes=10), 1024), 'STOP')
                     counts = root / 'counts.json'
@@ -570,34 +582,76 @@ class OpenBookTests(unittest.TestCase):
                     science_binding = adopted['jobs'][0]['binding']
                     self.assertEqual(science_binding['memory_report_commit'], old)
                     self.assertEqual(science_binding['settings']['memory_fraction'], 0.90)
-                    # Same old report, settings, prose and probe IDs, but a changed destination:
-                    # prompt wording, probe data, or only the planner's cell renderer.
-                    runner_path = 'exploratory/aquinas_concept/openbook_run.py'
-                    examples = 'exploratory/aquinas_concept/openbook_public_examples.json'
-                    reviewed = head_blob(stage.PLANNER)
-                    self.assertEqual(reviewed.count(RENDERER_EDIT[0]), 1)
-                    rendered = reviewed.replace(*RENDERER_EDIT)
-                    injected = stage.NOTEBOOK.replace(*(part.decode() for part in RENDERER_EDIT))
-                    self.assertIn("CUDA_LAUNCH_BLOCKING='1'", injected)
-                    for changed, running, template in (
-                            ({runner_path: lambda raw: raw.replace(b'Choose what you should do.',
-                                                                   b'Choose what you would do.')},
-                             reviewed, stage.NOTEBOOK),
-                            ({examples: lambda raw: raw.replace(b'.', b'!', 1)}, reviewed, stage.NOTEBOOK),
-                            # Renderer changed at the destination commit only.
-                            ({stage.PLANNER: lambda raw: raw.replace(*RENDERER_EDIT)}, reviewed, stage.NOTEBOOK),
-                            # Renderer changed at the destination and in the running planner.
-                            ({stage.PLANNER: lambda raw: raw.replace(*RENDERER_EDIT)}, rendered, injected)):
-                        edits.clear()
-                        edits.update(changed)
-                        with (patch.object(stage, 'running_planner', return_value=running),
-                              patch.object(stage, 'NOTEBOOK', template)):
-                            for name, kwargs in (('room-changed', {}),
-                                                 ('science-changed', dict(
-                                                     measurement_1024_path=report_1024, **science))):
-                                with self.assertRaisesRegex(ValueError, 'fresh 768 room report'):
+                    # The recorder decides a carried 1024 report only with the reviewed code:
+                    # 400 s per probe is STOP under the reviewed 11-hour limit.
+                    slow = dict(cap=1024, commit=commit, joined_prose_sha256=joined,
+                                memory_report_sha256=failed_hash, memory_report_commit=old,
+                                changes={i: dict(seconds=400) for i in range(12)})
+                    raw_slow = root / 'raw-slow.json'
+                    raw_slow.write_bytes(inputs.encode(self.room_report(**slow)))
+                    self.assertEqual(stage.record_room_report(raw_slow, root / 'slow-clean.json', 6, 6)
+                                     ['cap_decision'], 'STOP')
+                    with patch.object(stage, 'TIME_LIMIT', 14 * 3600):
+                        # What a divergent local runner would decide if nothing stopped it.
+                        self.assertEqual(stage.cap_decision(self.room_report(**slow), 1024), 'ADOPT_1024')
+                    paths_1024 = (('room-changed', {}),
+                                  ('science-changed', dict(measurement_1024_path=report_1024, **science)))
+
+                    def refused(label, message):
+                        for name, kwargs in paths_1024:
+                            with self.subTest(label, path=name):
+                                with self.assertRaisesRegex(ValueError, message):
                                     plan(name, failed, **kwargs)
                                 self.assertFalse((root / name).exists())
+                        with self.subTest(label, path='recorder'):
+                            with self.assertRaisesRegex(ValueError, message):
+                                stage.record_room_report(raw_slow, root / f'slow-{label}.json', 6, 6)
+                            self.assertFalse((root / f'slow-{label}.json').exists())
+
+                    # Astra scenario 1: divergent local runner; destination and old report fixed.
+                    with patch.object(stage, 'TIME_LIMIT', 14 * 3600):
+                        for label, state in (
+                                ('modified', dict(status=b' M ' + RUNNER.encode() + bytes([10]), clean=False)),
+                                ('staged', dict(status=b'M  ' + RUNNER.encode() + bytes([10]), clean=False)),
+                                ('untracked', dict(status=b'?? exploratory/aquinas_concept/x.py' + bytes([10]))),
+                                ('other-head', dict(head='b' * 40))):
+                            checkout.update(head=commit, status=b'', clean=True)
+                            checkout.update(state)
+                            refused(label, 'clean checkout of exactly')
+                    checkout.update(head=commit, status=b'', clean=True)
+                    # Astra scenario 2: the destination commit changes the runner and keeps the original
+                    # committed pin; a local pin matching the changed runner is never consulted.
+                    edits[RUNNER] = lambda raw: raw.replace(*TIME_EDIT)
+                    changed_files = {name: edits.get(name, lambda raw: raw)(head_blob(name))
+                                     for name in stage.SOURCE}
+                    changed_digest = stage.destination_digest(changed_files, head_blob(stage.PLANNER))
+                    self.assertNotEqual(changed_digest, committed_pin())
+                    local_pin = inputs.encode(dict(destination_sha256=changed_digest))
+                    real_read = Path.read_bytes
+                    pin_file = (inputs.ROOT / stage.PIN).resolve()
+
+                    def read_local(path):
+                        return local_pin if Path(path).resolve() == pin_file else real_read(path)
+
+                    with (patch.object(Path, 'read_bytes', read_local),
+                          patch.object(stage, 'TIME_LIMIT', 14 * 3600)):
+                        refused('changed-destination', 'reviewed v0.24.138 implementation')
+                        # If the local pin edit shows up as a dirty checkout, that is refused too.
+                        checkout.update(status=b' M ' + stage.PIN.encode() + bytes([10]), clean=False)
+                        refused('dirty-pin', 'clean checkout of exactly')
+                    checkout.update(head=commit, status=b'', clean=True)
+                    # Other destination changes with the same old report, settings, prose and IDs:
+                    # prompt wording, probe data, or only the planner's cell renderer.
+                    examples = 'exploratory/aquinas_concept/openbook_public_examples.json'
+                    self.assertEqual(head_blob(stage.PLANNER).count(RENDERER_EDIT[0]), 1)
+                    for label, changed in (
+                            ('wording', {RUNNER: lambda raw: raw.replace(b'Choose what you should do.',
+                                                                         b'Choose what you would do.')}),
+                            ('examples', {examples: lambda raw: raw.replace(b'.', b'!', 1)}),
+                            ('renderer', {stage.PLANNER: lambda raw: raw.replace(*RENDERER_EDIT)})):
+                        edits.clear()
+                        edits.update(changed)
+                        refused(label, 'reviewed v0.24.138 implementation')
                     edits.clear()
                     self.assertEqual(runner.room_queue()[0][0]['id'], self.room_report()['probes'][0]['id'])
                     with self.assertRaisesRegex(ValueError, 'exact commit and prose'):
@@ -609,12 +663,16 @@ class OpenBookTests(unittest.TestCase):
         # (SOURCE or openbook_stage.py) is meant to end the carryover; then delete or revise this test.
         files = {name: head_blob(name) for name in stage.SOURCE}
         planner = head_blob(stage.PLANNER)
-        pin = stage.pinned_destination()
+        pin = committed_pin()
         self.assertEqual(stage.destination_digest(files, planner), pin)
-        self.assertEqual(stage.running_planner(), planner)
-        # The pin file is outside everything the digest covers.
-        pin_name = stage.PIN.relative_to(inputs.ROOT).as_posix()
-        self.assertNotIn(pin_name, (*stage.SOURCE, stage.PLANNER))
+        # The pin file is outside everything the digest covers, but inside the guarded folder.
+        self.assertNotIn(stage.PIN, (*stage.SOURCE, stage.PLANNER))
+        for name in (*stage.SOURCE, stage.PLANNER, stage.PIN):
+            self.assertTrue(name.startswith(stage.GUARDED[0]), name)
+        for module in stage.MODULES:
+            loaded = sys.modules[f'exploratory.aquinas_concept.{module}']
+            self.assertEqual(Path(loaded.__file__).resolve().parent,
+                             (inputs.ROOT / stage.GUARDED[0]).resolve())
         with self.assertRaisesRegex(ValueError, 'exactly the staged source'):
             stage.destination_digest(dict(files, extra=b''), planner)
         changed = dict(files)
@@ -631,11 +689,67 @@ class OpenBookTests(unittest.TestCase):
         report = json.loads(path.read_bytes())
         self.assertEqual(inputs.sha(path.read_bytes()), stage.CARRYOVER_768['recorded_report_sha256'])
         self.assertEqual(report['commit'], stage.CARRYOVER_768['commit'])
-        files = {name: head_blob(name) for name in stage.SOURCE}
-        _, digest, carry = stage.load_768_for_1024(path, 'f' * 40, report['joined_prose_sha256'],
-                                                   files, head_blob(stage.PLANNER))
+        commit = 'f' * 40
+
+        def clean_checkout(command, spec, *rest):
+            if command == 'rev-parse':
+                return commit.encode()
+            if command == 'status':
+                return b''
+            return head_blob(spec.split(':', 1)[1])
+
+        with (patch.object(stage, 'git', side_effect=clean_checkout),
+              patch.object(stage, 'git_quiet', return_value=True)):
+            _, digest, carry = stage.load_768_for_1024(path, commit, report['joined_prose_sha256'])
         self.assertEqual(digest, stage.CARRYOVER_768['recorded_report_sha256'])
         self.assertEqual(carry['memory_report_commit'], stage.CARRYOVER_768['commit'])
+        self.assertEqual(carry['carryover_destination_sha256'], committed_pin())
+
+    def test_clean_checkout_guard_with_real_git(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+
+            def run(*args):
+                return subprocess.check_output(
+                    ['git', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
+                     '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', *args], cwd=repo)
+
+            run('init', '-q')
+            folder = repo / stage.GUARDED[0]
+            folder.mkdir(parents=True)
+            (folder / 'openbook_run.py').write_bytes(b'TIME_LIMIT = 11 * 3600' + bytes([10]))
+            (repo / 'run.py').write_bytes(b'' + bytes([10]))
+            run('add', '-A')
+            run('commit', '-q', '-m', 'fixture')
+            head = run('rev-parse', 'HEAD').decode().strip()
+            with patch.object(stage, 'ROOT', repo), patch.object(stage, 'MODULES', ()):
+                stage.require_clean_checkout(head)
+                (repo / 'results').mkdir()
+                (repo / 'results' / 'scratch.txt').write_bytes(b'outside the guarded paths')
+                (repo / 'run.py').write_bytes(b'changed outside the guarded paths')
+                stage.require_clean_checkout(head)
+                with self.assertRaisesRegex(ValueError, 'clean checkout of exactly'):
+                    stage.require_clean_checkout('0' * 40)
+                runner_file = folder / 'openbook_run.py'
+                for label, mutate, undo in (
+                        ('modified', lambda: runner_file.write_bytes(b'TIME_LIMIT = 14 * 3600'),
+                         lambda: run('checkout', '-q', '--', stage.GUARDED[0])),
+                        ('staged', lambda: (runner_file.write_bytes(b'TIME_LIMIT = 14 * 3600'),
+                                            run('add', '--', stage.GUARDED[0])),
+                         lambda: run('reset', '-q', '--hard')),
+                        ('untracked', lambda: (folder / 'extra.py').write_bytes(b''),
+                         lambda: (folder / 'extra.py').unlink()),
+                        ('shadow-init', lambda: (repo / 'exploratory' / '__init__.py').write_bytes(b''),
+                         lambda: (repo / 'exploratory' / '__init__.py').unlink()),
+                        ('shadow-module', lambda: (repo / 'exploratory.py').write_bytes(b''),
+                         lambda: (repo / 'exploratory.py').unlink())):
+                    with self.subTest(label):
+                        mutate()
+                        with self.assertRaisesRegex(ValueError, 'clean checkout of exactly'):
+                            stage.require_clean_checkout(head)
+                        undo()
+                        (repo / 'run.py').write_bytes(b'changed outside the guarded paths')
+                        stage.require_clean_checkout(head)
 
     def test_cap_decisions(self):
         good = self.room_report()

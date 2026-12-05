@@ -174,8 +174,12 @@ new commit may use the 768 report recorded at `e9a2ebc1`, but only that report, 
 binding records the 768 report's hash, its commit and the reason (runner memory cap, v0.24.138).
 The carryover also holds only for the reviewed implementation. A content digest of every staged
 source file (path and SHA-256) and the complete planner `openbook_stage.py` must equal the pin in
-`carryover_pin.json`, which is outside everything it covers. Both are read from the destination
-commit's Git blobs, and the planner actually running must equal the destination planner. Any change
-to those files, including the cell renderer alone, needs a fresh 768 room report at the new commit.
+`carryover_pin.json`, which is outside everything it covers. The files and the pin are read from the
+destination commit's Git blobs. Any carryover use (1024 room or science staging, or recording a
+1024 report that carries the e9a2ebc1 report) also requires running the planner from a clean
+checkout whose HEAD is the destination commit. The checkout must have no modified, staged or
+untracked files under `exploratory/aquinas_concept/`, `exploratory/__init__.py` or
+`exploratory.py`. Stage from a detached checkout of the exact commit. Any change to the covered
+files, including the cell renderer alone, needs a fresh 768 room report at the new commit.
 The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
 Whether the cap changes timing or fp16 token choices is unverified.

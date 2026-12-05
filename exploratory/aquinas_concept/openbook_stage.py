@@ -148,6 +148,11 @@ def record_room_report(path, output, quota_hours, allowance_hours):
     if any(field in report for field in ('quota_hours', 'allowance_hours', 'cap_decision')):
         raise ValueError('room report already has a recorded decision or quota')
     cap = report['settings']['max_new_tokens']
+    if 'memory_report_commit' in report:
+        # A 1024 report that relies on the carried 768 report is decided only by the reviewed code.
+        if cap != 1024 or report['memory_report_commit'] != CARRYOVER_768['commit']:
+            raise ValueError('only a 1024 report may carry the pinned e9a2ebc1 768 report')
+        require_reviewed_destination(report['commit'])
     report.update(quota_hours=quota_hours, allowance_hours=allowance_hours,
                   cap_decision=cap_decision(report, cap))
     with outside_repo(output).open('xb') as stream:
@@ -169,13 +174,32 @@ def load_report(path, commit, joined, cap, settings=None):
 
 
 PLANNER = 'exploratory/aquinas_concept/openbook_stage.py'
-PIN = Path(__file__).with_name('carryover_pin.json')
+PIN = 'exploratory/aquinas_concept/carryover_pin.json'
+# Every repo path the planner and recorder import or read: the openbook package folder (planner,
+# runner, inputs, cases, scoring, public examples, packet, pin) and the two names that could shadow
+# the namespace package `exploratory` if they appeared.
+GUARDED = ('exploratory/aquinas_concept/', 'exploratory/__init__.py', 'exploratory.py')
+MODULES = ('openbook_stage', 'openbook_run', 'openbook_inputs', 'openbook_cases', 'openbook_score')
 
 
-def running_planner():
-    """This planner module's bytes as loaded. Python reads source with universal newlines, so a
-    CRLF checkout runs the same code; normalize to the LF bytes Git stores."""
-    return Path(__file__).read_bytes().replace(b'\r\n', b'\n')
+def git_quiet(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
+def require_clean_checkout(commit):
+    """The planner must run from a clean checkout of exactly the destination commit."""
+    import sys
+    folder = (ROOT / 'exploratory' / 'aquinas_concept').resolve()
+    loaded = [sys.modules.get(f'{__package__}.{name}') for name in MODULES]
+    head = git('rev-parse', 'HEAD').decode().strip()
+    if (head != commit
+            or any(module is None or Path(module.__file__).resolve().parent != folder for module in loaded)
+            or git('status', '--porcelain', '--untracked-files=all', '--', *GUARDED).strip()
+            or not git_quiet('diff', '--quiet', 'HEAD', '--', *GUARDED)):
+        raise ValueError('carryover requires running the planner from a clean checkout of exactly'
+                         f' {commit} (HEAD {head}; no modified, staged or untracked files under'
+                         f' {", ".join(GUARDED)}); otherwise a fresh 768 room report is required')
 
 
 def destination_digest(files, planner):
@@ -193,15 +217,26 @@ def destination_digest(files, planner):
                            planner_sha256={PLANNER: sha(planner)})))
 
 
-def pinned_destination():
-    return require_digest(json.loads(PIN.read_bytes())['destination_sha256'])
+def require_reviewed_destination(commit):
+    """Refuse any carryover use unless this clean checkout of `commit` is the reviewed implementation.
+
+    Everything is read from the commit's Git blobs, including the pin; the clean-checkout check
+    makes the code actually running identical to those blobs."""
+    require_clean_checkout(commit)
+    files = {name: git('show', f'{commit}:{name}') for name in SOURCE}
+    destination = destination_digest(files, git('show', f'{commit}:{PLANNER}'))
+    pin = require_digest(json.loads(git('show', f'{commit}:{PIN}'))['destination_sha256'])
+    if destination != pin:
+        raise ValueError('destination differs from the reviewed v0.24.138 implementation;'
+                         ' a fresh 768 room report at this commit is required')
+    return destination
 
 
 # Prospective carryover (v0.24.138), decided after seeing the e9a2ebc1 room check. That 768 check
 # recorded RUN_1024_CHECK (peak reserved 98.9% of the T4). The runner now caps PyTorch's reserved
 # memory at 90%, so the 1024 check runs at a later commit. Only this one recorded report, pinned by
 # hash and with its original settings (no memory_fraction), may stand in for a same-commit 768 report,
-# and only for the reviewed v0.24.138 implementation (carryover_pin.json). Anything else needs a
+# and only from a clean checkout of the reviewed v0.24.138 implementation. Anything else needs a
 # fresh 768 room check.
 CARRYOVER_768 = dict(
     commit='e9a2ebc11f461b19907596cd152c812752c91691',
@@ -211,21 +246,16 @@ CARRYOVER_768 = dict(
     reason='runner memory cap (PyTorch reserved memory limited to 90% of the GPU), v0.24.138')
 
 
-def load_768_for_1024(path, commit, joined, files, planner):
-    """Return the recorded 768 report, its hash and any carryover fields for a 1024 job.
-
-    files and planner are the destination commit's Git blobs."""
-    if json.loads(Path(path).read_bytes()).get('commit') == commit:
+def load_768_for_1024(path, commit, joined):
+    """Return the recorded 768 report, its hash and any carryover fields for a 1024 job."""
+    reported = json.loads(Path(path).read_bytes()).get('commit')
+    if reported == commit:
         at_768, digest = load_report(path, commit, joined, 768)
         carry = {}
+    elif reported != CARRYOVER_768['commit']:
+        raise ValueError('memory report must match exact commit and prose')
     else:
-        if running_planner() != planner:
-            raise ValueError('running planner differs from openbook_stage.py at the destination commit;'
-                             ' a fresh 768 room report at this commit is required')
-        destination = destination_digest(files, planner)
-        if destination != pinned_destination():
-            raise ValueError('destination differs from the reviewed v0.24.138 implementation;'
-                             ' a fresh 768 room report at this commit is required')
+        destination = require_reviewed_destination(commit)
         at_768, digest = load_report(path, CARRYOVER_768['commit'], joined, 768,
                                      CARRYOVER_768['settings'])
         if digest != CARRYOVER_768['recorded_report_sha256']:
@@ -260,7 +290,6 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
             or any(not re.fullmatch('[a-z0-9_-]+/[a-z0-9_-]+', handle) for handle in handles)):
         raise ValueError('exact commit and valid private dataset handles required')
     files = {name: git('show', f'{commit}:{name}') for name in SOURCE}
-    planner = git('show', f'{commit}:{PLANNER}')
     if sha(files[SOURCE[-1]]) != PACKET_SHA:
         raise ValueError('commit contains unexpected packet bytes')
     plan = None
@@ -275,7 +304,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
                 or manifest['packet_sha256'] != PACKET_SHA):
             raise ValueError('sealed manifest mismatch')
         if max_new_tokens == 1024:
-            at_768, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files, planner)
+            at_768, hash_768, carry = load_768_for_1024(measurement_path, commit, joined)
         else:
             at_768, hash_768 = load_report(measurement_path, commit, joined, 768)
             carry = {}
@@ -309,7 +338,7 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         if max_new_tokens == 1024:
             if measurement_path is None:
                 raise ValueError('1024 room check requires a recorded 768 room report')
-            _, hash_768, carry = load_768_for_1024(measurement_path, commit, joined, files, planner)
+            _, hash_768, carry = load_768_for_1024(measurement_path, commit, joined)
             extra = dict(memory_report_sha256=hash_768, **carry)
         elif measurement_path is not None:
             raise ValueError('768 room check needs no prior report')
