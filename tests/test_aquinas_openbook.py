@@ -325,6 +325,103 @@ class OpenBookTests(unittest.TestCase):
             self.assertTrue(report['probes'][1]['cap_hit'])
             self.assertNotIn('raw', report['probes'][0])
 
+    def test_oom_is_missing_measurement_and_fails_both_caps(self):
+        for cap, decision in ((768, 'RUN_1024_CHECK'), (1024, 'STOP')):
+            report = self.room_report(cap, changes={0: dict(
+                generated_tokens=None, eos=None, status='missing', cap_hit=False,
+                failure='cuda_oom', failed_stage='prefill')})
+            self.assertEqual(stage.cap_decision(report, cap), decision)
+            report['probes'][0]['generated_tokens'] = 0
+            with self.assertRaisesRegex(ValueError, 'OOM measurement'):
+                stage.validate_room(report, cap)
+
+    def test_oom_journal_continues_without_retry_and_logs_no_reply(self):
+        queue = runner.room_queue()
+        count = 0
+        def infer(ids):
+            nonlocal count
+            count += 1
+            if count == 1:
+                infer.stage = 'decode'
+                raise runner.ProbeOOM('private error must not print')
+            return 'FINAL: A', 4, True
+        from unittest.mock import Mock
+        infer.cleanup = Mock()
+        memory = lambda: dict(peak_allocated_bytes=8, peak_reserved_bytes=9, total_gpu_bytes=10)
+        signal = SimpleNamespace(SIGALRM=1, signal=lambda *_: None, alarm=lambda *_: None)
+        binding = dict(job='memory', settings=runner.SETTINGS, commit='a' * 40,
+                       joined_prose_sha256='b' * 64)
+        import contextlib
+        import io
+        captured = io.StringIO()
+        with (tempfile.TemporaryDirectory() as directory, patch.object(runner, 'signal', signal),
+              patch.object(runner.time, 'monotonic', side_effect=iter(range(1, 40))),
+              contextlib.redirect_stdout(captured)):
+            output = Path(directory)
+            load = lambda *_: (lambda text: [1, 2], infer, memory)
+            report = runner.run_locked(binding, queue, dict(PACKET='p', PROSE='p'), output, 0, load, None)
+            self.assertEqual(count, 12)
+            self.assertEqual(report['probes'][0]['failed_stage'], 'decode')
+            self.assertIsNone(report['probes'][0]['generated_tokens'])
+            self.assertEqual(stage.cap_decision(report), 'RUN_1024_CHECK')
+            infer.cleanup.assert_called_once()
+            # Completed failures are retained on restart, never resampled.
+            self.assertEqual(runner.run_locked(binding, queue, {}, output, 0, load, None), report)
+            self.assertEqual(count, 12)
+        events = [json.loads(line) for line in captured.getvalue().splitlines()]
+        self.assertEqual(sum(e['stage'] == 'probe_complete' for e in events), 12)
+        self.assertIn('loaded', [e['stage'] for e in events])
+        self.assertNotIn('private error', captured.getvalue())
+
+    def test_backend_keeps_generate_and_bounds_prefill(self):
+        import contextlib
+        from unittest.mock import Mock
+        import torch
+        model = Mock()
+        model.config.text_config._attn_implementation = 'sdpa'
+        model.generate.return_value = torch.tensor([[1, 2, 3, 9]])
+        tokenizer = Mock(pad_token_id=0, unk_token_id=-1)
+        tokenizer.convert_tokens_to_ids.return_value = 9
+        tokenizer.encode.return_value = [9]
+        tokenizer.decode.return_value = 'reply'
+        transformers = SimpleNamespace(
+            AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=tokenizer)),
+            Gemma3ForConditionalGeneration=SimpleNamespace(from_pretrained=Mock(return_value=model)),
+            BitsAndBytesConfig=Mock())
+        cuda = Mock()
+        cuda.OutOfMemoryError = type('OutOfMemoryError', (RuntimeError,), {})
+        for name in ('memory_allocated', 'memory_reserved', 'max_memory_allocated', 'max_memory_reserved'):
+            getattr(cuda, name).return_value = 8
+        cuda.get_device_properties.return_value.total_memory = 10
+        cuda.device_count.return_value = 1
+        cuda.get_device_name.return_value = 'Tesla T4'
+        fake_torch = SimpleNamespace(cuda=cuda, float16=torch.float16,
+            tensor=lambda ids, **kwargs: torch.tensor(ids), ones_like=torch.ones_like,
+            inference_mode=contextlib.nullcontext)
+        with (patch.dict(sys.modules, transformers=transformers, torch=fake_torch),
+              patch('importlib.metadata.version', side_effect=runner.STACK.__getitem__),
+              patch('subprocess.run'), patch.object(runner, 'checked'),
+              patch.object(Path, 'is_file', return_value=True),
+              patch.object(Path, 'resolve', return_value=Path('/fake'))):
+            _, infer, _ = runner.backend(lambda *_: Path('/wheel'), 768)
+            infer.probe = 1
+            self.assertEqual(infer([1, 2]), ('reply', 2, True))
+            kwargs = model.generate.call_args.kwargs
+            self.assertEqual(kwargs['prefill_chunk_size'], 256)
+            self.assertEqual(kwargs['logits_to_keep'], 1)
+            self.assertEqual(kwargs['max_new_tokens'], 768)
+            self.assertFalse(kwargs['do_sample'])
+            self.assertEqual(kwargs['eos_token_id'], 9)
+            hook = model.register_forward_pre_hook.call_args.args[0]
+            hook(model, (), {'input_ids': torch.tensor([[1, 2]])})
+            hook(model, (), {'input_ids': torch.tensor([[3]])})
+            self.assertEqual(infer.stage, 'decode')
+            model.register_forward_pre_hook.return_value.remove.assert_called_once()
+            model.generate.side_effect = cuda.OutOfMemoryError('allocation failed')
+            with self.assertRaisesRegex(runner.ProbeOOM, 'prefill'):
+                infer([1, 2])
+            self.assertEqual(model.register_forward_pre_hook.return_value.remove.call_count, 2)
+
     def test_cap_decisions(self):
         good = self.room_report()
         self.assertEqual(stage.cap_decision(good), 'KEEP_768')
@@ -646,7 +743,7 @@ class OpenBookTests(unittest.TestCase):
               patch.object(runner, 'prose', return_value='prose')):
             with self.assertRaisesRegex(ValueError, 'context limit exceeded'):
                 runner.run(binding, receipt, inputs.ROOT, lambda *_: None, Path(directory),
-                           load_backend=lambda *_: (tokenize, infer, None))
+                           load_backend=lambda *_: (tokenize, infer, lambda: {}))
         self.assertEqual(len(seen), 360)
         self.assertEqual(seen[-1], long_input)
 
