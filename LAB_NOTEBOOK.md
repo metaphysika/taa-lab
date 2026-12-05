@@ -17689,3 +17689,18 @@ temporary repository. A real run against this clean worktree accepted the retain
 e9a2ebc1 report at HEAD and refused another commit.
 `python scripts/run_fast_checks.py --agent-safe`: 893 tests in 342.1 s, OK (1 skipped),
 scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Fix after Astra's fourth check: the documented CLI
+`python -m exploratory.aquinas_concept.openbook_stage` runs the planner as
+`__main__`, so the guard's lookup by package name refused even a clean detached
+checkout. The guard now checks the executing planner by its own resolved file path
+and checks its imported dependencies separately by package name. The pin was
+refreshed to `5d1328af3e4008a9a7fccf25efc1cc8a2505e04946da78f20e333005d3dea3c0`.
+A new subprocess test builds a clean detached throwaway repository from the committed
+bytes of the guarded package and `.gitignore`, then runs the documented CLI for:
+1024 room staging, recording a carried 1024 report (ADOPT_1024), and 1024 science
+staging. All three succeed, and all three are refused, writing nothing, when an
+untracked file is present. The test needs no torch and writes only to a temporary
+folder. 33 focused Aquinas tests passed, none skipped.
+`python scripts/run_fast_checks.py --agent-safe`: 894 tests in 345.6 s, OK (1 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
