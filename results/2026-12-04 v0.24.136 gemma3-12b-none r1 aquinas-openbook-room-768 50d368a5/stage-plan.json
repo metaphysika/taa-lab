@@ -1,0 +1,61 @@
+{
+  "jobs": [
+    {
+      "approval_words": "Approve Aquinas open-book memory at 50d368a53866f18db0ecaa4934ba99037c0c80d0 binding a424732b4bf5d18a755f0fbb4389e8d7b945be5ff2300ac2b859347768091842",
+      "binding": {
+        "commit": "50d368a53866f18db0ecaa4934ba99037c0c80d0",
+        "job": "memory",
+        "joined_prose_sha256": "a3d6ad9bc3137b103a6ad36fc27810e33daa0971e1dd4723809fe12d57241e58",
+        "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+        "prose_dataset": "metaphysika/aquinas-prose-v1",
+        "prose_sha256": {
+          "cases.txt": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+          "grounding.txt": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627"
+        },
+        "receipt_dataset": "metaphysika/aquinas-memory-caf1c6239b56-receipt",
+        "settings": {
+          "attention": "sdpa",
+          "context": 16384,
+          "do_sample": false,
+          "max_new_tokens": 768,
+          "num_beams": 1,
+          "order_seed": 248017,
+          "use_cache": true
+        },
+        "source_dataset": "metaphysika/aquinas-source-50d368a53866",
+        "source_sha256": {
+          "exploratory/aquinas_concept/aquinas_packet_v1.txt": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd",
+          "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+          "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+          "exploratory/aquinas_concept/openbook_public_examples.json": "4b5e5f063132d99b2d8bde88c3b1c3193b54d6aa4a7d4b4032c29671a08834a9",
+          "exploratory/aquinas_concept/openbook_run.py": "9469d845ba2702c40898073c08c6c7691afe836747db495cd2cbe7faf656e6b1",
+          "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67"
+        },
+        "wheels": "metaphysika/k2-wheels"
+      },
+      "kernel": "metaphysika/aquinas-memory-caf1c6239b56"
+    }
+  ],
+  "local_upload_files": [
+    "aquinas-memory-caf1c6239b56-receipt/dataset-metadata.json",
+    "aquinas-memory-caf1c6239b56-receipt/receipt.json",
+    "aquinas-memory-caf1c6239b56/aquinas.ipynb",
+    "aquinas-memory-caf1c6239b56/kernel-metadata.json",
+    "aquinas-source-50d368a53866/dataset-metadata.json",
+    "aquinas-source-50d368a53866/taa-lab/COMMIT.txt",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/aquinas_packet_v1.txt",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/openbook_cases.py",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/openbook_inputs.py",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/openbook_public_examples.json",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/openbook_run.py",
+    "aquinas-source-50d368a53866/taa-lab/exploratory/aquinas_concept/openbook_score.py"
+  ],
+  "separate_private_uploads": {
+    "metaphysika/aquinas-prose-v1": [
+      "grounding.txt",
+      "cases.txt"
+    ]
+  },
+  "source_dataset": "metaphysika/aquinas-source-50d368a53866",
+  "timing": null
+}
