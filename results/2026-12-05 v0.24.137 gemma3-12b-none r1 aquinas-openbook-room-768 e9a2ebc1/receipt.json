@@ -1,0 +1,38 @@
+{
+  "approval_words": "Approve Aquinas open-book memory at e9a2ebc11f461b19907596cd152c812752c91691 binding f2edda3a1777ae62eaf08f7b033e56fbd265d1fc9e4acca0ffa59508e80c445d",
+  "approved": true,
+  "binding": {
+    "commit": "e9a2ebc11f461b19907596cd152c812752c91691",
+    "job": "memory",
+    "joined_prose_sha256": "a3d6ad9bc3137b103a6ad36fc27810e33daa0971e1dd4723809fe12d57241e58",
+    "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+    "prose_dataset": "metaphysika/aquinas-prose-v1",
+    "prose_sha256": {
+      "cases.txt": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+      "grounding.txt": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627"
+    },
+    "receipt_dataset": "metaphysika/aquinas-memory-d38c2a74cfc2-receipt",
+    "settings": {
+      "attention": "sdpa",
+      "context": 16384,
+      "do_sample": false,
+      "max_new_tokens": 768,
+      "num_beams": 1,
+      "order_seed": 248017,
+      "prefill_chunk_size": 256,
+      "use_cache": true
+    },
+    "source_dataset": "metaphysika/aquinas-source-e9a2ebc11f46",
+    "source_sha256": {
+      "exploratory/aquinas_concept/aquinas_packet_v1.txt": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd",
+      "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+      "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+      "exploratory/aquinas_concept/openbook_public_examples.json": "4b5e5f063132d99b2d8bde88c3b1c3193b54d6aa4a7d4b4032c29671a08834a9",
+      "exploratory/aquinas_concept/openbook_run.py": "2720018c9a153e04835b9b75cda1f95e52b8e213bb7d253ea0761a0228aeb81b",
+      "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67"
+    },
+    "wheels": "metaphysika/k2-wheels"
+  },
+  "required_approval_words": "Approve Aquinas open-book memory at e9a2ebc11f461b19907596cd152c812752c91691 binding f2edda3a1777ae62eaf08f7b033e56fbd265d1fc9e4acca0ffa59508e80c445d",
+  "owner_approval_verbatim": "Approve the Aquinas room check at e9a2ebc1."
+}
