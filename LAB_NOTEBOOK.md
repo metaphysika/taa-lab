@@ -17336,3 +17336,28 @@ Chris approved only the 12 fixed public probes at 768 new tokens in PACKET and P
 **Retention.** `results/2026-12-04 v0.24.131 gemma3-12b-none r1 aquinas-openbook-room-768 695a712f/` holds the public execution log, launch and quota records, status observation, descriptive failure summary, dataset file listings, staged notebook/metadata, approval receipt, and `MANIFEST.sha256`. Download used `--file-pattern '(^aquinas-memory-b1dfe9019343/report\.json$|^[^/]+\.log$)'` against version 1; an explicit path check found only the kernel log, with no private outputs. No sealed or custody folder was opened. Public execution log SHA-256: `e9b166c33d5bfbe5a621d99a0b726fabf178f18dd31c1396f80ff572190b63d4`.
 
 **Offline validation.** `python scripts/run_fast_checks.py --agent-safe` completed: 882 tests, one skip, and all scripted scenarios; elapsed 351.545 s. All 12 retained evidence hashes also match the staged Git blobs. A folder-specific `.gitattributes` entry prevents evidence newline conversion. The check generated an untracked scripted-only folder `results/20261204-183032-scripted/`, left in place and excluded from this evidence commit.
+
+## 2026-12-04 - Aquinas open-book check: PROSPECTIVE amendment before any room measurement (mount fix; quota removed from the cap rule)
+
+v0.24.136, prospective code and tests only. No probe output exists from any run, and this amendment is made before any room result. The approved room check (`metaphysika/aquinas-memory-b1dfe9019343`, PR #279) failed after 9 s with a ValueError, before any probe ran. No room measurement exists.
+
+Two reasons require this amendment. Kaggle now shows a weekly allowance of 21,600 s (6 h), rather than the previously assumed 30 h; tying the cap to that quota would force RUN_1024_CHECK for scheduling reasons unrelated to answer length or memory. The Kaggle CLI directory upload also flattened the source dataset: `COMMIT.txt` and `exploratory/...` are at its root, while the notebook expected `taa-lab/COMMIT.txt`. Staging retains the local `taa-lab/` upload wrapper so directory archiving preserves all six bound `exploratory/...` paths. The mounted lookup reads root-level `COMMIT.txt`, retains every source-file hash check, and prints only a short fixed reason and exception class on failure.
+
+The new cap rule, quoted exactly:
+
+> **Cap decision.** The cap decision (KEEP_768 / RUN_1024_CHECK / ADOPT_1024 / STOP) no longer uses the remaining weekly quota. It uses only the room facts:
+> - all 12 probes end with EOS
+> - the longest reply is at most 512 tokens (at 768 only)
+> - at most 1 probe is malformed
+> - peak reserved memory is at most 90% of the GPU
+> - the longest input plus the cap is at most 15,360 tokens
+> - a session-length check: the timing estimate (same formula: max(1800, 1.25 × setup) + cases × 1.25 × PACKET seconds per case) fits within the 11 h Kaggle session limit with at most 4 sessions
+
+The new session-plan rule, quoted exactly:
+
+> **Timing and session plan.** This is computed separately, at science-stage time, from the recorded room report and the weekly allowance recorded with it. Choose the smallest number of sessions k in {1, 2, 3, 4} such that each session's estimate is at most min(11 h session limit, weekly allowance). Each session runs in a different Kaggle week unless the remaining quota at staging covers it. The same seeded schedule is split into k contiguous parts. This generalizes the existing part-1/part-2 split.
+> - If even 4 sessions do not fit, the plan is STOP for timing, and a new prospective decision is needed. The cap decision is not changed by this.
+
+`--record-room-report` records both `quota_hours` at completion and `allowance_hours`; they inform only the session plan. Completion readings and staging overrides are rejected if remaining quota exceeds the weekly allowance. No week may be assigned more than that allowance. Loading a report recalculates its decision from the recorded probes as an integrity check and rejects disagreement. It never overwrites the report or uses a later quota reading in that check. At science staging, `--remaining-quota-hours` may supply a current reading for the week plan, otherwise the completion reading is used. Each science session still needs Chris's separate approval of the exact commit. Everything else in the pre-run note is unchanged. The relaunch of the room check needs Chris's approval of the new exact commit. No Kaggle launch or model call occurred in this implementation task.
+
+Validation after review fixes: all 23 focused Aquinas tests passed, including staged-directory archiving and flattened extraction of all six bound source paths before the mocked runner, retained corruption/missing-mount failures, inconsistent completion/staging quota rejection, and per-week allowance checks. `python scripts/run_fast_checks.py --agent-safe` completed successfully: 884 tests, one skip, followed by all scripted scenarios (334.064 s total). Generated scripted-results folders are retained locally and are not part of this change.

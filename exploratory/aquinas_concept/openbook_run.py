@@ -78,27 +78,28 @@ def room_metrics(probes):
     )
 
 
-def session_slice(job, size):
-    if job == 'part-1':
-        return slice(0, size // 2)
-    if job == 'part-2':
-        return slice(size // 2, size)
+def session_slice(job, size, sessions=2):
     if job in ('main', 'memory'):
         return slice(0, size)
+    if type(sessions) is not int or sessions not in (2, 3, 4):
+        raise ValueError('invalid session count')
+    if job in tuple(f'part-{i}' for i in range(1, sessions + 1)):
+        part = int(job.split('-')[1])
+        return slice((part - 1) * size // sessions, part * size // sessions)
     raise ValueError('unknown job')
 
 
-def schedule(cases, job):
+def schedule(cases, job, sessions=2):
     orders = list(permutations(CONDITIONS)) * (len(cases) // 6)
     if len(orders) != len(cases):
         raise ValueError('case roster cannot balance six orders')
     rng = random.Random(SETTINGS['order_seed'])
-    # Both layouts have identical ordering before the optional split.
+    # All layouts have identical ordering before the optional split.
     cases = list(cases)
     rng.shuffle(cases)
     rng.shuffle(orders)
     rows = list(zip(cases, orders, strict=True))
-    rows = rows[session_slice(job, len(rows))]
+    rows = rows[session_slice(job, len(rows), sessions)]
     return [(case, condition) for case, order in rows for condition in order]
 
 
@@ -152,7 +153,7 @@ def run_locked(binding, queue, prefixes, output, start, load_backend, mounted, *
         attempt = retained['attempt'] + 1
     elif any(private.iterdir()):
         raise ValueError('unbound private output')
-    session = session_slice(binding['job'], len(queue))
+    session = session_slice(binding['job'], len(queue), binding.get('timing_plan', {}).get('sessions', 2))
     planned = session.stop - session.start
     completed = {}
     for index in range(planned):
