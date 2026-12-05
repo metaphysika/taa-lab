@@ -17522,3 +17522,11 @@ unverified at commit preparation.
 Chris's approval, verbatim: "Approve the Aquinas room check at e9a2ebc1."
 
 This approves only ONE launch of the 12 fixed public probes at max_new_tokens 768 in PACKET and PROSE, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `e9a2ebc11f461b19907596cd152c812752c91691` (main, v0.24.137). That commit includes the PR #282 prospective runner change after the OOM at `50d368a5` (native `prefill_chunk_size=256`, stage markers, CUDA memory records and probe-OOM handling). This is a relaunch of the 768 room check; it is recorded and pushed before launch. Launch once; if anything fails (mount, load, OOM, timeout), stop and retain the evidence without relaunching. No retry, no 1024 check and no science session is approved, whatever the room result. The cap decision will be recorded exactly as `openbook_stage --record-room-report` computes it. The failed attempts at `695a712f` and `50d368a5` and their retained evidence remain untouched. Use no sealed case.
+
+## 2026-12-05: Aquinas open-book room check at e9a2ebc1: queued; Chris's wait-then-resend decision
+
+Kernel `metaphysika/aquinas-memory-d38c2a74cfc2`, version 1, was pushed once at 2026-12-05 12:50:19 UTC (Kaggle accepted it). It has been QUEUED since then: every status check from 12:50:27 to 16:51:25 UTC returned QUEUED, and it never reached RUNNING. There has been no GPU use. The quota meter is unchanged: timeUsed 285.641 s, timeReserved 0 s, totalTimeAllowed 108,000 s (29.9207 h remaining), at 12:48:59, 12:50:16, 14:50:39 and 16:51:26 UTC. No cancel or resend has occurred.
+
+Chris's decision, verbatim (2026-12-05, about 10:55 am Central): "Keep waiting, and if it hasn't started by 10 pm Central, cancel and resend the same package once."
+
+10 pm Central is 2026-12-06 04:00 UTC. If version 1 is still QUEUED then, it will be cancelled. The resend happens only after the cancellation is confirmed. It pushes the same staged package once: the same kernel, source and prose datasets, receipt and approval words, with nothing restaged. It will be recorded as launch attempt 2, and the version 1 records are kept. If version 1 starts before then, there will be no cancel or resend. If attempt 2 also fails or never starts, there will be no further push.
