@@ -127,3 +127,21 @@ difference and the exact incident sign test. The grounding gate requires a prima
 The cost tables show pair coverage, discordances and bounds, including when incomplete pairs could
 erase or reverse an observed excess. The report also includes completed required work, separate
 payoff tiers for targets and twins, and NONE headroom by family and purpose subtype.
+
+
+### Prospective runner change after OOM (v0.24.137)
+
+Room checks and science sessions now use `generate(prefill_chunk_size=256)` on the
+same pinned model, cache and SDPA stack. Greedy selection, EOS and cap handling
+remain in Transformers. Mathematical causal equivalence does not guarantee identical
+fp16 token choices; T4/NF4 parity is unverified. New receipts bind this setting.
+The public log marks load start, probe prefill and the first decode step; CUDA memory
+is recorded at load completion, probe completion and in the OOM handlers.
+A probe CUDA OOM is a failed memory measurement with the existing `missing` status,
+`failure=cuda_oom`, null generated count/EOS, and no invented partial reply. Completed
+OOM probes are never retried. Generated-length aggregates cover known measurements
+only (`generated_measurements` gives their count; empty aggregates use zero).
+An OOM fails the memory clause regardless of the recovered allocator peak: the
+existing rule returns RUN_1024_CHECK at 768 or STOP at 1024. This does not authorize
+either launch. Load failures and science-session OOM still stop the job. The next
+room check and every science session require Chris's approval of the new exact commit.

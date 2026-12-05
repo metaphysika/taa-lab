@@ -17404,3 +17404,114 @@ The approval above was committed as `3f39cc9d3e71ca9ee1746d8e359cf39e665fe891` a
 **Packaging and retention.** Before upload, a manual archive/extract check verified root-level `COMMIT.txt` and all six bound `exploratory/aquinas_concept/...` paths and hashes. Kaggle's uploaded listing confirmed that layout. Receipt upload first hit a local Windows path error; uploading from its directory succeeded before the single kernel push. The evidence folder `results/2026-12-04 v0.24.136 gemma3-12b-none r1 aquinas-openbook-room-768 50d368a5/` holds the public log, descriptive failure summary, launch/approval/staging/packaging records, numeric quota readings, status observations, strict download path verification, and `MANIFEST.sha256`. Only the log matched the permitted download pattern against version 1; no report was present. Public log SHA-256: `350bef6caae22974d6ac751e4c7affe09208932da76562fc5f2702788babb218`. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior failed-attempt evidence stays untouched.
 
 **Offline validation.** `python scripts/run_fast_checks.py --agent-safe` completed 884 tests with one skip and all scripted scenarios; total 338.681 s. The PowerShell redirection wrapper returned 1 while the log records `OK (skipped=1)` and the fast-check completion summary after all scripted scenarios. The generated untracked scripted-only folder `results/20261204-202422-scripted/` remains in place and is excluded from this commit. Evidence hashes are checked against retained and staged Git bytes before commit.
+
+## 2026-12-04: Aquinas open-book check: PROSPECTIVE runner change after OOM (before any probe output)
+
+[Engineering; v0.24.137, offline only.] The approved room check at `50d368a5`,
+kernel `metaphysika/aquinas-memory-caf1c6239b56`, failed at 258.890 s with
+OutOfMemoryError. The PR #281 public log shows the mount/receipt guards passed and
+bitsandbytes installed; it has no load-complete or probe-stage marker. First prefill
+is the leading diagnosis, especially an SDPA math fallback; loading remains possible,
+and decode cannot be ruled out. Elapsed time alone does not locate the allocation.
+No probe output exists from any attempt in the retained public evidence. This means
+no reply or measurement was collected, not proof that no internal tokens were computed.
+PR #279 and PR #281 evidence is untouched.
+
+Memory arithmetic (estimates, not T4 measurements; GB=10^9 bytes, GiB=2^30 bytes):
+
+- Linear language weights: 48 * (2*3840*4096 + 2*3840*2048 +
+  3*3840*15360) = 10,758,389,760 parameters. Vision linear weights:
+  27 * (4*1152^2 + 2*1152*4304) = 411,070,464 parameters, before small
+  embeddings/norms/projector terms. NF4 plus double-quant metadata at approximately
+  0.516 bytes/parameter gives 5.76 GB for both sets. The tied, unquantized embedding
+  is 262208*3840*2 = 2.014 GB. Total about 7.78 GB (7.24 GiB), plus smaller tensors,
+  CUDA context and allocator overhead. If the vision tower remains fp16 instead,
+  add about 0.61 GB. Loading also needs transient quantization buffers. This fits
+  plausibly on a T4; it is not proof that this attempt finished loading.
+- FP16 KV per token per layer: 2(K,V)*8 heads*256*2 bytes = 8192 bytes.
+  All 48 full layers would use 4.72-5.11 GB at 12,000-13,000 tokens.
+  Pinned HF instead constructs DynamicCache with per-layer types: 40 sliding
+  layers (~1024 positions) and 8 full layers. Persistent KV is approximately
+  8192*(8*N+40*1024) = 1.122-1.188 GB (1.045-1.106 GiB).
+  At N=13768 it is about 1.238 GB; 768 decode steps add only 50.3 MB across
+  the eight full layers. Initial prefill still presents full current-chunk K/V
+  to attention; sliding cache does not make the initial attention matrix narrow.
+- There are 16 query heads, not 8. One dense attention matrix at 12-13k costs
+  16*N*N*2 = 4.608-5.408 GB fp16, or 9.216-10.816 GB fp32. Math SDPA keeps
+  half/bfloat16 intermediates in float unless explicitly configured otherwise;
+  softmax and other buffers can coexist. This alone can exceed the remaining
+  memory with loaded weights. Flash SDPA requires sm80+, so T4 sm75 cannot use it.
+  Efficient CUTLASS SDPA supports sm75 and aligned head_dim 256 in the dispatch
+  checks; that head dimension alone does not imply fallback. However, the pinned
+  HF adapter enables GQA on unmasked attention, whereas PyTorch's efficient path
+  requires equal query/KV head counts. Mask/layout/dtype/build can therefore
+  force math. No retained runtime trace proves which kernel was selected.
+- Full logits would be N*262208*2 = 6.293-6.818 GB fp16 (double in fp32).
+  The old runner already passed logits_to_keep=1 and HF slices before lm_head:
+  only 262208*2 = 524416 bytes, about 0.5 MiB, plus the last-token fp32 copy.
+  Full-sequence logits are therefore not the leading explanation.
+- With 256-token prefill chunks, a worst-case full-attention math score matrix
+  becomes 16*256*N*4 = 196.6-213.0 MB fp32, rather than 9.2-10.8 GB.
+  Temporary MLP activations also scale with the chunk. Loaded weights plus
+  persistent KV are around 9 GB before workspaces, masks and allocator overhead.
+  Estimated one-T4 fit confidence: 80%; the <=90% reserved-memory gate and timing
+  still require actual measurements. This is a judgment, not a measured probability.
+
+The sole inference-setting change is Transformers' native `prefill_chunk_size=256`,
+with its own cache and existing `generate` greedy decode, logits processors,
+end-of-turn override and cap. No custom decoding loop is introduced. Causal chunks
+preserve the mathematical attention history and absolute positions, but changes in
+fp16 reduction/GEMM shapes can change close argmax choices. Exact byte equivalence
+is uncertain and no T4/NF4 parity result is claimed. This prefill setting applies
+to the science run as well, and is included in exact receipt/settings validation.
+No model or GPU call was made to validate it in this task.
+
+Forcing efficient attention alone could fail for grouped heads or unavailable
+kernels and would change the numerical path; it is not selected. A text-only load
+might save roughly 0.2-0.8 GB of vision weights, but remapping/quantization byte
+identity is unverified and it does not solve a dense attention matrix. T4 x2 is
+reserved as a separately approved fallback because it changes hardware and the
+memory clause. Chunking addresses the largest plausible transient allocation
+without changing the model class, weights or hardware.
+
+Diagnostics now log stage markers for load start, probe prefill start and the first
+decode step (the decode marker appears only when a decode step actually starts).
+CUDA allocated/reserved memory and cumulative peaks are recorded at load completion,
+at probe completion and in the CUDA OOM handlers. A CUDA OOM during a public probe
+is journaled once as the existing `missing` reply status with `failure=cuda_oom`;
+count and EOS remain null, even if unreturned internal decoding had begun. It is
+a failed memory measurement, not malformed or a zero-token reply. After releasing
+the failed traceback, collect garbage and empty the allocator cache, then measure
+the next fixed probe without retrying the failed one. This extends room-report
+validation to the existing missing category, not a new scoring category. An OOM
+explicitly fails the memory clause even if cleanup leaves the reserved peak below
+90%. The unchanged cap ladder yields RUN_1024_CHECK at 768 and STOP at 1024;
+neither is execution approval. Load and science OOM still stop. All failed probes
+remain in the planned roster; length summaries identify the known-count denominator.
+
+Relaunch needs Chris's approval of the new exact commit. No room check, 1024 check,
+science run, Kaggle launch, model call or workflow dispatch occurred here. The
+notebook was checked for CRLF bytes (zero); its original LF bytes were preserved
+and this entry appended.
+
+Source checks: [HF Gemma3 model v5.20.2](https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/models/gemma3/modeling_gemma3.py),
+[cache implementation](https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/cache_utils.py),
+[native generation prefill](https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/generation/utils.py),
+[HF SDPA adapter](https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/integrations/sdpa_attention.py),
+[PyTorch v2.11.0 dispatch](https://github.com/pytorch/pytorch/blob/v2.11.0/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp),
+and [public 12B configuration mirror](https://huggingface.co/RedHatAI/gemma-3-12b-it/blob/main/config.json).
+
+Offline validation: 26 focused Aquinas tests passed (1.682 s), including mocked
+backend chunk/cap/EOS wiring, CUDA OOM conversion, hook removal, failure retention,
+no retry, and both cap decisions. `python scripts/run_fast_checks.py --agent-safe`
+was run with a temporary external Python import blocker for ALL `exploratory.ft1`
+modules, required by this task's stricter no-read boundary. Final run: 741 tests in
+109.374 s, 14 import errors, all from the enforced FT1 boundary; exit 1. It is not
+a passing full fast suite. No forbidden module source was opened. The standard
+agent-safe blocker only excludes `exploratory.ft1.sealed`, so it is insufficient
+for this task. The temporary blocker was removed after validation. No test selection
+or repository safeguard was weakened. The fast command stops on those errors;
+`python run.py --scenario all` was therefore run separately and passed (exit 0).
+Its new `results/20261204-204252-scripted/` folder is retained untracked and excluded
+from the PR. `git diff --check` passes. Hosted CI and actual T4 fit/parity remain
+unverified at commit preparation.

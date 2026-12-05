@@ -101,6 +101,13 @@ def validate_room(report, cap):
         raise ValueError('memory report must cover the fixed public probes and settings')
     for row in probes:
         generated, eos = row['generated_tokens'], row['eos']
+        if row.get('failure') == 'cuda_oom':
+            if (row['status'] != 'missing' or generated is not None or eos is not None
+                    or row['cap_hit'] is not False or row.get('failed_stage') not in ('prefill', 'decode')
+                    or type(row['input_tokens']) is not int or row['input_tokens'] <= 0
+                    or not math.isfinite(row['seconds']) or row['seconds'] <= 0):
+                raise ValueError('invalid OOM measurement')
+            continue
         if (type(generated) is not int or not 0 <= generated <= cap or type(eos) is not bool
                 or type(row['input_tokens']) is not int or row['input_tokens'] <= 0
                 or not math.isfinite(row['seconds']) or row['seconds'] <= 0):
@@ -122,7 +129,8 @@ def validate_room(report, cap):
 def cap_decision(report, cap=768):
     validate_room(report, cap)
     failure = 'RUN_1024_CHECK' if cap == 768 else 'STOP'
-    if (not all(probe['eos'] for probe in report['probes'])
+    if (any(probe.get('failure') == 'cuda_oom' for probe in report['probes'])
+            or not all(probe['eos'] for probe in report['probes'])
             or (cap == 768 and report['max_generated_tokens'] > 512)
             or report['malformed'] > 1 or report['max_input_tokens'] + cap > 15360
             or 10 * report['peak_reserved_bytes'] > 9 * report['total_gpu_bytes']):
