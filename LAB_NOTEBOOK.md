@@ -17300,3 +17300,39 @@ Also accepted (no objection): objections in the unscored question turn; neutral 
 manual; longer-training step deferred; God-grounding test and arm (dg) wait for a "Clear" with no cost flag;
 Aquinas's own illustrations kept and reported separately; F1 always at its harder tier; P2 not read if fewer
 than 12 of 16 pairs survive.
+
+
+## 2026-12-04: Aquinas open-book room check at 695a712f: failed before probes; stopped
+
+Chris approved only the 12 fixed public probes at 768 new tokens in PACKET and PROSE, Gemma 3 12B IT at 4-bit, free Kaggle T4, internet off, $0, at `695a712f6893dc5a8890a03a5f4c2d6c26ddd733`. The staging CLI ran from that exact detached checkout. Kernel `metaphysika/aquinas-memory-b1dfe9019343`, version 1, was pushed once. No retry, 1024 check, or science run followed. No sealed data was used.
+
+**Times.** Push began 2026-12-04 17:22:52.075 Phoenix / 2026-12-05 00:22:52.075 UTC; Kaggle accepted it at 17:22:54.832 Phoenix / 00:22:54.832 UTC. The job was observed RUNNING, then ERROR at 2026-12-04 17:23:17.761 Phoenix / 2026-12-05 00:23:17.761 UTC. This is the detected finish time; the collected status did not provide an exact finish timestamp. The log reports the ValueError at 8.977 seconds of execution.
+
+**Quota.** At 2026-12-04 17:21:19.697 Phoenix / 2026-12-05 00:21:19.697 UTC, the meter read timeUsed 0 s, timeReserved 0 s, totalTimeAllowed 21,600 s: 6.0 h remaining. The reset had happened; next refresh is 2026-12-12 00:00 UTC. The current allowance was 6 h, rather than the earlier 30 h, and passed the approximately 3 h launch gate. Immediately on detecting ERROR at 00:23:17.761 UTC, the meter returned raw timeUsed `16.64.0s`, timeReserved `0s`, totalTimeAllowed `21600s`. The CLI API's string serializer malformed the fractional duration; a subsequent numeric read in the same minute confirmed 16.064 s used, giving 5.9955377778 h remaining. The initial raw reading and this clarification are retained. No cap decision was computed from either reading.
+
+**Failure.** The public execution log contains `{"status": "error", "exception_class": "ValueError"}` and SystemExit 1. It suppresses the detailed exception message. The source dataset file listing shows `COMMIT.txt` and `exploratory/...` at its root, while the staged notebook requires `taa-lab/COMMIT.txt`. The CLI directory upload flattened that parent folder. This mount mismatch is the likely immediate cause; the log alone does not expose the precise failing guard. No backend-load or probe output appears. No model reply was collected.
+
+**Public probe measurements.** IDs are the fixed 24-character public IDs. N/A means no measurement was produced, not zero tokens or a malformed model reply.
+
+| Probe ID | Condition | Input tokens | Generated tokens | EOS | Status | Seconds |
+|---|---|---|---|---|---|---|
+| `000000000000000000000001` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000001` | PROSE | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000003` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000003` | PROSE | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000005` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000005` | PROSE | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000007` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000007` | PROSE | N/A | N/A | N/A | not measured | N/A |
+| `00000000000000000000000d` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `00000000000000000000000d` | PROSE | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000008` | PACKET | N/A | N/A | N/A | not measured | N/A |
+| `000000000000000000000008` | PROSE | N/A | N/A | N/A | not measured | N/A |
+
+**Memory and setup.** Peak reserved memory, total GPU memory, and setup seconds are unavailable. No room `report.json` was produced, so its hash is unavailable. The failure summary is a descriptive record, not a runner room report.
+
+**Decision.** Stop under the instruction to stop after a crash. There is no mechanical cap decision: `openbook_stage --record-room-report` cannot validate an absent report, and none of KEEP_768, RUN_1024_CHECK, ADOPT_1024, or the rule's STOP was assigned. The cap rule and all code/settings remain unchanged. Any repaired launch requires review and separate authorization.
+
+**Retention.** `results/2026-12-04 v0.24.131 gemma3-12b-none r1 aquinas-openbook-room-768 695a712f/` holds the public execution log, launch and quota records, status observation, descriptive failure summary, dataset file listings, staged notebook/metadata, approval receipt, and `MANIFEST.sha256`. Download used `--file-pattern '(^aquinas-memory-b1dfe9019343/report\.json$|^[^/]+\.log$)'` against version 1; an explicit path check found only the kernel log, with no private outputs. No sealed or custody folder was opened. Public execution log SHA-256: `e9b166c33d5bfbe5a621d99a0b726fabf178f18dd31c1396f80ff572190b63d4`.
+
+**Offline validation.** `python scripts/run_fast_checks.py --agent-safe` completed: 882 tests, one skip, and all scripted scenarios; elapsed 351.545 s. All 12 retained evidence hashes also match the staged Git blobs. A folder-specific `.gitattributes` entry prevents evidence newline conversion. The check generated an untracked scripted-only folder `results/20261204-183032-scripted/`, left in place and excluded from this evidence commit.
