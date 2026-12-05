@@ -72,6 +72,7 @@ def estimate(measurement, allowance_hours):
 
 
 def session_plan(measurement, quota_hours):
+    validate_quota(quota_hours, measurement['allowance_hours'])
     plan = estimate(measurement, measurement['allowance_hours'])
     # Use only quota actually available now; later sessions occupy separate weeks.
     current_week = min(plan['sessions'], int(quota_hours / plan['hours_per_session']))
@@ -86,6 +87,8 @@ def validate_quota(quota_hours, allowance_hours):
             or type(allowance_hours) not in (int, float)
             or not math.isfinite(allowance_hours) or allowance_hours <= 0):
         raise ValueError('quota must be finite and nonnegative; allowance must be finite and positive')
+    if quota_hours > allowance_hours:
+        raise ValueError('remaining quota exceeds weekly allowance')
 
 
 def validate_room(report, cap):
@@ -236,7 +239,9 @@ def stage(output, commit, owner, prose_dataset, paths, hashes, *, counts=None,
         raise ValueError('private input mounts must be distinct')
     output = outside_repo(output)
     output.mkdir(parents=True, exist_ok=False)
-    repo = output / source_slug
+    # Kaggle archives each top-level directory without its own name.
+    # The local wrapper preserves exploratory/ when that archive is flattened.
+    repo = output / source_slug / 'taa-lab'
     repo.mkdir(parents=True)
     (repo / 'COMMIT.txt').write_bytes(commit.encode() + b'\n')
     for name, data in files.items():
