@@ -17361,3 +17361,46 @@ The new session-plan rule, quoted exactly:
 `--record-room-report` records both `quota_hours` at completion and `allowance_hours`; they inform only the session plan. Completion readings and staging overrides are rejected if remaining quota exceeds the weekly allowance. No week may be assigned more than that allowance. Loading a report recalculates its decision from the recorded probes as an integrity check and rejects disagreement. It never overwrites the report or uses a later quota reading in that check. At science staging, `--remaining-quota-hours` may supply a current reading for the week plan, otherwise the completion reading is used. Each science session still needs Chris's separate approval of the exact commit. Everything else in the pre-run note is unchanged. The relaunch of the room check needs Chris's approval of the new exact commit. No Kaggle launch or model call occurred in this implementation task.
 
 Validation after review fixes: all 23 focused Aquinas tests passed, including staged-directory archiving and flattened extraction of all six bound source paths before the mocked runner, retained corruption/missing-mount failures, inconsistent completion/staging quota rejection, and per-week allowance checks. `python scripts/run_fast_checks.py --agent-safe` completed successfully: 884 tests, one skip, followed by all scripted scenarios (334.064 s total). Generated scripted-results folders are retained locally and are not part of this change.
+
+
+## 2026-12-04: Aquinas open-book check: room check approved at 50d368a5 (relaunch after mount failure)
+
+Chris's approval, verbatim: "Approve the Aquinas room check at 50d368a5".
+
+This approves only the 12 fixed public probes at max_new_tokens 768 in PACKET and PROSE, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `50d368a53866f18db0ecaa4934ba99037c0c80d0` (main, v0.24.136). That commit includes the PR #280 mount fix and prospective quota amendment. Record and push this approval before launching. Check current quota first and stop if less than about 2 h remains. Launch once; stop after a crash and do not retry for quality. No 1024 check or science session is approved, whatever the room result. The failed attempt at 695a712f and its retained evidence remain untouched. Use no sealed case.
+
+
+## 2026-12-04: Aquinas open-book room check at 50d368a5: OutOfMemoryError; stopped
+
+The approval above was committed as `3f39cc9d3e71ca9ee1746d8e359cf39e665fe891` and pushed before launch. Staging ran from a detached checkout of exact `50d368a53866f18db0ecaa4934ba99037c0c80d0`, v0.24.136. Kernel `metaphysika/aquinas-memory-caf1c6239b56`, version 1, was pushed once for the 12 fixed public PACKET/PROSE probes at 768 new tokens, Gemma 3 12B IT at 4-bit, free Kaggle with internet off, $0. The pinned notebook restricts execution to one visible T4. No retry, 1024 check, or science session followed. No sealed case was used.
+
+**Times.** Push began 2026-12-04 19:18:28.180 Phoenix / 2026-12-05 02:18:28.180 UTC; Kaggle accepted it at 19:18:31.057 Phoenix / 02:18:31.057 UTC. First observed RUNNING at 19:28:43.264 Phoenix / 02:28:43.264 UTC after a roughly ten-minute queue. ERROR was detected at 19:33:30.639 Phoenix / 02:33:30.639 UTC. This is the detected finish time; an exact remote finish timestamp is unavailable. The log reports the OutOfMemoryError at 258.890 seconds of execution.
+
+**Quota.** The numeric Kaggle API meter, read through the CLI's quota API as in PR #279, showed timeUsed 16.064 s, timeReserved 0 s, totalTimeAllowed 108,000 s (30 h), remaining 29.9955377778 h at 19:17:11.903 Phoenix / 02:17:11.903 UTC, confirmed immediately before push at 19:18:28.180 Phoenix / 02:18:28.180 UTC. Pay-to-scale was false. This allowance differs from the earlier attempt's 6 h. Immediately after ERROR, at 19:33:31.280 Phoenix / 02:33:31.280 UTC, timeUsed was 285.641 s, reserved 0 s, allowance 30 h, remaining 29.9206552778 h. The post-download reading at 19:34:27.702 Phoenix / 02:34:27.702 UTC confirmed these values. The observed debit was 269.577 s (0.0748825 h); this is platform quota debit, not generation time.
+
+**Failure.** The log contains `{"status": "error", "exception_class": "OutOfMemoryError", "reason": "runner failed"}`. Source commit/hash and receipt mount guards were passed, and the offline bitsandbytes wheel installed. The fixed error message does not expose the detailed memory failure or identify whether it occurred during model loading or generation. No public report or probe measurement was returned. No model reply was collected. Do not infer that zero probes ran from the absent report.
+
+**Public probe measurements.** N/A means unavailable in the permitted public outputs. Counts, EOS, statuses, and timings are unknown; these are not zero-token or malformed replies.
+
+| Probe ID | Condition | Input tokens | Generated tokens | EOS | Status | Seconds |
+|---|---|---|---|---|---|---|
+| `000000000000000000000001` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000001` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000003` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000003` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000005` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000005` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000007` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000007` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+| `00000000000000000000000d` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `00000000000000000000000d` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000008` | PACKET | N/A | N/A | N/A | unavailable | N/A |
+| `000000000000000000000008` | PROSE | N/A | N/A | N/A | unavailable | N/A |
+
+**Memory and setup.** Peak reserved memory, total GPU memory, and setup seconds are unavailable. An OutOfMemoryError does not supply those measurements. No room report exists, so its hash and a session-plan preview are unavailable.
+
+**Decision.** Stop under the crash rule. No mechanical cap decision was assigned: the report required by `openbook_stage --record-room-report` is absent, so the CLI cannot record a decision. None of KEEP_768, RUN_1024_CHECK, ADOPT_1024, or the cap rule's STOP was inferred or recomputed. No rule, setting, or code changed. No further launch is authorized.
+
+**Packaging and retention.** Before upload, a manual archive/extract check verified root-level `COMMIT.txt` and all six bound `exploratory/aquinas_concept/...` paths and hashes. Kaggle's uploaded listing confirmed that layout. Receipt upload first hit a local Windows path error; uploading from its directory succeeded before the single kernel push. The evidence folder `results/2026-12-04 v0.24.136 gemma3-12b-none r1 aquinas-openbook-room-768 50d368a5/` holds the public log, descriptive failure summary, launch/approval/staging/packaging records, numeric quota readings, status observations, strict download path verification, and `MANIFEST.sha256`. Only the log matched the permitted download pattern against version 1; no report was present. Public log SHA-256: `350bef6caae22974d6ac751e4c7affe09208932da76562fc5f2702788babb218`. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior failed-attempt evidence stays untouched.
+
+**Offline validation.** `python scripts/run_fast_checks.py --agent-safe` completed 884 tests with one skip and all scripted scenarios; total 338.681 s. The PowerShell redirection wrapper returned 1 while the log records `OK (skipped=1)` and the fast-check completion summary after all scripted scenarios. The generated untracked scripted-only folder `results/20261204-202422-scripted/` remains in place and is excluded from this commit. Evidence hashes are checked against retained and staged Git bytes before commit.
