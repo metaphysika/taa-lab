@@ -1,0 +1,46 @@
+[{"stream_name":"stderr","time":10.922710883,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.92276011,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.922765592,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.922769262,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.633973795,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.634003695,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.634009077,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.634013294,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":15.749504879,"data":"Processing /kaggle/input/datasets/metaphysika/k2-wheels/bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl\n"}
+,{"stream_name":"stdout","time":15.918635351,"data":"Installing collected packages: bitsandbytes\n"}
+,{"stream_name":"stdout","time":15.951779351,"data":"Processing /kaggle/input/datasets/metaphysika/k2-wheels/bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl\n"}
+,{"stream_name":"stdout","time":15.951802077,"data":"Installing collected packages: bitsandbytes\n"}
+,{"stream_name":"stdout","time":16.62841449,"data":"Successfully installed bitsandbytes-0.50.2\n"}
+,{"stream_name":"stdout","time":16.831029392,"data":"Successfully installed bitsandbytes-0.50.2\n"}
+,{"stream_name":"stdout","time":258.890481466,"data":"{\"status\": \"error\", \"exception_class\": \"OutOfMemoryError\", \"reason\": \"runner failed\"}\n"}
+,{"stream_name":"stderr","time":258.893501326,"data":"/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.\n"}
+,{"stream_name":"stderr","time":258.893526475,"data":"  warn(\"To exit: use 'exit', 'quit', or Ctrl-D.\", stacklevel=1)\n"}
+,{"stream_name":"stderr","time":258.893532502,"data":"\n"}
+,{"stream_name":"stderr","time":258.893537221,"data":"/usr/local/lib/python3.13/dist-packages/IPython/core/interactiveshell.py:3561: UserWarning: To exit: use 'exit', 'quit', or Ctrl-D.\n"}
+,{"stream_name":"stderr","time":258.893542462,"data":"  warn(\"To exit: use 'exit', 'quit', or Ctrl-D.\", stacklevel=1)\n"}
+,{"stream_name":"stderr","time":262.295423648,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":262.296099873,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":262.296118548,"data":"    import sys;import papermill as pm;pm.execute_notebook(\"__notebook__.ipynb\",\"__notebook__.ipynb\",progress_bar=False,log_output=True,stdout_file=sys.stdout,stderr_file=sys.stderr,allow_errors=False,timeout=43200)\n"}
+,{"stream_name":"stderr","time":262.296125519,"data":"                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":262.296130108,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 131, in execute_notebook\n"}
+,{"stream_name":"stderr","time":262.296162681,"data":"    raise_for_execution_errors(nb, output_path)\n"}
+,{"stream_name":"stderr","time":262.296167955,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":262.296187009,"data":"  File \"/usr/local/lib/python3.13/dist-packages/papermill/execute.py\", line 251, in raise_for_execution_errors\n"}
+,{"stream_name":"stderr","time":262.296191607,"data":"    raise error\n"}
+,{"stream_name":"stderr","time":262.296195317,"data":"papermill.exceptions.PapermillExecutionError: \n"}
+,{"stream_name":"stderr","time":262.296198966,"data":"---------------------------------------------------------------------------\n"}
+,{"stream_name":"stderr","time":262.296202659,"data":"Exception encountered at \"In [1]\":\n"}
+,{"stream_name":"stderr","time":262.296206495,"data":"An exception has occurred, use %tb to see the full traceback.\n"}
+,{"stream_name":"stderr","time":262.296210251,"data":"\n"}
+,{"stream_name":"stderr","time":262.296213756,"data":"SystemExit: 1\n"}
+,{"stream_name":"stderr","time":262.296217295,"data":"\n"}
+,{"stream_name":"stderr","time":262.296220697,"data":"\n"}
+,{"stream_name":"stderr","time":264.919327099,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":264.919374367,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":265.118664016,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":265.118695094,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":265.91476988,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":265.989134152,"data":"[NbConvertApp] Writing 17819 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":268.465584486,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":268.986201878,"data":"[NbConvertApp] Writing 297091 bytes to __results__.html\n"}
+]
