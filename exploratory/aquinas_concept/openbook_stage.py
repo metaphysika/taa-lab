@@ -191,10 +191,15 @@ def require_clean_checkout(commit):
     """The planner must run from a clean checkout of exactly the destination commit."""
     import sys
     folder = (ROOT / 'exploratory' / 'aquinas_concept').resolve()
-    loaded = [sys.modules.get(f'{__package__}.{name}') for name in MODULES]
+    # The executing planner may be `__main__` (python -m ...), so check its own file directly.
+    planner_here = Path(__file__).resolve() == (folder / Path(PLANNER).name)
+    # Its dependencies are always imported under their package names.
+    dependencies = [sys.modules.get(f'exploratory.aquinas_concept.{name}') for name in MODULES
+                    if name != 'openbook_stage']
     head = git('rev-parse', 'HEAD').decode().strip()
-    if (head != commit
-            or any(module is None or Path(module.__file__).resolve().parent != folder for module in loaded)
+    if (head != commit or not planner_here
+            or any(module is None or Path(module.__file__).resolve().parent != folder
+                   for module in dependencies)
             or git('status', '--porcelain', '--untracked-files=all', '--', *GUARDED).strip()
             or not git_quiet('diff', '--quiet', 'HEAD', '--', *GUARDED)):
         raise ValueError('carryover requires running the planner from a clean checkout of exactly'

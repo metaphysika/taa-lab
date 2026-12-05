@@ -722,7 +722,8 @@ class OpenBookTests(unittest.TestCase):
             run('add', '-A')
             run('commit', '-q', '-m', 'fixture')
             head = run('rev-parse', 'HEAD').decode().strip()
-            with patch.object(stage, 'ROOT', repo), patch.object(stage, 'MODULES', ()):
+            with (patch.object(stage, 'ROOT', repo), patch.object(stage, 'MODULES', ()),
+                  patch.object(stage, '__file__', str(folder / 'openbook_stage.py'))):
                 stage.require_clean_checkout(head)
                 (repo / 'results').mkdir()
                 (repo / 'results' / 'scratch.txt').write_bytes(b'outside the guarded paths')
@@ -750,6 +751,102 @@ class OpenBookTests(unittest.TestCase):
                         undo()
                         (repo / 'run.py').write_bytes(b'changed outside the guarded paths')
                         stage.require_clean_checkout(head)
+
+    def test_documented_cli_in_clean_detached_checkout(self):
+        """Run `python -m exploratory.aquinas_concept.openbook_stage` as documented (planner as
+        __main__) for 1024 room staging, recording a carried 1024 report, and 1024 science staging."""
+        import os
+        retained = inputs.ROOT / 'results' / ('2026-12-05 v0.24.137 gemma3-12b-none r1 '
+                                              'aquinas-openbook-room-768 e9a2ebc1') / 'recorded-report.json'
+        if not retained.is_file():
+            self.skipTest('retained e9a2ebc1 evidence not in this checkout')
+        tracked = subprocess.check_output(['git', 'ls-files', '--', stage.GUARDED[0]],
+                                          cwd=inputs.ROOT).decode().split()
+        with tempfile.TemporaryDirectory() as directory:
+            repo, data = Path(directory) / 'repo', Path(directory) / 'data'
+            data.mkdir()
+
+            def git(*args):
+                return subprocess.check_output(
+                    ['git', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid',
+                     '-c', 'commit.gpgsign=false', *args], cwd=repo, stderr=subprocess.DEVNULL)
+
+            # A throwaway repository holding the committed bytes of the guarded package.
+            repo.mkdir()
+            git('init', '-q')
+            git('config', 'core.autocrlf', 'false')
+            for name in tracked:
+                (repo / name).parent.mkdir(parents=True, exist_ok=True)
+                (repo / name).write_bytes(head_blob(name))
+            git('add', '-A')
+            git('commit', '-q', '-m', 'reviewed bytes')
+            git('checkout', '-q', '--detach')
+            head = git('rev-parse', 'HEAD').decode().strip()
+            self.assertEqual(git('status', '--porcelain', '--untracked-files=all'), b'')
+
+            folder = repo / stage.GUARDED[0]
+            prose = dict(zip(inputs.PROSE_FILES, (folder / 'matched_prose_v1_grounding.txt',
+                                                  folder / 'matched_prose_v1_cases.txt')))
+            joined = inputs.sha(inputs.prose(prose, inputs.PROSE_SHA).encode())
+            report_768 = data / 'recorded-768.json'
+            report_768.write_bytes(retained.read_bytes())
+            hash_768 = stage.CARRYOVER_768['recorded_report_sha256']
+            raw_1024 = data / 'raw-1024.json'
+            raw_1024.write_bytes(inputs.encode(self.room_report(
+                1024, commit=head, joined_prose_sha256=joined, memory_report_sha256=hash_768,
+                memory_report_commit=stage.CARRYOVER_768['commit'])))
+            counts = data / 'counts.json'
+            counts.write_bytes(inputs.encode(dict(
+                format='independent-v2', cases=120, pairs=60, prose_sha256=inputs.PROSE_SHA,
+                joined_prose_sha256=joined, packet_sha256=inputs.PACKET_SHA,
+                sha256={'prompts.json': 'c' * 64})))
+            plan_args = ['--plan', '--commit', head, '--owner', 'owner', '--prose-dataset', 'owner/prose',
+                         '--grounding', str(prose['grounding.txt']),
+                         '--grounding-sha256', inputs.PROSE_SHA['grounding.txt'],
+                         '--cases', str(prose['cases.txt']), '--cases-sha256', inputs.PROSE_SHA['cases.txt'],
+                         '--measurement', str(report_768), '--max-new-tokens', '1024']
+            env = {key: value for key, value in os.environ.items() if key != 'PYTHONPATH'}
+
+            def cli(*args):
+                return subprocess.run([sys.executable, '-m', 'exploratory.aquinas_concept.openbook_stage',
+                                       *args], cwd=repo, env=env, capture_output=True, text=True)
+
+            operations = (
+                ('room', lambda out: cli(*plan_args, '--output', str(out))),
+                ('record', lambda out: cli('--record-room-report', str(raw_1024), '--output', str(out),
+                                           '--quota-hours', '6', '--allowance-hours', '6')),
+                ('science', lambda out: cli(*plan_args, '--output', str(out), '--counts', str(counts),
+                                            '--sealed-dataset', 'owner/private-cases',
+                                            '--measurement-1024', str(data / 'recorded-1024-record.json'))))
+            # Negative: an untracked file in the guarded package refuses all three, writing nothing.
+            stray = folder / 'stray.py'
+            stray.write_bytes(b'')
+            for name, operation in operations:
+                with self.subTest('dirty', operation=name):
+                    out = data / f'refused-{name}'
+                    result = operation(out)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('clean checkout of exactly', result.stderr)
+                    self.assertFalse(out.exists())
+            stray.unlink()
+            # The exact clean detached checkout is accepted for all three.
+            outputs = {}
+            for name, operation in operations:
+                with self.subTest('clean', operation=name):
+                    out = data / f'{name}' if name != 'record' else data / 'recorded-1024-record.json'
+                    result = operation(out)
+                    self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+                    outputs[name] = result.stdout
+            self.assertEqual(outputs['record'].strip(), 'ADOPT_1024')
+            for name in ('room', 'science'):
+                binding = json.loads(outputs[name])['jobs'][0]['binding']
+                self.assertEqual(binding['commit'], head)
+                self.assertEqual(binding['settings'], runner.settings_for(1024))
+                self.assertEqual(binding['memory_report_sha256'], hash_768)
+                self.assertEqual(binding['memory_report_commit'], stage.CARRYOVER_768['commit'])
+                self.assertEqual(binding['carryover_destination_sha256'], committed_pin())
+            self.assertEqual(json.loads(outputs['science'])['jobs'][0]['binding']['job'], 'main')
+            self.assertEqual(git('status', '--porcelain', '--untracked-files=all'), b'')
 
     def test_cap_decisions(self):
         good = self.room_report()
