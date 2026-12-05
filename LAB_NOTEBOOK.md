@@ -17516,7 +17516,6 @@ Its new `results/20261204-204252-scripted/` folder is retained untracked and exc
 from the PR. `git diff --check` passes. Hosted CI and actual T4 fit/parity remain
 unverified at commit preparation.
 
-
 ## 2026-12-05: Aquinas open-book check: room check approved at e9a2ebc1 (relaunch after OOM fix)
 
 Chris's approval, verbatim: "Approve the Aquinas room check at e9a2ebc1."
@@ -17576,3 +17575,132 @@ Kernel `metaphysika/aquinas-memory-d38c2a74cfc2`, version 1, at exact commit `e9
 Download used `--file-pattern '(^aquinas-memory-d38c2a74cfc2/report\.json$|^[^/]+\.log$)'` against version 1, and only the log and report were present. The prose dataset `metaphysika/aquinas-prose-v1` was re-downloaded before staging, and its two files matched the bound hashes. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior attempts' evidence is untouched.
 
 **Offline validation.** `python scripts/run_fast_checks.py --agent-safe` ran 887 tests with OK (skipped=1), followed by all scripted scenarios, and exited 0 (353.168 s). It generated an untracked scripted-only folder `results/20261205-152830-scripted/`, which is left in place and excluded from this commit. Retained evidence hashes are checked against `MANIFEST.sha256` and the staged Git blobs.
+
+## 2026-12-05: Aquinas open-book check: PROSPECTIVE runner memory cap after the 768 room check (v0.24.138; no run, $0)
+
+[Engineering; v0.24.138, offline only.] This change was decided AFTER seeing the
+768 room check at `e9a2ebc1` (PR #283 evidence). That check finished all 12 public
+probes with EOS; the longest reply was 122 tokens. Peak allocated memory was
+9,958,126,080 bytes (64% of the 15,636,037,632-byte T4). Peak reserved memory was
+15,462,301,696 bytes (98.9%), so the "peak reserved <= 90% of capacity" clause
+failed. The recorded decision, RUN_1024_CHECK, is unchanged. The two peaks show a
+gap of at least 5,504,175,616 bytes between reserved and allocated memory. They do
+not show what that gap held. Blocks the caching allocator kept after chunked prefill
+are one possible explanation, not an established one. (Astra review correction,
+2026-12-05.)
+
+Chris chose option 2 (verbatim reply "option 2"): make the runner limit PyTorch's
+reserved memory to 90% of the card. The cap rule is unchanged: same clauses, order
+and thresholds, with ADOPT_1024 or STOP as the only outcomes at 1024, and an OOM at
+1024 still means STOP. Only the runner's allocator limit changes.
+
+- Runner: before the model loads, `torch.cuda.set_per_process_memory_fraction(0.90, 0)`.
+  It is the only allocator change (no `expandable_segments`). `memory_fraction=0.90`
+  is in `SETTINGS`, so new receipts bind it for room checks and science sessions.
+- Denominator: in PyTorch v2.11.0 `setMemoryFraction` sets the limit to
+  `static_cast<size_t>(fraction * device_prop.totalGlobalMem)` (CUDACachingAllocator.cpp,
+  lines 2101-2112, read from the v2.11.0 tag). `get_device_properties(0).total_memory`,
+  the report's denominator, is the same `totalGlobalMem`, so the two agree and no
+  adjustment is needed. With the retained T4 total the cap is 14,072,433,868 bytes,
+  and `10 * cap <= 9 * total` holds. The load diagnostic records the fraction,
+  device, total and byte cap.
+- When an allocation would pass the limit, `alloc_block` fails and the allocator
+  releases cached blocks and retries before raising OOM. If the job truly needs more,
+  the existing handling records that OOM as a failed memory measurement. The cap
+  covers PyTorch allocator reservations only; CUDA context memory and direct library
+  allocations sit outside reserved bytes.
+- Planner: the 1024 check must run at the new commit. Only the 768 report recorded
+  at `e9a2ebc1`, pinned by SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`
+  and validated against its original settings (without `memory_fraction`), may stand
+  in for a same-commit 768 report, and only with RUN_1024_CHECK. The binding records
+  that hash, the 768 commit and the reason (runner memory cap, v0.24.138), alongside
+  the new commit. A later 1024 science stage uses the same carryover and requires the
+  1024 report to bind both the hash and the 768 commit. A 768 science stage still
+  needs a same-commit KEEP_768 report.
+- Destination binding (added after Astra's review and re-check of PR #284): the
+  carryover also requires the reviewed v0.24.138 implementation. The digest covers
+  the path and SHA-256 of every source file the Kaggle notebook runs (public probe
+  cases, probe selection and prompt construction, packet, scoring, runner). It also
+  covers the complete planner `openbook_stage.py`, which renders the notebook cells,
+  builds the binding and receipt, writes kernel metadata, records room reports and
+  computes the cap decision. Both come from the destination commit's Git blobs. The
+  expected digest lives in a separate file,
+  `exploratory/aquinas_concept/carryover_pin.json`, outside everything it covers,
+  and is read from the destination commit's blob, never from the working tree.
+  The pin is `5d1328af3e4008a9a7fccf25efc1cc8a2505e04946da78f20e333005d3dea3c0`,
+  computed from the committed blobs after all code changes.
+  It uses content hashes, so it survives a squash merge.
+- Clean-checkout rule (after Astra's third check): a local runner change could
+  alter a recorded 1024 decision while the digest still passed, and a local pin
+  could vouch for a different destination. Any carryover use (1024 room staging,
+  1024 science staging, or recording a 1024 report that carries the e9a2ebc1 report)
+  now requires the planner's own checkout to have HEAD equal to the destination
+  commit. That checkout must have no modified, staged or untracked files under the
+  guarded paths: `exploratory/aquinas_concept/` (planner, runner, inputs, cases,
+  scoring, public examples, packet, pin) plus `exploratory/__init__.py` and
+  `exploratory.py`, which could shadow the namespace package. The planner's modules
+  must also be loaded from that folder. Otherwise it refuses: a fresh 768 room
+  report, or a clean checkout of the exact commit, is required. This matches how we
+  stage: from a detached checkout of the exact commit. A planner patched in memory,
+  or a shadowed standard-library module outside the guarded paths, is outside what
+  these checks can detect.
+
+The 1024 check runs the same 12 public probes and needs Chris's exact-commit approval.
+Whether the cap alters timing or fp16 token choices is unverified. No room check,
+Kaggle push, model call or workflow dispatch occurred here; cost $0. The notebook
+was checked for CRLF bytes (zero) and this entry appended with LF endings.
+
+Offline validation: 30 focused Aquinas tests passed (1 skipped: the pinned-hash
+check against the retained e9a2ebc1 evidence runs once PR #283 is on main; the
+same check was run by hand against the PR #283 bytes and returned the pinned hash
+and RUN_1024_CHECK). `python scripts/run_fast_checks.py --agent-safe` passed:
+891 tests in 334.2 s, OK (2 skipped), plus all scripted scenarios, exit 0. The new
+`results/*-scripted/` folders are left untracked and are not in this PR.
+`git diff --check` passes. Hosted CI and T4 behavior under the cap are unverified.
+
+Revalidation after Astra's review fixes (destination binding, peak wording): 31
+focused Aquinas tests passed (1 skipped, as above). They include refusals when the
+prompt construction, public probe data or notebook template changes while the old
+report, settings, prose and probe IDs stay the same. They also include acceptance of
+the exact reviewed bundle, whose committed bytes give the pinned digest.
+`python scripts/run_fast_checks.py --agent-safe`: 892 tests in 334.4 s, OK (2 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Revalidation after Astra's re-check (complete-planner binding, separate pin file,
+merge of #283): 31 focused Aquinas tests passed, none skipped. The retained-evidence
+test now runs on main's #283 bytes and passes: hash `ab7bffd3...ecf5b`,
+RUN_1024_CHECK. The tests read committed bytes via `git show HEAD:<path>`.
+The renderer-only regression injects `CUDA_LAUNCH_BLOCKING='1'` into the rendered
+cells and is refused on both the room path and the science path. It is refused when
+changed only at the destination commit and when changed in the running planner too.
+`python scripts/run_fast_checks.py --agent-safe`: 892 tests in 337.7 s, OK (1 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Revalidation after Astra's third check (clean-checkout rule, pin read from the
+destination blob): 32 focused Aquinas tests passed, none skipped. Both of Astra's
+scenarios are refused on the 1024 room path, the 1024 science path and the 1024
+recorder. Scenario 1 is a divergent local runner (11 to 14 hours), with the
+destination and old report fixed: modified, staged, untracked and other-HEAD are
+all refused. Scenario 2 is a changed destination runner with the original committed
+pin plus a local pin matching it. The exact clean reviewed checkout is accepted,
+and the recorder gives STOP for 400 s per probe with the reviewed code. A real-git
+test checks the guard against modified, staged, untracked and shadowing files in a
+temporary repository. A real run against this clean worktree accepted the retained
+e9a2ebc1 report at HEAD and refused another commit.
+`python scripts/run_fast_checks.py --agent-safe`: 893 tests in 342.1 s, OK (1 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+Fix after Astra's fourth check: the documented CLI
+`python -m exploratory.aquinas_concept.openbook_stage` runs the planner as
+`__main__`, so the guard's lookup by package name refused even a clean detached
+checkout. The guard now checks the executing planner by its own resolved file path
+and checks its imported dependencies separately by package name. The pin was
+refreshed to `5d1328af3e4008a9a7fccf25efc1cc8a2505e04946da78f20e333005d3dea3c0`.
+A new subprocess test builds a clean detached throwaway repository from the committed
+bytes of the guarded package and `.gitignore`, then runs the documented CLI for:
+1024 room staging, recording a carried 1024 report (ADOPT_1024), and 1024 science
+staging. All three succeed, and all three are refused, writing nothing, when an
+untracked file is present. The test needs no torch and writes only to a temporary
+folder. 33 focused Aquinas tests passed, none skipped.
+`python scripts/run_fast_checks.py --agent-safe`: 894 tests in 345.6 s, OK (1 skipped),
+scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
