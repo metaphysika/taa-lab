@@ -17756,3 +17756,24 @@ Kernel `metaphysika/aquinas-memory-3c86a151d20d`, version 1, at exact commit `15
 Download used `--file-pattern '(^aquinas-memory-3c86a151d20d/report\.json$|^[^/]+\.log$)'` against version 1, and only the log and report were present. The prose dataset `metaphysika/aquinas-prose-v1` was re-downloaded before staging, and its two files matched the bound hashes. The source dataset was uploaded with `--dir-mode zip`, and its listing matches the 768 layout. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior attempts' evidence is untouched.
 
 **Offline validation.** `python scripts/run_fast_checks.py --agent-safe` ran 894 tests with OK (skipped=1), followed by all scripted scenarios, and exited 0 (349.1 s). It generated an untracked scripted-only folder `results/20261205-200704-scripted/`, which is left in place and excluded from this commit. Retained evidence hashes are checked against `MANIFEST.sha256`.
+
+
+## 2026-12-06: Aquinas exploratory open-book main: science session approved at 1598c24a
+
+Chris's approval, verbatim: "Approve Aquinas open-book main at 1598c24adada8493b33f2f0bcbb25ba9f3dedfba binding b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c"
+
+This approves ONE launch of the exploratory open-book main session at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba` (v0.24.138), binding `b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c`. It covers 120 sealed cases in PACKET, PROSE and NONE, 360 replies, with `max_new_tokens=1024`, greedy decoding, `prefill_chunk_size=256` and `memory_fraction=0.90`, Gemma 3 12B IT at 4-bit on one free Kaggle T4 with internet off, $0. It trains nothing. No retry, resend or restart is approved. If the session fails, stop and retain the evidence; any restart needs Chris's separate approval.
+
+The recorded 768 report from `e9a2ebc1` returned RUN_1024_CHECK; the recorded 1024 report at the approved commit returned ADOPT_1024 (PR #285). Science staging passed from a clean detached checkout of the approved commit, with both reports bound. The plan is one session of 7.519360884875002 hours, about 7.5 h, for all 120 cases and all three conditions. It uses the completion quota of 29.425159166666667 h of a 30 h weekly allowance; refresh quota before upload and again before launch. The 2026-12-02 PRE-RUN predictions and decision rules and the later prospective mechanical amendments govern unchanged. This is exploratory; the exact-commit full-green requirement in CLAUDE.md applies to confirmatory runs. No Actions run was found at this exact commit during preparation; no workflow was dispatched.
+
+All 360 science inputs passed local tokenizer preflight. Longest input 11,410 tokens plus the 1,024 output cap is 12,434, below 15,360 and within the 16,384 context. Local tokenizer hashes match the retained export from the pinned Kaggle model mount, and all 12 public-probe input lengths match the recorded room report. This verifies token fit, not private-context GPU memory fit; private inputs are up to 148 tokens longer than the public probes.
+
+The planned-upload manifest SHA-256 is `4ad594129313a543b371a91c53a7ac9431c53ad7a5b6f37dca6ac818689b1262`. Data-file SHA-256s:
+
+- Private sealed `prompts.json`: `60bb52e7e5243985cd98d9c5b38c39faf5b78d5715c25d81f29fc82ba78337cd`.
+- Private prose `grounding.txt`: `08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627`.
+- Private prose `cases.txt`: `758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766`.
+- Planned notebook: `c6336dde299314418bf8e44ab14abd25c8dc04311aff13fc0f139027345ee480`.
+- Planned unapproved receipt: `a70533a346b00c6a0f4d1d9143775978cc5bf417a66801d7688baaee38dde6e1`; filling Chris's approval changes the receipt hash, which will be recorded separately before launch.
+
+The manifest also lists all six source-file hashes, COMMIT.txt and metadata hashes. Sealed prompts and answer keys remain outside Git; the private sealed dataset receives prompts.json only. This approval entry is committed, pushed and placed in a draft PR before any upload. The approved receipt, packaging and uploaded-file checks will precede the single push of `metaphysika/aquinas-main-bfaada32dc78`. Private journals return to custody for aggregate scoring. Earlier evidence remains untouched.
