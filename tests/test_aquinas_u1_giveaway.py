@@ -78,6 +78,22 @@ class GiveawayTests(unittest.TestCase):
                              (right, right + wrong, reading))
         self.assertEqual(result['identical_menus'], 0)
 
+    def test_lucky_guesses_on_identical_menus_are_not_marks(self):
+        rows = drafts()
+        guesses = answers(rows, 3)
+        for row, _, _ in u1.arrangement(rows)[:3]:
+            row['twin']['options'] = dict(row['target']['options'])
+        result = u1.tally(rows, guesses)
+        self.assertEqual((result['marked'], result['tell_answers'], result['identical_menus'], result['u1']),
+                         (0, 3, 3, 'IN (menu)'))
+
+    def test_conflicting_raw_answers_refused(self):
+        for raw in ('{"1": {"verdict": "CANNOT"}, "1": {"verdict": "TELL", "twin_menu": 1, "why": "x"}}',
+                    '{"1": {"verdict": "TELL", "twin_menu": 1, "twin_menu": 2, "why": "x"}}'):
+            with self.assertRaisesRegex(ValueError, 'repeated JSON key'):
+                u1.load(raw)
+        self.assertEqual(u1.load('{"1": {"verdict": "CANNOT"}}'), {'1': {'verdict': 'CANNOT'}})
+
     def test_incomplete_answers_refused(self):
         rows = drafts()
         partial = answers(rows, 0)

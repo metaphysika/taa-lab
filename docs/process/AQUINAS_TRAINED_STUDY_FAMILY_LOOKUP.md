@@ -67,12 +67,12 @@ Section 13.1 fixes the question, the 12 pairs, and the limit. The points below s
 2. **Mechanical check.** `u1_giveaway check` applies open-book thresholds for layout, length, cue words, twin similarity, and duplicates. The writer is told only the pair slug and the fault code, and may repair twice. If faults remain, stop and tell Chris. Nobody edits or screens drafts for giveaways.
 3. **Blind view.** `u1_giveaway blind` prints each pair's two menus with no situations, slugs, settings, tiers, or keys. The order of pairs, menus, and options is random with a fixed seed. Both menus of a pair list their options in the same order, so wording differences are easy to see. The drafts and the view are committed before the checker starts.
 4. **Checker.** One fresh grok-4.7 task. It gets the view and the prompt below, and uses no tools.
-5. **Reading.** A pair is **marked** if the checker answers TELL and names the twin's menu correctly. A wrong TELL did not tell the twin, so it is not a mark, but every TELL is counted and reported. `u1_giveaway tally` counts the marks:
+5. **Reading.** A pair is **marked** if its two menus differ, the checker answers TELL, and it names the twin's menu correctly. A wrong TELL did not tell the twin, and a right one on identical menus was a guess, so neither is a mark. Every TELL is still counted and reported. `u1_giveaway tally` counts the marks:
    - **0 to 2 marked:** U1 is IN (menu).
    - **3 or more marked:** U1 takes the one agentic chance and the public gate of 13.0. That needs a model run and Chris's approval.
 6. **One try.** The checker's first reply with any text in it is the only one used, and every reply is kept.
    - If all 12 judgments, menu numbers, and reasons are plainly there but the JSON is damaged, the planner may repair punctuation or strip surrounding text. The raw reply and the repaired file are both committed. No judgment is added, changed, or asked for again.
-   - If any judgment or required field is missing or unclear, the check stops **unresolved** and Chris hears.
+   - If any judgment or required field is missing, unclear, or given twice, the check stops **unresolved** and Chris hears.
    - If the task ends with an empty reply, it is relaunched once with the same text. A second empty reply also stops the check unresolved.
 7. **Final.** U1's format is then settled. The drafts are never used as sealed cases.
 

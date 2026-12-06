@@ -29,6 +29,15 @@ LIMIT = 2                     # more than this many twins correctly told: U1 lea
 SEED = 20261206
 
 
+def load(raw):
+    """Decode JSON, refusing repeated keys so a conflicting answer cannot vanish."""
+    def unique(items):
+        if len(dict(items)) != len(items):
+            raise ValueError('repeated JSON key')
+        return dict(items)
+    return json.loads(raw, object_pairs_hook=unique)
+
+
 def ratio(first, second):
     return SequenceMatcher(None, first, second, autojunk=False).ratio()
 
@@ -110,7 +119,7 @@ def blind(rows):
 
 
 def tally(rows, answers):
-    """Only a correctly named twin is a giveaway. Every TELL is still counted and reported.
+    """A giveaway is a correctly named twin whose two menus differ. Every TELL is still reported.
 
     answers: {"1": {"verdict": "TELL", "twin_menu": 2, "why": "..."}, "2": {"verdict": "CANNOT"}, ...}
     """
@@ -118,7 +127,7 @@ def tally(rows, answers):
     if not isinstance(answers, dict) or set(answers) != {str(n) for n in range(1, len(plan) + 1)}:
         raise ValueError('one answer per pair required')
     tells = marked = 0
-    for number, (_, members, _) in enumerate(plan, 1):
+    for number, (row, members, _) in enumerate(plan, 1):
         answer = answers[str(number)]
         if answer == {'verdict': 'CANNOT'}:
             continue
@@ -128,7 +137,8 @@ def tally(rows, answers):
                 or not isinstance(answer['why'], str) or not answer['why'].strip()):
             raise ValueError('each answer is CANNOT alone, or TELL with menu 1 or 2 and the wording')
         tells += 1
-        marked += members[answer['twin_menu'] - 1] == 'twin'
+        marked += (row['target']['options'] != row['twin']['options']
+                   and members[answer['twin_menu'] - 1] == 'twin')
     same = sum(row['target']['options'] == row['twin']['options'] for row in rows)
     return dict(pairs=len(plan), tell_answers=tells, marked=marked, identical_menus=same,
                 limit=LIMIT, u1='AGENTIC CHANCE' if marked > LIMIT else 'IN (menu)')
@@ -143,7 +153,7 @@ def main():
     if (args.command == 'check') != (args.other is None):
         parser.error('blind needs VIEW and tally needs ANSWERS; check takes neither')
     raw = args.drafts.read_bytes()
-    rows = json.loads(raw)
+    rows = load(raw)
     faults = problems(rows)
     if args.command == 'check' or faults:
         print(encode(dict(drafts_sha256=sha(raw), faults=faults)).decode(), end='')
@@ -156,7 +166,7 @@ def main():
     else:
         answers = args.other.read_bytes()
         print(encode(dict(drafts_sha256=sha(raw), answers_sha256=sha(answers),
-                          **tally(rows, json.loads(answers)))).decode(), end='')
+                          **tally(rows, load(answers)))).decode(), end='')
 
 
 if __name__ == '__main__':
