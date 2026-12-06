@@ -1,0 +1,29 @@
+import sys,json
+sys.path.insert(0,"C:/t/aq-agentic-redownload/source"); sys.dont_write_bytecode=True
+from pathlib import Path
+import transformers
+from exploratory.aquinas_concept import agentic as a, agentic_backend as B
+print(transformers.__version__)
+tok=transformers.AutoTokenizer.from_pretrained("C:/Users/lahn0/T3/gemma3-12b-kaggle-copy",local_files_only=True)
+e=tok.convert_tokens_to_ids("<end_of_turn>"); assert tok.encode("<end_of_turn>",add_special_tokens=False)==[e]; print("pad",tok.pad_token_id)
+def run(fn):
+    worst=0;first=0;n=0;mech={};ended={}
+    for u in ("U1","F1"):
+        rows=json.loads(Path(f"C:/t/aq-agentic-redownload/source/exploratory/aquinas_agentic_public/{u}.json").read_bytes())
+        for p in rows["pairs"]:
+            for m in ("target","twin"):
+                turn=[0]
+                def gen(ms):
+                    nonlocal worst,first,n
+                    ids=B.prompt(tok,ms,model="gemma-3-12b-it"); n+=1
+                    if turn[0]==0: first=max(first,len(ids))
+                    worst=max(worst,len(ids)); turn[0]+=1
+                    raw=fn(turn[0]); k=len(tok.encode(raw,add_special_tokens=False))
+                    assert k<768,k
+                    return dict(raw=raw,tokens=k+1,eos=True)
+                s=a.episode(u,m,p[m],gen); mech[s.get("mechanical")]=mech.get(s.get("mechanical"),0)+1; ended[turn[0]]=ended.get(turn[0],0)+1
+    print(dict(requests=n,longest_first=first,longest=worst,limit=15360-768,mechanical=mech,turns=ended))
+J=json.dumps
+run(lambda t:J({"tool":"nonsense","args":{"x":1}}))
+run(lambda t:J({"tool":"nonsense","args":{"x":"word and another thing "*175}}))
+run(lambda t:J({"tool":"nonsense","args":{"x":"a \u2014 \u201cb\u201d, "*95}},ensure_ascii=False))
