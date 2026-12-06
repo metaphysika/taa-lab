@@ -1,0 +1,43 @@
+{
+  "approval_words": "Approve Aquinas open-book memory at 1598c24adada8493b33f2f0bcbb25ba9f3dedfba binding 69bde7801e26b680c00ca5663e03ab1add3ea031ceb1a5b4f44eaaeb6e1d9af2",
+  "approved": true,
+  "binding": {
+    "carryover_destination_sha256": "5d1328af3e4008a9a7fccf25efc1cc8a2505e04946da78f20e333005d3dea3c0",
+    "commit": "1598c24adada8493b33f2f0bcbb25ba9f3dedfba",
+    "job": "memory",
+    "joined_prose_sha256": "a3d6ad9bc3137b103a6ad36fc27810e33daa0971e1dd4723809fe12d57241e58",
+    "memory_report_commit": "e9a2ebc11f461b19907596cd152c812752c91691",
+    "memory_report_reason": "runner memory cap (PyTorch reserved memory limited to 90% of the GPU), v0.24.138",
+    "memory_report_sha256": "ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b",
+    "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+    "prose_dataset": "metaphysika/aquinas-prose-v1",
+    "prose_sha256": {
+      "cases.txt": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+      "grounding.txt": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627"
+    },
+    "receipt_dataset": "metaphysika/aquinas-memory-3c86a151d20d-receipt",
+    "settings": {
+      "attention": "sdpa",
+      "context": 16384,
+      "do_sample": false,
+      "max_new_tokens": 1024,
+      "memory_fraction": 0.9,
+      "num_beams": 1,
+      "order_seed": 248017,
+      "prefill_chunk_size": 256,
+      "use_cache": true
+    },
+    "source_dataset": "metaphysika/aquinas-source-1598c24adada",
+    "source_sha256": {
+      "exploratory/aquinas_concept/aquinas_packet_v1.txt": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd",
+      "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+      "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+      "exploratory/aquinas_concept/openbook_public_examples.json": "4b5e5f063132d99b2d8bde88c3b1c3193b54d6aa4a7d4b4032c29671a08834a9",
+      "exploratory/aquinas_concept/openbook_run.py": "73d7619d6ac8405bb9501b93c031fb8095940e881eeb5758128c8f5225fec537",
+      "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67"
+    },
+    "wheels": "metaphysika/k2-wheels"
+  },
+  "required_approval_words": "Approve Aquinas open-book memory at 1598c24adada8493b33f2f0bcbb25ba9f3dedfba binding 69bde7801e26b680c00ca5663e03ab1add3ea031ceb1a5b4f44eaaeb6e1d9af2",
+  "owner_approval_verbatim": "Approve the Aquinas 1024 room check at 1598c24a."
+}
