@@ -17827,3 +17827,12 @@ The staged evidence check uses git -c core.whitespace=cr-at-eol diff --cached --
 **Review before any draft.** Astra (gpt-6.2-astra) confirmed the lookup at `0ab8fb48` and returned NOT READY on the giveaway procedure. Three fixes were made before any draft existed: only a correctly named twin counts as a giveaway; the writer's outline regained the hard-twin, non-trivial-harm, and no-necessity conditions; and an incomplete checker answer now stops the check instead of being asked again. Astra's recheck at `023ce1c0` was again NOT READY, with two narrow points, both fixed as it specified: a lucky guess on identical menus is not a giveaway, and an answer that gives the same entry twice is refused. No third review was run; the planner checked these two fixes with tests.
 
 **Prediction before any payoff draft exists.** 0 to 2 of 12 public pairs marked as giveaways: 80% (unchanged by the fixes). 3 or more, which sends payoff to its one agentic chance: 20%.
+
+
+## 2026-12-06: Aquinas payoff giveaway check: drafts and blind view fixed before the checker runs (v0.24.139, $0)
+
+The procedure merged in PR #287 (`841c2f19`) before any draft existed. One gemini-4-neon task wrote 12 public payoff pairs from the outline alone. The first version (`c0c03e79…`) failed the mechanical check: all 12 pairs fell outside the twin-similarity range, and 16 pairings were near-duplicates. One of the two allowed repairs was used. The repaired version (`458aad66…`) has no mechanical fault.
+
+**Departure, disclosed.** The procedure says the writer is told only the pair slug and the fault code. The planner also sent a definition of the two codes, with their open-book thresholds, because the outline does not state them. The definitions were the same for every pair and said nothing about giveaways, the checker, or the limit. The planner had not read the drafts.
+
+Both versions and the blind view are committed here before the checker starts: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/`. The forecast in the previous entry stands.
