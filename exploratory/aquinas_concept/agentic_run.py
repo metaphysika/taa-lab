@@ -13,7 +13,8 @@ from .openbook_run import MODEL, WHEELS, STACK, SETTINGS, backend
 
 SOURCE = tuple('exploratory/aquinas_concept/' + n for n in (
     'agentic.py','agentic.schema.json','agentic_run.py','agentic_stage.py',
-    'u1_giveaway.py','openbook_inputs.py','openbook_cases.py','openbook_score.py','openbook_run.py'))
+    'u1_giveaway.py','openbook_inputs.py','openbook_cases.py','openbook_score.py','openbook_run.py',
+    'openbook_stage.py'))
 
 
 def approval(binding):
