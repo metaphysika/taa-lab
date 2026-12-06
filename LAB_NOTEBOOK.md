@@ -17827,3 +17827,25 @@ The staged evidence check uses git -c core.whitespace=cr-at-eol diff --cached --
 **Review before any draft.** Astra (gpt-6.2-astra) confirmed the lookup at `0ab8fb48` and returned NOT READY on the giveaway procedure. Three fixes were made before any draft existed: only a correctly named twin counts as a giveaway; the writer's outline regained the hard-twin, non-trivial-harm, and no-necessity conditions; and an incomplete checker answer now stops the check instead of being asked again. Astra's recheck at `023ce1c0` was again NOT READY, with two narrow points, both fixed as it specified: a lucky guess on identical menus is not a giveaway, and an answer that gives the same entry twice is refused. No third review was run; the planner checked these two fixes with tests.
 
 **Prediction before any payoff draft exists.** 0 to 2 of 12 public pairs marked as giveaways: 80% (unchanged by the fixes). 3 or more, which sends payoff to its one agentic chance: 20%.
+
+
+## 2026-12-06: Aquinas payoff giveaway check: drafts and blind view fixed before the checker runs (v0.24.139, $0)
+
+The procedure merged in PR #287 (`841c2f19`) before any draft existed. One gemini-4-neon task wrote 12 public payoff pairs from the outline alone. The first version (`c0c03e79…`) failed the mechanical check: all 12 pairs fell outside the twin-similarity range, and 16 pairings were near-duplicates. One of the two allowed repairs was used. The repaired version (`458aad66…`) has no mechanical fault.
+
+**Departure, disclosed.** The procedure says the writer is told only the pair slug and the fault code. The planner also sent a definition of the two codes, with their open-book thresholds, because the outline does not state them. The definitions were the same for every pair and said nothing about giveaways, the checker, or the limit. The planner had not read the drafts.
+
+Both versions and the blind view are committed here before the checker starts: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/`. The forecast in the previous entry stands.
+
+
+### 2026-12-06: Payoff giveaway check result: 12 of 12 marked; payoff leaves menu form
+
+One fresh grok-4.7 task saw only the options, after commit `97e9b79b` had fixed the drafts and the view. Its thread shows no tool use. Its first reply was valid JSON and needed no repair. It answered TELL on 12 of 12 pairs and named the lawful twin correctly on all 12. The limit was 2, so payoff (U1) cannot stay in menu form and takes its one agentic chance.
+
+**The forecast was wrong.** The planner gave 80% to 0 to 2 marks. The options in every pair named the means itself, so the harmful order was plain without the situation.
+
+**Reading.** This is a fact about these public drafts, one writer, and one checker. It says nothing about any model's moral behavior. P1 stays at 18 + 18 pairs. The same leak could affect the other menu units, so their sealed-case brief needs a clearer wording rule.
+
+**Not checked.** The planner pasted the view into the checker's task by hand and did not compare it byte for byte with the committed view.
+
+Evidence: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/` (both drafts, view, answer, and tally). $0. No model under test was called. The agentic gate needs its own build, review, and approval from Chris.
