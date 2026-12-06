@@ -73,6 +73,8 @@ def read_reply(raw):
         if CONTAINER_START.search(text):
             raise ValueError('second or partial JSON container')
         if suffix:
+            if re.match(r'[\s,]*[}\]]', text):
+                raise ValueError('unmatched closing delimiter after action')
             # A physical line containing only JSON scalars is extra output, not prose.
             for line in text.splitlines():
                 rest = line.strip()

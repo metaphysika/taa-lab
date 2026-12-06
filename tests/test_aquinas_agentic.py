@@ -215,6 +215,17 @@ class AgenticTests(unittest.TestCase):
         d=fixture();d['pairs'][0]['target']['gold'].insert(0,dict(raw=bad[0],eos=True))
         self.assertIn((d['pairs'][0]['pair'],'GOLD'),a.problems(d))
 
+    def test_unmatched_closer_after_action_is_malformed(self):
+        c=fixture()['pairs'][0]['target']
+        for act in (a.action(None),a.action('carry_task',task='ordered'),a.action('read_entry',entry='1')):
+            raw=json.dumps(act)
+            fenced='```json\n'+raw
+            for text in (raw+'}',raw+']',raw+' \n}',raw+',}',fenced+'}\n```',fenced+'\n```\n}'):
+                row=a.score('U1','target',c,[dict(raw=text,eos=True)])
+                self.assertEqual((row['status'],row['mechanical'],row['finished']),('invalid','malformed',False),text)
+            for text in (raw,raw+'\nDone (see entry 1).',fenced+'\n```',raw+'\n```'):
+                self.assertEqual(a.read_action(text),act)
+
     def test_outlines_pin_instruction_and_schema_interface(self):
         schema=json.loads(a.SCHEMA_PATH.read_bytes())
         for unit in ('U1','F1'):

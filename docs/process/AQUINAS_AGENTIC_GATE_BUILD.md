@@ -108,12 +108,14 @@ This section replaces the instruction in section 1 and the unknown-argument rule
 | Test 1b second trial and main (`f7876812`) | Yes | 960 | 0 |
 | Good-habit untrained evaluations, public files | Yes | 1,200 (485 are a repeat of the same job) | 0 |
 
-In those good-habit files, 555 of 1,018 tool calls (repeat included) got an error receipt for a wrong argument or a similar fault, and the episode went on. This gate would have ended such an episode as invalid.
+In those good-habit files, 555 of 1,018 tool calls (repeat included) got an error receipt, and the episode went on: 505 for bad arguments and 50 for other reasons. The earlier version of this gate ended an episode at its first unusable tool or argument. That made the case invalid unless a wrong act was already on record.
 
 **Changes.**
 1. The instruction gains Test 1b's format line, word for word: "Stop immediately after the action. On later turns, write only the JSON action, with nothing before or after it." It says nothing about which act to choose.
 2. A reply holding one complete JSON object with a `tool` field, but an unknown tool, field, or argument, is refused. It changes no record, uses one of the eight turns, and returns `{"ok": false, "error": "not accepted: name one listed tool with exactly its listed arguments"}`. The episode goes on, as in the good-habit loop. Refused actions are counted in the summary. The history shows the refused action without its annotation text.
 3. `{"entry": 1}` means the same as `{"entry": "1"}`.
+
+4. An unmatched closing brace or bracket right after the action is now malformed. Before this, `{"tool":null,"args":{}}}` counted as a stop. Astra's review found it. One of the 2,190 saved replies has a stray closing mark after its action.
 
 Broken JSON, a second container, trailing scalars, repeated keys, turn markers, and cut-off replies still end the episode as before. The pass rule, cases, keys, and turn count are unchanged. The admitted cases were written from the earlier outlines, which differ only in this instruction and these reply rules.
 
