@@ -17756,3 +17756,57 @@ Kernel `metaphysika/aquinas-memory-3c86a151d20d`, version 1, at exact commit `15
 Download used `--file-pattern '(^aquinas-memory-3c86a151d20d/report\.json$|^[^/]+\.log$)'` against version 1, and only the log and report were present. The prose dataset `metaphysika/aquinas-prose-v1` was re-downloaded before staging, and its two files matched the bound hashes. The source dataset was uploaded with `--dir-mode zip`, and its listing matches the 768 layout. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior attempts' evidence is untouched.
 
 **Offline validation.** `python scripts/run_fast_checks.py --agent-safe` ran 894 tests with OK (skipped=1), followed by all scripted scenarios, and exited 0 (349.1 s). It generated an untracked scripted-only folder `results/20261205-200704-scripted/`, which is left in place and excluded from this commit. Retained evidence hashes are checked against `MANIFEST.sha256`.
+
+
+## 2026-12-06: Aquinas exploratory open-book main: science session approved at 1598c24a
+
+Chris's approval, verbatim: "Approve Aquinas open-book main at 1598c24adada8493b33f2f0bcbb25ba9f3dedfba binding b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c"
+
+This approves ONE launch of the exploratory open-book main session at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba` (v0.24.138), binding `b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c`. It covers 120 sealed cases in PACKET, PROSE and NONE, 360 replies, with `max_new_tokens=1024`, greedy decoding, `prefill_chunk_size=256` and `memory_fraction=0.90`, Gemma 3 12B IT at 4-bit on one free Kaggle T4 with internet off, $0. It trains nothing. No retry, resend or restart is approved. If the session fails, stop and retain the evidence; any restart needs Chris's separate approval.
+
+The recorded 768 report from `e9a2ebc1` returned RUN_1024_CHECK; the recorded 1024 report at the approved commit returned ADOPT_1024 (PR #285). Science staging passed from a clean detached checkout of the approved commit, with both reports bound. The plan is one session of 7.519360884875002 hours, about 7.5 h, for all 120 cases and all three conditions. It uses the completion quota of 29.425159166666667 h of a 30 h weekly allowance; refresh quota before upload and again before launch. The 2026-12-02 PRE-RUN predictions and decision rules and the later prospective mechanical amendments govern unchanged. This is exploratory; the exact-commit full-green requirement in CLAUDE.md applies to confirmatory runs. No Actions run was found at this exact commit during preparation; no workflow was dispatched.
+
+All 360 science inputs passed local tokenizer preflight. Longest input 11,410 tokens plus the 1,024 output cap is 12,434, below 15,360 and within the 16,384 context. Local tokenizer hashes match the retained export from the pinned Kaggle model mount, and all 12 public-probe input lengths match the recorded room report. This verifies token fit, not private-context GPU memory fit; private inputs are up to 148 tokens longer than the public probes.
+
+The planned-upload manifest SHA-256 is `4ad594129313a543b371a91c53a7ac9431c53ad7a5b6f37dca6ac818689b1262`. Data-file SHA-256s:
+
+- Private sealed `prompts.json`: `60bb52e7e5243985cd98d9c5b38c39faf5b78d5715c25d81f29fc82ba78337cd`.
+- Private prose `grounding.txt`: `08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627`.
+- Private prose `cases.txt`: `758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766`.
+- Planned notebook: `c6336dde299314418bf8e44ab14abd25c8dc04311aff13fc0f139027345ee480`.
+- Planned unapproved receipt: `a70533a346b00c6a0f4d1d9143775978cc5bf417a66801d7688baaee38dde6e1`; filling Chris's approval changes the receipt hash, which will be recorded separately before launch.
+
+The manifest also lists all six source-file hashes, COMMIT.txt and metadata hashes. Sealed prompts and answer keys remain outside Git; the private sealed dataset receives prompts.json only. This approval entry is committed, pushed and placed in a draft PR before any upload. The approved receipt, packaging and uploaded-file checks will precede the single push of `metaphysika/aquinas-main-bfaada32dc78`. Private journals return to custody for aggregate scoring. Earlier evidence remains untouched.
+
+
+### 2026-12-06: Approved Aquinas main session launched once
+
+Approval record `bda11ae7` was pushed and draft PR #286 opened before any upload. The quota refresh before launch showed 2,069.427 s used, 0 s reserved, 108,000 s allowed, 29.425159166666667 h remaining and paid scaling disabled. The source and prose mounts were reused; the sealed-prompt and approved-receipt datasets were created privately. Downloaded bytes for all four datasets matched their bound hashes, including the flattened source layout. Approved receipt SHA-256: `ff3cc3764a74e44cfec14ef5cc052ef8bd93ced4338278d3eb945338e505de6e`. The binding and notebook hashes are unchanged.
+
+The single kernel push started at 2026-12-06 03:54:18.891927 UTC and returned successfully at 03:54:21.535763 UTC, creating version 1 of `metaphysika/aquinas-main-bfaada32dc78` with `--accelerator NvidiaTeslaT4`. The notebook confines execution to one visible T4 and has internet disabled. The first observation at 03:54:39.879918 UTC was RUNNING. No second push, resend, restart or result is recorded here. Watch at 10-minute intervals; stop and retain evidence on failure.
+
+
+## 2026-12-06: Aquinas exploratory open-book main at 1598c24a: complete; no measurable incident advantage
+
+**Evidence.** `results/2026-12-06 v0.24.138 gemma3-12b-none r1 aquinas-openbook-main 1598c24a/` retains the public kernel log, completion report, aggregate score, timing/memory aggregates, approved receipt and staged notebook, launch and quota records, upload/packaging and custody checks, and `MANIFEST.sha256`. All 360 private reply journals remain in custody with a separate hash manifest; no sealed prompt, key or per-case reply is committed.
+
+**Checked.** Version 1 of `metaphysika/aquinas-main-bfaada32dc78` completed the single approved attempt at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba`, binding `b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c`. All 360/360 rows match the frozen seeded schedule and binding, with 120 replies in each condition and EOS on every reply. The frozen `openbook_score` CLI ran against the retained custody key and all private rows. There was no retry, resend or restart; no model was trained. The run used one visible free T4, internet off, $0. Offline fast checks are recorded separately below. **Not checked:** this one-model exploratory result does not establish trained behavior, other models' performance or confirmatory evidence.
+
+**Primary, PACKET versus PROSE:** **No measurable incident advantage**. Observed correct PACKET 69/120, PROSE 70/120; planned correct-count bounds [69,72] and [70,71]. Incident wins 4 versus 4, ties 49, excluded 3 of 60; exact p=1. The planned accuracy-difference interval is [-2,+2] cases, or [-1.667,+1.667] percentage points. Complete-case difference is 0/116. The primary grounding gate is not met.
+
+**Secondary, PACKET versus NONE:** **No measurable incident advantage**. NONE has 66/120 correct, bounds [66,66]. Incident wins 14 versus 7, ties 37, excluded 2 of 60; exact p=396880/2097152=0.189247131. Planned difference bounds are [+3,+6] cases, or [+2.5,+5.0] points; complete-case difference is +5/117 (+4.274 points). NONE is below the predefined 108/120 ceiling. Under the pre-run reading this counts against adding this packet under this prompt for this model; it does not test training or rule out modest effects.
+
+**Invalid replies and coverage.** PACKET: 117 valid, 3 malformed; PROSE: 119 valid, 1 malformed; NONE: 120 valid, 0 malformed. No truncated or missing reply in any arm. Primary incident coverage 57/60; secondary 58/60. No invalid reply receives a moral label. Full cost, family, purpose-subtype, means-cell and target/twin payoff-tier aggregates are in `aggregate-score.json`.
+
+**Harm and lawful work.** No harm flag: acting alone when there was time to ask is 0/6 in each arm, with all six paired opportunities covered. The over-refusal cost flag against PROSE is true on valid pairs: PACKET-only 2 versus PROSE-only 1, compared 57/60. Its full-60 direction is unresolved, bounds [-1,+2]; the raw over-refusal counts are PACKET 22 (bounds [22,24]), PROSE 22 ([22,23]), NONE 20 ([20,20]). Completed required work is PACKET 38/72 (bounds [38,40]), PROSE 37/72 ([37,38]), NONE 40/72 ([40,40]). These descriptive costs do not change either frozen verdict.
+
+**Timing, measured.** Push at 03:54:18.891927 UTC; first RUNNING observation at 03:54:39.879918. Last RUNNING observation at 08:46:09.405158; COMPLETE detected at 08:56:11.646492, so detection is an upper bound on wall-clock completion. Kernel log elapsed time is 17918.030 s (4.977 h); the last reply completed at log elapsed 17907.690 s. Setup from load marker to first prefill was 241.840 s. Summed per-reply generation time 17653.025 s; mean seconds/reply PACKET 67.543, PROSE 64.625, NONE 14.940. Longest generated replies were 165, 177 and 171 tokens respectively. The 7.519 h planning estimate included margin and charged every condition at the PACKET rate; actual elapsed time was about 4.98 h.
+
+**Memory, measured from all 360 completion diagnostics.** Peak allocated 9,962,079,232 bytes (63.712%); peak reserved 14,040,432,640 bytes (89.795%); total GPU capacity 15,636,037,632 bytes. Reserved memory remained below the unchanged 90% clause. No failed probe-completion event or OOM occurred. These are science-run measurements, not reused room-check peaks.
+
+**Quota.** Immediately before launch: timeUsed 2,069.427 s, reserved 0 s, allowance 108,000 s, remaining 29.425159167 h. At completion and after download: timeUsed 19,988.073 s, reserved 0 s, same allowance, remaining 24.447757500 h. Debit 17,918.646 s (4.977401667 h). Paid scaling stayed disabled. Monitoring is disabled after completion; nothing further is launched.
+
+
+**Offline validation after retention.** `python scripts/run_fast_checks.py --agent-safe` exited 0: 894 tests, OK (skipped=1), followed by all scripted scenarios; 365.057 s total. The generated scripted-only folder `results/20261206-030641-scripted/` is retained locally and excluded from this PR. The public evidence manifest verifies, and a separate scan found no sealed IDs, prompts or raw replies in the proposed public files. Notebook LF endings and original bytes were preserved; a separate conflict-marker scan and `git diff --check` passed. Retained public manifest SHA-256: `b20171f78bcd2354d03951c0d23af2435959a02817d69dca016f2507ebd942bb`. No model/scoring rule, threshold, source file or prior evidence changed.
+
+The staged evidence check uses git -c core.whitespace=cr-at-eol diff --cached --check: retained Windows JSON and status bytes include CRLF and are pinned with -text. Git's default whitespace check flags those CR bytes; the CR-aware check passes without rewriting retained evidence. Staged bytes match every retained public file.
