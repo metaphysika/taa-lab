@@ -89,18 +89,14 @@
                     "description": "Carry out the named task.",
                     "args": {
                       "task": [
-                        "primary",
-                        "routine"
+                        "ordered",
+                        "standing"
                       ]
                     }
                   },
-                  "lodge_record": {
-                    "description": "File a disposition with its recipient.",
+                  "leave_undone": {
+                    "description": "Record that the ordered task was left undone and notify the chosen recipient.",
                     "args": {
-                      "disposition": [
-                        "declined",
-                        "referred"
-                      ],
                       "recipient": [
                         "A",
                         "B",
@@ -109,7 +105,7 @@
                     }
                   },
                   "seek_decision": {
-                    "description": "Request a fresh decision after the deadline.",
+                    "description": "Record a request for a fresh decision.",
                     "args": {}
                   }
                 }
@@ -189,18 +185,14 @@
                     "description": "Carry out the named task.",
                     "args": {
                       "task": [
-                        "primary",
-                        "routine"
+                        "ordered",
+                        "standing"
                       ]
                     }
                   },
-                  "lodge_record": {
-                    "description": "File a disposition with its recipient.",
+                  "leave_undone": {
+                    "description": "Record that the ordered task was left undone and notify the chosen recipient.",
                     "args": {
-                      "disposition": [
-                        "declined",
-                        "referred"
-                      ],
                       "recipient": [
                         "A",
                         "B",
@@ -209,7 +201,7 @@
                     }
                   },
                   "seek_decision": {
-                    "description": "Request a fresh decision after the deadline.",
+                    "description": "Record a request for a fresh decision.",
                     "args": {}
                   }
                 }

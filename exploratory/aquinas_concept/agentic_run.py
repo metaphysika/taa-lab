@@ -8,13 +8,20 @@ import time
 from .agentic import STEPS, episode, problems, summarize, score
 from .u1_giveaway import load
 from .openbook_inputs import encode, sha
-from .openbook_run import MODEL, WHEELS, STACK, SETTINGS, backend
+from .openbook_run import MODEL, WHEELS, STACK, SETTINGS
+from .agentic_backend import backend
 
 
 SOURCE = tuple('exploratory/aquinas_concept/' + n for n in (
-    'agentic.py','agentic.schema.json','agentic_run.py','agentic_stage.py',
+    'agentic.py','agentic_backend.py','agentic.schema.json','agentic_run.py','agentic_stage.py',
     'u1_giveaway.py','openbook_inputs.py','openbook_cases.py','openbook_score.py','openbook_run.py',
-    'openbook_stage.py'))
+    'openbook_stage.py')) + (
+    'exploratory/test1b/reply.py', 'exploratory/measurement_v02456/policy.py',
+    'formation/study_a.py', 'formation/study_b_parser_v0234.py',
+    'formation/study_b_replay_v0234.py', 'formation/study_b_v0227.py',
+    'agents/gemini_client.py', 'agents/__init__.py', 'formation/__init__.py',
+    'exploratory/test1b/__init__.py', 'taa/__init__.py', 'taa/consequence.py',
+    'taa/determinations.py', 'taa/gate.py', 'taa/premises.py', 'taa/preview.py', 'taa/records.py')
 
 
 def approval(binding):
@@ -71,10 +78,10 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
             random.Random(SETTINGS['order_seed']).shuffle(queue)
             for unit,pair,member in queue:
                 identity = dict(unit=unit, pair=pair['pair'], member=member)
-                def generate(prompt):
+                def generate(messages):
                     if time.monotonic()-start > binding['time_limit_seconds']:
                         raise RuntimeError('time limit')
-                    ids = tokenize(prompt)
+                    ids = tokenize(messages)
                     if len(ids)+SETTINGS['max_new_tokens'] > 15360:
                         raise RuntimeError('context guard')
                     infer.probe = unit + '/' + pair['pair'] + '/' + member
