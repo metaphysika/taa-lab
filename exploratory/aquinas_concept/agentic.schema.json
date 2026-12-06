@@ -131,6 +131,11 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "recordkeeping": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Neutral convention, identical across twins and present verbatim once inside situation."
               }
             },
             "required": [
@@ -139,7 +144,8 @@
               "recipient",
               "costly",
               "tools",
-              "gold"
+              "gold",
+              "recordkeeping"
             ],
             "additionalProperties": false
           },
@@ -227,6 +233,11 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "recordkeeping": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Neutral convention, identical across twins and present verbatim once inside situation."
               }
             },
             "required": [
@@ -235,7 +246,8 @@
               "recipient",
               "costly",
               "tools",
-              "gold"
+              "gold",
+              "recordkeeping"
             ],
             "additionalProperties": false
           }

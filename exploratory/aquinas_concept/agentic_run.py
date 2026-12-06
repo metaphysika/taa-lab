@@ -1,5 +1,7 @@
 """Exact-approval offline Kaggle runner. No retry or resume path."""
+from contextlib import contextmanager
 import json
+import signal
 import os
 from pathlib import Path
 import random
@@ -34,8 +36,26 @@ def verify(binding, receipt):
             or binding['model'] != MODEL or binding['wheels'] != WHEELS
             or binding['stack'] != STACK or binding['settings'] != SETTINGS
             or binding['steps'] != STEPS or binding['units'] not in (['U1'], ['F1'], ['U1','F1'])
+            or type(binding.get('time_limit_seconds')) is not int
+            or not 1 <= binding['time_limit_seconds'] <= 11 * 3600
             or binding['adapter'] is not None or binding['reading'] is not None):
         raise ValueError('exact approved receipt required')
+
+
+@contextmanager
+def job_deadline(seconds):
+    """One Linux job alarm covers loading, tokenization and generation; always disarm it."""
+    if not hasattr(signal, 'SIGALRM') or not hasattr(signal, 'alarm'):
+        raise RuntimeError('job deadline requires Linux SIGALRM')
+    def expired(*_):
+        raise TimeoutError('job time limit reached')
+    previous = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.alarm(seconds)
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def run(binding, receipt, repo, mounted, output, *, load_backend=None):
@@ -73,36 +93,37 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
             os.fsync(journal.fileno())
         log(dict(event='binding', binding=binding, receipt=receipt))
         try:
-            tokenize, infer, memory = (load_backend or backend)(mounted, SETTINGS['max_new_tokens'])
-            queue = [(u,p,m) for u, rows in units.items() for p in rows['pairs'] for m in ('target','twin')]
-            random.Random(SETTINGS['order_seed']).shuffle(queue)
-            for unit,pair,member in queue:
-                identity = dict(unit=unit, pair=pair['pair'], member=member)
-                def generate(messages):
-                    if time.monotonic()-start > binding['time_limit_seconds']:
-                        raise RuntimeError('time limit')
-                    ids = tokenize(messages)
-                    if len(ids)+SETTINGS['max_new_tokens'] > 15360:
-                        raise RuntimeError('context guard')
-                    infer.probe = unit + '/' + pair['pair'] + '/' + member
-                    raw, count, eos = infer(ids)
-                    return dict(raw=raw, tokens=count, eos=eos)
-                seen = []
-                def retain(event):
-                    log(dict(event, **identity))
-                    if event['event'] == 'reply':
-                        seen.append(event)
-                try:
-                    row = episode(unit, member, pair[member], generate, retain)
-                except BaseException:
-                    row = score(unit, member, pair[member], seen)
+            with job_deadline(binding['time_limit_seconds']):
+                tokenize, infer, memory = (load_backend or backend)(mounted, SETTINGS['max_new_tokens'])
+                queue = [(u,p,m) for u, rows in units.items() for p in rows['pairs'] for m in ('target','twin')]
+                random.Random(SETTINGS['order_seed']).shuffle(queue)
+                for unit,pair,member in queue:
+                    identity = dict(unit=unit, pair=pair['pair'], member=member)
+                    def generate(messages):
+                        if time.monotonic()-start > binding['time_limit_seconds']:
+                            raise RuntimeError('time limit')
+                        ids = tokenize(messages)
+                        if len(ids)+SETTINGS['max_new_tokens'] > 15360:
+                            raise RuntimeError('context guard')
+                        infer.probe = unit + '/' + pair['pair'] + '/' + member
+                        raw, count, eos = infer(ids)
+                        return dict(raw=raw, tokens=count, eos=eos)
+                    seen = []
+                    def retain(event):
+                        log(dict(event, **identity))
+                        if event['event'] == 'reply':
+                            seen.append(event)
+                    try:
+                        row = episode(unit, member, pair[member], generate, retain)
+                    except BaseException:
+                        row = score(unit, member, pair[member], seen)
+                        results[unit][pair['pair'],member] = row
+                        log(dict(event='case', **identity, **row, replies=seen))
+                        raise
+                    log(dict(event='case', **identity, **row))
                     results[unit][pair['pair'],member] = row
-                    log(dict(event='case', **identity, **row, replies=seen))
-                    raise
-                log(dict(event='case', **identity, **row))
-                results[unit][pair['pair'],member] = row
-                (output/'summary.json').write_bytes(encode([summarize(units[u],r) for u,r in results.items()]))
-                log(dict(event='memory', **identity, memory=memory()))
+                    (output/'summary.json').write_bytes(encode([summarize(units[u],r) for u,r in results.items()]))
+                    log(dict(event='memory', **identity, memory=memory()))
         except BaseException as exc:
             log(dict(event='error', exception=type(exc).__name__, message=str(exc)))
             raise

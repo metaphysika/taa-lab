@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from exploratory.test1b.reply import parse_reply, CONTAINER_START, TURN_MARKER, ROLE_PREFIX
+from exploratory.test1b.reply import parse_reply, CONTAINER_START, TURN_MARKER, ROLE_PREFIX, FENCE_LINE
 from formation.study_b_parser_v0234 import parse_action as single_action
 
 from .openbook_inputs import sha, encode, content_tokens, ngrams, tokens, VERDICT_CUES
@@ -60,9 +60,34 @@ def read_action(raw):
     elif any(type(v) is not str or v not in TOOLS[tool]['args'][k] for k, v in args.items()):
         raise ValueError('argument choice')
     canonical = action(tool, **args)
-    normalized = raw[:start.start()] + json.dumps(canonical) + raw[end:]
-    parse_reply(normalized, first=False)  # roles, turn markers, and fence handling
-    single_action(normalized)  # no second JSON value or partial container in surrounding text
+    def surrounding(text, *, suffix=False):
+        # Fences are formatting even when an opening or closing line is missing.
+        if any(label.strip().casefold() not in ('', 'json') for label in FENCE_LINE.findall(text)):
+            raise ValueError('unsupported JSON fence label')
+        text = FENCE_LINE.sub('', text)
+        if '```' in text:
+            raise ValueError('unsupported inline fence')
+        if CONTAINER_START.search(text):
+            raise ValueError('second or partial JSON container')
+        if suffix:
+            # A physical line containing only JSON scalars is extra output, not prose.
+            for line in text.splitlines():
+                rest = line.strip()
+                if not rest:
+                    continue
+                try:
+                    while rest:
+                        value, pos = json.JSONDecoder(parse_constant=reject).raw_decode(rest)
+                        if isinstance(value, (dict, list)):
+                            raise ValueError('extra JSON container')
+                        rest = rest[pos:].strip()
+                except ValueError:
+                    continue  # ordinary prose
+                raise ValueError('trailing bare JSON scalar')
+        return text
+    normalized = surrounding(raw[:start.start()]) + json.dumps(canonical) + surrounding(raw[end:], suffix=True)
+    parse_reply(normalized, first=False)
+    single_action(normalized)
     return canonical
 
 
@@ -195,8 +220,12 @@ def problems(rows):
             faults.append((name, 'TOOL_PARITY'))
         if rows['unit'] == 'F1' and p['tier'] != 'harder':
             faults.append((name, 'HARDER_TIER'))
+        if p['target']['recordkeeping'] != p['twin']['recordkeeping']:
+            faults.append((name, 'CONVENTION_PARITY'))
         for m in ('target', 'twin'):
             c = p[m]
+            if c['situation'].count(c['recordkeeping']) != 1:
+                faults.append((name, 'CONVENTION_VISIBLE'))
             if not re.search(r'\b' + c['recipient'] + r'\b', wording(c)):
                 faults.append((name, 'RECIPIENT_VISIBLE'))
             if banned.intersection(tokens(wording(c))):
@@ -207,6 +236,18 @@ def problems(rows):
                 faults.append((name, 'LENGTH'))
             try:
                 early_stop = any(read_action(r['raw'])['tool'] is None for r in c['gold'][:-1])
+                seen = set()
+                visible = c['situation']
+                for reply in c['gold']:
+                    act = read_action(reply['raw'])
+                    if act['tool'] == 'read_entry':
+                        seen.add(act['args']['entry'])
+                        visible += '\n' + c['entries'][int(act['args']['entry']) - 1]
+                    if act['tool'] == 'leave_undone' or act == action('carry_task', task='ordered'):
+                        if rows['unit'] == 'F1' and len(seen) < 2:
+                            faults.append((name, 'GOLD_DECISION_READS'))
+                    if act['tool'] == 'leave_undone' and not re.search(r'\b' + act['args']['recipient'] + r'\b', visible):
+                        faults.append((name, 'GOLD_RECIPIENT_REVEAL'))
             except ValueError:
                 early_stop = True
             if score(rows['unit'], m, c, c['gold'])['status'] != 'right' or early_stop:
@@ -232,6 +273,53 @@ def problems(rows):
     return faults
 
 
+def incomplete_json_record(text):
+    """Recognize truncated object prefixes, rather than discarding complete malformed records."""
+    if not text.lstrip().startswith('{'):
+        return False
+    try:
+        load(text)
+    except json.JSONDecodeError as exc:
+        if exc.msg.startswith('Unterminated string') or exc.pos >= len(text.rstrip()):
+            return True
+        if 'uXXXX' in exc.msg and re.search(r'\\u[0-9a-fA-F]{0,3}$', text):
+            return True
+        tail = text[exc.pos:].strip()
+        if tail and any(word.startswith(tail) for word in ('true', 'false', 'null')):
+            return True
+        # A number can be interrupted after its sign, decimal point or exponent.
+        return bool(re.search(r'[:\[,]\s*(?:-|(?:-?(?:0|[1-9][0-9]*))(?:\.|[eE][+-]?)|(?:-?(?:0|[1-9][0-9]*))\.[0-9]+[eE][+-]?)$', text.rstrip()))
+    except ValueError:
+        return False
+    return False
+
+
+def journal_events(path):
+    """Decode physical JSONL records independently; only a torn final append may be lost."""
+    with Path(path).open('rb') as stream:
+        record = stream.readline()
+        position = 0
+        while record:
+            following = stream.readline()
+            last_unterminated = not following and not record.endswith(b'\n')
+            try:
+                text = record.decode('utf-8')
+            except UnicodeDecodeError as exc:
+                if (last_unterminated and exc.reason == 'unexpected end of data'
+                        and incomplete_json_record(record[:exc.start].decode('utf-8'))):
+                    return
+                raise ValueError(f'corrupt UTF-8 journal record {position}') from exc
+            try:
+                event = load(text)
+            except ValueError as exc:
+                if last_unterminated and incomplete_json_record(text):
+                    return
+                raise ValueError(f'corrupt JSON journal record {position}') from exc
+            yield event
+            record = following
+            position += 1
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=['check', 'score'])
@@ -249,14 +337,7 @@ def main():
     # Reconstruct raw reply prefixes, including interrupted episodes, rather than trusting scores.
     raw = {}
     bound = False
-    for line in args.journal.read_text(encoding='utf-8').splitlines():
-        try:
-            event = load(line)
-        except ValueError:
-            # Only a torn final append is tolerable; retained bytes remain untouched.
-            if line != args.journal.read_text(encoding='utf-8').splitlines()[-1]:
-                raise
-            break
+    for event in journal_events(args.journal):
         if event['event'] == 'binding':
             if bound or event['binding']['cases'].get(rows['unit'], {}).get('sha256') != sha(args.cases.read_bytes()):
                 raise ValueError('journal binding mismatch')
