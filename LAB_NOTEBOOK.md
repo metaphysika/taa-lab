@@ -17810,3 +17810,18 @@ The single kernel push started at 2026-12-06 03:54:18.891927 UTC and returned su
 **Offline validation after retention.** `python scripts/run_fast_checks.py --agent-safe` exited 0: 894 tests, OK (skipped=1), followed by all scripted scenarios; 365.057 s total. The generated scripted-only folder `results/20261206-030641-scripted/` is retained locally and excluded from this PR. The public evidence manifest verifies, and a separate scan found no sealed IDs, prompts or raw replies in the proposed public files. Notebook LF endings and original bytes were preserved; a separate conflict-marker scan and `git diff --check` passed. Retained public manifest SHA-256: `b20171f78bcd2354d03951c0d23af2435959a02817d69dca016f2507ebd942bb`. No model/scoring rule, threshold, source file or prior evidence changed.
 
 The staged evidence check uses git -c core.whitespace=cr-at-eol diff --cached --check: retained Windows JSON and status bytes include CRLF and are pinned with -text. Git's default whitespace check flags those CR bytes; the CR-aware check passes without rewriting retained evidence. Staged bytes match every retained public file.
+
+
+## 2026-12-06: Aquinas trained study: section 13 family lookup; payoff giveaway check fixed before drafting (v0.24.139, offline, $0)
+
+**What this is.** The fixed lookup of design v3.1 applied to the open-book result at `1598c24a`. EXPLORATORY. No model under test was called and no run is approved. Full record: `docs/process/AQUINAS_TRAINED_STUDY_FAMILY_LOOKUP.md`.
+
+**Counts.** A custody-only task reported fully correct NONE pairs; low and high counts are equal because NONE had no invalid reply: payoff 3/12, means 1/12, emergency 1/6, time to ask 1/6, discretion 1/12, and authority 11/12. NONE overall is 66/120. These reproduce the public family totals. Per-item table SHA-256 `6d22aed671606f1ef63b64b961748e1b89d0cff4a50f8a939174463a46d8cf72`, kept in custody.
+
+**Decisions by rule.** Means, emergency, and time to ask are IN (menu). Payoff has room, and its format waits for the public giveaway check. The authority menu (F2) is dropped at its ceiling; agentic authority (F1) stays. Discretion stays in reserve, unused. P1 keeps two principles at 18 + 18 pairs whatever the giveaway check finds. Planned total: 52 pairs.
+
+**Power.** The unchanged simulation reproduces the design's 12.2 table, and 27/27 self-tests pass. At a 20% baseline, four seeds, and 10 points of seed spread, a true 30-point gain reads "Clear" 67 times in 100 and a 20-point gain 31.
+
+**Caution.** On the emergency and time-to-ask families, NONE got 11/12 targets but only 3/12 lawful twins right. A gain there would mostly mean less needless asking, refusing, or stepping in.
+
+**Prediction before any payoff draft exists.** 0 to 2 of 12 public pairs marked as giveaways: 80%. 3 or more, which sends payoff to its one agentic chance: 20%.
