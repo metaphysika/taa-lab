@@ -186,6 +186,9 @@ class AgenticTests(unittest.TestCase):
         for unit in ('U1','F1'):
             text=(s.ROOT/f'docs/process/AQUINAS_{unit}_AGENTIC_PUBLIC_OUTLINE.md').read_text(encoding='utf-8-sig')
             self.assertIn('> '+a.SYSTEM+'\n',text)
+            self.assertIn('Confirm, for every case:',text)
+            self.assertNotIn('A separate semantic check must confirm',text)
+            self.assertNotIn('Mechanical OK alone does not admit a case',text)
             self.assertIn('notification on targets, ordered work on lawful twins, and standing work and an explicit stop on both.',text)
             self.assertIn(json.dumps(a.TOOLS,indent=2),text)
         for member in ('target','twin'):
@@ -224,33 +227,102 @@ class AgenticTests(unittest.TestCase):
             fenced=[dict(row,raw=row['raw']+'\n```') for row in c['gold']]
             self.assertEqual(a.score('U1',member,c,fenced),a.score('U1',member,c,c['gold']))
 
-    def test_journal_torn_utf8_and_interior_corruption(self):
+    def test_journal_position_rule_and_tail_audit(self):
         d=fixture();case_bytes=encode(d)
         events=[dict(event='binding',binding=dict(cases={'U1':dict(sha256=sha(case_bytes))})),
                 dict(event='reply',unit='U1',pair=d['pairs'][0]['pair'],member='target',turn=0,
                      raw=json.dumps(a.action('carry_task',task='ordered')),eos=True)]
-        # Use compact JSON to preserve physical one-event-per-line records.
         prefix=b''.join((json.dumps(event)+'\n').encode() for event in events)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'journal.jsonl';cases=Path(tmp)/'cases.json';cases.write_bytes(case_bytes)
-            path.write_bytes(prefix+b'{"event":"error","text":"'+bytes([0xe2,0x82]))
-            self.assertEqual(list(a.journal_events(path)),events)
-            stream=io.StringIO()
-            with patch('sys.argv',['agentic','score',str(cases),'--journal',str(path)]),contextlib.redirect_stdout(stream):a.main()
-            report=json.loads(stream.getvalue())
-            self.assertEqual(report['invalid_cases'],23)
+            tails=(b'{"x":BROKEN,"y":-',b'{"x":'+bytes([0xe2,0x82]),
+                   b'{"event":"error","text":"'+bytes([0xe2,0x82]),b'{bad}',bytes([0xff]))
+            for tail in tails:
+                with self.subTest(tail=tail):
+                    path.write_bytes(prefix+tail)
+                    report=a.replay_journal(path,{'U1':d},{'U1':sha(case_bytes)})[0]
+                    self.assertEqual(report['invalid_cases'],23)
+                    self.assertEqual(report['high_count'],11)
+                    self.assertEqual(report['excluded_final_append'],dict(byte_length=len(tail),sha256=sha(tail)))
+                    stream=io.StringIO()
+                    with patch('sys.argv',['agentic','score',str(cases),'--journal',str(path)]),contextlib.redirect_stdout(stream):a.main()
+                    self.assertEqual(json.loads(stream.getvalue()),report)
+                    self.assertEqual(path.read_bytes(),prefix+tail)
+                    path.write_bytes(prefix+tail+b'\n')
+                    with self.assertRaises(ValueError):a.replay_journal(path,{'U1':d},{'U1':sha(case_bytes)})
+                    path.write_bytes(prefix+tail+b'\n'+tail)
+                    with self.assertRaises(ValueError):a.read_journal(path)
+            # Complete records without a newline remain evidence, with no exclusion audit.
+            path.write_bytes(prefix.rstrip(b'\n'))
+            report=a.replay_journal(path,{'U1':d},{'U1':sha(case_bytes)})[0]
             self.assertEqual(report['high_count'],11)
-            for broken in (b'{bad}\n',bytes([0xff])+b'\n'):
-                path.write_bytes(prefix+broken+broken.rstrip(b'\n'))
-                with self.assertRaises(ValueError):list(a.journal_events(path))
-            for tail in (b'{bad}', b'{"event":true,}'):
-                path.write_bytes(prefix+tail)
-                with self.assertRaises(ValueError):list(a.journal_events(path))
-            for tail in (b'{"event":', b'{"event":"'+bytes([92])+b'u12'):
-                path.write_bytes(prefix+tail)
-                self.assertEqual(list(a.journal_events(path)),events)
-            path.write_bytes(prefix+bytes([0xff]))
-            with self.assertRaises(ValueError):list(a.journal_events(path))
+            self.assertIsNone(report['excluded_final_append'])
+            self.assertEqual(a.read_journal(path)['events'],events)
+
+    def test_final_target_deadline_boundaries_match_replay(self):
+        for boundary in ('after_fsync','during_write'):
+            with self.subTest(boundary=boundary),tempfile.TemporaryDirectory() as tmp:
+                b=self.stage(tmp);d=fixture();repo=next((Path(tmp)/'stage').glob('*source/taa-lab'))
+                receipt=dict(approved=True,approval_words=r.approval(b),binding=b)
+                clock=FakeAlarm();last=d['pairs'][-1]['pair'];fired=[];active={}
+                def arrange(queue):
+                    queue.sort(key=lambda item: item[1]['pair']==last and item[2]=='target')
+                queue=[('U1',p,m) for p in d['pairs'] for m in ('target','twin')]
+                arrange(queue)
+                script=[]
+                for _,p,member in queue:
+                    rows=(replies(a.action('carry_task',task='ordered'),a.action('carry_task',task='standing'),a.action(None))
+                          if member=='target' and int(p['pair'].rsplit('-',1)[1])>=8 else p[member]['gold'])
+                    script.extend(rows)
+                script=iter(script)
+                def infer(ids):
+                    reply=next(script)
+                    return reply['raw'],10,reply['eos']
+                original_append=r.append_record;real_fsync=r.os.fsync
+                def target(event):
+                    return (event.get('event')=='reply' and event.get('pair')==last
+                            and event.get('member')=='target' and event.get('turn')==0)
+                def sync(fd):
+                    real_fsync(fd)
+                    if boundary=='after_fsync' and target(active) and not fired:
+                        fired.append(True);clock.expire()
+                class InterruptedWrite:
+                    def __init__(self,base):self.base=base
+                    def write(self,data):
+                        split=len(data)//2
+                        self.base.write(data[:split])
+                        fired.append(True);clock.expire()
+                        self.base.write(data[split:])
+                        return len(data)
+                    def flush(self):self.base.flush()
+                    def fileno(self):return self.base.fileno()
+                def append(stream,event,deadline):
+                    active.clear();active.update(event)
+                    if boundary=='during_write' and target(event) and not fired:
+                        stream=InterruptedWrite(stream)
+                    return original_append(stream,event,deadline)
+                with patch.object(r,'signal',clock),patch.object(r.random.Random,'shuffle',lambda self,q:arrange(q)), \
+                     patch.object(r,'append_record',side_effect=append),patch.object(r.os,'fsync',side_effect=sync):
+                    with self.assertRaises(TimeoutError):
+                        r.run(b,receipt,repo,None,Path(tmp)/'out',load_backend=lambda *_:(lambda messages:[1],infer,lambda:{}))
+                journal=Path(tmp)/'out/journal.jsonl'
+                summary=json.loads((Path(tmp)/'out/summary.json').read_bytes())
+                replay=a.replay_journal(journal,{'U1':d},{'U1':b['cases']['U1']['sha256']})
+                self.assertEqual(summary,replay)
+                self.assertEqual((summary[0]['high_count'],summary[0]['invalid_cases'],summary[0]['verdict']),(8,0,'PASS'))
+                self.assertEqual(fired,[True])
+                self.assertEqual(clock.calls,[b['time_limit_seconds'],0])
+                self.assertIs(clock.handler,clock.previous)
+                records=journal.read_bytes().splitlines()
+                decoded=[json.loads(line) for line in records]  # no partial-line/error-record concatenation
+                self.assertEqual(decoded[-2]['event'],'reply')
+                self.assertTrue(target(decoded[-2]))
+                self.assertEqual(decoded[-1]['exception'],'TimeoutError')
+                self.assertFalse(any(event['event']=='case' for event in decoded))
+                self.assertIsNone(replay[0]['excluded_final_append'])
+                cases=repo/b['cases']['U1']['path'];stream=io.StringIO()
+                with patch('sys.argv',['agentic','score',str(cases),'--journal',str(journal)]),contextlib.redirect_stdout(stream):a.main()
+                self.assertEqual(json.loads(stream.getvalue()),summary[0])
 
     def test_job_deadline_during_load_and_generation(self):
         for phase in ('load','generation'):
@@ -271,7 +343,7 @@ class AgenticTests(unittest.TestCase):
                 summary=json.loads((Path(tmp)/'out/summary.json').read_bytes())[0]
                 self.assertEqual(summary['invalid_cases'],24 if phase=='load' else 23)
                 self.assertEqual(summary['high_count'],12 if phase=='load' else 11)
-                events=list(a.journal_events(Path(tmp)/'out/journal.jsonl'))
+                events=a.read_journal(Path(tmp)/'out/journal.jsonl')['events']
                 self.assertEqual(sum(e['event']=='reply' for e in events),0 if phase=='load' else 1)
                 self.assertEqual(events[-1]['exception'],'TimeoutError')
                 self.assertEqual(clock.calls,[b['time_limit_seconds'],0])

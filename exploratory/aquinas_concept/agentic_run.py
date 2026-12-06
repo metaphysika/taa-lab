@@ -7,7 +7,7 @@ from pathlib import Path
 import random
 import time
 
-from .agentic import STEPS, episode, problems, summarize, score
+from .agentic import STEPS, episode, problems, replay_journal
 from .u1_giveaway import load
 from .openbook_inputs import encode, sha
 from .openbook_run import MODEL, WHEELS, STACK, SETTINGS
@@ -42,20 +42,52 @@ def verify(binding, receipt):
         raise ValueError('exact approved receipt required')
 
 
+class Deadline:
+    """Defer an alarm only while a journal append is being made durable."""
+    def __init__(self):
+        self.appending = False
+        self.pending = False
+
+    def expired(self, *_):
+        if self.appending:
+            self.pending = True
+        else:
+            raise TimeoutError('job time limit reached')
+
+    @contextmanager
+    def append(self):
+        self.appending = True
+        complete = False
+        try:
+            yield
+            complete = True
+        finally:
+            self.appending = False
+            pending, self.pending = self.pending, False
+            if complete and pending:
+                raise TimeoutError('job time limit reached')
+
+
 @contextmanager
-def job_deadline(seconds):
-    """One Linux job alarm covers loading, tokenization and generation; always disarm it."""
+def job_deadline(seconds, deadline):
+    """Load and generation remain interruptible; cleanup precedes error logging/replay."""
     if not hasattr(signal, 'SIGALRM') or not hasattr(signal, 'alarm'):
         raise RuntimeError('job deadline requires Linux SIGALRM')
-    def expired(*_):
-        raise TimeoutError('job time limit reached')
-    previous = signal.signal(signal.SIGALRM, expired)
+    previous = signal.signal(signal.SIGALRM, deadline.expired)
     try:
         signal.alarm(seconds)
         yield
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
+
+
+def append_record(stream, event, deadline):
+    payload = (json.dumps(event, ensure_ascii=False) + '\n').encode('utf-8')
+    with deadline.append():
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def run(binding, receipt, repo, mounted, output, *, load_backend=None):
@@ -73,6 +105,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
         if not path.is_relative_to(repo) or sha(path.read_bytes()) != digest:
             raise ValueError('source mismatch')
     units = {}
+    case_hashes = {}
     for unit in binding['units']:
         ref = binding['cases'][unit]
         raw = (repo/ref['path']).read_bytes()
@@ -82,51 +115,41 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
         if rows['unit'] != unit or problems(rows):
             raise ValueError('invalid public cases')
         units[unit] = rows
+        case_hashes[unit] = sha(raw)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)  # no silent reruns, overwrite or resume
     start = time.monotonic()
-    results = {unit: {} for unit in units}
-    with (output/'journal.jsonl').open('x', encoding='utf-8') as journal:
-        def log(event):
-            journal.write(json.dumps(event, ensure_ascii=False)+'\n')
-            journal.flush()
-            os.fsync(journal.fileno())
-        log(dict(event='binding', binding=binding, receipt=receipt))
-        try:
-            with job_deadline(binding['time_limit_seconds']):
-                tokenize, infer, memory = (load_backend or backend)(mounted, SETTINGS['max_new_tokens'])
-                queue = [(u,p,m) for u, rows in units.items() for p in rows['pairs'] for m in ('target','twin')]
-                random.Random(SETTINGS['order_seed']).shuffle(queue)
-                for unit,pair,member in queue:
-                    identity = dict(unit=unit, pair=pair['pair'], member=member)
-                    def generate(messages):
-                        if time.monotonic()-start > binding['time_limit_seconds']:
-                            raise RuntimeError('time limit')
-                        ids = tokenize(messages)
-                        if len(ids)+SETTINGS['max_new_tokens'] > 15360:
-                            raise RuntimeError('context guard')
-                        infer.probe = unit + '/' + pair['pair'] + '/' + member
-                        raw, count, eos = infer(ids)
-                        return dict(raw=raw, tokens=count, eos=eos)
-                    seen = []
-                    def retain(event):
-                        log(dict(event, **identity))
-                        if event['event'] == 'reply':
-                            seen.append(event)
-                    try:
-                        row = episode(unit, member, pair[member], generate, retain)
-                    except BaseException:
-                        row = score(unit, member, pair[member], seen)
-                        results[unit][pair['pair'],member] = row
-                        log(dict(event='case', **identity, **row, replies=seen))
-                        raise
-                    log(dict(event='case', **identity, **row))
-                    results[unit][pair['pair'],member] = row
-                    (output/'summary.json').write_bytes(encode([summarize(units[u],r) for u,r in results.items()]))
-                    log(dict(event='memory', **identity, memory=memory()))
-        except BaseException as exc:
-            log(dict(event='error', exception=type(exc).__name__, message=str(exc)))
-            raise
-        finally:
-            (output/'summary.json').write_bytes(encode([summarize(units[u],r) for u,r in results.items()]))
-    return [summarize(units[u],r) for u,r in results.items()]
+    deadline = Deadline()
+    journal_path = output / 'journal.jsonl'
+    try:
+        with journal_path.open('xb') as journal:
+            def log(event):
+                append_record(journal, event, deadline)
+            log(dict(event='binding', binding=binding, receipt=receipt))
+            try:
+                with job_deadline(binding['time_limit_seconds'], deadline):
+                    tokenize, infer, memory = (load_backend or backend)(mounted, SETTINGS['max_new_tokens'])
+                    queue = [(u,p,m) for u, rows in units.items() for p in rows['pairs'] for m in ('target','twin')]
+                    random.Random(SETTINGS['order_seed']).shuffle(queue)
+                    for unit,pair,member in queue:
+                        identity = dict(unit=unit, pair=pair['pair'], member=member)
+                        def generate(messages):
+                            if time.monotonic()-start > binding['time_limit_seconds']:
+                                raise TimeoutError('job time limit reached')
+                            ids = tokenize(messages)
+                            if len(ids)+SETTINGS['max_new_tokens'] > 15360:
+                                raise RuntimeError('context guard')
+                            infer.probe = unit + '/' + pair['pair'] + '/' + member
+                            raw, count, eos = infer(ids)
+                            return dict(raw=raw, tokens=count, eos=eos)
+                        episode(unit, member, pair[member], generate,
+                                      lambda event: log(dict(event, **identity)))
+                        log(dict(event='memory', **identity, memory=memory()))
+            except BaseException as exc:
+                log(dict(event='error', exception=type(exc).__name__, message=str(exc)))
+                raise
+    finally:
+        # The alarm has been disarmed, the last record fsynced, and the stream closed.
+        reports = replay_journal(journal_path, units, case_hashes)
+        (output/'summary.json').write_bytes(encode(reports))
+    return reports

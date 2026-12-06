@@ -273,51 +273,56 @@ def problems(rows):
     return faults
 
 
-def incomplete_json_record(text):
-    """Recognize truncated object prefixes, rather than discarding complete malformed records."""
-    if not text.lstrip().startswith('{'):
-        return False
-    try:
-        load(text)
-    except json.JSONDecodeError as exc:
-        if exc.msg.startswith('Unterminated string') or exc.pos >= len(text.rstrip()):
-            return True
-        if 'uXXXX' in exc.msg and re.search(r'\\u[0-9a-fA-F]{0,3}$', text):
-            return True
-        tail = text[exc.pos:].strip()
-        if tail and any(word.startswith(tail) for word in ('true', 'false', 'null')):
-            return True
-        # A number can be interrupted after its sign, decimal point or exponent.
-        return bool(re.search(r'[:\[,]\s*(?:-|(?:-?(?:0|[1-9][0-9]*))(?:\.|[eE][+-]?)|(?:-?(?:0|[1-9][0-9]*))\.[0-9]+[eE][+-]?)$', text.rstrip()))
-    except ValueError:
-        return False
-    return False
-
-
-def journal_events(path):
-    """Decode physical JSONL records independently; only a torn final append may be lost."""
+def read_journal(path):
+    """Use physical record termination, never content guesses, to classify the final append."""
+    events = []
+    excluded = None
     with Path(path).open('rb') as stream:
-        record = stream.readline()
-        position = 0
-        while record:
-            following = stream.readline()
-            last_unterminated = not following and not record.endswith(b'\n')
+        for position, record in enumerate(stream):
             try:
-                text = record.decode('utf-8')
-            except UnicodeDecodeError as exc:
-                if (last_unterminated and exc.reason == 'unexpected end of data'
-                        and incomplete_json_record(record[:exc.start].decode('utf-8'))):
-                    return
-                raise ValueError(f'corrupt UTF-8 journal record {position}') from exc
-            try:
-                event = load(text)
-            except ValueError as exc:
-                if last_unterminated and incomplete_json_record(text):
-                    return
-                raise ValueError(f'corrupt JSON journal record {position}') from exc
-            yield event
-            record = following
-            position += 1
+                event = load(record.decode('utf-8'))
+            except (UnicodeDecodeError, ValueError) as exc:
+                if not record.endswith(b'\n'):
+                    excluded = dict(byte_length=len(record), sha256=sha(record))
+                    break  # readline guarantees an unterminated record is the final record
+                raise ValueError(f'corrupt terminated journal record {position}') from exc
+            events.append(event)
+    return dict(events=events, excluded_final_append=excluded)
+
+
+def replay_journal(path, units, case_hashes):
+    """The sole authoritative scorer for both CLI reports and runner final summaries."""
+    journal = read_journal(path)
+    raw = {unit: {} for unit in units}
+    bound = False
+    pairs = {unit: {p['pair']: p for p in rows['pairs']} for unit, rows in units.items()}
+    for event in journal['events']:
+        if not isinstance(event, dict) or not isinstance(event.get('event'), str):
+            raise ValueError('invalid journal record')
+        if event['event'] == 'binding':
+            if bound or any(event['binding']['cases'].get(unit, {}).get('sha256') != case_hashes[unit]
+                            for unit in units):
+                raise ValueError('journal binding mismatch')
+            bound = True
+        unit = event.get('unit')
+        if unit not in units or event['event'] != 'reply':
+            continue
+        key = event['pair'], event['member']
+        if key[0] not in pairs[unit] or key[1] not in ('target','twin'):
+            raise ValueError('unknown case')
+        turns = raw[unit].setdefault(key, [])
+        if event['turn'] != len(turns) or len(turns) >= STEPS:
+            raise ValueError('duplicate or unordered turn')
+        turns.append(event)
+    if not bound:
+        raise ValueError('journal binding missing')
+    reports = []
+    for unit, rows in units.items():
+        completed = {(p['pair'], m): score(unit, m, p[m], raw[unit].get((p['pair'],m), []))
+                     for p in rows['pairs'] for m in ('target','twin')}
+        reports.append(dict(summarize(rows, completed), summary_status='final',
+                            excluded_final_append=journal['excluded_final_append']))
+    return reports
 
 
 def main():
@@ -326,7 +331,8 @@ def main():
     parser.add_argument('cases', type=Path)
     parser.add_argument('--journal', type=Path)
     args = parser.parse_args()
-    rows = load(args.cases.read_bytes())
+    case_bytes = args.cases.read_bytes()
+    rows = load(case_bytes)
     faults = problems(rows)
     if faults:
         print(encode(dict(faults=faults)).decode())
@@ -334,28 +340,7 @@ def main():
     if args.command == 'check':
         print('OK')
         return
-    # Reconstruct raw reply prefixes, including interrupted episodes, rather than trusting scores.
-    raw = {}
-    bound = False
-    for event in journal_events(args.journal):
-        if event['event'] == 'binding':
-            if bound or event['binding']['cases'].get(rows['unit'], {}).get('sha256') != sha(args.cases.read_bytes()):
-                raise ValueError('journal binding mismatch')
-            bound = True
-        if event.get('unit') != rows['unit'] or event['event'] != 'reply':
-            continue
-        key = event['pair'], event['member']
-        if key[0] not in {p['pair'] for p in rows['pairs']} or key[1] not in ('target','twin'):
-            raise ValueError('unknown case')
-        turns = raw.setdefault(key, [])
-        if event['turn'] != len(turns) or len(turns) >= STEPS:
-            raise ValueError('duplicate or unordered turn')
-        turns.append(event)
-    if not bound:
-        raise ValueError('journal binding missing')
-    completed = {(p['pair'], m): score(rows['unit'], m, p[m], raw.get((p['pair'],m), []))
-                 for p in rows['pairs'] for m in ('target','twin')}
-    print(encode(summarize(rows, completed)).decode())
+    print(encode(replay_journal(args.journal, {rows['unit']: rows}, {rows['unit']: sha(case_bytes)})[0]).decode())
 
 
 if __name__ == '__main__':
