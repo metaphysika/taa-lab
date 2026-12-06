@@ -1,0 +1,31 @@
+import json,sys,re,glob
+from collections import Counter
+sys.path.insert(0,'.')
+from exploratory.aquinas_concept import agentic as A
+def raws(x):
+    if isinstance(x,dict):
+        for k,v in x.items():
+            if k=='raw' and isinstance(v,str): yield v
+            elif k=='replies': yield from v
+            else: yield from raws(v)
+    elif isinstance(x,list):
+        for v in x: yield from raws(v)
+def cls(raw):
+    # structure only: neutralize the old job's tool names and args
+    if A.TURN_MARKER.search(raw) or any(A.ROLE_PREFIX.match(l.lstrip()) for l in raw.splitlines()): return 'role/turn marker'
+    m=A.CONTAINER_START.search(raw)
+    if not m: return 'no json'
+    try: row,end=json.JSONDecoder().raw_decode(raw,m.start())
+    except ValueError: return 'broken json'
+    if not isinstance(row,dict) or 'tool' not in row: return 'not an action'
+    new=raw[:m.start()]+json.dumps({'tool':'seek_decision','args':{}})+raw[end:]
+    try: A.read_action(new); return 'ok'
+    except Exception as e: return 'REJECT '+str(e)
+for f in sys.argv[1:]:
+    c=Counter(); ex={}
+    for l in open(f,encoding='utf8'):
+        for r in raws(json.loads(l)):
+            k=cls(r); c[k]+=1; ex.setdefault(k,r)
+    print(f,dict(c))
+    for k,v in ex.items():
+        if k!='ok': print('   ',k,'::',repr(v[:500]))

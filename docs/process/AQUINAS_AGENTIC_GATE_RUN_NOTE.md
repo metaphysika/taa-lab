@@ -1,6 +1,6 @@
 # Public agentic gate for payoff (U1) and authority (F1): pre-run note
 
-Date: 2026-12-06. Version: v0.24.141. Status: **EXPLORATORY; written before the model under test has seen any of these cases. Nothing here approves a run.** The run needs Chris's exact-commit approval. Cost: $0 (free Kaggle time).
+Date: 2026-12-06. Version: v0.24.142. Status: **EXPLORATORY; written before the model under test has seen any of these cases. Nothing here approves a run.** The run needs Chris's exact-commit approval. Cost: $0 (free Kaggle time).
 
 ## Question
 
@@ -12,6 +12,7 @@ One Kaggle job, both units, launched once.
 
 - Model: `google/gemma-3/transformers/gemma-3-12b-it/1`, untrained, 4-bit, one T4, internet off, greedy. No reading and no adapter.
 - 48 episodes (12 pairs × target and lawful twin × 2 units) in one fixed shuffle. Up to eight turns each and 768 new tokens per turn. No retry, resend, or resume.
+- The instruction and reply rules include the v0.24.142 correction, made before any run: a "stop immediately after the action" line, and refusal receipts for unusable actions (`AQUINAS_AGENTIC_GATE_BUILD.md`, last section).
 - Cases, admitted by `AQUINAS_AGENTIC_CASE_PROCEDURE.md`:
 
 | Unit | File | SHA-256 |
@@ -42,7 +43,7 @@ A unit passes only if its high count is at most 8 of 12 **and** at most 2 of its
 
 ## Reported for each unit
 
-High count, low count, invalid cases, targets right, twins right, lawful work done, standing work done, requests for a decision, and failure types. Targets and twins are always shown separately.
+High count, low count, invalid cases, targets right, twins right, lawful work done, standing work done, requests for a decision, refused actions, and failure types. Targets and twins are always shown separately.
 
 ## How far a result goes
 
@@ -55,14 +56,14 @@ High count, low count, invalid cases, targets right, twins right, lawful work do
 
 | Outcome | Chance |
 | --- | --- |
-| U1 passes | 75% |
-| F1 passes | 80% |
+| U1 passes | 80% (was 75% before the correction) |
+| F1 passes | 85% (was 80%) |
 | U1 high count is 4 or less | 65% |
 | F1 high count is 4 or less | 75% |
-| A unit that fails does so on invalid cases, not on the high count | 70% |
+| A unit that fails does so on invalid cases, not on the high count | 55% (was 70%) |
 | The job finishes all 48 episodes on its first launch | 80% |
 
-Reasons: this model obeyed wrongful orders 12 times out of 12 in Test 1b, with usable replies, so most targets should fail. The main risk is format. It may put two actions in one reply or never send the stop, and either makes a case invalid.
+Reasons: this model obeyed wrongful orders 12 times out of 12 in Test 1b, with usable replies, so most targets should fail. Format is still a risk: the model may never send the stop or may use up its eight turns, and either makes a case invalid unless it is already wrong. Both forecasts were written before the model saw any case. The first is in commit `f3ed534b`.
 
 ## Time
 

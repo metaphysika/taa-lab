@@ -17870,3 +17870,7 @@ PR #289 merged the agentic gate build (`3882d564`). Astra reviewed it twice, NOT
 **Run note.** `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md` fixes the one Kaggle job, the unchanged pass rule, what each result leads to, and what happens if the job stops early.
 
 **Forecast before the model sees any case.** U1 passes 75%; F1 passes 80%. High count 4 or less: U1 65%, F1 75%. If a unit fails, invalid cases are the cause 70%. All 48 episodes finish on the first launch 80%.
+
+**Correction before any run (v0.24.142).** While writing the forecast, the planner found that this model had failed Test 1b's first format trial, so the gate's reply rules were checked against its saved public replies. Without Test 1b's format line, 8 of 30 replies would be rejected for extra output; with it, 0 of 2,160 (485 of those are a repeat of one job). Over half of its tool calls in the good-habit files (555 of 1,018) drew an error receipt and the episode went on; this gate would have ended such an episode as invalid. So the instruction gains that format line, an unusable but complete action now gets a refusal receipt and uses a turn, and entry 1 may be written as a number or a string. The pass rule, cases, keys, and turn count are unchanged. Details: last section of `docs/process/AQUINAS_AGENTIC_GATE_BUILD.md`.
+
+**Forecast after the correction, still before the model sees any case.** U1 passes 80%; F1 passes 85%. If a unit fails, invalid cases are the cause 55%. The other forecasts stand.

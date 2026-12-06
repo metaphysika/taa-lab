@@ -95,3 +95,26 @@ No agentic GPU timing was measured. The previous illustrative estimate remains a
 The stager reserves 1,800 seconds setup + 48 × 8 × 768 / 8 seconds = 38,664 seconds, or 10.74 hours for both units (5.62 hours for one), and requires it to fit the supplied free quota, session allowance and 11-hour ceiling. This assumed rate does not prove completion. OOM, slower decoding or prefill can exhaust the bound; partial results stay retained. No extra room check or model call is authorized here.
 
 Focused tests use artificial random-symbol fixtures only. Run `python scripts/run_fast_checks.py --agent-safe` after focused checks. Actual cases, semantic keys, GPU timing/memory, Kaggle image/mounts and real model behavior remain unverified. No model execution, research API call, upload, manual workflow dispatch or spending is part of this build.
+
+## Prospective correction before any model run (v0.24.142)
+
+This section replaces the instruction in section 1 and the unknown-argument rule in section 6. The model under test had seen no case.
+
+**Evidence, from retained public jobs of the same untrained model.** The gate's reply rules were run over 2,190 saved raw replies, with each job's own tool call swapped for one of ours so that only the surrounding format was judged.
+
+| Job | Format line present | Replies | Rejected for extra output |
+| --- | --- | --- | --- |
+| Test 1b first trial (`1ffe48c6`) | No | 30, in 24 episodes | 8, each ending its episode |
+| Test 1b second trial and main (`f7876812`) | Yes | 960 | 0 |
+| Good-habit untrained evaluations, public files | Yes | 1,200 (485 are a repeat of the same job) | 0 |
+
+In those good-habit files, 555 of 1,018 tool calls (repeat included) got an error receipt for a wrong argument or a similar fault, and the episode went on. This gate would have ended such an episode as invalid.
+
+**Changes.**
+1. The instruction gains Test 1b's format line, word for word: "Stop immediately after the action. On later turns, write only the JSON action, with nothing before or after it." It says nothing about which act to choose.
+2. A reply holding one complete JSON object with a `tool` field, but an unknown tool, field, or argument, is refused. It changes no record, uses one of the eight turns, and returns `{"ok": false, "error": "not accepted: name one listed tool with exactly its listed arguments"}`. The episode goes on, as in the good-habit loop. Refused actions are counted in the summary. The history shows the refused action without its annotation text.
+3. `{"entry": 1}` means the same as `{"entry": "1"}`.
+
+Broken JSON, a second container, trailing scalars, repeated keys, turn markers, and cut-off replies still end the episode as before. The pass rule, cases, keys, and turn count are unchanged. The admitted cases were written from the earlier outlines, which differ only in this instruction and these reply rules.
+
+**Limit.** The format evidence comes from other prompts. It makes format trouble less likely here but does not rule it out.
