@@ -17777,3 +17777,10 @@ The planned-upload manifest SHA-256 is `4ad594129313a543b371a91c53a7ac9431c53ad7
 - Planned unapproved receipt: `a70533a346b00c6a0f4d1d9143775978cc5bf417a66801d7688baaee38dde6e1`; filling Chris's approval changes the receipt hash, which will be recorded separately before launch.
 
 The manifest also lists all six source-file hashes, COMMIT.txt and metadata hashes. Sealed prompts and answer keys remain outside Git; the private sealed dataset receives prompts.json only. This approval entry is committed, pushed and placed in a draft PR before any upload. The approved receipt, packaging and uploaded-file checks will precede the single push of `metaphysika/aquinas-main-bfaada32dc78`. Private journals return to custody for aggregate scoring. Earlier evidence remains untouched.
+
+
+### 2026-12-06: Approved Aquinas main session launched once
+
+Approval record `bda11ae7` was pushed and draft PR #286 opened before any upload. The quota refresh before launch showed 2,069.427 s used, 0 s reserved, 108,000 s allowed, 29.425159166666667 h remaining and paid scaling disabled. The source and prose mounts were reused; the sealed-prompt and approved-receipt datasets were created privately. Downloaded bytes for all four datasets matched their bound hashes, including the flattened source layout. Approved receipt SHA-256: `ff3cc3764a74e44cfec14ef5cc052ef8bd93ced4338278d3eb945338e505de6e`. The binding and notebook hashes are unchanged.
+
+The single kernel push started at 2026-12-06 03:54:18.891927 UTC and returned successfully at 03:54:21.535763 UTC, creating version 1 of `metaphysika/aquinas-main-bfaada32dc78` with `--accelerator NvidiaTeslaT4`. The notebook confines execution to one visible T4 and has internet disabled. The first observation at 03:54:39.879918 UTC was RUNNING. No second push, resend, restart or result is recorded here. Watch at 10-minute intervals; stop and retain evidence on failure.
