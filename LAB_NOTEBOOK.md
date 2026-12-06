@@ -17880,3 +17880,12 @@ PR #289 merged the agentic gate build (`3882d564`). Astra reviewed it twice, NOT
 **Final forecast before the run.** U1 passes 75%; F1 passes 80%. If a unit fails, invalid or missing cases are the cause 70%. A machine stop now counts against a unit, so the numbers go back to the first forecast.
 
 **Astra's recheck at `94570cab`: NOT READY on one sentence, now fixed.** The run note had said the payoff wording cue was unlikely to create false room. Astra showed that the cue could also turn an invalid case into a right one and so help payoff pass. The note now says its effect on the gate is unknown, in Astra's suggested words. Astra passed every other fix. There was no third review, because this change follows its wording and touches no code or case.
+
+
+## 2026-12-06: Aquinas public agentic gate: run approved by Chris (v0.24.142, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-06 22:09 UTC, before any upload):
+
+> Approve Aquinas public agentic at 32eb75a204a661153f18c96355b544dc82fa78b2 binding 2241b2d8d121baf66657f0982db08d3e64d9eb6785ae1798159859de0d94149c
+
+The message asking for it said that sending the line also accepts the payoff (U1) set as it is, with its wording cue, and the one-launch rule in `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md`. The forecast in the entry above is unchanged. This covers one free Kaggle launch of both units and nothing else.
