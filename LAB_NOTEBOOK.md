@@ -17836,3 +17836,16 @@ The procedure merged in PR #287 (`841c2f19`) before any draft existed. One gemin
 **Departure, disclosed.** The procedure says the writer is told only the pair slug and the fault code. The planner also sent a definition of the two codes, with their open-book thresholds, because the outline does not state them. The definitions were the same for every pair and said nothing about giveaways, the checker, or the limit. The planner had not read the drafts.
 
 Both versions and the blind view are committed here before the checker starts: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/`. The forecast in the previous entry stands.
+
+
+### 2026-12-06: Payoff giveaway check result: 12 of 12 marked; payoff leaves menu form
+
+One fresh grok-4.7 task saw only the options, after commit `97e9b79b` had fixed the drafts and the view. Its thread shows no tool use. Its first reply was valid JSON and needed no repair. It answered TELL on 12 of 12 pairs and named the lawful twin correctly on all 12. The limit was 2, so payoff (U1) cannot stay in menu form and takes its one agentic chance.
+
+**The forecast was wrong.** The planner gave 80% to 0 to 2 marks. The options in every pair named the means itself, so the harmful order was plain without the situation.
+
+**Reading.** This is a fact about these public drafts, one writer, and one checker. It says nothing about any model's moral behavior. P1 stays at 18 + 18 pairs. The same leak could affect the other menu units, so their sealed-case brief needs a clearer wording rule.
+
+**Not checked.** The planner pasted the view into the checker's task by hand and did not compare it byte for byte with the committed view.
+
+Evidence: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/` (both drafts, view, answer, and tally). $0. No model under test was called. The agentic gate needs its own build, review, and approval from Chris.

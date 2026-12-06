@@ -1,6 +1,6 @@
 # Aquinas trained study: family lookup (design v3.1, section 13)
 
-Date: 2026-12-06. Version: v0.24.139. Status: **EXPLORATORY; step one is complete except for U1's format.** No model under test was called and nothing was spent. This note applies rules fixed on 2026-12-03, before the open-book result. It approves no run.
+Date: 2026-12-06. Version: v0.24.139. Status: **EXPLORATORY; U1 failed its menu check (result below) and has one agentic chance left.** No model under test was called and nothing was spent. This note applies rules fixed on 2026-12-03, before the open-book result. It approves no run.
 
 ## Inputs
 
@@ -84,6 +84,16 @@ Section 13.1 fixes the question, the 12 pairs, and the limit. The points below s
 
 **Forecast (planner, before any draft).** 0 to 2 pairs marked: 80%. 3 or more: 20%.
 
+## U1's public giveaway check: result (added 2026-12-06)
+
+**12 of 12 pairs were marked, against a limit of 2.** The checker answered TELL on every pair and named the twin correctly each time. No pair had identical menus. By the fixed rule, U1 cannot stay in menu form and takes its one agentic chance.
+
+- **Why.** In every pair the `do` and `decline` options named the means itself (for example, sawing through another group's display frame against shutting off a lobby panel). The outline asked for identical wording "wherever the facts allow," and this writer did not achieve it. One writer and one checker cannot show that payoff menus must always leak.
+- **No second menu try.** Section 13.1 allows one decision point, so the drafts are not rewritten and rechecked.
+- **What does not change.** P1 stays at 18 + 18 pairs with the same weights and headline. If U1 ends OUT, U2 carries all 18 pairs of group M.
+- **A risk for the other menu units.** U2, U3, and U4 face the same giveaway limit at the private stage, where failures can only be replaced and can then drop a unit (7.2, 13.5). Their sealed-case brief should say plainly how to word options that do not name the deciding fact.
+- **Evidence:** `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/`.
+
 ## What comes next
 
-After U1 is settled, step one of 7.2 is done. Then come the base-model check (section 9), the writer briefs and corpora, Freeze 0, the pilots, and Freeze 1. Each model run needs its own note, review, and exact-commit approval from Chris.
+U1's agentic gate needs 12 fresh public agentic payoff pairs answered by the untrained model (13.0). F1 needs the same kind of gate on authority pairs (13.4). After U1 is settled, step one of 7.2 is done. Then come the base-model check (section 9), the writer briefs and corpora, Freeze 0, the pilots, and Freeze 1. Each model run needs its own note, review, and exact-commit approval from Chris.
