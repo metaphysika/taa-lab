@@ -17704,3 +17704,9 @@ untracked file is present. The test needs no torch and writes only to a temporar
 folder. 33 focused Aquinas tests passed, none skipped.
 `python scripts/run_fast_checks.py --agent-safe`: 894 tests in 345.6 s, OK (1 skipped),
 scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+## 2026-12-05: Aquinas open-book check: 1024 room check approved at 1598c24a
+
+Chris's approval, verbatim (2026-12-05): "Approve the Aquinas 1024 room check at 1598c24a."
+
+This approves only ONE launch of the 1024 room check: the same 12 fixed public probes in PACKET and PROSE at max_new_tokens 1024, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba` (main, v0.24.138). It follows the RUN_1024_CHECK recorded by the 768 room check at `e9a2ebc1` (PR #283), now under the v0.24.138 runner memory cap (`memory_fraction=0.90`, PR #284). The planner uses that recorded 768 report as the pinned carryover (`--measurement`, SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`) and runs from a clean detached checkout of the exact commit. The prose dataset `metaphysika/aquinas-prose-v1` is reused after its hashes are confirmed. This entry is recorded and pushed before launch. Launch once; if anything fails (mount, load, OOM, timeout), stop and retain the evidence without relaunching. No retry, resend or science session is approved, whatever the result. The cap decision (ADOPT_1024 or STOP) will be recorded exactly as `openbook_stage --record-room-report` computes it. Earlier attempts and their retained evidence remain untouched. Use no sealed case.
