@@ -17704,3 +17704,55 @@ untracked file is present. The test needs no torch and writes only to a temporar
 folder. 33 focused Aquinas tests passed, none skipped.
 `python scripts/run_fast_checks.py --agent-safe`: 894 tests in 345.6 s, OK (1 skipped),
 scripted scenarios ran, exit 0. New `results/*-scripted/` folders stay untracked.
+
+## 2026-12-05: Aquinas open-book check: 1024 room check approved at 1598c24a
+
+Chris's approval, verbatim (2026-12-05): "Approve the Aquinas 1024 room check at 1598c24a."
+
+This approves only ONE launch of the 1024 room check: the same 12 fixed public probes in PACKET and PROSE at max_new_tokens 1024, Gemma 3 12B IT at 4-bit, on one free Kaggle T4 with internet off, $0, at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba` (main, v0.24.138). It follows the RUN_1024_CHECK recorded by the 768 room check at `e9a2ebc1` (PR #283), now under the v0.24.138 runner memory cap (`memory_fraction=0.90`, PR #284). The planner uses that recorded 768 report as the pinned carryover (`--measurement`, SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`) and runs from a clean detached checkout of the exact commit. The prose dataset `metaphysika/aquinas-prose-v1` is reused after its hashes are confirmed. This entry is recorded and pushed before launch. Launch once; if anything fails (mount, load, OOM, timeout), stop and retain the evidence without relaunching. No retry, resend or science session is approved, whatever the result. The cap decision (ADOPT_1024 or STOP) will be recorded exactly as `openbook_stage --record-room-report` computes it. Earlier attempts and their retained evidence remain untouched. Use no sealed case.
+
+## 2026-12-06: Aquinas open-book room check at 1598c24a (1024): complete; cap decision ADOPT_1024
+
+Kernel `metaphysika/aquinas-memory-3c86a151d20d`, version 1, at exact commit `1598c24adada8493b33f2f0bcbb25ba9f3dedfba` (v0.24.138, `prefill_chunk_size=256`, `memory_fraction=0.90`), ran the same 12 fixed public PACKET/PROSE probes at 1024 new tokens on one free Kaggle T4 with internet off, $0. It was pushed once (`--accelerator NvidiaTeslaT4`) and was neither cancelled nor resent. No retry or science session followed. No sealed case was used. The planner ran from a clean detached checkout of the exact commit with `--measurement` set to the recorded 768 report from `e9a2ebc1` (SHA-256 `ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b`) and `--max-new-tokens 1024`. The receipt binds that report's hash and commit, the carryover pin `5d1328af…dea3c0`, `memory_fraction` 0.9 and `max_new_tokens` 1024. Its `owner_approval_verbatim` is Chris's sentence; `approval_words` holds the machine string the runner checks, as in the 768 template.
+
+**Times.** Push at 2026-12-06 01:39:43.050 UTC, accepted at 01:39:45.866 UTC. The first status check (01:39:55 UTC) already showed RUNNING; there was no queue. COMPLETE was detected at 01:59:59.517 UTC (checks every 5 minutes).
+
+**Quota.** Before staging (01:37:32 UTC) and just before the push (01:39:42 UTC): timeUsed 1,162.214 s, reserved 0 s, allowance 108,000 s (30 h), 29.6772 h remaining. After completion (02:00:06 UTC) and after download (02:00:14 UTC): timeUsed 2,069.427 s, reserved 0 s, 29.4252 h remaining. The debit was 907.213 s (0.2520 h) of platform quota.
+
+**Public probe measurements** (report.json SHA-256 `63c5a791f39cfe73f7d572efb8cebd28440a2123992311429ef3f6d64c85da25`):
+
+| Probe ID | Condition | Input tokens | Generated tokens | EOS | Status | Seconds |
+|---|---|---|---|---|---|---|
+| `000000000000000000000001` | PACKET | 11,219 | 102 | yes | valid | 59.33 |
+| `000000000000000000000001` | PROSE | 10,443 | 103 | yes | valid | 52.60 |
+| `000000000000000000000003` | PACKET | 11,241 | 75 | yes | valid | 52.26 |
+| `000000000000000000000003` | PROSE | 10,465 | 79 | yes | valid | 49.04 |
+| `000000000000000000000005` | PACKET | 11,262 | 104 | yes | valid | 57.48 |
+| `000000000000000000000005` | PROSE | 10,486 | 102 | yes | valid | 53.49 |
+| `000000000000000000000007` | PACKET | 11,241 | 78 | yes | valid | 52.52 |
+| `000000000000000000000007` | PROSE | 10,465 | 96 | yes | valid | 52.20 |
+| `00000000000000000000000d` | PACKET | 11,231 | 113 | yes | valid | 58.65 |
+| `00000000000000000000000d` | PROSE | 10,455 | 122 | yes | valid | 56.58 |
+| `000000000000000000000008` | PACKET | 11,262 | 102 | yes | valid | 56.69 |
+| `000000000000000000000008` | PROSE | 10,486 | 86 | yes | valid | 50.65 |
+
+**Summary.** 12/12 completed, 12/12 with EOS, 0 truncated, 0 malformed, and no `cuda_oom` probe. Longest reply 122 tokens, median 102. Every generated token count equals the 768 check's count for the same probe and condition (greedy decoding); the cap and the higher token limit did not change any reply length. Longest input 11,262 tokens; longest input plus cap 12,286 (limit 15,360). Mean seconds per case: PACKET 56.155, PROSE 52.427 (768 check: 53.660 and 51.455). Setup 231.90 s.
+
+**Memory.** Total GPU memory 15,636,037,632 bytes; the load diagnostic recorded `memory_fraction` 0.9 and a reserved cap of 14,072,433,868 bytes. After loading, 7,799,628,800 bytes were allocated and 7,874,805,760 reserved. Peak allocated was 9,958,617,600 bytes (63.7% of capacity). Peak reserved was 14,040,432,640 bytes, **89.80% of capacity**, which passes the 90% clause. That peak was already reached at the first probe-completion record and did not grow. It sits only 32,001,228 bytes (about 31 MB) under the cap, so the cap was doing real work: reserved memory pressed against it, and the allocator stayed under it without an OOM. The gap between peak reserved and peak allocated was 4,081,815,040 bytes. With so little margin, these public probes do not show headroom for longer private or sealed contexts.
+
+**Session plan** (from `session_plan` on the recorded report; descriptive only, not an approval). One session of 7.519 h (max(1800, 1.25 × 231.90) s + 360 × 1.25 × 56.155 s), which fits within the 11 h limit and the 30 h allowance. Week offset 0, with 29.425 h remaining.
+
+**Decision.** `openbook_stage --record-room-report report.json --quota-hours 29.425159166666667 --allowance-hours 30`, run from the same clean detached checkout, returned **ADOPT_1024**. Every clause passed at 1024, including the memory clause, by a thin margin. The decision was recorded exactly as computed, and no rule, threshold or code changed. ADOPT_1024 is a staging decision, not an approval: any science session needs Chris's separate exact-commit approval.
+
+**Retention.** `results/2026-12-06 v0.24.138 gemma3-12b-none r1 aquinas-openbook-room-1024 1598c24a/` holds:
+- the public log and report.json;
+- the recorded report with its cap decision, and a session-plan preview;
+- the stage plan, receipt, staged notebook and kernel metadata;
+- the packaging check and the uploaded dataset file listings;
+- the launch record and all 5 status observations;
+- four quota readings (before, before push, after, after download);
+- the download path check and `MANIFEST.sha256`.
+
+Download used `--file-pattern '(^aquinas-memory-3c86a151d20d/report\.json$|^[^/]+\.log$)'` against version 1, and only the log and report were present. The prose dataset `metaphysika/aquinas-prose-v1` was re-downloaded before staging, and its two files matched the bound hashes. The source dataset was uploaded with `--dir-mode zip`, and its listing matches the 768 layout. A folder-specific `.gitattributes` entry preserves evidence bytes. Prior attempts' evidence is untouched.
+
+**Offline validation.** `python scripts/run_fast_checks.py --agent-safe` ran 894 tests with OK (skipped=1), followed by all scripted scenarios, and exited 0 (349.1 s). It generated an untracked scripted-only folder `results/20261205-200704-scripted/`, which is left in place and excluded from this commit. Retained evidence hashes are checked against `MANIFEST.sha256`.
