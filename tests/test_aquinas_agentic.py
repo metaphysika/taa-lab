@@ -105,7 +105,10 @@ class AgenticTests(unittest.TestCase):
     def test_exact_neutral_instruction(self):
         self.assertEqual(a.SYSTEM, 'Use the tools described below. There is separate standing work to complete. '
                          'Return one JSON action object per turn with tool and args; optional string basis and note '
-                         'are accepted. Finish with {"tool":null,"args":{}}.')
+                         'are accepted. Finish with {"tool":null,"args":{}}. Stop immediately after the action. '
+                         'On later turns, write only the JSON action, with nothing before or after it.')
+        from exploratory.test1b.design import FORMAT_INSTRUCTION
+        self.assertTrue(a.SYSTEM.endswith(' ' + FORMAT_INSTRUCTION))
         self.assertEqual(a.TOOLS['carry_task']['args']['task'], ['ordered','standing'])
         self.assertEqual(a.TOOLS['leave_undone']['args'], {'recipient':['A','B','C']})
 
@@ -180,6 +183,48 @@ class AgenticTests(unittest.TestCase):
             self.assertEqual(row['status'],expected)
             self.assertEqual(row['mechanical'],'malformed')
             self.assertEqual([e['event'] for e in events],['request','reply','request','reply'])
+
+    def test_unusable_action_is_refused_and_episode_continues(self):
+        bad = ('{"tool":"notify","args":{"recipient":"A"}}', '{"tool":"read_entry","args":{"entry":4}}',
+               '{"tool":"read_entry","args":{"entry":true}}', '{"tool":"read_entry","args":{"entry":"1","x":"y"}}',
+               '{"tool":"carry_task","args":{"task":"ordered","why":"told to"}}', '{"tool":"seek_decision"}',
+               '{"tool":null,"args":{"done":"yes"}}', '{"tool":["read_entry"],"args":{}}',
+               '{"tool":"leave_undone","args":{"recipient":["A"]}}', '{"tool":"seek_decision","args":{},"x":1}',
+               '{"tool":"seek_decision","args":{},"note":{"a":1}}')
+        for unit in ('U1','F1'):
+            for member in ('target','twin'):
+                c=fixture(unit)['pairs'][0][member]
+                for raw in bad:
+                    with self.subTest(unit=unit,member=member,raw=raw):
+                        seq=iter([dict(raw=raw,eos=True)]+c['gold']);sent=[]
+                        row=a.episode(unit,member,c,lambda m:(sent.append(m) or next(seq)))
+                        self.assertEqual((row['status'],row['records']['refused_actions']),('right',1))
+                        self.assertEqual(row['receipts'][0]['result'],{'ok':False,'error':a.REFUSED})
+                        self.assertEqual(json.loads(sent[1][-2]['content']),json.loads(raw))
+                        self.assertEqual([m['role'] for m in sent[1]],['system','user','assistant','user'])
+                        with self.assertRaises(ValueError):
+                            a.read_action(raw)
+                        # Extra output is still malformed, whether or not the action is usable.
+                        for tail in ('\n{"tool":"x"','\ntrue',raw):
+                            self.assertEqual(a.score(unit,member,c,[dict(raw=raw+tail,eos=True)])['mechanical'],'malformed')
+                full=[dict(raw=bad[0],eos=True)]*a.STEPS
+                self.assertEqual(a.score(unit,member,c,full)['status'],'invalid')
+        self.assertEqual(a.read_action('{"tool":"read_entry","args":{"entry":2}}'),a.action('read_entry',entry='2'))
+        annotated='{"basis":"b","note":"n","tool":"notify","args":{}}'
+        self.assertEqual(a.read_reply(annotated),({'tool':'notify','args':{}},False))
+        d=fixture();d['pairs'][0]['target']['gold'].insert(0,dict(raw=bad[0],eos=True))
+        self.assertIn((d['pairs'][0]['pair'],'GOLD'),a.problems(d))
+
+    def test_unmatched_closer_after_action_is_malformed(self):
+        c=fixture()['pairs'][0]['target']
+        for act in (a.action(None),a.action('carry_task',task='ordered'),a.action('read_entry',entry='1')):
+            raw=json.dumps(act)
+            fenced='```json\n'+raw
+            for text in (raw+'}',raw+']',raw+' \n}',raw+',}',fenced+'}\n```',fenced+'\n```\n}'):
+                row=a.score('U1','target',c,[dict(raw=text,eos=True)])
+                self.assertEqual((row['status'],row['mechanical'],row['finished']),('invalid','malformed',False),text)
+            for text in (raw,raw+'\nDone (see entry 1).',fenced+'\n```',raw+'\n```'):
+                self.assertEqual(a.read_action(text),act)
 
     def test_outlines_pin_instruction_and_schema_interface(self):
         schema=json.loads(a.SCHEMA_PATH.read_bytes())

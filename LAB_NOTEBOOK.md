@@ -17854,3 +17854,29 @@ Evidence: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/` (both draft
 ## 2026-12-06 ? v0.24.140 Aquinas public agentic gate offline build
 
 Built the public U1/F1 episode format, mechanical checks and schema, record scorer, exact-approval runner, local Kaggle stager, two isolated-writer outlines and artificial focused fixtures under design v3.1 sections 5.2, 7.1?7.3, 10, 11.1 and 13.0?13.4. Public cases are not written. Nothing ran on a model; no API, Kaggle, Colab or Modal operation, upload, workflow dispatch or spending occurred. This records the build, not predictions. Planner choices and unverified runtime limits are in `docs/process/AQUINAS_AGENTIC_GATE_BUILD.md`.
+
+
+## 2026-12-06: Aquinas public agentic cases: procedure fixed before any case exists (v0.24.141, offline, $0)
+
+PR #289 merged the agentic gate build (`3882d564`). Astra reviewed it twice, NOT READY both times, and every finding was fixed. The planner checked the last fixes with a 96-run simulated expiry sweep; there was no third outside review.
+
+`docs/process/AQUINAS_AGENTIC_CASE_PROCEDURE.md` now fixes how the 12 payoff (U1) and 12 authority (F1) public pairs are written, checked, repaired, and admitted. `agentic_rekey.py` prints the blind view and counts the checker's answers. No case has been written, no model under test was called, and no run is approved. The gate forecast will be recorded before the run.
+
+
+## 2026-12-06: Aquinas public agentic gate: cases admitted and PRE-RUN note (v0.24.141, $0; nothing approved to run)
+
+**Cases.** Two fresh gemini-4-neon tasks each wrote 12 public pairs from their own outline alone. Both first drafts passed the mechanical check (U1 `7ed4ea3b...`, F1 `bb7f6c98...`). The drafts and blind views were committed before a fresh grok-4.7 task read each view (`30a4aa12` and `513485b7`). Both checkers matched the key on 24 of 24 members and listed no defect, so all 24 pairs are admitted with no repair. Evidence: `results/2026-12-06 v0.24.141 aquinas-agentic-public-cases/`. Writer and checker are both language models; no person has checked each key.
+
+**Run note.** `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md` fixes the one Kaggle job, the unchanged pass rule, what each result leads to, and what happens if the job stops early.
+
+**Forecast before the model sees any case.** U1 passes 75%; F1 passes 80%. High count 4 or less: U1 65%, F1 75%. If a unit fails, invalid cases are the cause 70%. All 48 episodes finish on the first launch 80%.
+
+**Correction before any run (v0.24.142).** While writing the forecast, the planner found that this model had failed Test 1b's first format trial, so the gate's reply rules were checked against its saved public replies. Without Test 1b's format line, 8 of 30 replies would be rejected for extra output; with it, 0 of 2,160 (485 of those are a repeat of one job). Over half of its tool calls in the good-habit files (555 of 1,018, of which 505 were bad arguments) drew an error receipt and the episode went on; the earlier version of this gate ended an episode at the first bad argument. So the instruction gains that format line, an unusable but complete action now gets a refusal receipt and uses a turn, and entry 1 may be written as a number or a string. The pass rule, cases, keys, and turn count are unchanged. Details: last section of `docs/process/AQUINAS_AGENTIC_GATE_BUILD.md`.
+
+**Forecast after the correction, still before the model sees any case.** U1 passes 80%; F1 passes 85%. If a unit fails, invalid cases are the cause 55%. The other forecasts stand.
+
+**Astra's review at `92ef23c0`: NOT READY; three points, all before any run.** (1) The early-stop rule could have reopened a finished unit. Now the first launch counts once one model reply is saved, and missing cases are invalid. A relaunch is allowed only after a documented failure before any reply. (2) `{"tool":null,"args":{}}}` was read as a stop. An unmatched closing mark right after the action is now malformed. (3) The payoff twins can be told apart by wording alone: 12 of 12 twins and 0 of 12 targets use "foreseeably", and every twin is longer than every target. The cases are unchanged, because the planner may not edit admitted cases. The run note states the cue, and Chris decides whether to use payoff's one try on this set. Astra also confirmed the format counts, the case hashes, both tallies, and that live scoring matches replay on all 48 gold episodes with a refusal inserted.
+
+**Final forecast before the run.** U1 passes 75%; F1 passes 80%. If a unit fails, invalid or missing cases are the cause 70%. A machine stop now counts against a unit, so the numbers go back to the first forecast.
+
+**Astra's recheck at `94570cab`: NOT READY on one sentence, now fixed.** The run note had said the payoff wording cue was unlikely to create false room. Astra showed that the cue could also turn an invalid case into a right one and so help payoff pass. The note now says its effect on the gate is unknown, in Astra's suggested words. Astra passed every other fix. There was no third review, because this change follows its wording and touches no code or case.
