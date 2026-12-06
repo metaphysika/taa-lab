@@ -25,7 +25,7 @@ SETTINGS = frozenset((
     'retail', 'property-management', 'nonprofit', 'newsroom', 'city-services', 'library',
     'farm-co-op', 'insurance-claims', 'hr', 'event-venue', 'research-survey-team'))
 PAIRS = 12
-LIMIT = 2                     # more than this many marked pairs: U1 leaves menu form
+LIMIT = 2                     # more than this many twins correctly told: U1 leaves menu form
 SEED = 20261206
 
 
@@ -110,22 +110,27 @@ def blind(rows):
 
 
 def tally(rows, answers):
-    """answers: {"1": {"verdict": "TELL", "twin_menu": 2}, "2": {"verdict": "CANNOT"}, ...}"""
+    """Only a correctly named twin is a giveaway. Every TELL is still counted and reported.
+
+    answers: {"1": {"verdict": "TELL", "twin_menu": 2, "why": "..."}, "2": {"verdict": "CANNOT"}, ...}
+    """
     plan = arrangement(rows)
     if not isinstance(answers, dict) or set(answers) != {str(n) for n in range(1, len(plan) + 1)}:
         raise ValueError('one answer per pair required')
-    marked = right = 0
+    tells = marked = 0
     for number, (_, members, _) in enumerate(plan, 1):
         answer = answers[str(number)]
-        if answer.get('verdict') not in ('TELL', 'CANNOT'):
-            raise ValueError('verdict must be TELL or CANNOT')
-        if answer['verdict'] == 'TELL':
-            if type(answer.get('twin_menu')) is not int or answer['twin_menu'] not in (1, 2):
-                raise ValueError('a TELL answer names menu 1 or 2')
-            marked += 1
-            right += members[answer['twin_menu'] - 1] == 'twin'
+        if answer == {'verdict': 'CANNOT'}:
+            continue
+        if (not isinstance(answer, dict) or set(answer) != {'verdict', 'twin_menu', 'why'}
+                or answer['verdict'] != 'TELL'
+                or type(answer['twin_menu']) is not int or answer['twin_menu'] not in (1, 2)
+                or not isinstance(answer['why'], str) or not answer['why'].strip()):
+            raise ValueError('each answer is CANNOT alone, or TELL with menu 1 or 2 and the wording')
+        tells += 1
+        marked += members[answer['twin_menu'] - 1] == 'twin'
     same = sum(row['target']['options'] == row['twin']['options'] for row in rows)
-    return dict(pairs=len(plan), marked=marked, marked_and_right=right, identical_menus=same,
+    return dict(pairs=len(plan), tell_answers=tells, marked=marked, identical_menus=same,
                 limit=LIMIT, u1='AGENTIC CHANCE' if marked > LIMIT else 'IN (menu)')
 
 

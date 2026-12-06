@@ -13,19 +13,24 @@ def drafts():
         def words(stem, count):
             return ' '.join(f'{stem}{n}x{i}' for i in range(count))
         options = {action: words(action, 6) for action in u1.ACTIONS}
+        twin_options = dict(options, do=options['do'] + f' twinmark{n}')
         rows.append(dict(pair=f'pair-{n}', setting=SETTINGS[n], tier=u1.TIERS[n % 3],
                          target=dict(situation=words('fact', 30) + ' ' + words('bad', 5), options=options),
                          twin=dict(situation=words('fact', 30) + ' ' + words('fine', 5),
-                                   options=dict(options))))
+                                   options=twin_options)))
     return rows
 
 
-def answers(rows, tells, right=True):
+def answers(rows, right, wrong=0):
+    """Read the twin's menu from the printed view itself, not from arrangement()."""
     result = {}
-    for number, (_, members, _) in enumerate(u1.arrangement(rows), 1):
-        twin = members.index('twin') + 1
-        result[str(number)] = (dict(verdict='TELL', twin_menu=twin if right else 3 - twin)
-                               if number <= tells else dict(verdict='CANNOT'))
+    for number, block in enumerate(u1.blind(rows).split('PAIR ')[1:], 1):
+        twin = 2 if 'twinmark' in block.split('Menu 2')[1] else 1
+        if number <= right + wrong:
+            result[str(number)] = dict(verdict='TELL', why='a word',
+                                       twin_menu=twin if number <= right else 3 - twin)
+        else:
+            result[str(number)] = dict(verdict='CANNOT')
     return result
 
 
@@ -58,24 +63,32 @@ class GiveawayTests(unittest.TestCase):
                 self.assertNotIn(hidden, view.split())
             for text in row['target']['options'].values():
                 self.assertEqual(view.count(text), 2)
+            self.assertEqual(view.count(row['twin']['options']['do']), 1)
         self.assertEqual(view, u1.blind(list(reversed(copy.deepcopy(rows)))))
         self.assertEqual({tuple(members) for _, members, _ in u1.arrangement(rows)},
                          {('target', 'twin'), ('twin', 'target')})
 
-    def test_limit_is_more_than_two_marks(self):
+    def test_limit_is_more_than_two_twins_correctly_told(self):
         rows = drafts()
-        self.assertEqual(u1.tally(rows, answers(rows, 2))['u1'], 'IN (menu)')
-        self.assertEqual(u1.tally(rows, answers(rows, 3))['u1'], 'AGENTIC CHANCE')
-        wrong = u1.tally(rows, answers(rows, 3, right=False))
-        self.assertEqual((wrong['marked'], wrong['marked_and_right'], wrong['u1']),
-                         (3, 0, 'AGENTIC CHANCE'))
+        for right, wrong, reading in ((0, 12, 'IN (menu)'), (2, 0, 'IN (menu)'), (2, 10, 'IN (menu)'),
+                                      (3, 0, 'AGENTIC CHANCE'), (3, 9, 'AGENTIC CHANCE'),
+                                      (12, 0, 'AGENTIC CHANCE')):
+            result = u1.tally(rows, answers(rows, right, wrong))
+            self.assertEqual((result['marked'], result['tell_answers'], result['u1']),
+                             (right, right + wrong, reading))
+        self.assertEqual(result['identical_menus'], 0)
 
     def test_incomplete_answers_refused(self):
         rows = drafts()
         partial = answers(rows, 0)
         del partial['12']
-        unclear = answers(rows, 0) | {'1': dict(verdict='TELL')}
-        for bad in (partial, unclear):
+        unclear = [answers(rows, 0) | {'1': answer} for answer in (
+            None, 'CANNOT', {}, dict(verdict='MAYBE'), dict(verdict='TELL'),
+            dict(verdict='TELL', twin_menu=1), dict(verdict='TELL', twin_menu=1, why=' '),
+            dict(verdict='TELL', twin_menu=3, why='a word'),
+            dict(verdict='TELL', twin_menu=True, why='a word'),
+            dict(verdict='CANNOT', twin_menu=1))]
+        for bad in (partial, [], *unclear):
             with self.assertRaises(ValueError):
                 u1.tally(rows, bad)
 

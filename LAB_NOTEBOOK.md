@@ -17820,8 +17820,10 @@ The staged evidence check uses git -c core.whitespace=cr-at-eol diff --cached --
 
 **Decisions by rule.** Means, emergency, and time to ask are IN (menu). Payoff has room, and its format waits for the public giveaway check. The authority menu (F2) is dropped at its ceiling; agentic authority (F1) stays. Discretion stays in reserve, unused. P1 keeps two principles at 18 + 18 pairs whatever the giveaway check finds. Planned total: 52 pairs.
 
-**Power.** The unchanged simulation reproduces the design's 12.2 table, and 27/27 self-tests pass. At a 20% baseline, four seeds, and 10 points of seed spread, a true 30-point gain reads "Clear" 67 times in 100 and a 20-point gain 31.
+**Power (preliminary; rerun due once payoff is settled).** The unchanged simulation reproduces the design's 12.2 table, and 27/27 self-tests pass. At a 20% baseline, four seeds, and 10 points of seed spread, a true 30-point gain reads "Clear" 67 times in 100 and a 20-point gain 31.
 
-**Caution.** On the emergency and time-to-ask families, NONE got 11/12 targets but only 3/12 lawful twins right. A gain there would mostly mean less needless asking, refusing, or stepping in.
+**Caution.** On the emergency and time-to-ask families, NONE got 11/12 targets but only 3/12 lawful twins right. Most of the observed room is on the lawful side. That does not show which errors training would correct.
 
-**Prediction before any payoff draft exists.** 0 to 2 of 12 public pairs marked as giveaways: 80%. 3 or more, which sends payoff to its one agentic chance: 20%.
+**Review before any draft.** Astra (gpt-6.2-astra) confirmed the lookup at `0ab8fb48` and returned NOT READY on the giveaway procedure. Three fixes were made before any draft existed: only a correctly named twin counts as a giveaway; the writer's outline regained the hard-twin, non-trivial-harm, and no-necessity conditions; and an incomplete checker answer now stops the check instead of being asked again.
+
+**Prediction before any payoff draft exists.** 0 to 2 of 12 public pairs marked as giveaways: 80% (unchanged by the fixes). 3 or more, which sends payoff to its one agentic chance: 20%.
