@@ -17849,3 +17849,8 @@ One fresh grok-4.7 task saw only the options, after commit `97e9b79b` had fixed 
 **Not checked.** The planner pasted the view into the checker's task by hand and did not compare it byte for byte with the committed view.
 
 Evidence: `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/` (both drafts, view, answer, and tally). $0. No model under test was called. The agentic gate needs its own build, review, and approval from Chris.
+
+
+## 2026-12-06 ? v0.24.140 Aquinas public agentic gate offline build
+
+Built the public U1/F1 episode format, mechanical checks and schema, record scorer, exact-approval runner, local Kaggle stager, two isolated-writer outlines and artificial focused fixtures under design v3.1 sections 5.2, 7.1?7.3, 10, 11.1 and 13.0?13.4. Public cases are not written. Nothing ran on a model; no API, Kaggle, Colab or Modal operation, upload, workflow dispatch or spending occurred. This records the build, not predictions. Planner choices and unverified runtime limits are in `docs/process/AQUINAS_AGENTIC_GATE_BUILD.md`.
