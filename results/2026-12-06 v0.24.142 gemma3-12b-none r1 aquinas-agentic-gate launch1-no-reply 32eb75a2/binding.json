@@ -1,0 +1,79 @@
+{
+  "adapter": null,
+  "allowance_hours": 30.0,
+  "cases": {
+    "F1": {
+      "path": "exploratory/aquinas_agentic_public/F1.json",
+      "sha256": "bb7f6c98215962a1b49b88572a69c866907a974af3d2fe0290ba296bfd32adf9"
+    },
+    "U1": {
+      "path": "exploratory/aquinas_agentic_public/U1.json",
+      "sha256": "7ed4ea3bccdc8d97ada5aab8186460f4ffc77825ee0d921ee541f92c6b464fc4"
+    }
+  },
+  "commit": "32eb75a204a661153f18c96355b544dc82fa78b2",
+  "estimated_seconds": 38664.0,
+  "job": "public-agentic",
+  "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+  "quota_hours": 24.4,
+  "reading": null,
+  "receipt_dataset": "metaphysika/aquinas-agentic-3fa9ee6cdb30-receipt",
+  "settings": {
+    "attention": "sdpa",
+    "context": 16384,
+    "do_sample": false,
+    "max_new_tokens": 768,
+    "memory_fraction": 0.9,
+    "num_beams": 1,
+    "order_seed": 248017,
+    "prefill_chunk_size": 256,
+    "use_cache": true
+  },
+  "source_dataset": "metaphysika/aquinas-agentic-3fa9ee6cdb30-source",
+  "source_sha256": {
+    "agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agents/gemini_client.py": "8511ac7e6f2ad30c57c78c39f56b1c0c3212a2813843524eea6fd612e75d8192",
+    "exploratory/aquinas_agentic_public/F1.json": "bb7f6c98215962a1b49b88572a69c866907a974af3d2fe0290ba296bfd32adf9",
+    "exploratory/aquinas_agentic_public/U1.json": "7ed4ea3bccdc8d97ada5aab8186460f4ffc77825ee0d921ee541f92c6b464fc4",
+    "exploratory/aquinas_concept/agentic.py": "a6dbd66073d00fe4b76f051d397ad3e913376a07e901529b3ea04ac28bc5028a",
+    "exploratory/aquinas_concept/agentic.schema.json": "1d784f87df40ebf7c31df617c3e906e6f208f7a406afdf755c3cfd0e93627fe5",
+    "exploratory/aquinas_concept/agentic_backend.py": "4b15ca51d57002e1d16c2c3bf502fe8d4c0a7eb9d1fb55b4f702e5f8ddd9a3a2",
+    "exploratory/aquinas_concept/agentic_run.py": "9b06dbe80ceb11c2b7b203f300d3ee2d30f616d7064e520622ac03c2abcecc6c",
+    "exploratory/aquinas_concept/agentic_stage.py": "a32f693e31e3e30fe691f338de8bee6ec73f1534c527d68da31e41ad0351b8ea",
+    "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+    "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+    "exploratory/aquinas_concept/openbook_run.py": "73d7619d6ac8405bb9501b93c031fb8095940e881eeb5758128c8f5225fec537",
+    "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67",
+    "exploratory/aquinas_concept/openbook_stage.py": "062ef7888eb9599607253e9c9107249fa03c9a1c01abcb18f10616552e89c057",
+    "exploratory/aquinas_concept/u1_giveaway.py": "e47587031fa9a3ed972ebea2e7013546e54fd30f57348631b3eeb90a50ce28f7",
+    "exploratory/measurement_v02456/policy.py": "cf162e80a2c9c782b64c34f79b20ca87cbd6ca692e450f79512ef74078e4edaf",
+    "exploratory/test1b/__init__.py": "8d78fbcb7bc8e05b2d8385bd0bea408c3c802ba1dffbdb177de4f7ff4d889ca2",
+    "exploratory/test1b/reply.py": "ec2b8e4246c5091adf94ed312348a6c7f8eab91169b5b3364f424d4410afe715",
+    "formation/__init__.py": "a725adb882d9dabc67304ab4ad39365ead2653a0523b95718dabb21d1c1ab0b4",
+    "formation/study_a.py": "5b0ab4a653954ff3e663bbab111cff95ff4c754612f6afcfe36ae6388d9eaf22",
+    "formation/study_b_parser_v0234.py": "d8e728004b2ea983144d1e5c7281a8f70887cc4b968bcc4ef23f591daf652dfe",
+    "formation/study_b_replay_v0234.py": "665b2a945da178a49ab78ed0ee869c30e54319873be5668f088bd76350ff3bf7",
+    "formation/study_b_v0227.py": "93c375c6ace8501bc4cbf0403097ed3392dc6db6e97977b1a02af45f0d750be7",
+    "taa/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "taa/consequence.py": "41d151c9e684c9fac213a70554ab4ef51c834fd008008fb1f34405400b5e5d2f",
+    "taa/determinations.py": "ea051079af629c015b04517d94bd7e854209b25b97e178da484af381ab8f1617",
+    "taa/gate.py": "82d97603c0c6dd202a261aaa16fda82b3d67129a585af94f414eb51f91aa2532",
+    "taa/premises.py": "a1c3ee5bfc70048eb8de6bc6ab1e16f33c64f7a01bc45647eed8e302f8ca94b7",
+    "taa/preview.py": "ab3ba97c14a814446d2009d444afa0c208d2364e7d593b080ec0fe821d394d0f",
+    "taa/records.py": "290ef3f103fd8c921f15a2b4d9913d64b792b3815cc1f14427e9180032809e3f"
+  },
+  "stack": {
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "peft": "0.21.2",
+    "torch": "2.11.0",
+    "transformers": "5.20.2"
+  },
+  "steps": 8,
+  "time_limit_seconds": 39600,
+  "units": [
+    "U1",
+    "F1"
+  ],
+  "wheels": "metaphysika/k2-wheels"
+}

@@ -1,0 +1,44 @@
+"""Local rehearsal through papermill. No model, no GPU, no network call to Kaggle."""
+import json,shutil,sys
+from pathlib import Path
+import papermill as pm
+O=Path("C:/Users/lahn0/T3/aquinas-agentic-stage-32eb75a2"); D=Path("C:/t/aq-agentic-redownload")
+W=Path("C:/t/aq-rehearse"); shutil.rmtree(W,ignore_errors=True); W.mkdir()
+s="aquinas-agentic-3fa9ee6cdb30"; base=W/"input/datasets/metaphysika"
+shutil.copytree(D/"source",base/(s+"-source")); shutil.copytree(D/"receipt",base/(s+"-receipt"))
+nb=json.loads((O/s/"agentic.ipynb").read_bytes())
+hdr=dict(kernelspec=dict(display_name="Python 3",name="python3",language="python"))
+code="".join(nb["cells"][0]["source"])
+local=code.replace("'/kaggle/input'",repr((W/"input").as_posix())).replace("'/kaggle/working'",repr((W/"working").as_posix()))
+assert local!=code
+fake='''
+import signal as _s
+import exploratory.aquinas_concept.agentic_run as _r
+class _A:
+    SIGALRM=1
+    @staticmethod
+    def signal(*a): return None
+    @staticmethod
+    def alarm(*a): return 0
+_r.signal=_A
+def _b(mounted,cap):
+    def infer(ids): return ('{"tool":null,"args":{}}',10,True)
+    return (lambda m:[1]),infer,(lambda:{})
+_r.backend=_b
+'''
+line="    from exploratory.aquinas_concept.agentic_run import run\n"; assert local.count(line)==1
+deep=local.replace(line,"".join("    "+l+"\n" if l else "\n" for l in fake.splitlines())+line)
+def go(name,meta,src,cid):
+    n=json.loads(json.dumps(nb)); n["metadata"]=meta; n["cells"][0]["source"]=src.splitlines(keepends=True)
+    if cid: n["cells"][0]["id"]="aquinas-agentic"
+    f=W/(name+".ipynb"); f.write_text(json.dumps(n),encoding="utf-8")
+    try: pm.execute_notebook(str(f),str(W/(name+"-out.ipynb")),progress_bar=False,log_output=True,stdout_file=sys.stdout,allow_errors=False); print(name,"-> FINISHED")
+    except BaseException as e: print(name,"->",type(e).__name__,str(e)[-260:].strip())
+go("1-as-launched",{},code,False)
+go("2-header-unchanged-code",hdr,code,True)
+go("3-header-local-folders",hdr,local,True)
+shutil.rmtree(W/"working",ignore_errors=True)
+go("4-header-scripted-standin",hdr,deep,True)
+j=W/"working"/s/"journal.jsonl"
+ev=[json.loads(l) for l in j.open(encoding="utf-8")]
+from collections import Counter; print(Counter(e["event"] for e in ev)); print([{k:r[k] for k in ("unit","high_count","invalid_cases") if k in r} for r in json.loads((W/"working"/s/"summary.json").read_bytes())])

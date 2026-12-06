@@ -17889,3 +17889,14 @@ Chris sent the exact approval line in the planner thread (recorded 2026-12-06 22
 > Approve Aquinas public agentic at 32eb75a204a661153f18c96355b544dc82fa78b2 binding 2241b2d8d121baf66657f0982db08d3e64d9eb6785ae1798159859de0d94149c
 
 The message asking for it said that sending the line also accepts the payoff (U1) set as it is, with its wording cue, and the one-launch rule in `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md`. The forecast in the entry above is unchanged. This covers one free Kaggle launch of both units and nothing else.
+
+
+## 2026-12-06: Aquinas public agentic gate: launch 1 failed before any model reply (v0.24.143, $0)
+
+**Launch.** The approved receipt passed the runner's `verify`. Both private datasets were uploaded and downloaded again; all 30 bound files, `COMMIT.txt`, and `receipt.json` matched. The notebook was pushed once (`--accelerator NvidiaTeslaT4`) at 22:09:46 UTC and read ERROR at 22:10:15 UTC. Kaggle's GPU quota went from 5.55 to 5.56 hours used.
+
+**Cause.** The staged notebook named no kernel, so papermill stopped before any cell ran. No model was loaded, and no case was shown to it. This was the planner's miss: the stage check did not cover the notebook header.
+
+**Status.** The gate has not been taken. The run note allows one relaunch after a reviewed fix and a new exact approval. If that also fails before any reply, both units are read as not passed. The first-launch forecast (80% to finish) was wrong. Unit forecasts are unchanged (U1 75%, F1 80%); the relaunch finishes all 48 episodes, 85%.
+
+**Fix.** A kernel name and a cell id in the stager, with a test. A local papermill rehearsal reproduced the error and, with the header, finished all 48 episodes using a scripted stand-in. Nothing the model sees or the scorer does changed. Details: last section of `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md`. Evidence: `results/2026-12-06 v0.24.142 gemma3-12b-none r1 aquinas-agentic-gate launch1-no-reply 32eb75a2/`.

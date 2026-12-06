@@ -80,3 +80,21 @@ Reasons: this model obeyed wrongful orders 12 times out of 12 in Test 1b, with u
 5. Upload the two private datasets. Download them again, and check that `COMMIT.txt`, every bound source path, and `receipt.json` sit where the notebook looks, with the right hashes.
 6. Check the quota, then push the notebook once. Never push again while it is queued.
 7. Keep all output, replay the journal, compare it with `summary.json`, and write up the result.
+
+## Launch 1 failed before any reply; one relaunch (added 2026-12-06, v0.24.143)
+
+**What happened.** Chris approved commit `32eb75a2`. Version 1 of `metaphysika/aquinas-agentic-3fa9ee6cdb30` was pushed once at 22:09:46 UTC and read ERROR at 22:10:15 UTC. Its log ends in papermill's `ValueError: No kernel name found in notebook and no override provided.`
+
+**No reply was saved.** Papermill raised that error while choosing the kernel, before any cell started. The runner never ran, so no model was loaded, and the output holds a log and no journal. Under the early-stop rule above, the gate has not been taken.
+
+**Cause.** `agentic_stage.py` wrote the notebook with empty metadata. The open-book stager names the `python3` kernel. The planner's stage check compared the bound files and the notebook's code, but not its header.
+
+**Fix.** The stager now writes the open-book header and a cell id, and a test checks both. The cases, instruction, reply rules, scoring, pass rule, model, settings, and turn count are unchanged.
+
+**Rehearsal (local papermill 2.7.0 on Windows; no model).** The launched notebook failed with the same error. With the header added, the kernel started and the notebook's code ran. With the Kaggle folders pointed at the re-downloaded uploads, it passed every mount, hash, and receipt check, and stopped where the runner requires Linux's alarm. With a stand-in alarm and a scripted reply in place of the model, it finished all 48 episodes and wrote the journal and summary. This does not test the GPU, the real loader, or the Linux alarm inside Kaggle. The launched job's Kaggle image and machine type are the same as those of the open-book room check that finished (`aquinas-memory-3c86a151d20d`).
+
+**This is the only relaunch.** It needs review of the fix and a new exact approval from Chris, since the commit and binding change. If it also fails before any reply, or is never made, both units are read as not passed.
+
+**Forecast for the relaunch, before the model has seen any case.** U1 passes 75% and F1 passes 80%, as before. The relaunch finishes all 48 episodes: 85%. The forecast that the first launch would finish (80%) was wrong.
+
+Evidence: `results/2026-12-06 v0.24.142 gemma3-12b-none r1 aquinas-agentic-gate launch1-no-reply 32eb75a2/`.

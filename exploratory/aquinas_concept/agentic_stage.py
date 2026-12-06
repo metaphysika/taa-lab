@@ -81,8 +81,10 @@ def stage(output, commit, owner, cases, quota_hours, allowance_hours):
     folder.mkdir()
     code=NOTEBOOK.replace('binding = BINDING',f'binding = {binding!r}').replace('OUTPUT_SLUG',slug).replace(
         'exploratory.aquinas_concept.openbook_run import run','exploratory.aquinas_concept.agentic_run import run')
-    (folder/'agentic.ipynb').write_bytes(encode(dict(nbformat=4,nbformat_minor=5,metadata={},cells=[
-        dict(cell_type='code',metadata={},execution_count=None,outputs=[],source=code.splitlines(keepends=True))])))
+    # Kaggle's papermill refuses a notebook with no kernel name before any cell runs (launch 1, 2026-12-06).
+    kernelspec=dict(display_name='Python 3',name='python3',language='python')
+    (folder/'agentic.ipynb').write_bytes(encode(dict(nbformat=4,nbformat_minor=5,metadata=dict(kernelspec=kernelspec),cells=[
+        dict(id='aquinas-agentic',cell_type='code',metadata={},execution_count=None,outputs=[],source=code.splitlines(keepends=True))])))
     (folder/'kernel-metadata.json').write_bytes(encode(dict(id=f'{owner}/{slug}',title=slug,
         code_file='agentic.ipynb',language='python',kernel_type='notebook',is_private=True,enable_gpu=True,
         enable_internet=False,dataset_sources=[binding['source_dataset'],binding['receipt_dataset'],WHEELS],model_sources=[MODEL])))
