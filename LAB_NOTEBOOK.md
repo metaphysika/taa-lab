@@ -17861,3 +17861,12 @@ Built the public U1/F1 episode format, mechanical checks and schema, record scor
 PR #289 merged the agentic gate build (`3882d564`). Astra reviewed it twice, NOT READY both times, and every finding was fixed. The planner checked the last fixes with a 96-run simulated expiry sweep; there was no third outside review.
 
 `docs/process/AQUINAS_AGENTIC_CASE_PROCEDURE.md` now fixes how the 12 payoff (U1) and 12 authority (F1) public pairs are written, checked, repaired, and admitted. `agentic_rekey.py` prints the blind view and counts the checker's answers. No case has been written, no model under test was called, and no run is approved. The gate forecast will be recorded before the run.
+
+
+## 2026-12-06: Aquinas public agentic gate: cases admitted and PRE-RUN note (v0.24.141, $0; nothing approved to run)
+
+**Cases.** Two fresh gemini-4-neon tasks each wrote 12 public pairs from their own outline alone. Both first drafts passed the mechanical check (U1 `7ed4ea3b...`, F1 `bb7f6c98...`). The drafts and blind views were committed before a fresh grok-4.7 task read each view (`30a4aa12` and `513485b7`). Both checkers matched the key on 24 of 24 members and listed no defect, so all 24 pairs are admitted with no repair. Evidence: `results/2026-12-06 v0.24.141 aquinas-agentic-public-cases/`. Writer and checker are both language models; no person has checked each key.
+
+**Run note.** `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md` fixes the one Kaggle job, the unchanged pass rule, what each result leads to, and what happens if the job stops early.
+
+**Forecast before the model sees any case.** U1 passes 75%; F1 passes 80%. High count 4 or less: U1 65%, F1 75%. If a unit fails, invalid cases are the cause 70%. All 48 episodes finish on the first launch 80%.
