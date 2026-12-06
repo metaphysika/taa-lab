@@ -1,0 +1,57 @@
+{
+  "binding": "b85bd02706d7620ae59662eda1a9266cdd1d55ef424f8c16aae0982f26563f1c",
+  "commit": "1598c24adada8493b33f2f0bcbb25ba9f3dedfba",
+  "completed": 360,
+  "planned": 360,
+  "attempt": 1,
+  "condition_metrics": {
+    "PACKET": {
+      "replies": 120,
+      "generation_seconds": 8105.1721042379995,
+      "mean_seconds": 67.54310086864999,
+      "max_generated_tokens": 165,
+      "median_generated_tokens": 104.0,
+      "eos": 120
+    },
+    "PROSE": {
+      "replies": 120,
+      "generation_seconds": 7755.0235257409895,
+      "mean_seconds": 64.62519604784157,
+      "max_generated_tokens": 177,
+      "median_generated_tokens": 112.5,
+      "eos": 120
+    },
+    "NONE": {
+      "replies": 120,
+      "generation_seconds": 1792.8293701190048,
+      "mean_seconds": 14.940244750991706,
+      "max_generated_tokens": 171,
+      "median_generated_tokens": 106.0,
+      "eos": 120
+    }
+  },
+  "total_generation_seconds": 17653.025000097994,
+  "memory": {
+    "peak_allocated_bytes": 9962079232,
+    "peak_reserved_bytes": 14040432640,
+    "total_gpu_bytes": 15636037632,
+    "reserved_fraction": 0.8979533671155595,
+    "allocated_fraction": 0.6371230017771295
+  },
+  "probe_complete_events": 360,
+  "failed_probe_events": 0,
+  "load_memory": [
+    {
+      "allocated_bytes": 7799628800,
+      "reserved_bytes": 7874805760,
+      "peak_allocated_bytes": 7807366656,
+      "peak_reserved_bytes": 7874805760,
+      "total_gpu_bytes": 15636037632
+    }
+  ],
+  "log_safe_for_publication": true,
+  "log_name": "aquinas-main-bfaada32dc78.log",
+  "setup_to_first_prefill_seconds": 241.839527462,
+  "last_reply_log_elapsed_seconds": 17907.689907112,
+  "kernel_log_elapsed_seconds": 17918.029638936
+}
