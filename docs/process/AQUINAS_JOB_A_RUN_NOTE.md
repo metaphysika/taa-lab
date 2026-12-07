@@ -21,8 +21,8 @@ The manual, by the fixed rule: smallest distance in surprise per token; those le
 ## If the job stops early
 
 - **All 60 surprise values saved and valid:** the manual is chosen from them, even if the continuations are incomplete. Missing continuations are reported as missing.
-- **Fewer than 60, because of an infrastructure failure** (for example a mount, a time limit, or a lost machine): no manual is chosen. One relaunch of the same inputs is allowed, once the cause is documented, any fix is reviewed, and Chris gives a new exact approval. Saved values are kept and compared with the rerun.
-- **Anything else,** such as a value that is not a number or not enough GPU memory: no manual is chosen and nothing is relaunched under this note. The cause and the options go to Chris.
+- **Fewer than 60, because of an infrastructure failure** (for example a mount, a time limit, or a lost machine): no manual is chosen. One relaunch of **exactly the same files** is allowed (same commit, binding, program, and inputs), once the cause is documented and Chris approves again. Saved values are kept and compared with the rerun.
+- **Anything else,** such as a fault in the program, a value that is not a number, or not enough GPU memory: no manual is chosen and nothing is relaunched under this note. The cause and the options go to Chris. Any change to the program is a new, written decision with its own review, and it says which values had already been seen.
 
 ## Reported
 

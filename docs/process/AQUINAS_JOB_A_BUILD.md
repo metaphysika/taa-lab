@@ -42,7 +42,7 @@ SHA-256 of the implementation and inputs (the stage binding separately hashes ev
 - `job_a_inputs_v1.json`: `a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6`
 - `job_a_backend.py`: `70bd3ffdbec21d0537c3a957d891ad69ee3d83b0f66aa20905b829aab5909996`
 - `job_a_run.py`: `e56a612832e419eb7e7b277f5c6d6da77e989bc8d63cd38405866a1fbeaa9a6c`
-- `job_a_score.py`: `3899ec4bf453512b85b5696e9f3b5c935266d13e1c089e0d906436762fcf45fb`
+- `job_a_score.py`: `a1e55a7891b48011fa73a0d756304354c14719ac5e81d1d50a5b1dcd5e53e509`
 - `job_a_stage.py`: `dace8579ee67d191ee7218c3be0dc2519d739e48b8f037ed40f48ddb877595c1`
 - `job_a_rehearse.py`: `d3f375e77651d54f4226675ec09d75bec4641c147890e5c4a49fb18fdcd60776`
 - `agentic_backend.py`: `38b93ae917aa0de86c97ce53c6f107868a75ad1ff1b5bf2cb70ee0cccc70538b`

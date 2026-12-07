@@ -119,6 +119,9 @@ class JobATests(unittest.TestCase):
         changed=deepcopy(raw)
         changed[0]['positions'][0]+=1
         self.assertIsNone(score(data,changed)['chosen_manual'])
+        broken=score(data,raw+[dict(kind='continuation',id='packet-01-1',generated=[])])
+        self.assertEqual((broken['complete'],broken['surprise_complete'],broken['chosen_manual']),
+                         (False,True,full['chosen_manual']))
         # The first mismatch, including an end token, ends the matching prefix.
         changed=deepcopy(raw)
         changed[60]['generated'][31]=-0 # legal token 0, not a resample

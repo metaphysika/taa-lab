@@ -26,6 +26,7 @@ def score(inputs, rows):
     seen, measured, recited, errors = set(), {}, {n: 0 for n in TOTALS}, []
     counts = dict(surprise=0, continuation=0)
     continuation = {}
+    surprise_valid = True  # a bad continuation row makes the report incomplete but leaves the manual choice alone
     for row in rows:
         try:
             kind, ident = row['kind'], row['id']
@@ -62,7 +63,9 @@ def score(inputs, rows):
             counts[kind] += 1
         except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
             errors.append(str(exc))
-    complete_surprise = counts['surprise'] == len(sections) and not errors
+            if not isinstance(row, dict) or row.get('kind') != 'continuation':
+                surprise_valid = False
+    complete_surprise = counts['surprise'] == len(sections) and surprise_valid
     values = {}
     for name in TOTALS:
         group = [v for v in measured.values() if v['text'] == name]
@@ -73,7 +76,7 @@ def score(inputs, rows):
                             per_token=nll/tokens if tokens else None,
                             per_character=nll/characters if characters else None)
     chosen, distances = choose(values) if complete_surprise else (None, None)
-    return dict(complete=complete_surprise and counts['continuation'] == len(passages),
+    return dict(complete=complete_surprise and not errors and counts['continuation'] == len(passages),
                 surprise_complete=complete_surprise, counts=counts, errors=errors,
                 sections=measured, texts=values, chosen_manual=chosen, distances=distances,
                 continuation=continuation, recited=recited,
