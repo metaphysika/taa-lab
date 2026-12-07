@@ -2,6 +2,8 @@
 
 Run: 2026-12-07 15:35 UTC (9:35 am Central), v0.24.146, commit `d74314f6`. EXPLORATORY. $0. Rules: `AQUINAS_JOB_A_RUN_NOTE.md`.
 
+*(Added later the same day: the measurement check is done, and this result stands. The text below is as written before the check. See `AQUINAS_JOB_A_CHECK_RESULT_2026-12-07.md`.)*
+
 ## Official result (fixed rule, unchanged)
 
 **The fixed rule picks the astronomy manual for arm (b),** pending the measurement check described below: Dolmage, *Astronomy of To-day* (1910), `manual_astronomy_v1.txt`.
