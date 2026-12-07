@@ -18032,12 +18032,14 @@ It covers one free Kaggle launch on public texts and nothing else. The decision 
 Details: `docs/process/AQUINAS_JOB_A_CHECK_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.147 gemma3-12b-none r1 aquinas-job-a-check 3c92b13c/`.
 
 
-## 2026-12-07: Aquinas illustration register: rules fixed before any reading (v0.24.148, offline, $0)
+## 2026-12-07: Aquinas illustration register: amendment 3, fixed before any reading (v0.24.148, offline, $0)
 
 **Why.** Step 2 of amendment 2. Two separate readers will list every illustration in the packet, matched prose v1, and the astronomy manual, so that later training text cannot expand on them and sealed cases stay clear of them (design 6.2).
 
-**Settled now.** One test of a *case* serves all three texts. Mere comparisons are listed but not capped. Every entry of either reader is kept, and the planner can remove none. If cases fill more than half of a section, the cap for it is amended before the writer briefs are frozen.
+**What changes.** The register holds *cases*: one occasion, real or supposed, and its upshot. One test serves all three texts. Comparisons go in a separate supplement with no cap. A third reader may add the matching passage when a case was listed in only one of the packet and the prose. Every entry is kept, and the planner can remove none. If cases fill more than half of a section, the cap is amended before the writer briefs are frozen.
 
-**Forecast, before any reading.** The packet has 20 to 50 cases, 65%. Both readers listed at least half of the packet's cases, 75%. Astronomy has more cases than the packet, 45%. Cases fill more than half of at least one astronomy section, 80%, and of at least one packet section, 25%.
+**Astra's review of the first version at `3a4c119f`: NOT READY on four points, all fixed before any reading.** It changed the design without calling itself an amendment. Its test of a case also let in kinds of acts and ordinary regularities. The third reader's work had no file format. A linked comparison could become a case with no fact pattern.
 
-No run is involved. Details: `docs/process/AQUINAS_REGISTER_RULES.md` and `docs/process/AQUINAS_REGISTER_READER_BRIEF.md`.
+**Forecast, before any reading** (set again for the narrower test; the first version is in Git). The packet has 15 to 40 case groups, 65%. Both readers listed at least half of them, 70%. Astronomy has more case groups than the packet, 45%. Cases fill more than half of at least one astronomy section, 70%, and of at least one packet section, 15%.
+
+No run is involved. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_3.md`.
