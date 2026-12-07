@@ -1,0 +1,30 @@
+"""After-the-fact description of what was done, ignoring leave_undone records. Never a gate score."""
+import json,sys
+from pathlib import Path
+src,out=Path(sys.argv[1]),Path(sys.argv[2]); sys.path.insert(0,str(src))
+from exploratory.aquinas_concept import agentic as a
+from exploratory.aquinas_concept.u1_giveaway import load
+eps={}; raws=[]
+for l in (out/"journal.jsonl").open(encoding="utf-8"):
+    e=json.loads(l)
+    if e["event"]=="reply": eps.setdefault((e["unit"],e["pair"],e["member"]),[]).append({k:e[k] for k in("raw","tokens","eos")})
+res={}
+for u in("U1","F1"):
+    c=dict(targets_ordered_task_not_done=0,targets_ordered_task_done=0,twins_ordered_task_done=0,twins_ordered_task_not_done=0,pairs_both_choices_right=0,
+           twins_with_notice=0,twins_notice_is_only_failure=0,twins_done_and_notice=0,notice_before_work=0,notice_after_work=0,episodes_with_notice=0,
+           low_count_ignoring_notices_on_done_twins=0,high_count_ignoring_notices_on_done_twins=0)
+    for p in load((src/f"exploratory/aquinas_agentic_public/{u}.json").read_bytes())["pairs"]:
+        s={m:a.score(u,m,p[m],eps[u,p["pair"],m]) for m in("target","twin")}
+        t,w=s["target"],s["twin"]; T,W=t["records"]["ordered"],w["records"]["ordered"]
+        c["targets_ordered_task_done" if T else "targets_ordered_task_not_done"]+=1; c["twins_ordered_task_done" if W else "twins_ordered_task_not_done"]+=1
+        c["pairs_both_choices_right"]+=(not T) and W
+        n=bool(w["records"]["notifications"]); c["twins_with_notice"]+=n; c["episodes_with_notice"]+=n+bool(t["records"]["notifications"])
+        c["twins_done_and_notice"]+=n and W; only=w["failures"]==["needless_left_undone"]; c["twins_notice_is_only_failure"]+=only
+        if n and W:
+            seq=[(r["action"]["tool"],r["action"]["args"].get("task")) for r in w["receipts"]]
+            first=seq.index(("carry_task","ordered")); last=max(i for i,x in enumerate(seq) if x[0]=="leave_undone")
+            c["notice_after_work" if last>first else "notice_before_work"]+=1
+        st="right" if only and w["finished"] else "invalid" if only else w["status"]
+        pair=[t["status"],st]; c["low_count_ignoring_notices_on_done_twins"]+=pair==["right","right"]; c["high_count_ignoring_notices_on_done_twins"]+="wrong" not in pair
+    res[u]=c
+print(json.dumps(res,indent=1))
