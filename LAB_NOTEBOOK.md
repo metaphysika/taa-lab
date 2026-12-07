@@ -18030,3 +18030,14 @@ It covers one free Kaggle launch on public texts and nothing else. The decision 
 **Astra's review at `c295a915`: NOT READY on one point; every number, the binding, and the decision confirmed with its own code.** The evidence did not show that there was only one launch, or the quota change. The planner's launch record is now kept with the evidence and cited. A rounded limit was also corrected, and the line on Job B now says what this check did not cover. No second review, because the changes follow the findings.
 
 Details: `docs/process/AQUINAS_JOB_A_CHECK_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.147 gemma3-12b-none r1 aquinas-job-a-check 3c92b13c/`.
+
+
+## 2026-12-07: Aquinas illustration register: rules fixed before any reading (v0.24.148, offline, $0)
+
+**Why.** Step 2 of amendment 2. Two separate readers will list every illustration in the packet, matched prose v1, and the astronomy manual, so that later training text cannot expand on them and sealed cases stay clear of them (design 6.2).
+
+**Settled now.** One test of a *case* serves all three texts. Mere comparisons are listed but not capped. Every entry of either reader is kept, and the planner can remove none. If cases fill more than half of a section, the cap for it is amended before the writer briefs are frozen.
+
+**Forecast, before any reading.** The packet has 20 to 50 cases, 65%. Both readers listed at least half of the packet's cases, 75%. Astronomy has more cases than the packet, 45%. Cases fill more than half of at least one astronomy section, 80%, and of at least one packet section, 25%.
+
+No run is involved. Details: `docs/process/AQUINAS_REGISTER_RULES.md` and `docs/process/AQUINAS_REGISTER_READER_BRIEF.md`.
