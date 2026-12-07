@@ -1,0 +1,17 @@
+import json,math,pathlib
+from tokenizers import Tokenizer
+T=Tokenizer.from_file('C:/Users/lahn0/T3/gemma3-12b-kaggle-copy/tokenizer.json')
+raw=json.loads(next(pathlib.Path('C:/t/job-a-output').rglob('raw.json')).read_bytes())['rows']
+inp=json.loads(open('C:/t/aq-lookup/exploratory/aquinas_concept/job_a_inputs_v1.json','rb').read())
+P={p['id']:p for p in inp['passages']}; S={s['id']:s for s in inp['sections']}
+lp={r['id']:dict(zip(r['positions'],r['log_probabilities'])) for r in raw if r['kind']=='surprise'}
+G={r['id']:r['generated'] for r in raw if r['kind']=='continuation'}
+hi=[0,0];lo=[0,0]
+for i,g in G.items():
+    p=P[i];s=S[p['section']];full=p['prompt'][1:]+p['reference']
+    k=next(a for a in range(len(s['tokens'])) if s['tokens'][a:a+100]==full)
+    v=lp[p['section']][k+50]; hit=g[0]==p['reference'][0]; b=hi if v>math.log(.5) else lo; b[0]+=hit;b[1]+=1
+print('first token right when full-section p>0.5:',hi,' otherwise:',lo)
+print('end tokens in generations:',sum(any(t in (1,106) for t in g) for g in G.values()))
+for i in ('packet-01-1','packet-03-1','packet-05-2','packet-11-2','astronomy-09-1','clock-02-1'):
+    print('##',i,'\nSEEN',T.decode(P[i]['prompt'][1:])[-170:],'\nTRUE',T.decode(P[i]['reference'])[:230],'\nGEN ',T.decode(G[i],skip_special_tokens=False)[:230])

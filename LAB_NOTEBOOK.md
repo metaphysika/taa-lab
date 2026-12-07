@@ -17973,3 +17973,27 @@ No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_
 **Astra's review at `76c00647`: NOT READY on one rule; the program confirmed.** With its own code it rebuilt all 60 sections and 180 passages and matched the scorer on made-up rows. (1) The run note let the program change before a relaunch, after some values could have been seen. A relaunch now uses exactly the same files, as amendment 2 says. (2) In offline replay, a broken continuation row could erase a valid manual choice. Fixed, with a test. No second review, because both changes follow its findings and are covered by the amendment or a test. It could not check 4-bit numbers, GPU memory, speed, or startup on Kaggle.
 
 No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_RUN_NOTE.md` and `docs/process/AQUINAS_JOB_A_BUILD.md`.
+
+
+## 2026-12-07: Aquinas Job A approved by Chris (v0.24.146, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-07 15:29 UTC, before any upload):
+
+> Approve Aquinas Job A at d74314f6f8cc5d633e3c0cc49e499877282bbd6f inputs a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6 binding a8188317692a4798378170f1440ff2644173a614cc8cdccb2fe33ea82f3e3e52
+
+It covers one free Kaggle launch on public texts and nothing else. The forecast is the one in the run note, unchanged. The message asking for it said that the full-size model has never run this program on Kaggle's hardware.
+
+
+## 2026-12-07: Aquinas Job A: the rule picks the astronomy manual, pending a measurement check; nothing was recited (v0.24.146, $0)
+
+**Result.** The job finished on its first launch: 60 surprise values and 180 continuations. Surprise per token: packet 2.147, matched prose 2.077, astronomy 2.178, clock 2.645, geology 2.647. Astronomy is 0.031 from the packet, and the next manual is 0.499. The fixed rule picks Dolmage, *Astronomy of To-day*. No passage of any text was recited; the longest match was 6 tokens of 50. Local replay reproduces `summary.json`. The quota rose by 0.54 hours.
+
+**Forecasts.** Occurred: astronomy chosen (40%; geology had 45%), within 0.30 of the packet (50%), and first launch finishes (80%). Did not occur: the packet has the lowest surprise (70%; matched prose is lower), at least one packet passage recited (75%), at least nine (25%), any prose passage (3%), and any manual passage (10%).
+
+**Looked at after the result.** Zero recitation was not expected, so the planner checked for a fault and found none: the first continued token agrees with the surprise values, and the continuations are fluent.
+
+**Astra's review at `d7f1c8a6`: NOT READY; every number confirmed, three wordings fixed, and one pattern that needs a check.** Mean surprise is lower at the last position of each 32-token chunk (2.097 against 2.344 overall). Astra called this non-blocking. The planner tested it further: chance alone gives a dip this low at some position 0.35% of the time. Token make-up explains about 0.09 of it, and about 0.16 is left. If the last position is the faulty one, astronomy still wins. If the other positions are, the saved data cannot separate astronomy from geology. So the choice is held for one direct check: reading every section in a single pass, on the same GPU type and settings.
+
+**Rule and forecast for that check, before it is built or run.** If no text's surprise per token moves by 0.02 or more and the single-pass values also pick astronomy, the result stands. Otherwise the single-pass values replace the first ones, and the same rule picks the manual. No text moves by 0.02: 93%. The manual stays astronomy: 97%. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`.
+
+Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/`.

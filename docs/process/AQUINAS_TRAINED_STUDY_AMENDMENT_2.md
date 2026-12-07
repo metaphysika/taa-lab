@@ -4,6 +4,8 @@ Date: 2026-12-07. Version: v0.24.145. Amends `AQUINAS_TRAINED_STUDY_DESIGN_V3.md
 
 **Timing.** Written before the base-model check is built or run, and before any training text, question, or sealed case for this study exists. No result prompted it. The test units, arms, reading rule, and amendment 1 are unchanged.
 
+**Added after Job A (2026-12-07):** the fixed rule picks the astronomy manual, pending a measurement check. See `AQUINAS_JOB_A_RESULT_2026-12-07.md`. The rest of this document is as it stood before the run.
+
 ## The problem
 
 Section 9 asks one job for six measurements. Section 7.2 puts that job before the writer briefs are frozen. Both cannot hold:
