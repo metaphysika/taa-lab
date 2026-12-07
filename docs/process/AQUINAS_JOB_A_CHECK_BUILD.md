@@ -6,7 +6,7 @@ The check makes one uncached layer call on the start token and entire section, t
 
 The runner follows the committed 60-section order, saving each single measurement atomically before its chunked measurement. A single-pass failure stops the runner. A chunked failure is retained, stops that diagnostic path, and leaves subsequent single passes eligible for the note's decision. The output directory must be new; there is no resume or overwrite. The separate `job-a-check` receipt requires exactly `Approve Aquinas Job A check at <commit> inputs <sha> binding <sha>` and rejects Job A's old approval.
 
-The standard-library scorer reuses Job A's aggregation and `choose()`. It applies the three outcome rows using unrounded float comparisons, reports text shifts, selected manual, token difference sizes and all 32 position means (section token index modulo 32). Diagnostics compare single against original, chunked against original and single against chunked. Missing or invalid chunked measurements do not invalidate complete single-pass measurements. Original `raw.json` is hash-checked offline; it is not staged for upload. The shared staging code supplies the `taa-lab` wrapper, Kaggle-style unpacking, `python3` kernel and `aquinas-agentic` cell ID, source hashes and exact commit checks. The staged receipt is unapproved.
+The standard-library scorer reuses Job A's aggregation and `choose()`. It applies the three outcome rows using unrounded float comparisons, reports text shifts, selected manual, token difference sizes and all 32 position means (section token index modulo 32). Diagnostics compare single against original, chunked against original and single against chunked. Missing or invalid chunked measurements do not invalidate complete single-pass measurements. Replay takes the stage's `binding.json` and refuses raw output from another binding or any other inputs. Job A's original `raw.json` is hash-checked offline; it is not staged for upload. The shared staging code supplies the `taa-lab` wrapper, Kaggle-style unpacking, `python3` kernel and `aquinas-agentic` cell ID, source hashes and exact commit checks. The staged receipt is unapproved.
 
 ## Commands
 
@@ -16,7 +16,7 @@ Run from the repository root, substituting a full commit and fresh local paths:
 python scripts/run_fast_checks.py --agent-safe
 python -m exploratory.aquinas_concept.job_a_check_stage --output C:/t/aq-check-STAGE-UNIQUE --commit FULL_COMMIT --owner metaphysika
 & C:/t/pmvenv/Scripts/python.exe -m exploratory.aquinas_concept.job_a_check_rehearse C:/t/aq-check-STAGE-UNIQUE C:/t/aq-check-REHEARSAL-UNIQUE
-python -m exploratory.aquinas_concept.job_a_check_score PATH_TO_CHECK_RAW_JSON
+python -m exploratory.aquinas_concept.job_a_check_score PATH_TO_CHECK_RAW_JSON PATH_TO_STAGE/binding.json
 ```
 
 ## Validation and limits
@@ -39,13 +39,13 @@ Committed LF source bytes (the stage binding lists all runtime dependencies):
 | --- | --- |
 | `exploratory/aquinas_concept/job_a_check_backend.py` | `e2303d942c57c97c720b16b54eb447f0f811a78afe1e174d6182483b608336b1` |
 | `exploratory/aquinas_concept/job_a_check_run.py` | `9f91a4b7c6862837b6413a4b4fa322ba46f92e8a1b3a72706d020a0951a3b67f` |
-| `exploratory/aquinas_concept/job_a_check_score.py` | `88d0be50445df7fc9c6998b0e48efff85b5af76543fa614a412bacbcbf0deeb7` |
+| `exploratory/aquinas_concept/job_a_check_score.py` | `00c43f5bfbd777fa032d2a25c1b250f611365a733475e44bfd3b79eaaf98a311` |
 | `exploratory/aquinas_concept/job_a_check_stage.py` | `54a0d68523d9788fba65daa6d02032bde1bab7edfa11c6eeee8548969667044a` |
 | `exploratory/aquinas_concept/job_a_check_rehearse.py` | `cd197c603325c3d11f53884e9d72d80c520e31eaf99ad84a1f8198d6b182031f` |
 | `exploratory/aquinas_concept/job_a_backend.py` | `f05ef9f3c9a1f478ac2b3d37e3cb93e1b8b23a759828e79785c40032f5d10866` |
 | `exploratory/aquinas_concept/job_a_stage.py` | `8d5d3ef48d501d34f499593211e0227ba868f5662d512eea51c394ce3e404304` |
 | `exploratory/aquinas_concept/job_a_rehearse.py` | `e6d4550b37b0ba76ddab70b2c333154ea134fdd22cbf19d24d746d1d132ee001` |
-| `tests/test_aquinas_job_a_check.py` | `344d5d9309851c4fdf3b0dc4232d4349c717dd5e9c099acfe5a69c5f9410a493` |
+| `tests/test_aquinas_job_a_check.py` | `4ec4d56e3da1ddc0d3ff30035cc8bc5b0e992aa05c5b7ba943dc69adcaca2073` |
 | `scripts/run_fast_checks.py` | `44ebef26129e40c5802e70a84079d0cad14eeac48a33503b44a7d04ad593e7b4` |
 
 Inputs: `a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6`. Job A raw: `e111ace6672029e8d9b55eb993e88bc11f6594af3d776082b60826edeb86e38b`.

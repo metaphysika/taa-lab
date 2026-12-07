@@ -10,7 +10,7 @@ from unittest.mock import patch
 from tests.test_aquinas_job_a import inputs, rows as job_a_rows, fixture as job_a_fixture
 from exploratory.aquinas_concept import job_a_check_run as runner
 from exploratory.aquinas_concept import job_a_check_stage as stager
-from exploratory.aquinas_concept.job_a_check_score import (decision, score, completeness, JOB_A_RAW, JOB_A_SHA)
+from exploratory.aquinas_concept.job_a_check_score import (decision, score, completeness, replay, JOB_A_RAW, JOB_A_SHA)
 from exploratory.aquinas_concept.openbook_inputs import ROOT, encode, sha, checked
 
 
@@ -86,6 +86,25 @@ class CheckTests(unittest.TestCase):
         wrong=deepcopy(raw)
         wrong[0]['positions']=[]
         self.assertEqual(score(data,wrong,original)['outcome_row'],3)
+
+    def test_replay_needs_the_run_own_binding_and_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo=Path(td)/'repo'
+            repo.mkdir()
+            data,binding,_=fixture(repo)
+            raw_path,binding_path=Path(td)/'raw.json',Path(td)/'binding.json'
+            def save(bound,claimed):
+                binding_path.write_bytes(encode(bound))
+                raw_path.write_bytes(encode(dict(binding_sha256=sha(encode(claimed)),rows=rows(data))))
+            save(binding,binding)
+            self.assertIn(replay(raw_path,binding_path)['outcome_row'],(1,2))
+            save(binding,dict(binding,commit='b'*40))
+            with self.assertRaises(ValueError):
+                replay(raw_path,binding_path)
+            other=dict(binding,inputs_sha256='0'*64)
+            save(other,other)
+            with self.assertRaises(ValueError):
+                replay(raw_path,binding_path)
 
     def test_receipt_refusals_and_atomic_partial(self):
         with tempfile.TemporaryDirectory() as td:

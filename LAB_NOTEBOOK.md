@@ -18005,4 +18005,6 @@ Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2
 
 **Planner's changes.** A test limit was a hair too tight for rounding with several CPU threads, and was loosened. A startup check that could have stopped a good run on Kaggle was removed. The single pass first applied the output layer in slices of 32, with the same edges as the chunks under test, so a fault in that layer could have hidden in both readings. The slice is now 37.
 
+**Astra's review at `0b2a31e8`: NOT READY on two points; the single pass, the scoring, and the staging confirmed.** (1) Offline replay accepted any inputs file. It now requires the run's own binding and its hashed inputs, with a test. (2) The check note said that a dip in both readings would belong to the texts. The two readings share the 4-bit layers and attention code, so the cause would stay open, and the note now says so. The decision table and forecast are unchanged. No second review, because both changes follow the findings.
+
 No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_BUILD.md`.

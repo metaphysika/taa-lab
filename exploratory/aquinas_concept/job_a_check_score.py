@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .job_a_inputs import INPUT
 from .job_a_score import score as job_a_score, choose
-from .openbook_inputs import ROOT, checked, encode
+from .openbook_inputs import ROOT, checked, encode, sha
 
 JOB_A_RAW = 'results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/raw.json'
 JOB_A_SHA = 'e111ace6672029e8d9b55eb993e88bc11f6594af3d776082b60826edeb86e38b'
@@ -92,15 +92,21 @@ def score(inputs, rows, original):
     return report
 
 
+def replay(raw_path, binding_path):
+    """Score a saved run only against its own binding, that binding's inputs, and Job A's retained values."""
+    raw, binding = json.loads(Path(raw_path).read_bytes()), json.loads(Path(binding_path).read_bytes())
+    if binding['job'] != 'job-a-check' or raw['binding_sha256'] != sha(encode(binding)):
+        raise ValueError('raw output does not belong to this binding')
+    inputs = json.loads(checked(ROOT/INPUT, binding['inputs_sha256']))
+    return score(inputs, raw['rows'], json.loads(checked(ROOT/JOB_A_RAW, JOB_A_SHA)))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('raw',type=Path)
-    p.add_argument('--inputs',type=Path,default=ROOT/INPUT)
-    p.add_argument('--job-a-raw',type=Path,default=ROOT/JOB_A_RAW)
-    a=p.parse_args()
-    original=json.loads(checked(a.job_a_raw,JOB_A_SHA))
-    report=score(json.loads(a.inputs.read_bytes()),json.loads(a.raw.read_bytes())['rows'],original)
-    print(encode(report).decode())
+    p.add_argument('raw', type=Path)
+    p.add_argument('binding', type=Path, help="the approved stage's binding.json")
+    a = p.parse_args()
+    print(encode(replay(a.raw, a.binding)).decode())
 
 
 if __name__ == '__main__':
