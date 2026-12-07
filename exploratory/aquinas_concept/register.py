@@ -13,11 +13,13 @@ MARK = re.compile(r'(?m)^##### ([a-z]+-\d\d)\n')
 CLOSERS = '"\'”’)]'
 OPENERS = '"\'“‘(['
 PARTNER = 'partner'
-# Words that name the settings in design 7.3, for the report only.
+SHORT = re.compile(r'\b(Dr|Mr|Mrs|St|Prof|Phys|Ethic|Div|Nom|Civ|i\.e|e\.g|viz|cf)\.$')
+# A keyword screen for the settings in design 7.3, for the report only. It is not complete.
 SEALED_SIDE = set('''clinic clinics pharmacy pharmacies university laboratory lab labs software computer
  help desk procurement retail shop store property nonprofit charity newsroom newspaper city town library
  libraries farm farmer cooperative insurance claims hiring staff event venue survey surveyor physician
- doctor patient medicine'''.split())
+ doctor patient medicine hr personnel employee wages tenant landlord reporter editor librarian mayor
+ market merchant buyer seller'''.split())
 TRAINING_SIDE = set('''freight logistics shipping ship ships cargo port accounts accounting accountant
  bookkeeping ledger school schools teacher pupil'''.split())
 
@@ -51,9 +53,12 @@ def locate(span, section):
         raise ValueError('span occurs twice in the section; include the next sentence')
     end = start + len(span)
     before = section[:start].rstrip().rstrip(CLOSERS + OPENERS).rstrip()
-    if before and before[-1] not in '.?!:' and not before.isupper():
+    if (before and not before.isupper() and not re.search(r'Objection \d+:$', before)
+            and (before[-1] not in '.?!' or SHORT.search(before))):
         raise ValueError('span must start at the start of a sentence')
-    if span.rstrip(CLOSERS)[-1:] not in ('.', '?', '!') or (end < len(section) and section[end].isalnum()):
+    last = span.rstrip(CLOSERS)
+    if (last[-1:] not in ('.', '?', '!') or (SHORT.search(last) and end < len(section))
+            or (end < len(section) and section[end].isalnum())):
         raise ValueError('span must end at the end of a sentence')
     return start, end
 
@@ -106,9 +111,9 @@ def check(rows, sections):
             continue
         if row['id'] in seen:
             errors.append(f'line {number}: id used twice')
-        place = (row['section'], *locate(row['span'], sections[row['section']]))
+        place = (row['section'], row['kind'], row['fact_pattern'], *locate(row['span'], sections[row['section']]))
         if place in places:
-            errors.append(f'line {number}: same span as an earlier line')
+            errors.append(f'line {number}: repeats an earlier line')
         seen[row['id']] = row
         places.add(place)
     if errors:
@@ -151,29 +156,31 @@ def packet_part(section, start):
 
 
 def group(members, links, sections):
-    """Group overlapping members. Every member is kept whole; links never change a kind."""
+    """Group overlapping entries of one kind. Every entry is kept whole; cases and comparisons never mix."""
     order = {name: i for i, name in enumerate(sections)}
     groups, owner, counts = [], {}, {}
-    for m in sorted(members, key=lambda m: (order[m['section']], m['start'], m['end'], m['reader'], m['id'])):
+    for m in sorted(members, key=lambda m: (m['kind'], order[m['section']], m['start'], m['end'],
+                                            m['reader'], m['id'])):
         last = groups[-1] if groups else None
-        if last is None or last['section'] != m['section'] or m['start'] >= last['end']:
-            counts[m['section']] = counts.get(m['section'], 0) + 1
-            last = dict(id=f"{m['section']}-r{counts[m['section']]:02}", section=m['section'],
+        key = (m['kind'], m['section'])
+        if last is None or (last['kind'], last['section']) != key or m['start'] >= last['end']:
+            counts[key] = counts.get(key, 0) + 1
+            letter = 'c' if m['kind'] == 'CASE' else 's'
+            last = dict(id=f"{m['section']}-{letter}{counts[key]:02}", kind=m['kind'], section=m['section'],
                         start=m['start'], end=m['end'], members=[])
             groups.append(last)
         last['end'] = max(last['end'], m['end'])
         last['members'].append(m)
         owner[m['reader'], m['id']] = last
     for g in groups:
-        cases = [m for m in g['members'] if m['kind'] == 'CASE']
-        g.update(span=sections[g['section']][g['start']:g['end']], kind='CASE' if cases else 'COMPARISON',
+        g.update(span=sections[g['section']][g['start']:g['end']],
                  readers=sorted({m['reader'] for m in g['members']}),
-                 case_readers=sorted({m['reader'] for m in cases}),
-                 setting_words=sorted({w.lower() for m in cases or g['members'] for w in m['setting_words']}),
-                 affirmed=any(m['stance'] == 'AFFIRMED' for m in cases), partners=set())
+                 setting_words=sorted({w.lower() for m in g['members'] for w in m['setting_words']}),
+                 affirmed=any(m['stance'] == 'AFFIRMED' for m in g['members']), partners=set())
     for one, two in links:
-        owner[one]['partners'].add(owner[two]['id'])
-        owner[two]['partners'].add(owner[one]['id'])
+        if owner[one]['kind'] == owner[two]['kind']:
+            owner[one]['partners'].add(owner[two]['id'])
+            owner[two]['partners'].add(owner[one]['id'])
     for g in groups:
         g['partners'] = sorted(g['partners'])
     return groups
@@ -185,8 +192,8 @@ def place(reader, row, sections):
     return dict(row, reader=reader, start=start, end=end, part=part)
 
 
-def first_merge(lists, sections):
-    """Both first readers' lists -> (members, links, groups)."""
+def collect(lists, sections):
+    """Both first readers' lists -> (members, links)."""
     if len(lists) != 2 or PARTNER in lists:
         raise ValueError('exactly two first readers required')
     members, links = [], []
@@ -196,50 +203,50 @@ def first_merge(lists, sections):
             raise ValueError(f'{reader}: {errors}')
         members += [place(reader, row, sections) for row in rows]
         links += [((reader, row['id']), (reader, m)) for row in rows for m in row['mirrors']]
-    return members, links, group(members, links, sections)
+    return members, links
 
 
-def make_asks(groups):
-    """Packet and prose case groups with no case partner."""
-    kind = {g['id']: g['kind'] for g in groups}
+def make_asks(lists, sections):
+    """One ask for every packet or prose CASE entry that its own reader linked to no CASE."""
+    members, links = collect(lists, sections)
+    kind = {(m['reader'], m['id']): m['kind'] for m in members}
+    linked = {end for pair in links if all(kind[e] == 'CASE' for e in pair) for end in pair}
     swap = {'packet': 'prose', 'prose': 'packet'}
-    return [dict(ask=g['id'], section=g['section'], words=g['span'],
-                 find_in=swap[g['section'][:-3]] + g['section'][-3:])
-            for g in groups if g['kind'] == 'CASE' and g['section'][:-3] in swap
-            and not any(kind[p] == 'CASE' for p in g['partners'])]
+    return [dict(ask=f"{m['reader']}:{m['id']}", section=m['section'], words=flat(m['span']),
+                 fact_pattern=m['fact_pattern'], find_in=swap[m['section'][:-3]] + m['section'][-3:])
+            for m in members if m['kind'] == 'CASE' and m['section'][:-3] in swap
+            and (m['reader'], m['id']) not in linked]
 
 
-def final_merge(lists, answers, sections):
-    """Add the partner reader's answers, which name first-merge group ids, and group again."""
-    members, links, groups = first_merge(lists, sections)
-    errors = check_partners(answers, make_asks(groups), sections)
+def build(lists, answers, sections):
+    """Two lists and the partner reader's answers -> (all groups, report)."""
+    members, links = collect(lists, sections)
+    errors = check_partners(answers, make_asks(lists, sections), sections)
     if errors:
         raise ValueError(f'partners: {errors}')
-    first = {g['id']: g for g in groups}
+    first = group(members, links, sections)
     for answer in answers:
         if answer['entry'] is not None:
             members.append(dict(place(PARTNER, answer['entry'], sections), ask=answer['ask']))
-            links += [((PARTNER, answer['entry']['id']), (m['reader'], m['id']))
-                      for m in first[answer['ask']]['members'] if m['kind'] == 'CASE']
-    return group(members, links, sections)
-
-
-def report(groups, sections):
+            links.append(((PARTNER, answer['entry']['id']), tuple(answer['ask'].split(':', 1))))
+    final = group(members, links, sections)
     by_section = {}
     for name, text in sections.items():
-        rows = [g for g in groups if g['section'] == name]
-        cases = [g for g in rows if g['kind'] == 'CASE']
-        others = [g for g in rows if g['kind'] != 'CASE']
+        cases = [g for g in final if g['section'] == name and g['kind'] == 'CASE']
+        early = [g for g in first if g['section'] == name]
         total, inside = len(text.split()), sum(len(g['span'].split()) for g in cases)
         by_section[name] = dict(
-            cases=len(cases), cases_by_both=sum(len(set(g['case_readers']) - {PARTNER}) == 2 for g in cases),
-            cases_from_partner_only=sum(g['case_readers'] == [PARTNER] for g in cases),
-            comparisons=len(others), comparisons_by_both=sum(len(g['readers']) == 2 for g in others),
+            first_readers={k: dict(groups=sum(g['kind'] == k for g in early),
+                                   by_both=sum(g['kind'] == k and len(g['readers']) == 2 for g in early))
+                           for k in ('CASE', 'COMPARISON')},
+            final_cases=len(cases), from_partner_only=sum(g['readers'] == [PARTNER] for g in cases),
             words=total, case_words=inside, over_half=2 * inside > total)
-    used = {w for g in groups if g['kind'] == 'CASE' for w in g['setting_words']}
-    return dict(sections=by_section, sealed_side_words=sorted(used & SEALED_SIDE),
-                training_side_words=sorted(used & TRAINING_SIDE),
-                cases_without_partner=[a['ask'] for a in make_asks(groups)])
+    used = {w for g in final if g['kind'] == 'CASE' for w in g['setting_words']}
+    return final, dict(
+        sections=by_section, answered_none=[a['ask'] for a in answers if a['entry'] is None],
+        final_cases_without_partner=[g['id'] for g in final if g['kind'] == 'CASE' and not g['partners']
+                                     and not g['section'].startswith('astronomy')],
+        keyword_screen=dict(sealed_side=sorted(used & SEALED_SIDE), training_side=sorted(used & TRAINING_SIDE)))
 
 
 def prepare(folder, brief):

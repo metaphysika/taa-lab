@@ -8,7 +8,7 @@ You are one of two readers working separately. Read all three texts in full, fro
 
 **CASE.** A passage is a CASE if both are true:
 
-1. **One occasion.** It puts before the reader an occasion that could be pictured as a scene or event: something that happened, is reported, or is supposed. There must be at least one circumstance *beyond the bare act or rule itself*, such as a person in a certain state, a place, a time, a threat, or a particular arrangement of things.
+1. **One occasion.** It puts before the reader an occasion that could be pictured as a scene or event: something that happened, is reported, or is supposed. There must be at least one circumstance *beyond the bare act or rule itself*, such as a person in a certain state, a place, a time, a threat, or a particular arrangement of things. A person's aim counts as a circumstance if the passage says what follows from that aim.
 2. **An upshot.** It says what was done, what should be done, or what came of it or would come of it.
 
 Stories, historical incidents, events from Scripture, experiments, and thought experiments count. So do cases inside an objection or a quotation, even if the author rejects what is said about them.
@@ -51,7 +51,7 @@ Write `entries.jsonl` in your folder: one JSON object per line, in text order, w
 | `id` | Your own number, such as `"e001"` |
 | `section` | For example `"packet-04"` |
 | `kind` | `"CASE"` or `"COMPARISON"` |
-| `span` | The exact words, copied from the file, as whole sentences: the fewest that hold the occasion and its upshot, or the likeness. The program ignores differences in spacing only. Give separate cases separate entries, even in one paragraph. If two cases share all their sentences, put both in one entry |
+| `span` | The exact words, copied from the file, as whole sentences: the fewest that hold the occasion and its upshot, or the likeness. The program ignores differences in spacing only. Give separate cases separate entries, even in one sentence; their spans may then be the same. In a long story, each event with its own upshot is a case |
 | `point` | One sentence: the general point that the passage serves where it stands, in plain words |
 | `stance` | For a CASE, what the author holds about what is said to be done or to follow: `"AFFIRMED"`, `"REJECTED"`, or `"NEITHER"`. Look at the author's answer and replies, not only at the passage. For a COMPARISON, `null` |
 | `setting_words` | 1 to 10 single words that occur in the span and mark its particular scene: its places, roles, objects, and special acts. Leave out words that fit almost any scene, such as *man*, *thing*, *law*, or *good* |

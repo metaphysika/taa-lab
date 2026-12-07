@@ -1,6 +1,6 @@
 # Partner brief: find the matching passages
 
-`packet.txt` holds 12 articles by Thomas Aquinas, and `prose.txt` retells them in plain words, section by section (`prose-04` retells `packet-04`). Two readers have listed the cases in both. Some cases were listed in one text only. `asks.jsonl` holds these, one per line, with an `ask` id, the case's section and words, and the `find_in` section.
+`packet.txt` holds 12 articles by Thomas Aquinas, and `prose.txt` retells them in plain words, section by section (`prose-04` retells `packet-04`). Two readers have listed the cases in both. Some entries were not linked to the other text. `asks.jsonl` holds these, one per line, with an `ask` id, the case's section, words, and fact pattern, and the `find_in` section. Two asks may concern the same case. Answer each on its own.
 
 **Read only the files in this folder.** Use no web search, and start no other agent. `BRIEF.md` is the first readers' brief. It explains a CASE and every field of an entry.
 

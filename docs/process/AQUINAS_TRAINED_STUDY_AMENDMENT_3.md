@@ -20,13 +20,13 @@ Everything else in 6.2 stands.
 ## How the lists become one (`register.py`)
 
 1. **Nothing is dropped.** Every entry of every reader is kept whole, with its own span, article part, point, and fact pattern. No one, including the planner, may remove one.
-2. **Grouping.** Entries of the same section whose spans overlap form one group. A group is a case if any entry in it is a CASE, so every case group holds at least one fact pattern. Other groups go to the supplement. Links between entries never change a kind.
-3. **Partners.** The prose retells the packet, so each case group in one should be linked to a case group in the other. For every case group without such a link, the partner reader finds the passage in the matching section that retells it and fills in a full CASE entry, or answers "none." Its answers are kept in their own file, named by the first-merge ids. The program then groups everything again. Agreement is always counted on the first two readers only.
-4. The final register can be rebuilt from the two lists and the partner file.
+2. **Grouping.** CASE entries of the same section whose spans overlap form one case group. COMPARISON entries are grouped in the same way, apart from the cases, and go to the supplement. If one reader calls a passage a case and the other a comparison, it is in both. Links never change a kind.
+3. **Partners.** The prose retells the packet, so each case in one should be linked to a case in the other. For every single CASE entry that its own reader did not link to a CASE, the partner reader finds the passage in the matching section that retells it and fills in a full CASE entry, or answers "none." Its answers are kept in their own file, named by reader and entry id. The program then groups everything again. Agreement is counted before the partner entries are added.
+4. The final register can be rebuilt from the two lists (labeled `grok` and `neon`), the partner file, and the hash-checked texts in the repo.
 
 ## Reported with the register
 
-Case and comparison groups by section, and how many both first readers listed; the share of each section's words inside cases; "none" answers; and every case setting word that also names a sealed-side or training-side setting (7.3). **Agreement is reported, not tested.** Two readers who agree can still both miss a passage.
+Case and comparison groups by section, and how many both first readers listed; the share of each section's words inside cases; "none" answers; and a keyword screen for case setting words that name a sealed-side or training-side setting (7.3). The screen is not complete. **Agreement is reported, not tested.** Two readers who agree can still both miss a passage.
 
 ## How it is used later
 
@@ -56,3 +56,5 @@ After a review, both lists, the partner file, the register, and the supplement a
 ## Review record
 
 Astra's review of the first version, at `3a4c119f`: NOT READY. (1) It changed the design without calling itself an amendment. (2) The test of a case also let in kinds of acts and ordinary regularities. (3) The third reader's work had no file format. (4) A linked comparison could become a case with no fact pattern, and a merged span could lose its article part. All four are addressed above. The forecast was set again for the narrower test, still before any reading.
+
+Astra's second review, at `adda5a35`: NOT READY on two program faults. Words of a comparison that overlapped a case were counted as case words, and a link between two comparisons could hide a missing partner. Cases and comparisons are now grouped apart, and the partner reader is asked about every unlinked entry. The smaller points were also taken: agreement is counted first, "none" answers keep their ids, and the brief settles aims and long stories.

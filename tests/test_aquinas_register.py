@@ -46,57 +46,77 @@ class Register(unittest.TestCase):
         self.assertTrue(r.check([good, dict(good, id='b')], S))
         self.assertTrue(r.check([row('a', 'prose-01', 'Oil feeds a lamp.', mirrors=['zz'])], S))
 
-    def test_first_merge_keeps_members_and_kinds(self):
-        members, _, g = r.first_merge(self.lists, S)
-        self.assertEqual(len(members), 6)
+    def none(self, lists, text=S):
+        return [dict(ask=a['ask'], entry=None) for a in r.make_asks(lists, text)]
+
+    def test_groups_keep_every_entry(self):
+        answers = self.none(self.lists)
+        g, rep = r.build(self.lists, answers, S)
         self.assertEqual(sum(len(x['members']) for x in g), 6)
-        self.assertEqual([(x['id'], x['kind']) for x in g], [
-            ('packet-01-r01', 'CASE'), ('packet-01-r02', 'COMPARISON'), ('packet-01-r03', 'CASE'),
-            ('prose-01-r01', 'CASE'), ('astronomy-01-r01', 'CASE')])
-        self.assertEqual((g[0]['span'], g[0]['setting_words'], g[0]['case_readers'], g[0]['affirmed']),
+        self.assertEqual([x['id'] for x in g], ['packet-01-c01', 'packet-01-c02', 'prose-01-c01',
+                                                'astronomy-01-c01', 'packet-01-s01'])
+        self.assertEqual((g[0]['span'], g[0]['setting_words'], g[0]['readers'], g[0]['affirmed']),
                          ('A miller sells wet flour. He repays it.', ['flour', 'miller'], ['x', 'y'], False))
-        self.assertEqual([m['part'] for m in g[1]['members']], ['I answer that'])
-        self.assertEqual(g, r.first_merge({'y': self.two, 'x': self.one}, S)[2])
-        self.assertEqual([(a['ask'], a['find_in']) for a in r.make_asks(g)], [
-            ('packet-01-r01', 'prose-01'), ('packet-01-r03', 'prose-01'), ('prose-01-r01', 'packet-01')])
+        self.assertEqual(g[4]['members'][0]['part'], 'I answer that')
+        self.assertTrue(all(m['fact_pattern'] for x in g if x['kind'] == 'CASE' for m in x['members']))
+        self.assertEqual((g, rep), r.build({'y': self.two, 'x': self.one}, answers, S))
+        # A case linked only to a comparison is still asked about, as is each reader's own entry.
+        self.assertEqual([a['ask'] for a in answers], ['x:1', 'x:3', 'y:1', 'y:2'])
+        self.assertEqual(rep['answered_none'], ['x:1', 'x:3', 'y:1', 'y:2'])
 
     def test_bridging_span_keeps_each_part(self):
         self.one[0] = row('1', 'packet-01', 'A miller sells wet flour. He repays it.')
-        self.two[0] = row('1', 'packet-01', 'He repays it. I answer that, Oil feeds a lamp.')
-        g = r.first_merge(self.lists, S)[2][0]
+        self.two[0] = row('1', 'packet-01', 'He repays it. I answer that, Oil feeds a lamp. A guard sleeps. The gate falls.')
+        g = r.build(self.lists, self.none(self.lists), S)[0][0]
         self.assertEqual([m['part'] for m in g['members']], ['Objection 1', 'Objection 1', 'I answer that'])
 
     def test_partner_pass(self):
-        answers = [dict(ask='packet-01-r01', entry=row('p1', 'prose-01',
-                                                       'A grinder sells damp flour. He gives it back.')),
-                   dict(ask='packet-01-r03', entry=None),
-                   dict(ask='prose-01-r01', entry=row('p2', 'packet-01', 'I answer that, Oil feeds a lamp.',
-                                                      settings=['oil']))]
-        g = {x['id']: x for x in r.final_merge(self.lists, answers, S)}
-        self.assertEqual(g['packet-01-r01']['partners'], ['prose-01-r01'])
-        self.assertEqual((g['packet-01-r02']['kind'], g['packet-01-r02']['partners']), ('CASE', ['prose-01-r02']))
-        self.assertEqual(len(g['packet-01-r02']['members']), 2)
-        for x in g.values():
-            if x['kind'] == 'CASE':
-                self.assertTrue(any(m['fact_pattern'] for m in x['members']))
-        rep = r.report(list(g.values()), S)
-        self.assertEqual(rep['cases_without_partner'], ['packet-01-r03'])
-        self.assertEqual((rep['sections']['packet-01']['cases_by_both'],
-                          rep['sections']['prose-01']['cases_from_partner_only']), (1, 1))
-        for bad in (answers[:2], answers[::-1],
-                    [dict(answers[0], entry=answers[2]['entry'])] + answers[1:],
+        grinder = 'A grinder sells damp flour. He gives it back.'
+        answers = [dict(ask='x:1', entry=row('p1', 'prose-01', grinder)),
+                   dict(ask='x:3', entry=row('p2', 'packet-01', 'I answer that, Oil feeds a lamp.', settings=['oil'])),
+                   dict(ask='y:1', entry=row('p3', 'prose-01', grinder)), dict(ask='y:2', entry=None)]
+        groups, rep = r.build(self.lists, answers, S)
+        g = {x['id']: x for x in groups}
+        self.assertEqual(g['packet-01-c01']['partners'], ['prose-01-c01'])
+        self.assertEqual((g['packet-01-c02']['partners'], g['packet-01-c02']['readers']), (['prose-01-c02'], ['partner']))
+        self.assertEqual(rep['answered_none'], ['y:2'])
+        self.assertEqual(rep['final_cases_without_partner'], ['packet-01-c03'])
+        self.assertEqual(rep['sections']['packet-01']['first_readers']['CASE'], dict(groups=2, by_both=1))
+        self.assertEqual(rep['sections']['prose-01']['from_partner_only'], 1)
+        for bad in (answers[:2], answers[::-1], [dict(answers[0], entry=answers[1]['entry'])] + answers[1:],
                     [dict(answers[0], entry=row('p1', 'prose-01', 'Oil feeds a lamp.', 'COMPARISON'))] + answers[1:]):
             with self.assertRaises(ValueError):
-                r.final_merge(self.lists, bad, S)
+                r.build(self.lists, bad, S)
 
-    def test_over_half_is_exact(self):
-        text = {'astronomy-01': 'A b c. D e f. G.'}
-        for span, expected in (('A b c.', False), ('A b c. D e f.', True)):
-            g = r.group([r.place('x', row('1', 'astronomy-01', span), text)], [], text)
-            self.assertIs(r.report(g, text)['sections']['astronomy-01']['over_half'], expected)
-        text = {'astronomy-01': 'A b c. D e f.'}
-        g = r.group([r.place('x', row('1', 'astronomy-01', 'A b c.'), text)], [], text)
-        self.assertIs(r.report(g, text)['sections']['astronomy-01']['over_half'], False)
+    def test_comparison_words_are_not_case_words(self):
+        text = {'astronomy-01': 'A b c. D e f. G h i j k l.'}
+        lists = {'x': [row('1', 'astronomy-01', 'A b c. D e f.')],
+                 'y': [row('1', 'astronomy-01', 'D e f. G h i j k l.', 'COMPARISON')]}
+        got = r.build(lists, [], text)[1]['sections']['astronomy-01']
+        self.assertEqual((got['words'], got['case_words'], got['over_half']), (12, 6, False))
+        lists['y'] = [row('1', 'astronomy-01', 'D e f. G h i j k l.')]
+        self.assertTrue(r.build(lists, [], text)[1]['sections']['astronomy-01']['over_half'])
+
+    def test_comparison_link_hides_no_case(self):
+        text = {'packet-01': 'A b c. D e f.', 'prose-01': 'G h i. J k l.'}
+        lists = {'x': [row('1', 'packet-01', 'A b c. D e f.'), row('2', 'packet-01', 'D e f.', 'COMPARISON'),
+                       row('3', 'prose-01', 'G h i. J k l.'),
+                       row('4', 'prose-01', 'J k l.', 'COMPARISON', mirrors=['2'])], 'y': []}
+        self.assertEqual([a['ask'] for a in r.make_asks(lists, text)], ['x:1', 'x:3'])
+
+    def test_two_cases_in_one_sentence(self):
+        one = row('1', 'packet-01', 'A guard sleeps. The gate falls.')
+        two = dict(one, id='2', fact_pattern='Another thing follows.')
+        self.assertEqual(r.check([one, two], S), [])
+        retold = row('3', 'prose-01', 'A watchman dozes.', mirrors=['1'])
+        self.assertEqual([a['ask'] for a in r.make_asks({'x': [one, two, retold], 'y': []}, S)], ['x:2'])
+
+    def test_fragments(self):
+        text = 'He said: Stay here. Then Dr. Hall left. All done.'
+        for span in ('Stay here.', 'Then Dr.', 'Hall left.'):
+            with self.assertRaises(ValueError):
+                r.locate(span, text)
+        self.assertEqual(r.locate('Then Dr. Hall left.', text), (20, 39))
 
     def test_reader_folder(self):
         from exploratory.aquinas_concept.job_a_inputs import sources
