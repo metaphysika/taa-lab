@@ -478,6 +478,10 @@ class AgenticTests(unittest.TestCase):
             self.assertFalse(meta['enable_internet'])
             self.assertEqual(meta['model_sources'],[MODEL])
             notebook=json.loads(next((Path(tmp)/'stage').glob('*/agentic.ipynb')).read_bytes())
+            # Same header as the open-book notebook that ran on Kaggle; without it no cell starts.
+            self.assertEqual(notebook['metadata'],
+                             {'kernelspec':{'display_name':'Python 3','name':'python3','language':'python'}})
+            self.assertEqual([cell['id'] for cell in notebook['cells']],['aquinas-agentic'])
             code=''.join(notebook['cells'][0]['source'])
             compile(code,'staged','exec')
             self.assertIn('agentic_run import run',code)
