@@ -17902,3 +17902,12 @@ The message asking for it said that sending the line also accepts the payoff (U1
 **Fix.** A kernel name and a cell id in the stager, with a test. A local papermill rehearsal reproduced the error and, with the header, finished all 48 episodes using a scripted stand-in. Nothing the model sees or the scorer does changed. Details: last section of `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md`. Evidence: `results/2026-12-06 v0.24.142 gemma3-12b-none r1 aquinas-agentic-gate launch1-no-reply 32eb75a2/`.
 
 **Astra's review at `631171b5`: READY, no code change.** A first attempt at this review stopped at the reviewer's usage limit before any finding. Astra confirmed that launch 1 saved no reply, that the relaunch is within the rule as first written, and that the fix changes nothing the model sees or the scorer does. It asked for two run-note edits, both made: the rehearsal's checks are described more narrowly, and the context limit is disclosed (one very long, symbol-heavy history could stop the whole job). It could not test the repaired notebook on Linux, Kaggle, or a T4.
+
+
+## 2026-12-06: Aquinas public agentic gate: the one relaunch approved by Chris (v0.24.143, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-07 00:53 UTC, before any upload):
+
+> Approve Aquinas public agentic at 4377db32e0bcb81eb14423752fb77a274e55a33b binding 7104268a59f6e26cafb23244ee14afba605334b412ebbb08f2afb232e8475cfb
+
+The message asking for it said that this is the last launch, that the payoff (U1) set keeps its wording cue, and that one very long history could stop the whole job. The relaunch forecast in the run note is unchanged (U1 75%, F1 80%, all 48 episodes finish 85%). This covers one free Kaggle launch of both units and nothing else.
