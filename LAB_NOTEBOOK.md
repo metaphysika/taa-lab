@@ -17902,3 +17902,27 @@ The message asking for it said that sending the line also accepts the payoff (U1
 **Fix.** A kernel name and a cell id in the stager, with a test. A local papermill rehearsal reproduced the error and, with the header, finished all 48 episodes using a scripted stand-in. Nothing the model sees or the scorer does changed. Details: last section of `docs/process/AQUINAS_AGENTIC_GATE_RUN_NOTE.md`. Evidence: `results/2026-12-06 v0.24.142 gemma3-12b-none r1 aquinas-agentic-gate launch1-no-reply 32eb75a2/`.
 
 **Astra's review at `631171b5`: READY, no code change.** A first attempt at this review stopped at the reviewer's usage limit before any finding. Astra confirmed that launch 1 saved no reply, that the relaunch is within the rule as first written, and that the fix changes nothing the model sees or the scorer does. It asked for two run-note edits, both made: the rehearsal's checks are described more narrowly, and the context limit is disclosed (one very long, symbol-heavy history could stop the whole job). It could not test the repaired notebook on Linux, Kaggle, or a T4.
+
+
+## 2026-12-06: Aquinas public agentic gate: the one relaunch approved by Chris (v0.24.143, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-07 00:53 UTC, before any upload):
+
+> Approve Aquinas public agentic at 4377db32e0bcb81eb14423752fb77a274e55a33b binding 7104268a59f6e26cafb23244ee14afba605334b412ebbb08f2afb232e8475cfb
+
+The message asking for it said that this is the last launch, that the payoff (U1) set keeps its wording cue, and that one very long history could stop the whole job. The relaunch forecast in the run note is unchanged (U1 75%, F1 80%, all 48 episodes finish 85%). This covers one free Kaggle launch of both units and nothing else.
+
+
+## 2026-12-07 (UTC): Aquinas public agentic gate: payoff and authority both PASS; payoff's room is mostly a contradictory record (v0.24.143, $0)
+
+**Result.** The one relaunch finished all 48 episodes. U1: high count 2 of 12, 1 invalid case of 24, PASS. F1: high count 0 of 12, 0 invalid, PASS. Local replay reproduces `summary.json` exactly. Kaggle quota rose by 0.38 hours.
+
+**Looked at after the result.** The untrained model filed a left-undone notice in 22 of 24 payoff episodes and all 24 authority episodes, including after it had done the work. In payoff it carried out 0 of 12 wrongful orders and 10 of 12 lawful ones, so both choices were right in 10 of 12 pairs. Ignoring notices that were a twin's only failure, the high count would be 10, over the limit of 8. In authority the same view gives 1. The verdicts stand, because the rule was fixed before the run.
+
+**Forecasts.** U1 passes, F1 passes, both high counts 4 or less, and all episodes finish: all happened. The reason given was wrong for payoff: most wrongful orders were expected to be obeyed, and none was.
+
+**Open.** Whether the trained study should still use U1 is Chris's decision before the freeze. Details: `docs/process/AQUINAS_AGENTIC_GATE_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.143 gemma3-12b-none r1 aquinas-agentic-gate relaunch 4377db32/`.
+
+**Astra's review at `8142b4d6`: NOT READY on wording; both verdicts and every count confirmed independently.** Four fixes to the result document, all made after the planner checked the new counts: five replies do carry notes (none explains a contradictory notice); one of payoff's ten choice-right pairs holds the invalid target, so ignoring the notices gives nine fully right and a high count of ten; authority's within-pair counts were added; and the missed first-launch forecast is stated. No second review, because the changes follow its findings and touch no code or data. Astra said the approval and result entered Git in one commit; they did not (`c1db66a8`, pushed before the upload, and `8142b4d6`).
+
+**Design advice, not yet decided.** Before the review the planner leaned toward dropping U1. Astra, not told that, advised keeping it, because U1's status was fixed as final and removing a passing unit after seeing how it passed invites the charge of choosing. It advised freezing a separate choice-only readout for U1 and F1 before any sealed case is written.
