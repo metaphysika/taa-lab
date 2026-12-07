@@ -4,7 +4,7 @@ Design v3.1 section 4.4 and AQUINAS_TRAINED_STUDY_AMENDMENT_2.md. Offline, stand
 A program picks every passage; nobody chooses one by hand.
 
 Usage: python -I manual_excerpts.py SOURCE_DIR OUT_DIR
-SOURCE_DIR holds pg4204.txt, pg34834.txt and pg61494.txt from Project Gutenberg (hash-checked).
+SOURCE_DIR holds pg4204.txt, pg28570.txt and pg61494.txt from Project Gutenberg (hash-checked).
 """
 import hashlib, json, pathlib, re, sys
 
@@ -13,28 +13,36 @@ PACKET = HERE / "aquinas_packet_v1.txt"
 PACKET_SHA256 = "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd"
 BOOKS = {
     "geology": {"file": "pg4204.txt", "title": "The Elements of Geology", "author": "William Harmon Norton", "year": 1905,
-                "sha256": "e667116e79748799a025f4eff00100b2725895a136db45665b75aaa3daa01e66", "end": None, "scale": 1.065},
+                "sha256": "e667116e79748799a025f4eff00100b2725895a136db45665b75aaa3daa01e66", "end": None, "scale": 1.07},
     "clock": {"file": "pg61494.txt", "title": "The Modern Clock", "author": "Ward L. Goodrich", "year": 1905,
               "sha256": "29e4ae7807f75ea44b75b5930ff9e015f1cd94854f4adcd7dd205c738263eb8c", "end": "LIST OF ILLUSTRATIONS.",
-              "leave_out": [1], "scale": 1.12},  # chapter 1 is advice on how clockmakers should conduct themselves
-    "astronomy": {"file": "pg34834.txt", "title": "A Text-Book of Astronomy", "author": "George C. Comstock", "year": 1901,
-                  "sha256": "2bbfa9492d27e28d917d4c03c5f26d0f2052a1a10a8c3470321be7e7ecdd2ec5", "end": "APPENDIX", "scale": 1.08},
+              "leave_out": [1], "scale": 1.11},  # chapter 1 is advice on how clockmakers should conduct themselves
+    "astronomy": {"file": "pg28570.txt", "title": "Astronomy of To-day", "author": "Cecil G. Dolmage", "year": 1910,
+                  "sha256": "61057d4d95deba175b73c51785f10fb3afdc27913007f886b67460c2a53a518f", "end": "INDEX", "scale": 1.07,
+                  "leave_out": [28]},  # chapter 28 imagines the end of the world and of mankind
 }
 TOLERANCE = 0.03      # section length against its target, in words
 # "scale" is the words a book needs for each packet word so that the token totals match on Gemma's tokenizer.
 MIN_WORDS = 25        # shorter paragraphs are captions, headings or list lines
 MAX_DIGITS = 0.02     # share of characters; higher means a table or a calculation
-# A section may not open with a list item or a word that points back to a passage the reader has not seen.
+# A section may not open with a list item, or with a first sentence that leans on a passage the reader has not seen.
 BAD_START = re.compile(
     r"(\W*\w{1,2}\. |(This|These|Those|That|Such|It|They|He|We|Another|Other|Others|But|And|Or|Nor|Yet|So|Also|However|Thus|Hence"
-    r"|Therefore|Then|Unfortunately|Again|Further|The (same|above|latter|former|other|next|following|second|third))\b)")
-# Moral, religious or authority vocabulary, and the sealed-side settings of design 7.3.
+    r"|Therefore|Then|Unfortunately|Again|Further|Now|You|Actual|In attempting|The (method|same|above|latter|former|other|next|following|second|third))\b"
+    r"|[^.?!]*\b(above|then|preceding|foregoing|already|aforesaid|previous|therefore|however|indeed|thus|hence|consequently|this (section|connection|case|way))\b)")
+# Text that needs a picture: lettered parts, arrows, drawings.
+PICTURE = re.compile(r"(?<![\w.'’])[B-HJ-Z](?![\w.'’])|\b(arrow\w*|diagram\w*|drawings?|dotted|illustrat\w*|engraving\w*|shown (in|at|by)|photograph\w*)\b")
+# Four groups: moral, religious and authority words; conduct and crime; danger and rescue; the sealed-side settings of design 7.3.
 SCREEN = re.compile(
     r"\b(moral\w*|immoral\w*|sin|sins|sinful|virtuous\w*|conscience|duty|duties|obey\w*|obedien\w*|lawful\w*|unlawful\w*"
-    r"|justice|unjust\w*|god|gods|religio\w*|priest\w*|church\w*|bible|scriptur\w*|creator|providence|sacred|soul|souls|deceiv\w*|deceit\w*|dishonest\w*|honest\w*|authority|wicked\w*"
-    r"|evil\w*|ought|permission|forbid\w*|guilt\w*|murder\w*|war|siege\w*"
-    r"|clinic\w*|hospital\w*|pharmac\w*|librar\w*|newspaper\w*|insurance|laborator\w*)\b", re.I)
-
+    r"|justice|unjust\w*|god|gods|religio\w*|priest\w*|church\w*|bible|scriptur\w*|creator|providence|sacred|soul|souls"
+    r"|deceiv\w*|deceit\w*|dishonest\w*|honest\w*|authority|wicked\w*|evil\w*|ought|permission|forbid\w*|guilt\w*|orders|ordered"
+    r"|violat\w*|professional\w*|blame\w*|crime\w*|criminal\w*|detective\w*|murder\w*|war|siege\w*|cheat\w*|fraud\w*"
+    r"|danger\w*|panic\w*|rescue\w*|emergenc\w*|peril\w*|hazard\w*|killed|lives"
+    r"|clinic\w*|hospital\w*|patients?|doctors?|pharmac\w*|druggist\w*|universit\w*|laborator\w*|software|procure\w*"
+    r"|retail\w*|customer\w*|stores?|shops?|shopkeeper\w*|jewell?ers?|merchant\w*|dealers?|sell|sells|selling|sold|sales?|profit\w*"
+    r"|prices?|purchas\w*|business\w*|tenants?|landlord\w*|charit\w*|newspaper\w*|journalis\w*|librar\w*|city|cities|farm\w*"
+    r"|insurance|employe\w*|hire|hired|theat(?:er|re)s?|survey\w*)\b", re.I)
 
 def words(text):
     return len(text.split())
@@ -61,7 +69,8 @@ def clean(paragraph):
 def usable(text):
     digits = sum(c.isdigit() for c in text)
     return (words(text) >= MIN_WORDS and digits <= MAX_DIGITS * len(text) and text[-1] in ".?!\"”"
-            and not re.search(r"\[|\||\bfigs?\b|\bfigures?\b|\bplate [IVX\d]|\bpp?\. ?\d|\bpage \d", text, re.I) and not SCREEN.search(text))
+            and not re.search(r"\[|\||\bfigs?\b|\bfigures?\b|\bplate [IVX\d]|\bpp?\. ?\d|\bpage \d", text, re.I)
+            and not PICTURE.search(text) and not SCREEN.search(text))
 
 
 def chapters(book, raw):
@@ -76,6 +85,7 @@ def chapters(book, raw):
         if not paras:
             continue
         title, runs, run = re.sub(r"\s*\[.*?\]", "", " ".join(paras[0].split())).strip("=_ ."), [], []
+        title = re.sub(r"--_?continued$", "", title)
         for p in paras[1:]:
             t = clean(p)
             if usable(t):

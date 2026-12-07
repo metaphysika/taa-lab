@@ -17947,12 +17947,14 @@ No model was called. Nothing is approved to run.
 
 **Why.** Design section 9 needs arm (b)'s questions and restatements, but the same job picks arm (b)'s manual, and section 7.2 freezes the writer briefs only afterward. So the check is split. Job A (surprise and word-for-word continuation) needs nothing newly written and picks the manual. Job B (recall, apply, objection probe, and held-out restatements) runs just before Freeze 0, on items from the frozen briefs. Made before any result, training text, or question exists. Test units and the reading rule are unchanged.
 
-**A trap fixed in advance.** Keeping only the recall questions the base model got wrong would set its score at zero by construction, so luck alone could look like learning. Each question is now asked in four option orders: two choose the questions, and the other two measure.
+**A trap fixed in advance.** Keeping only the recall questions the base model got wrong would set its score at zero by construction, so luck alone could look like learning. Each question is now asked in four option orders: two choose the questions, and the other two measure. A question counts as known only if both measuring orders are right, so a model that always gives one letter scores zero.
 
-**Manuals for arm (b), chosen before any model sees them:** Norton, *The Elements of Geology* (1905); Comstock, *A Text-Book of Astronomy* (1901); and Goodrich, *The Modern Clock* (1905). A program cut each into 12 sections; token totals are within 1% of the packet's.
+**Manuals for arm (b), chosen before any model sees them:** Norton, *The Elements of Geology* (1905); Dolmage, *Astronomy of To-day* (1910); and Goodrich, *The Modern Clock* (1905). A program cut each into 12 sections; token totals are within about 2% of the packet's.
 
 **Forecast for Job A, before any run.** The packet has the lowest surprise of the five texts, 70%. Manual chosen: geology 45%, astronomy 40%, clock 15%. The chosen manual is within 0.30 per token of the packet, 50%. At least 9 of 36 packet passages are recited, 25%; at least 1, 75%. Any matched-prose passage is recited, 3%; any manual passage, 10%. The job finishes on its first launch, 80%.
 
 **Owed from the last stage.** Astra's recheck of amendment 1 at `ad32a271` was READY. It was recorded only in the merge message of PR #293.
+
+**Astra's first review of amendment 2 at `8da7055b`: NOT READY; four blocking points, all fixed before any model saw a text.** (1) The clock excerpt discussed retail trade, a sealed-side setting. The word lists were widened and every excerpt was cut again. Comstock's astronomy textbook no longer fit, and Dolmage replaced it. (2) A change in letter preference could have passed as recall; see the both-orders rule above. (3) Near-copies could have sat on both sides of the held-out draw. Linked records can no longer be held out. (4) Job A's tie rule and passage picking left choices to the builder; both are now exact. The forecast is unchanged.
 
 No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_2.md`.

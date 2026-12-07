@@ -34,8 +34,18 @@ class ManualExcerpts(unittest.TestCase):
                 self.assertIsNone(m.BAD_START.match(paras[0]))
                 for para in paras:
                     self.assertIsNone(m.SCREEN.search(para))
+                    self.assertIsNone(m.PICTURE.search(para))
                     self.assertNotIn(para, seen)
                     seen.add(para)
+
+    def test_screen_covers_the_faults_found_in_review(self):
+        for text in ('The retail jeweler must judge what his customers will buy.', 'The detective examines the scene.',
+                     'They rushed from their houses in panic.'):
+            self.assertIsNotNone(m.SCREEN.search(text))
+        self.assertIsNotNone(m.PICTURE.search('The lever, D, rests on the pin.'))
+        self.assertIsNone(m.PICTURE.search('A river is older than its valley, and I have seen both.'))
+        for text in ('From the above it will be noticed that steel expands.', 'Planets would then all have similar motions.'):
+            self.assertIsNotNone(m.BAD_START.match(text))
 
     def test_cut_ends_at_a_sentence_or_refuses(self):
         run = ['One two three four five. Six seven eight nine ten. Eleven twelve thirteen.']
