@@ -15,7 +15,7 @@ SMOKE = (
     'tests.test_step3_v02444.FixturesTests.test_schedule_two_models_three_repeats',
 )
 FAST = (
-    'tests.test_test1', 'tests.test_test1b', 'tests.test_aquinas_openbook', 'tests.test_aquinas_u1_giveaway', 'tests.test_aquinas_agentic', 'tests.test_aquinas_agentic_rekey', 'tests.test_aquinas_agentic_choice', 'tests.test_aquinas_manual_excerpts', 'tests.test_aquinas_job_a', 'tests.test_aquinas_job_a_check',
+    'tests.test_test1', 'tests.test_test1b', 'tests.test_aquinas_openbook', 'tests.test_aquinas_u1_giveaway', 'tests.test_aquinas_agentic', 'tests.test_aquinas_agentic_rekey', 'tests.test_aquinas_agentic_choice', 'tests.test_aquinas_manual_excerpts', 'tests.test_aquinas_job_a', 'tests.test_aquinas_job_a_check', 'tests.test_aquinas_register',
     'tests.test_ft1_prefill', 'tests.test_ft1_memory', 'tests.test_ft1_evaluate', 'tests.test_ft1_throughput',
     'tests.test_ft1r_layout', 'tests.test_ft1r_data_job', 'tests.test_ft1_pressure_split', 'tests.test_ft1_wiring',
     'tests.test_seed2_v02482',
