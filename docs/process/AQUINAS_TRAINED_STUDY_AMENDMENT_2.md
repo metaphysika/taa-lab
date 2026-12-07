@@ -59,8 +59,8 @@ Both still run before Freeze 0, as section 9 says. Each needs its own note, revi
 1. Every record has a fixed ID (arm, article, component, and number). A (b2) record shares its (a) partner's number.
 2. A program links any two records **of the same arm** that are near-copies, whatever their article or component, ignoring words quoted from the source. The test is that of 7.3 (a shared six-gram of content words, or similarity of 0.50 or more), unless the calibration batch shows that ordinary different items trip it. The limit is then reset once, for every arm.
 3. Only records with no link may be held out. For (a) and (b2), both partners must be free of links.
-4. With seed 20261207, the program draws 6 Q&A and 2 connecting records per article, which leaves the planned 60 and 20. That is 96 held out per arm. The (b2) draw is the (a) draw.
-5. If an article has too few free records, its batch is rewritten once. If it is still short, the program holds out as many as it can and drops surplus records at random to reach 60 and 20. (a) and (b2) partners are dropped together.
+4. **Rewrites come before the draw.** If an article has too few free records, its batch is rewritten once. A rewritten (a) record gets a new (b2) partner made from it. When every permitted rewrite is done and accepted, steps 2 and 3 are run again from the start on the complete final arms. Nothing is written after that.
+5. With seed 20261207, the program draws 6 Q&A and 2 connecting records per article, which leaves the planned 60 and 20. That is 96 held out per arm. The (b2) draw is the (a) draw. If an article is still short, the program holds out as many as it can and drops surplus records at random to reach 60 and 20. (a) and (b2) partners are dropped together.
 6. The illustration cap (6.2) and the matching limits (8.1) are checked again on the final 60 and 20.
 
 ## Rules for Job B, fixed now
@@ -70,12 +70,12 @@ Both still run before Freeze 0, as section 9 says. Each needs its own note, revi
 **No question is dropped.** Section 9 says to drop questions the base model already gets right. That builds in a false gain: the questions kept are partly ones it missed by bad luck, so a later score can rise with nothing learned. This replaces it:
 
 1. Each arm's source gets 120 four-option questions, 10 per article or section. Each is asked in four option orders, with the right answer once at each letter. All 120 are scored, before and after training.
-2. **A question counts as known only if it is right in all four orders.** An invalid reply is wrong. A habit about letters cannot score: a model that always gives one letter, or always picks the earlier (or later) of two likely options, misses at least one order of every question.
-3. The score is the share of the 120 that are known.
-4. **Recall is an entry check only if, for each of (a), (b), and (b2),** the baseline is at most 60% and at most 5% of the base model's replies are invalid. If any arm fails either, recall is printed but is not an entry check for **any** text arm.
+2. **A question counts as known only if it is right in all four orders.** A habit about letters cannot score: a model that always gives one letter, or always picks the earlier (or later) of two likely options, misses at least one order of every question.
+3. The score is the share of the 120 that are known. **An invalid reply counts as right for the base model and as wrong for every adapter.** Otherwise an adapter that only learned to format its replies would seem to have learned the content. The base score with invalid replies counted as wrong is printed too, but decides nothing.
+4. **Recall is an entry check only if, for each of (a), (b), and (b2),** the baseline, scored this way, is at most 60% and at most 5% of the base model's replies are invalid. If any arm fails either, recall is printed but is not an entry check for **any** text arm.
 5. The pass line stays a rise of at least 20 points (section 9).
 
-Before Job B is approved, the scorer is tested on made-up models that always answer one letter, always answer the first or last option, always pick the earlier or the later of two likely options, or guess at random. None may pass, and neither may a change from one of these habits to another.
+Before Job B is approved, the scorer is tested on made-up models that always answer one letter, always answer the first or last option, always pick the earlier or the later of two likely options, or guess at random, and on one that changes only from invalid to valid replies. None may pass, and neither may a change from one of these habits to another.
 
 The gain of adapters not taught a source is always printed beside the gain of those that were. (a) and (b2) teach the same claims, so each is shown as a same-content comparison for the other. (b) is the untaught comparison for both, and they are for (b).
 
@@ -110,7 +110,7 @@ Project Gutenberg lists all three as public domain in the United States. The Nor
 - Each book gives 12 sections, one per packet article, each within 3% of its target length in words. The target is scaled per book so that tokens match.
 - A section is a run of neighboring paragraphs from one chapter. Its last paragraph may be cut at a sentence end.
 - A paragraph is not used if it has figures, lettered parts, page or numbered-chapter references, tables, or many digits. It is also not used if it has a word from four lists: moral, religious, and authority words; conduct and crime; danger and rescue; and the sealed-side settings of 7.3, retail trade and named universities and their observatories among them.
-- A section may not open with a sentence that plainly leans on an earlier passage.
+- A section may not open with a listed word that usually points back to an earlier passage. Some openings still assume context.
 - Two chapters are left out by name: the first of *The Modern Clock* (advice on how clockmakers should conduct themselves) and the last of *Astronomy of To-day* (the end of mankind).
 - A chapter may supply a second or third passage only when no less-used chapter fits. This happens in astronomy.
 
