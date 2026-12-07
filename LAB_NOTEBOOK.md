@@ -17982,3 +17982,14 @@ Chris sent the exact approval line in the planner thread (recorded 2026-12-07 15
 > Approve Aquinas Job A at d74314f6f8cc5d633e3c0cc49e499877282bbd6f inputs a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6 binding a8188317692a4798378170f1440ff2644173a614cc8cdccb2fe33ea82f3e3e52
 
 It covers one free Kaggle launch on public texts and nothing else. The forecast is the one in the run note, unchanged. The message asking for it said that the full-size model has never run this program on Kaggle's hardware.
+
+
+## 2026-12-07: Aquinas Job A: the astronomy manual is chosen; nothing was recited (v0.24.146, $0)
+
+**Result.** The job finished on its first launch: 60 surprise values and 180 continuations. Surprise per token: packet 2.147, matched prose 2.077, astronomy 2.178, clock 2.645, geology 2.647. Astronomy is 0.031 from the packet, and the next manual is 0.499. Arm (b) uses Dolmage, *Astronomy of To-day*. No passage of any text was recited; the longest match was 6 tokens of 50. Local replay reproduces `summary.json`. The quota rose by 0.54 hours.
+
+**Forecasts.** Right: astronomy had 40%, within 0.30 of the packet 50%, first launch finishes 80%. Wrong: the packet would have the lowest surprise (70%; matched prose is lower), and at least one packet passage would be recited (75%; none was). At least nine recited (25%), any prose (3%), and any manual passage (10%) did not happen.
+
+**Looked at after the result.** Zero recitation was not expected, so the planner checked for a fault and found none: the first continued token agrees with the surprise values, and the continuations are fluent.
+
+Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/`.
