@@ -202,6 +202,7 @@ class CheckTests(unittest.TestCase):
                     self.assertIs(forward.call_args.kwargs['use_cache'],False)
                     self.assertEqual(forward.call_args.kwargs['input_ids'].shape[-1],length+1)
                 hook.remove()
+                self.assertLessEqual({p.shape[1] for p in projected[:-1]},{37})  # never the 32-token chunk edges
                 got=torch.cat(projected,dim=1)
                 self.assertEqual(got.dtype,expected.dtype)
                 # Sliced GEMMs can round differently in float32 (about 1e-7, more with several threads).

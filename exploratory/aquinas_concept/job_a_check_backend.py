@@ -4,6 +4,9 @@ from . import job_a_backend
 # In transformers 5.20.2, which the loader requires, the conditional Gemma forward applies lm_head and nothing after it:
 # no softcap, scaling, or cast. The tests compare this code with the model's own forward.
 
+# Odd on purpose: a slice that shared edges with the 32-token chunks would also share any fault tied to those edges.
+SLICE = 37
+
 
 def single_pass(torch, model, inputs, section):
     from transformers import Gemma3ForConditionalGeneration
@@ -17,8 +20,8 @@ def single_pass(torch, model, inputs, section):
         # This is the same complete layer call as model.forward.
         hidden = model.model(input_ids=tensor, attention_mask=torch.ones_like(tensor),
                              use_cache=False, return_dict=True)[0]
-        for start in range(0, len(ids)-1, 32):
-            stop = min(start+32, len(ids)-1)
+        for start in range(0, len(ids)-1, SLICE):
+            stop = min(start+SLICE, len(ids)-1)
             native = model.lm_head(hidden[:, start:stop, :])
             logits = native.float()
             if not torch.isfinite(logits).all().item():

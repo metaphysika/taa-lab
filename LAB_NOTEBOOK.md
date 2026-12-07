@@ -18003,6 +18003,6 @@ Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2
 
 **Built, not run.** Sol wrote the program for the check fixed in `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`: every section read in a single pass, then again with Job A's own chunked code. The rule and forecast are those of the previous entry, unchanged. The launch steps are those of Job A's run note, and the job is launched once.
 
-**Planner's changes.** A test limit was a hair too tight for rounding with several CPU threads, and was loosened. A startup check that could have stopped a good run on Kaggle was removed.
+**Planner's changes.** A test limit was a hair too tight for rounding with several CPU threads, and was loosened. A startup check that could have stopped a good run on Kaggle was removed. The single pass first applied the output layer in slices of 32, with the same edges as the chunks under test, so a fault in that layer could have hidden in both readings. The slice is now 37.
 
 No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_BUILD.md`.

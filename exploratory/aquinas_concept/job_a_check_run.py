@@ -4,13 +4,14 @@ import math
 from pathlib import Path
 
 from .job_a_inputs import INPUT
+from .job_a_check_backend import SLICE
 from .job_a_check_score import completeness
 from .openbook_inputs import checked, encode, require_digest, sha
 from .openbook_run import MODEL, WHEELS, WHEEL_SHA, STACK, save_atomic
 
 from .job_a_run import SETTINGS as JOB_A_SETTINGS, SOURCE as JOB_A_SOURCE, locked, validate_inputs
 
-SETTINGS = dict(JOB_A_SETTINGS, single_pass_use_cache=False, projection_slice=32,
+SETTINGS = dict(JOB_A_SETTINGS, single_pass_use_cache=False, projection_slice=SLICE,
                 continuation_tokens=0)
 NOTE = 'docs/process/AQUINAS_JOB_A_CHECK_NOTE.md'
 SOURCE = JOB_A_SOURCE + tuple('exploratory/aquinas_concept/' + n for n in (
