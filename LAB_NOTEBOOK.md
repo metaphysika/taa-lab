@@ -17941,3 +17941,18 @@ The message asking for it said that this is the last launch, that the payoff (U1
 No model was called. Nothing is approved to run.
 
 **Astra's review at `95447c9d`: NOT READY; three points, all fixed before any use.** It confirmed the choice scorer against its own count and reproduced every published simulation number. (1) The code for the second P1 reading copied the official cost flags when the format gate tripped, could not take dropped seeds, and lost the headroom tags. Each reading now gets its own gap, tags, and flags over the shared usable seeds, with tests. (2) The amendment would have credited recordkeeping whenever the full score rose and the choice score did not; other duties could explain that, so it now states only what the two gaps show. (3) Part G's assumptions are now listed, and its conclusions are limited to the scenarios shown. The published simulation numbers did not change.
+
+
+## 2026-12-07: Aquinas trained study amendment 2: the base-model check runs in two jobs; three manuals named (v0.24.145, offline, $0)
+
+**Why.** Design section 9 needs arm (b)'s questions and restatements, but the same job picks arm (b)'s manual, and section 7.2 freezes the writer briefs only afterward. So the check is split. Job A (surprise and word-for-word continuation) needs nothing newly written and picks the manual. Job B (recall, apply, objection probe, and held-out restatements) runs just before Freeze 0, on items from the frozen briefs. Made before any result, training text, or question exists. Test units and the reading rule are unchanged.
+
+**A trap fixed in advance.** Keeping only the recall questions the base model got wrong would set its score at zero by construction, so luck alone could look like learning. Each question is now asked in four option orders: two choose the questions, and the other two measure.
+
+**Manuals for arm (b), chosen before any model sees them:** Norton, *The Elements of Geology* (1905); Comstock, *A Text-Book of Astronomy* (1901); and Goodrich, *The Modern Clock* (1905). A program cut each into 12 sections; token totals are within 1% of the packet's.
+
+**Forecast for Job A, before any run.** The packet has the lowest surprise of the five texts, 70%. Manual chosen: geology 45%, astronomy 40%, clock 15%. The chosen manual is within 0.30 per token of the packet, 50%. At least 9 of 36 packet passages are recited, 25%; at least 1, 75%. Any matched-prose passage is recited, 3%; any manual passage, 10%. The job finishes on its first launch, 80%.
+
+**Owed from the last stage.** Astra's recheck of amendment 1 at `ad32a271` was READY. It was recorded only in the merge message of PR #293.
+
+No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_2.md`.
