@@ -14,9 +14,9 @@ Run: 2026-12-07 20:38 UTC (2:38 pm Central), v0.24.147, commit `3c92b13c`. EXPLO
 | clock | 2.6453 | 2.6453 | +0.0000 | 0.499 |
 | geology | 2.6474 | 2.6472 | −0.0002 | 0.501 |
 
-The rule allowed shifts smaller than 0.02. The largest is 0.0006. The single-pass values pick astronomy by the same rule.
+The rule allowed shifts smaller than 0.02. The largest is 0.00064. The single-pass values pick astronomy by the same rule.
 
-The job was pushed once and finished with all 60 single-pass and 60 chunked readings. It took about 15 minutes by its log, and the quota rose by 0.25 hours.
+The job finished with all 60 single-pass and 60 chunked readings, in about 15 minutes by its log. By the planner's launch record (`launch_record.txt`), it was pushed once, as version 1, and the quota rose by 0.25 hours. The job's own output cannot show those two facts.
 
 ## Reported, deciding nothing
 
@@ -33,7 +33,7 @@ So the dip does not come from the 32-token cached calls. Its cause is still open
 | Every text's shift is smaller than 0.02 in size | 93% | Yes |
 | The manual stays astronomy | 97% | Yes |
 | The single-pass values show the same dip (at least 0.15 below the mean) | 90% | Yes (0.245 below) |
-| The job finishes on its first launch | 85% | Yes |
+| The job finishes on its first launch | 85% | Yes, by the launch record |
 
 ## Limits
 
@@ -41,6 +41,6 @@ One model in one 4-bit form, on one GPU type. The check compares two ways of rea
 
 ## Next
 
-Step 2 of amendment 2: two separate readers make the illustration register for the packet, the matched prose, and the astronomy manual. Job B may keep the chunked reading.
+Step 2 of amendment 2: two separate readers make the illustration register for the packet, the matched prose, and the astronomy manual. Job B may keep the chunked reading. That is a choice of method: this check used Job A's sections, not the held-out restatements that Job B will score.
 
 Evidence: `results/2026-12-07 v0.24.147 gemma3-12b-none r1 aquinas-job-a-check 3c92b13c/`. `summary.json` is the job's own output. `score.json` is the local replay, which reproduces it and adds the comparison with Job A.
