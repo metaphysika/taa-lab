@@ -1,0 +1,35 @@
+"""After the result: is the low mean surprise at the last position of each 32-token chunk more than chance?"""
+import json,pathlib,random,statistics as st
+from collections import defaultdict
+R=pathlib.Path(__import__('sys').argv[1])
+raw=json.loads((R/'raw.json').read_bytes())['rows']
+inp=json.loads(open('C:/t/aq-lookup/exploratory/aquinas_concept/job_a_inputs_v1.json','rb').read())
+S={s['id']:s for s in inp['sections']}
+rows=[(r['id'],r['positions'],[-v for v in r['log_probabilities']]) for r in raw if r['kind']=='surprise']
+tok=defaultdict(list)
+for i,ps,vs in rows:
+    for p,v in zip(ps,vs): tok[S[i]['tokens'][p]].append((p%32,v))
+allv=[v for _,_,vs in rows for v in vs]; mu=st.fmean(allv); sd=st.pstdev(allv)
+def means(data,shift=None):
+    a=[0]*32;n=[0]*32
+    for k,(ps,vs) in enumerate(data):
+        d=shift[k] if shift else 0
+        for p,v in zip(ps,vs): a[(p+d)%32]+=v;n[(p+d)%32]+=1
+    return [x/y for x,y in zip(a,n)],n
+D=[(ps,vs) for _,ps,vs in rows]
+m,n=means(D); print('mean',round(mu,3),'sd',round(sd,2),'pos31',round(m[31],3),'n',n[31],'z',round((m[31]-mu)/(sd/n[31]**.5),2)); print([round(x,2) for x in m])
+# same token elsewhere: expected surprise at position 31 from the tokens that sit there, estimated from other positions only
+E=[];O=[]
+for t,l in tok.items():
+    o=[v for p,v in l if p!=31]
+    if len(o)>=20:
+        for p,v in l:
+            if p==31: E.append(st.fmean(o));O.append(v)
+print('common tokens at pos31:',len(O),'observed',round(st.fmean(O),3),'expected from same tokens elsewhere',round(st.fmean(E),3))
+rng=random.Random(20261207);low=m31=0;T=4000
+for _ in range(T):
+    x,_n=means(D,[rng.randrange(32) for _ in D]); low+=min(x)<=m[31]; m31+=x[31]<=m[31]
+print('random chunk alignments: lowest of 32 at least this low',low/T,'; one named position',m31/T)
+for name in ('packet','prose','geology','astronomy','clock'):
+    v=[(p%32,x) for i,ps,vs in rows if S[i]['text']==name for p,x in zip(ps,vs)]
+    print(name,'all',round(st.fmean(x for _,x in v),3),'pos31',round(st.fmean(x for p,x in v if p==31),3),'without',round(st.fmean(x for p,x in v if p!=31),3))

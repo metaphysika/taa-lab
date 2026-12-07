@@ -1,0 +1,43 @@
+"""Split the dip into token make-up (cannot be a fault) and what is left over. Cross-fitted by section."""
+import json,pathlib,random,statistics as st,math,sys
+from collections import defaultdict,Counter
+from tokenizers import Tokenizer
+T=Tokenizer.from_file('C:/Users/lahn0/T3/gemma3-12b-kaggle-copy/tokenizer.json')
+R=pathlib.Path(sys.argv[1]); raw=json.loads((R/'raw.json').read_bytes())['rows']
+inp=json.loads(open('C:/t/aq-lookup/exploratory/aquinas_concept/job_a_inputs_v1.json','rb').read())
+S={s['id']:s for s in inp['sections']}
+X=[]
+for r in raw:
+    if r['kind']!='surprise': continue
+    t=S[r['id']]['tokens']
+    for p,l in zip(r['positions'],r['log_probabilities']): X.append((r['id'],S[r['id']]['text'],p,t[p],t[p-1],t[:p].count(t[p]),-l))
+txt={i:T.id_to_token(i) for i in {x[3] for x in X}|{x[4] for x in X}}
+def cls(x):
+    s=txt[x[3]]; kind='space' if s.startswith('\u2581') else 'punct' if not any(c.isalnum() for c in s) else 'inner'
+    return (kind,min(len(s),9),min(int(math.log2(1+x[5])),4),min(int(math.log2(x[3]+1)),18),x[1])
+def fit(tr):
+    g=defaultdict(list);k=defaultdict(list);b=defaultdict(list)
+    for x in tr: k[cls(x)[:3]].append(x[6])
+    k={a:(sum(v)+2.3*5)/(len(v)+5) for a,v in k.items()}
+    c=defaultdict(list)
+    for x in tr: c[cls(x)].append(x[6])
+    c={a:(sum(v)+10*k[a[:3]])/(len(v)+10) for a,v in c.items()}
+    f=lambda x:c.get(cls(x),k.get(cls(x)[:3],2.3))
+    for x in tr: g[x[3]].append(x[6]-f(x))
+    g={a:sum(v)/(len(v)+5) for a,v in g.items()}
+    h=lambda x:f(x)+g.get(x[3],0)
+    for x in tr: b[x[4],x[3]].append(x[6]-h(x))
+    b={a:sum(v)/(len(v)+3) for a,v in b.items()}
+    return lambda x:h(x)+b.get((x[4],x[3]),0)
+ids=sorted({x[0] for x in X}); fold={i:k%10 for k,i in enumerate(ids)}
+P=[]
+for f in range(10):
+    m=fit([x for x in X if fold[x[0]]!=f]); P+= [(x,m(x)) for x in X if fold[x[0]]==f]
+res=[x[6]-p for x,p in P]; print('sd raw',round(st.pstdev(x[6] for x in X),3),'residual',round(st.pstdev(res),3))
+pos=defaultdict(list);pre=defaultdict(list)
+for (x,p),r in zip(P,res): pos[x[2]%32].append(r);pre[x[2]%32].append(p)
+mu=st.fmean(res);sd=st.pstdev(res);pm=st.fmean(p for _,p in P)
+print('predicted from tokens alone: pos31',round(st.fmean(pre[31])-pm,3),'| left over:',round(st.fmean(pos[31])-mu,3),'z',round((st.fmean(pos[31])-mu)/(sd/len(pos[31])**.5),2))
+z=[(round((st.fmean(pos[k])-mu)/(sd/len(pos[k])**.5),1)) for k in range(32)];print('left-over z by position',z)
+for n in ('packet','prose','geology','astronomy','clock'):
+    a=[(x[2]%32,r,p) for (x,p),r in zip(P,res) if x[1]==n]; print(n,'left over at 31',round(st.fmean(r for k,r,_ in a if k==31)-st.fmean(r for _,r,_ in a),3))

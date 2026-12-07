@@ -17984,12 +17984,16 @@ Chris sent the exact approval line in the planner thread (recorded 2026-12-07 15
 It covers one free Kaggle launch on public texts and nothing else. The forecast is the one in the run note, unchanged. The message asking for it said that the full-size model has never run this program on Kaggle's hardware.
 
 
-## 2026-12-07: Aquinas Job A: the astronomy manual is chosen; nothing was recited (v0.24.146, $0)
+## 2026-12-07: Aquinas Job A: the rule picks the astronomy manual, pending a measurement check; nothing was recited (v0.24.146, $0)
 
-**Result.** The job finished on its first launch: 60 surprise values and 180 continuations. Surprise per token: packet 2.147, matched prose 2.077, astronomy 2.178, clock 2.645, geology 2.647. Astronomy is 0.031 from the packet, and the next manual is 0.499. Arm (b) uses Dolmage, *Astronomy of To-day*. No passage of any text was recited; the longest match was 6 tokens of 50. Local replay reproduces `summary.json`. The quota rose by 0.54 hours.
+**Result.** The job finished on its first launch: 60 surprise values and 180 continuations. Surprise per token: packet 2.147, matched prose 2.077, astronomy 2.178, clock 2.645, geology 2.647. Astronomy is 0.031 from the packet, and the next manual is 0.499. The fixed rule picks Dolmage, *Astronomy of To-day*. No passage of any text was recited; the longest match was 6 tokens of 50. Local replay reproduces `summary.json`. The quota rose by 0.54 hours.
 
-**Forecasts.** Right: astronomy had 40%, within 0.30 of the packet 50%, first launch finishes 80%. Wrong: the packet would have the lowest surprise (70%; matched prose is lower), and at least one packet passage would be recited (75%; none was). At least nine recited (25%), any prose (3%), and any manual passage (10%) did not happen.
+**Forecasts.** Occurred: astronomy chosen (40%; geology had 45%), within 0.30 of the packet (50%), and first launch finishes (80%). Did not occur: the packet has the lowest surprise (70%; matched prose is lower), at least one packet passage recited (75%), at least nine (25%), any prose passage (3%), and any manual passage (10%).
 
 **Looked at after the result.** Zero recitation was not expected, so the planner checked for a fault and found none: the first continued token agrees with the surprise values, and the continuations are fluent.
+
+**Astra's review at `d7f1c8a6`: NOT READY; every number confirmed, three wordings fixed, and one pattern that needs a check.** Mean surprise is lower at the last position of each 32-token chunk (2.097 against 2.344 overall). Astra called this non-blocking. The planner tested it further: chance alone gives a dip this low at some position 0.35% of the time. Token make-up explains about 0.09 of it, and about 0.16 is left. If the last position is the faulty one, astronomy still wins. If the other positions are, the saved data cannot separate astronomy from geology. So the choice is held for one direct check: reading every section in a single pass, on the same GPU type and settings.
+
+**Rule and forecast for that check, before it is built or run.** If no text's surprise per token moves by 0.02 or more and the single-pass values also pick astronomy, the result stands. Otherwise the single-pass values replace the first ones, and the same rule picks the manual. No text moves by 0.02: 93%. The manual stays astronomy: 97%. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`.
 
 Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/`.
