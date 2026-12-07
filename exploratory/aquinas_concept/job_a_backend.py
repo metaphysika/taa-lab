@@ -24,6 +24,11 @@ def backend(mounted, inputs):
     paths = {p.resolve() for p in roots if (p/'config.json').is_file()}
     checked(paths.pop()/'tokenizer.json', inputs['tokenizer_sha256'])
 
+    return inference(torch, model, inputs)
+
+
+def inference(torch, model, inputs):
+    """Job A closures, shared without changing their operations or messages."""
     def surprise(section):
         ids = [inputs['start_token']] + section['tokens']
         wanted = set(section['scored_positions'])

@@ -18,7 +18,8 @@ def unpack_like_kaggle(folder):
         moved.rmdir()
 
 
-def rehearse(stage, output):
+def rehearse(stage, output, *, profile=None):
+    approve = approval if profile is None else profile.approval
     import papermill
     stage, output = Path(stage).resolve(), Path(output).resolve()
     binding=json.loads((stage/'binding.json').read_bytes())
@@ -31,7 +32,7 @@ def rehearse(stage, output):
         unpack_like_kaggle(source)
         receipt=root/binding['receipt_dataset'].split('/')[1]/'receipt.json'
         # Synthetic receipt exists only in this temporary scripted fixture.
-        receipt.write_bytes(encode(dict(approved=True,approval_words=approval(binding),binding=binding)))
+        receipt.write_bytes(encode(dict(approved=True,approval_words=approve(binding),binding=binding)))
         code=''.join(notebook['cells'][0]['source'])
         code=code.replace("root = Path('/kaggle/input')",f'root = Path({str(root)!r})').replace(
               "Path('/kaggle/working')",f'Path({str(output)!r})')
@@ -44,6 +45,10 @@ def scripted_backend(mounted, inputs):
 
 job_a_backend.backend = scripted_backend
 """
+        if profile is not None:
+            bootstrap = bootstrap.replace('job_a_backend', 'job_a_check_backend').replace(
+                "lambda passage: list(passage['reference'])",
+                "lambda section: [-1.0]*len(section['scored_positions'])")
         notebook['cells'].insert(0,dict(id='scripted-fixture-only',cell_type='code',metadata={},
                  execution_count=None,outputs=[],source=bootstrap.splitlines(keepends=True)))
         output.mkdir(parents=True,exist_ok=False)
@@ -51,7 +56,8 @@ job_a_backend.backend = scripted_backend
         local.write_bytes(encode(notebook))
         papermill.execute_notebook(str(local),str(output/'scripted-executed.ipynb'),cwd=str(output))
     report=json.loads((output/slug/'summary.json').read_bytes())
-    if not report['complete'] or report['counts'] != dict(surprise=60,continuation=180):
+    expected = dict(surprise=60,continuation=180) if profile is None else dict(single=60,chunked=60)
+    if not report['complete'] or report['counts'] != expected:
         raise ValueError('scripted notebook did not complete')
     print(encode(dict(scripted_only=True,counts=report['counts'],complete=report['complete'])).decode())
     return report

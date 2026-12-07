@@ -29,7 +29,7 @@ Let the *shift* of a text be its single-pass surprise per token minus its Job A 
 
 The single pass is preferred in advance because it is the plainest form of "each section is read alone" in amendment 2.
 
-**Also reported, deciding nothing:** the rerun of the chunked code against Job A's saved values, the size of token-level differences, and the mean difference at each of the 32 chunk positions. If single-pass surprise shows the same dip, the dip belongs to the texts and not to the reading method.
+**Also reported, deciding nothing:** the rerun of the chunked code against Job A's saved values, the size of token-level differences, and the mean difference at each of the 32 chunk positions. If single-pass surprise shows the same dip, the dip does not come from the 32-token cached calls. Its cause would still be open: both readings share the 4-bit layers, the attention code, and the starting position, so a fault in those could affect both. *(Corrected before the run, after Astra's review. The first wording said that the dip would then belong to the texts. The decision table is unchanged.)*
 
 ## Forecast (the planner's, before the check is built)
 

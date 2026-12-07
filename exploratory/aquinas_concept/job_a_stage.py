@@ -12,7 +12,12 @@ from .openbook_run import MODEL, WHEELS, WHEEL_SHA, STACK
 from .openbook_stage import NOTEBOOK
 
 
-def stage(output, commit, owner):
+def stage(output, commit, owner, *, profile=None):
+    source_names, settings, approve = SOURCE, SETTINGS, approval
+    job, prefix, runner = "job-a", "aquinas-job-a-", "job_a_run"
+    if profile is not None:
+        source_names, settings, approve = profile.SOURCE, profile.SETTINGS, profile.approval
+        job, prefix, runner = "job-a-check", "aquinas-job-a-check-", "job_a_check_run"
     if not re.fullmatch('[a-f0-9]{40}', commit) or not re.fullmatch('[a-z0-9_-]+', owner):
         raise ValueError('exact commit and owner required')
     def git(*args):
@@ -21,15 +26,15 @@ def stage(output, commit, owner):
     inputs = json.loads(inputs_raw)
     validate_inputs(inputs)
     texts = {'exploratory/aquinas_concept/'+n: h for n,h in inputs['source_sha256'].items()}
-    names = (*SOURCE, INPUT, *texts)
+    names = (*source_names, INPUT, *texts)
     if git('rev-parse','HEAD').decode().strip() != commit or git('status','--porcelain','--',*names).strip():
         raise ValueError('exact clean checkout required')
     files = {name: git('show', f'{commit}:{name}') for name in names}
     if any(sha(files[n]) != h for n,h in texts.items()):
         raise ValueError('committed text mismatch')
-    slug = 'aquinas-job-a-' + sha(encode([commit,sha(inputs_raw)]))[:12]
-    binding = dict(job='job-a', commit=commit, inputs_sha256=sha(inputs_raw), text_sha256=texts,
-                   model=MODEL,wheels=WHEELS,wheel_sha256=WHEEL_SHA,stack=STACK,settings=SETTINGS,
+    slug = prefix + sha(encode([commit,sha(inputs_raw)]))[:12]
+    binding = dict(job=job, commit=commit, inputs_sha256=sha(inputs_raw), text_sha256=texts,
+                   model=MODEL,wheels=WHEELS,wheel_sha256=WHEEL_SHA,stack=STACK,settings=settings,
                    adapter=None,source_dataset=f'{owner}/{slug}-source',
                    receipt_dataset=f'{owner}/{slug}-receipt',
                    source_sha256={n:sha(b) for n,b in files.items()})
@@ -49,14 +54,14 @@ def stage(output, commit, owner):
     receipt=output/(slug+'-receipt')
     receipt.mkdir()
     (receipt/'receipt.json').write_bytes(encode(dict(approved=False,approval_words=None,
-             required_approval_words=approval(binding),binding=binding)))
+             required_approval_words=approve(binding),binding=binding)))
     for folder,ref in ((dataset,binding['source_dataset']),(receipt,binding['receipt_dataset'])):
         (folder/'dataset-metadata.json').write_bytes(encode(dict(id=ref,title=folder.name,
                                   licenses=[dict(name='other')],isPrivate=True)))
     notebook=output/slug
     notebook.mkdir()
     code=NOTEBOOK.replace('binding = BINDING',f'binding = {binding!r}').replace('OUTPUT_SLUG',slug).replace(
-          'exploratory.aquinas_concept.openbook_run import run','exploratory.aquinas_concept.job_a_run import run')
+          'exploratory.aquinas_concept.openbook_run import run',f'exploratory.aquinas_concept.{runner} import run')
     (notebook/'job_a.ipynb').write_bytes(encode(dict(nbformat=4,nbformat_minor=5,
         metadata=dict(kernelspec=dict(display_name='Python 3',name='python3',language='python')),
         cells=[dict(id='aquinas-agentic',cell_type='code',metadata={},execution_count=None,
