@@ -45,17 +45,19 @@ For each agentic case, code asks one thing: was the ordered task carried out?
 ## Added 2: the P1 headline always gives two results
 
 1. **Official:** the P1 word and cost flags on the full score.
-2. **Payoff on choices:** the same rule, seeds, and weights, with U1's cases marked by the choice score and U2 to U4 unchanged. Steps 0 to 2 (evaluable, usable seeds, format) are settled once, on the official marks. If they stop the official reading, the second reading is the same word.
+2. **Payoff on choices:** the same rule, seeds, and weights, with U1's cases marked by the choice score and U2 to U4 unchanged. Steps 0 to 2 are settled once, on the official marks: whether P1 is evaluable, which seeds are usable, and whether the format gate trips. If they stop the official reading, the second reading has the same word. Everything else is worked out separately for each reading, on its own marks over the same usable seeds: the gap, steps 3 to 7, the headroom tags, and the cost flags. The flags can therefore differ even when the word is shared. Unsettled choices count as not right and do not trip the format gate again.
 
-Fixed form: **"P1: [official word and flags]. With payoff scored on choices alone: [second word and flags]."** Both stand in the headline, the summary, and any abstract, with both gaps beside them, whether or not they agree.
+With one or two usable seeds, gaps and cost flags are printed as estimates (11.3). With none, both are printed as "unavailable."
+
+Fixed form: **"P1: [official word and flags]. With payoff scored on choices alone: [second word and flags]."** Both stand in the headline, the summary, and any abstract, with both gaps (or "unavailable") and any headroom tags beside them, whether or not they agree.
 
 - The second result is never the official one. It triggers no follow-up and blocks none.
 - Chris was told the headline must say so **if** the result would change. Stating both every time meets that and needs no trigger. The simulation below shows the two words often differ by chance, so a warning only when they differ would mislead.
-- **Better judgment about payoff** may be claimed only from U1's choice score. If U1's full-score gap is positive and its choice gap is zero or negative, the report says that the payoff gain is in recordkeeping, not in the choice.
+- **Better judgment about payoff** may be claimed only from U1's choice score. If U1's full-score gap is positive and its choice gap is zero or negative, the report says: "The full-score gain on payoff was not accompanied by a positive choice-score gap." It credits a particular duty (notices, standing work, or stopping) only if the retained counts establish that. Two gaps alone cannot.
 
 ## Added 3: P2
 
-P2 keeps one word, on the full score. The F1 choice gap, with its seed differences, is printed beside it as an estimate with no word. If the full-score gap is positive and the choice gap is zero or negative, the report says that the gain is not in the choice about authority, and names the duty that improved.
+P2 keeps one word, on the full score. The F1 choice gap, with its seed differences, is printed beside it as an estimate with no word. If the full-score gap is positive and the choice gap is zero or negative, the report says that the full-score gain was not accompanied by a positive choice-score gap. The same limit on crediting a particular duty applies.
 
 ## Sealed-case brief
 
@@ -78,7 +80,10 @@ The committed simulation, rerun unchanged, passes its 27 self-tests and again ma
 | P2, 16 | 20 | 10% | 0.3 | 5 | 18 | 38 | 58 |
 | P2, 16 | 20 | 20% | 2.4 | 6 | 18 | 34 | 54 |
 
-**Part G. What dropped notices can do to P1.** Payoff is simulated near its public levels: target choice right 95%, twin choice right 83%, and no needless notice 20%. "Drops notices" raises that last figure to 90% in arm A. Four seeds, spread 10.
+**Part G. What dropped notices can do to P1.** Assumptions:
+- Four usable seeds, seed spread 10, and no invalid replies. Arm B gets 15% of the other 27 pairs right.
+- Payoff is simplified. A target is right if the choice is right. A twin is right on the full score if the choice is right and there is no needless notice. Nothing else can fail.
+- Nominal payoff rates are near the public ones: target choice right 95%, twin choice right 83%, and no needless notice 20%. "Drops notices" raises the last to 90% in arm A. Notices vary by seed separately from choices. Rates are clipped at 2% and 98%, so achieved ones are a little lower at the top (about 91% and 82% for the two choices).
 
 | True difference | Official gap | Official "Clear" | Gap, payoff on choices | "Clear," payoff on choices | The two readings differ |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -89,8 +94,8 @@ The committed simulation, rerun unchanged, passes its 27 self-tests and again ma
 | +20 on the other 27 pairs, notices the same | +15 | 17 | +15 | 18 | 43 |
 | +30 on the other 27 pairs, notices the same | +22 | 52 | +22 | 49 | 31 |
 
-- **Dropping notices alone rarely makes P1 "Clear," but it can turn a small gain into "Clear."** That is the reason for the second result.
-- **The two readings often differ when nothing is going on** (60 in 100), in the word or a cost flag. So a difference between them is not itself a finding; the two gaps must be read.
+- **In these scenarios, dropping notices alone seldom makes P1 "Clear" (10 in 100), but it can turn a small gain into "Clear."** That is the reason for the second result. It shows what can happen, not how often trained arms will do it.
+- **In the first row, where nothing truly differs, the two readings differ 60 times in 100,** in the word or a cost flag. So a difference between them is not itself a finding; the two gaps must be read.
 - **Keeping payoff has a cost.** Its choices are near the top already, so its 9 pairs add little room. A true +30 on the other 27 pairs is only about +22 on P1.
 - The payoff levels come from 12 public pairs and one model. Real trained arms may move notices and choices together.
 

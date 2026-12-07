@@ -17,18 +17,41 @@ U1, REST = 9, 27
 N = 4                                                   # planned seeds
 
 
-def both_words(full, choice, w):
-    """Official words, and the words with U1 scored on choices. Both arguments are
-    (tA, lA, tB, lB). Steps 1 and 2 are settled by the official statuses and shared."""
-    official = d.decide(*full, w)
-    st = d.measure(*choice, w)
-    second = d.words(dict(st, format_bad=np.zeros(len(st['gap']), bool)))
-    stopped = np.isin(official['word'], (d.UNREL_ENTRY, d.INCOMPLETE, d.UNREL_FORMAT))
-    cost_a, cost_b = d.cost_flags(choice[1], choice[3], w)
-    second = dict(word=np.where(stopped, official['word'], second),
-                  cost_a=np.where(stopped, official['cost_a'], cost_a),
-                  cost_b=np.where(stopped, official['cost_b'], cost_b))
-    differs = np.zeros(len(stopped), bool)
+def both_words(full, choice, w, missing=None, entry=None):
+    """The official P1 reading, and the reading with U1 marked by choice.
+
+    full, choice = (tA, lA, tB, lB) as in decide(); missing, entry as in decide().
+    Shared, from the official marks: usable seeds, the step 1 word, and the format gate.
+    Separate, each on its own marks over those seeds: gap, steps 3 to 7, headroom, cost flags.
+    A gap with no usable seed is NaN. Step 0 belongs to the caller.
+    """
+    official = d.decide(*full, w, missing=missing, entry=entry)
+    S, n, _ = full[0].shape
+    bad = np.zeros((S, n), bool)
+    for mask in (missing, entry):
+        if mask is not None:
+            bad |= mask.any(1)
+    usable = ~bad
+    second = {key: np.zeros(S, bool) for key in official if key not in ('word', 'k')}
+    second.update(word=official['word'].copy(), k=official['k'].copy())
+    official['gap'], second['gap'] = np.full(S, np.nan), np.full(S, np.nan)
+    code = usable @ (1 << np.arange(n))
+    for c in np.unique(code):
+        idx = np.where(code == c)[0]
+        seeds = np.where(usable[idx[0]])[0]
+        if len(seeds) == 0:
+            continue                                    # gaps and costs unavailable
+        for result, data in ((official, full), (second, choice)):
+            tA, lA, tB, lB = (x[idx][:, seeds] for x in data)
+            right = [(((t == 1) & (l == 1)) * w).sum((1, 2)) for t, l in ((tA, lA), (tB, lB))]
+            result['gap'][idx] = (right[0] - right[1]) / (len(seeds) * int(w.sum()))
+        second['cost_a'][idx], second['cost_b'][idx] = d.cost_flags(lA, lB, w)
+        if len(seeds) >= 3:
+            st = d.measure(tA, lA, tB, lB, w)
+            second['word'][idx] = d.words(dict(st, format_bad=official['word'][idx] == d.UNREL_FORMAT))
+            second['limited_up'][idx], second['limited_down'][idx], second['floor_b'][idx] = (
+                st['b_high'], st['a_high'], st['b_low'])
+    differs = np.zeros(S, bool)
     for key in ('word', 'cost_a', 'cost_b'):
         differs |= official[key] != second[key]
     return official, second, differs
@@ -64,7 +87,7 @@ def part_g():
     rng = d.part_rng('G')
     w = d.group_weights((18, 18))
     print('\nPART G. P1 with U1 split into choice and notice. 36 pairs, 4 seeds, no invalid replies.')
-    print('U1 in both arms: target choice right 95%, twin choice right 83%, no needless notice 20%,')
+    print('U1 in both arms (nominal, before clipping): target choice right 95%, twin choice right 83%, no needless notice 20%,')
     print('unless the row says otherwise. The other 27 pairs: 15% right in B, plus the stated gain in A.')
     print('gap = mean P1 gap in points. differs = the two readings differ in word or cost flag.')
     print(' sd   scenario                           |  official: gap ClrA LnA costB | U1 on choices: gap ClrA LnA costB | differs | ClrA official only')
@@ -89,13 +112,12 @@ def part_g():
             full, choice = join(1), join(2)
             official, second, differs = both_words(full, choice, w)
 
-            def cells(r, data):
-                gap = ((data[0] & data[1]).mean() - (data[2] & data[3]).mean()) * 100
-                return (f'{gap:+5.1f} {d.pct(r["word"] == d.CLEAR_A):4.0f} '
+            def cells(r):
+                return (f'{r["gap"].mean() * 100:+5.1f} {d.pct(r["word"] == d.CLEAR_A):4.0f} '
                         f'{d.pct(r["word"] == d.LEAN_A):4.0f} {d.pct(r["cost_b"]):4.0f}')
 
             only = (official['word'] == d.CLEAR_A) & (second['word'] != d.CLEAR_A)
-            print(f' {seed_sd:.2f} {name:35s}| {cells(official, full)} | {cells(second, choice)} '
+            print(f' {seed_sd:.2f} {name:35s}| {cells(official)} | {cells(second)} '
                   f'| {d.pct(differs):4.0f} | {d.pct(only):4.0f}')
 
 
