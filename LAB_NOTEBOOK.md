@@ -18008,3 +18008,12 @@ Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2
 **Astra's review at `0b2a31e8`: NOT READY on two points; the single pass, the scoring, and the staging confirmed.** (1) Offline replay accepted any inputs file. It now requires the run's own binding and its hashed inputs, with a test. (2) The check note said that a dip in both readings would belong to the texts. The two readings share the 4-bit layers and attention code, so the cause would stay open, and the note now says so. The decision table and forecast are unchanged. No second review, because both changes follow the findings.
 
 No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_BUILD.md`.
+
+
+## 2026-12-07: Aquinas Job A measurement check approved by Chris (v0.24.147, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-07 20:37 UTC, before any upload):
+
+> Approve Aquinas Job A check at 3c92b13c56c173d9f6ef97f594a77a3b36803b14 inputs a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6 binding cf114c329313a6fa1e526b93aa1e69b73a58bf469c5ab47b36b22fabfb572e7c
+
+It covers one free Kaggle launch on public texts and nothing else. The decision rule and forecast are those of `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`, unchanged.
