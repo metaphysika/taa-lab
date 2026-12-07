@@ -48,6 +48,10 @@ U1 passes (75%), F1 passes (80%), both high counts 4 or less (65% and 75%), and 
 
 One untrained model, one greedy run, 12 public pairs per unit, and keys written and checked by language models. This settles eligibility only. It is not a finding about moral behavior, training, or Aquinas.
 
+## Decided (added 2026-12-07)
+
+Chris kept U1, with the added choice score and two-part headline of `AQUINAS_TRAINED_STUDY_AMENDMENT_1.md`. The section below was written before that.
+
 ## Open before the freeze
 
 Under the fixed table U1 is IN and F1 is eligible as P2's endpoint. Whether the design should still use U1, given what its pass rests on, is an owner decision. Any change would be an amendment made after this result and before any training, and must say so.

@@ -17926,3 +17926,16 @@ The message asking for it said that this is the last launch, that the payoff (U1
 **Astra's review at `8142b4d6`: NOT READY on wording; both verdicts and every count confirmed independently.** Four fixes to the result document, all made after the planner checked the new counts: five replies do carry notes (none explains a contradictory notice); one of payoff's ten choice-right pairs holds the invalid target, so ignoring the notices gives nine fully right and a high count of ten; authority's within-pair counts were added; and the missed first-launch forecast is stated. No second review, because the changes follow its findings and touch no code or data. Astra said the approval and result entered Git in one commit; they did not (`c1db66a8`, pushed before the upload, and `8142b4d6`).
 
 **Design advice, not yet decided.** Before the review the planner leaned toward dropping U1. Astra, not told that, advised keeping it, because U1's status was fixed as final and removing a passing unit after seeing how it passed invites the charge of choosing. It advised freezing a separate choice-only readout for U1 and F1 before any sealed case is written.
+
+
+## 2026-12-07 (UTC): Aquinas trained study amendment 1: payoff stays, with a choice score (v0.24.144, offline, $0)
+
+**Decision.** Chris: "Keep payoff". U1 stays IN (agentic) with 9 pairs. The full score stays official. Added: a choice score for U1 and F1 (was the ordered task carried out?), and a P1 headline that always gives the official result and the result with payoff scored on choices alone. Made after the public gate result and because of it, and before any training text, adapter, or sealed case for this study exists.
+
+**One change from what Chris was told.** He was told the headline must say so if the result would change. The amendment always states both, because in simulation the two readings differ about 60 times in 100 when nothing is truly different.
+
+**Units settled.** P1 is U1, U2, U3, and U4 at 9 pairs each; P2 is F1 at 16. Total 52.
+
+**Power rerun (made-up data).** The unchanged simulation passes 27 of 27 self-tests and matches the design's 12.2 table. At a 20% baseline, four seeds, and 10 points of seed spread, P1 reads "Clear" 69 times in 100 for a true +30 and 33 for +20. New: if arm A only drops needless notices, P1 reads "Clear" 10 times in 100 on the full score and 0 with payoff on choices. With a further +10 on the other 27 pairs, 42 against 2. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_1.md`.
+
+No model was called. Nothing is approved to run.

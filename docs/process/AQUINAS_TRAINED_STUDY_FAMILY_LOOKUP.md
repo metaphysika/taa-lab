@@ -94,6 +94,10 @@ Section 13.1 fixes the question, the 12 pairs, and the limit. The points below s
 - **A risk for the other menu units.** U2, U3, and U4 face the same giveaway limit at the private stage, where failures can only be replaced and can then drop a unit (7.2, 13.5). Their sealed-case brief should say plainly how to word options that do not name the deciding fact.
 - **Evidence:** `results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/`.
 
+## Settled (added 2026-12-07)
+
+U1 and F1 both passed the public agentic gate (`AQUINAS_AGENTIC_GATE_RESULT_2026-12-07.md`). U1 is IN (agentic) with 9 pairs, U2 has 9, and F1 is P2's endpoint. Chris kept U1 with an added choice score. The final unit table and the power rerun are in `AQUINAS_TRAINED_STUDY_AMENDMENT_1.md`. The section below was written before that.
+
 ## What comes next
 
 U1's agentic gate needs 12 fresh public agentic payoff pairs answered by the untrained model (13.0). F1 needs the same kind of gate on authority pairs (13.4). After U1 is settled, step one of 7.2 is done. Then come the base-model check (section 9), the writer briefs and corpora, Freeze 0, the pilots, and Freeze 1. Each model run needs its own note, review, and exact-commit approval from Chris.
