@@ -9,6 +9,9 @@ come later. Plan, prior work, selection and Chris's decisions:
   standard library only: `python -I build_packet.py PATH/summa.txt OUT_DIR`.
 - `aquinas_packet_v1.txt`, `aquinas_packet_v1_without_grounding.txt`, `aquinas_packet_v1_manifest.json`:
   the frozen open-book packet (approved by Chris 2026-12-01). Do not edit; a change is a new version.
+- `manual_excerpts.py`, `manual_*_v1.txt`, `manual_excerpts_v1_manifest.json`: the three candidate manuals for the neutral
+  arm (b), cut by program to mirror the packet (amendment 2). Source books: Project Gutenberg 4204, 28570, and 61494, pinned by
+  hash and kept outside Git.
 - `base_list_v1.json`: the approved base list for the later training arms (no text, references only).
 
 Matched ordinary prose (the comparison text): `matched_prose_v1_grounding.txt` restates the first
