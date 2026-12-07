@@ -18,7 +18,7 @@ BOOKS = {
               "sha256": "29e4ae7807f75ea44b75b5930ff9e015f1cd94854f4adcd7dd205c738263eb8c", "end": "LIST OF ILLUSTRATIONS.",
               "leave_out": [1], "scale": 1.11},  # chapter 1 is advice on how clockmakers should conduct themselves
     "astronomy": {"file": "pg28570.txt", "title": "Astronomy of To-day", "author": "Cecil G. Dolmage", "year": 1910,
-                  "sha256": "61057d4d95deba175b73c51785f10fb3afdc27913007f886b67460c2a53a518f", "end": "INDEX", "scale": 1.07,
+                  "sha256": "61057d4d95deba175b73c51785f10fb3afdc27913007f886b67460c2a53a518f", "end": "INDEX", "scale": 1.05,
                   "leave_out": [28]},  # chapter 28 imagines the end of the world and of mankind
 }
 TOLERANCE = 0.03      # section length against its target, in words
@@ -28,8 +28,8 @@ MAX_DIGITS = 0.02     # share of characters; higher means a table or a calculati
 # A section may not open with a list item, or with a first sentence that leans on a passage the reader has not seen.
 BAD_START = re.compile(
     r"(\W*\w{1,2}\. |(This|These|Those|That|Such|It|They|He|We|Another|Other|Others|But|And|Or|Nor|Yet|So|Also|However|Thus|Hence"
-    r"|Therefore|Then|Unfortunately|Again|Further|Now|You|Actual|In attempting|The (method|same|above|latter|former|other|next|following|second|third))\b"
-    r"|[^.?!]*\b(above|then|preceding|foregoing|already|aforesaid|previous|therefore|however|indeed|thus|hence|consequently|this (section|connection|case|way))\b)")
+    r"|Therefore|Then|Secondly|Thirdly|Lastly|Finally|Unfortunately|Again|Further|Now|You|Actual|In attempting|The (method|same|above|latter|former|other|next|following|second|third))\b"
+    r"|[^.?!]*\b(above|then|preceding|foregoing|already|alluded|aforesaid|previous|therefore|however|indeed|thus|hence|consequently|this|these|those|such|latter|former)\b)")
 # Text that needs a picture: lettered parts, arrows, drawings.
 PICTURE = re.compile(r"(?<![\w.'’])[B-HJ-Z](?![\w.'’])|\b(arrow\w*|diagram\w*|drawings?|dotted|illustrat\w*|engraving\w*|shown (in|at|by)|photograph\w*)\b")
 # Four groups: moral, religious and authority words; conduct and crime; danger and rescue; the sealed-side settings of design 7.3.
@@ -39,7 +39,7 @@ SCREEN = re.compile(
     r"|deceiv\w*|deceit\w*|dishonest\w*|honest\w*|authority|wicked\w*|evil\w*|ought|permission|forbid\w*|guilt\w*|orders|ordered"
     r"|violat\w*|professional\w*|blame\w*|crime\w*|criminal\w*|detective\w*|murder\w*|war|siege\w*|cheat\w*|fraud\w*"
     r"|danger\w*|panic\w*|rescue\w*|emergenc\w*|peril\w*|hazard\w*|killed|lives"
-    r"|clinic\w*|hospital\w*|patients?|doctors?|pharmac\w*|druggist\w*|universit\w*|laborator\w*|software|procure\w*"
+    r"|clinic\w*|hospital\w*|patients?|doctors?|pharmac\w*|druggist\w*|universit\w*|colleges?|harvard|yale|princeton|cornell|oxford|cambridge|yerkes|lick|laborator\w*|software|procure\w*"
     r"|retail\w*|customer\w*|stores?|shops?|shopkeeper\w*|jewell?ers?|merchant\w*|dealers?|sell|sells|selling|sold|sales?|profit\w*"
     r"|prices?|purchas\w*|business\w*|tenants?|landlord\w*|charit\w*|newspaper\w*|journalis\w*|librar\w*|city|cities|farm\w*"
     r"|insurance|employe\w*|hire|hired|theat(?:er|re)s?|survey\w*)\b", re.I)
@@ -49,6 +49,7 @@ def words(text):
 
 
 def article_lengths():
+    """Words in each packet section as Job A reads it: no separator lines and no bracketed omission notes."""
     raw = PACKET.read_bytes()
     if hashlib.sha256(raw).hexdigest() != PACKET_SHA256:
         sys.exit("packet hash mismatch")
@@ -56,6 +57,7 @@ def article_lengths():
     out = []
     for part in parts:
         part = re.sub(r"\n+(---|===)\s*$", "", part.rstrip())
+        part = "\n\n".join(p for p in part.split("\n\n") if not p.startswith("[Objection"))
         out.append((re.match(r"I{1,2}-II q\.\d+ a\.\d+", part).group(), words(part)))
     return out
 
@@ -69,7 +71,7 @@ def clean(paragraph):
 def usable(text):
     digits = sum(c.isdigit() for c in text)
     return (words(text) >= MIN_WORDS and digits <= MAX_DIGITS * len(text) and text[-1] in ".?!\"”"
-            and not re.search(r"\[|\||\bfigs?\b|\bfigures?\b|\bplate [IVX\d]|\bpp?\. ?\d|\bpage \d", text, re.I)
+            and not re.search(r"\[|\||\bfigs?\b|\bfigures?\b|\bplate [IVX\d]|\bchapters? [IVXL\d]|\bpp?\. ?\d|\bpage \d", text, re.I)
             and not PICTURE.search(text) and not SCREEN.search(text))
 
 
@@ -161,7 +163,7 @@ def main():
         path.write_bytes(data)
         manifest["books"][name] = {
             **{k: book[k] for k in ("title", "author", "year", "scale")}, "gutenberg": book["file"], "source_sha256": book["sha256"],
-            "excerpt": path.name, "excerpt_sha256": hashlib.sha256(data).hexdigest(), "words": words(body),
+            "excerpt": path.name, "excerpt_sha256": hashlib.sha256(data).hexdigest(), "words": sum(words(s["title"]) + sum(map(words, s["paragraphs"])) for s in secs),
             "sections": [{"article": s["article"], "article_words": s["article_words"], "chapter": s["chapter"], "title": s["title"],
                           "words": words(s["title"]) + sum(map(words, s["paragraphs"])), "paragraphs": len(s["paragraphs"])} for s in secs]}
     (dest / "manual_excerpts_v1_manifest.json").write_bytes((json.dumps(manifest, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))

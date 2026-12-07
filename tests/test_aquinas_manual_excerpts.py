@@ -40,12 +40,21 @@ class ManualExcerpts(unittest.TestCase):
 
     def test_screen_covers_the_faults_found_in_review(self):
         for text in ('The retail jeweler must judge what his customers will buy.', 'The detective examines the scene.',
-                     'They rushed from their houses in panic.'):
+                     'They rushed from their houses in panic.', 'It was announced from the Harvard Observatory.'):
             self.assertIsNotNone(m.SCREEN.search(text))
         self.assertIsNotNone(m.PICTURE.search('The lever, D, rests on the pin.'))
         self.assertIsNone(m.PICTURE.search('A river is older than its valley, and I have seen both.'))
-        for text in ('From the above it will be noticed that steel expands.', 'Planets would then all have similar motions.'):
+        for text in ('From the above it will be noticed that steel expands.', 'Planets would then all have similar motions.',
+                     'Secondly, light may be lost.', 'The bases of these mountains are old.', 'Following up the idea alluded to, ice may cover it.'):
             self.assertIsNotNone(m.BAD_START.match(text))
+
+    def test_chapter_references_are_not_usable(self):
+        text = 'The moon was described at length ' + 'in plain words ' * 10 + 'in Chapter XVI. and again here.'
+        self.assertFalse(m.usable(text))
+        self.assertTrue(m.usable(text.replace('in Chapter XVI. and again', 'once more')))
+
+    def test_article_lengths_leave_out_the_omission_notes(self):
+        self.assertEqual(sum(n for _, n in m.article_lengths()), 8684)
 
     def test_cut_ends_at_a_sentence_or_refuses(self):
         run = ['One two three four five. Six seven eight nine ten. Eleven twelve thirteen.']

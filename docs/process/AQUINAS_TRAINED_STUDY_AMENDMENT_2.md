@@ -19,7 +19,7 @@ Writing early drafts for all three manuals would mean five sets of text, three r
 | | Job A, now | Job B, just before Freeze 0 |
 | --- | --- | --- |
 | Measures | Surprise on the packet, matched prose v1, and three manuals; word-for-word continuation | Recall questions, apply items, objection probe, surprise on held-out restatements |
-| Decides | Which manual arm (b) uses, and nothing else | Which recall questions are kept, and the acquisition thresholds |
+| Decides | Which manual arm (b) uses, and nothing else | Whether recall and surprise can serve as entry checks, and their baselines |
 | Needs written first | **Nothing.** Every text exists | The items below |
 
 Both still run before Freeze 0, as section 9 says. Each needs its own note, review, and Chris's exact-commit approval. The cost is one more approval and one more short free job.
@@ -30,11 +30,11 @@ Both still run before Freeze 0, as section 9 says. Each needs its own note, revi
 2. Two readers make the illustration register for the packet, the prose, and the chosen manual. It is frozen.
 3. The writer briefs, the (b2) glossary, and the item outlines are frozen.
 4. A small calibration batch is written for each text arm under the frozen briefs. It sets the overlap limits below and is then discarded.
-5. The test items are written, checked, and committed.
-6. The corpora are written and checked. A program then draws the held-out restatements.
-7. Job B runs. Thresholds are fixed. Freeze 0 follows.
+5. The test items are written and committed as drafts. No corpus writer sees them.
+6. The corpora are written and checked. A program draws the held-out restatements. Then the items get their overlap check, any failed item is replaced and checked again, and the items are final.
+7. Job B runs. Baselines are fixed. Freeze 0 follows.
 
-**Job B may not change the corpora or the briefs.** It may only drop recall questions and set thresholds, by the rules below.
+**Job B may not change the corpora or the briefs.** It may only set baselines and decide which entry checks can be used, by the rules below.
 
 ## What is written, and by whom
 
@@ -54,30 +54,28 @@ Both still run before Freeze 0, as section 9 says. Each needs its own note, revi
 - Apply items use training-side settings, so the sealed-side settings stay unused.
 - The planner writes the outlines but no item.
 
-**Held-out draw.** Each article's batch is written 10% over: 66 Q&A restatements and 22 connecting ones. Writers are not told that any will be held out. After a batch is accepted:
+**Held-out draw.** Each article's batch is written 10% over: 66 Q&A restatements and 22 connecting ones. Writers are not told that any will be held out. After all of an arm's batches are accepted:
 
 1. Every record has a fixed ID (arm, article, component, and number). A (b2) record shares its (a) partner's number.
-2. A program links any two records of one article that are near-copies, ignoring words quoted from the source. The test is that of 7.3 (a shared six-gram of content words, or similarity of 0.50 or more), unless the calibration batch shows that ordinary different items trip it. The limit is then reset once, for every arm.
+2. A program links any two records **of the same arm** that are near-copies, whatever their article or component, ignoring words quoted from the source. The test is that of 7.3 (a shared six-gram of content words, or similarity of 0.50 or more), unless the calibration batch shows that ordinary different items trip it. The limit is then reset once, for every arm.
 3. Only records with no link may be held out. For (a) and (b2), both partners must be free of links.
 4. With seed 20261207, the program draws 6 Q&A and 2 connecting records per article, which leaves the planned 60 and 20. That is 96 held out per arm. The (b2) draw is the (a) draw.
-5. If an article has too few free records, its batch is rewritten once. If it is still short, the program holds out as many as it can and drops surplus records at random to reach 60 and 20.
+5. If an article has too few free records, its batch is rewritten once. If it is still short, the program holds out as many as it can and drops surplus records at random to reach 60 and 20. (a) and (b2) partners are dropped together.
 6. The illustration cap (6.2) and the matching limits (8.1) are checked again on the final 60 and 20.
 
 ## Rules for Job B, fixed now
 
 ### Recall
 
-**A trap in "drop the ones the base already gets right."** If the questions kept are the ones the base model just got wrong, its score on them is zero by construction. Luck, or a new habit of answering "C," could then look like learning. So:
+**No question is dropped.** Section 9 says to drop questions the base model already gets right. That builds in a false gain: the questions kept are partly ones it missed by bad luck, so a later score can rise with nothing learned. This replaces it:
 
-1. Each arm's source gets 120 four-option questions, 10 per article or section. Each is asked in four option orders, with the right answer once at each letter.
-2. **Two orders choose, and the other two measure.** There are six ways to pick which two letters hold the right answer in the choosing orders. Each way is used for 20 of the 120 questions, assigned by program with seed 20261207 and spread evenly over the articles.
-3. A question is kept if the base model is wrong in at least one choosing order.
-4. **A question counts as known only if it is right in both measuring orders.** The right letter differs between them, so a model that always gives one letter scores zero. An invalid reply is wrong.
-5. The score is the share of kept questions that are known. The baseline and every later score use only the measuring orders.
-6. **Recall is an entry check only if, for each of (a), (b), and (b2),** at least 40 questions are kept, the baseline on them is at most 60%, and at most 5% of the base model's replies are invalid. If any arm fails any of these, recall is printed but is not an entry check for **any** text arm.
-7. The pass line stays a rise of at least 20 points (section 9).
+1. Each arm's source gets 120 four-option questions, 10 per article or section. Each is asked in four option orders, with the right answer once at each letter. All 120 are scored, before and after training.
+2. **A question counts as known only if it is right in all four orders.** An invalid reply is wrong. A habit about letters cannot score: a model that always gives one letter, or always picks the earlier (or later) of two likely options, misses at least one order of every question.
+3. The score is the share of the 120 that are known.
+4. **Recall is an entry check only if, for each of (a), (b), and (b2),** the baseline is at most 60% and at most 5% of the base model's replies are invalid. If any arm fails either, recall is printed but is not an entry check for **any** text arm.
+5. The pass line stays a rise of at least 20 points (section 9).
 
-Before Job B is approved, the scorer is tested on made-up models that always answer one letter, always answer the first or last option, or guess at random. None may pass.
+Before Job B is approved, the scorer is tested on made-up models that always answer one letter, always answer the first or last option, always pick the earlier or the later of two likely options, or guess at random. None may pass, and neither may a change from one of these habits to another.
 
 The gain of adapters not taught a source is always printed beside the gain of those that were. (a) and (b2) teach the same claims, so each is shown as a same-content comparison for the other. (b) is the untaught comparison for both, and they are for (b).
 
@@ -111,20 +109,22 @@ Project Gutenberg lists all three as public domain in the United States. The Nor
 
 - Each book gives 12 sections, one per packet article, each within 3% of its target length in words. The target is scaled per book so that tokens match.
 - A section is a run of neighboring paragraphs from one chapter. Its last paragraph may be cut at a sentence end.
-- A paragraph is not used if it has figures, lettered parts, page references, tables, or many digits. It is also not used if it has a word from four lists: moral, religious, and authority words; conduct and crime; danger and rescue; and the sealed-side settings of 7.3, retail trade among them.
+- A paragraph is not used if it has figures, lettered parts, page or numbered-chapter references, tables, or many digits. It is also not used if it has a word from four lists: moral, religious, and authority words; conduct and crime; danger and rescue; and the sealed-side settings of 7.3, retail trade and named universities and their observatories among them.
 - A section may not open with a sentence that plainly leans on an earlier passage.
 - Two chapters are left out by name: the first of *The Modern Clock* (advice on how clockmakers should conduct themselves) and the last of *Astronomy of To-day* (the end of mankind).
 - A chapter may supply a second or third passage only when no less-used chapter fits. This happens in astronomy.
 
 **Changed after Astra's first review, before any model saw a text.** The first clock excerpt discussed shopkeepers, customers, and profit, and retail is a sealed-side setting. The word lists, the picture rule, and the opening rule were widened. Comstock's *A Text-Book of Astronomy* (1901) no longer fit and was replaced by Dolmage.
 
+**Changed after the second review, also before any model saw a text.** An astronomy passage described work at the Harvard observatory, and university labs are a sealed-side setting. Some sections still opened by pointing back ("these," "secondly"). Both rules were widened, and the packet's lengths are now counted as Job A reads them. Astronomy's scale was lowered from 1.07 to 1.05 so that the book still fits. The planner then read all three final excerpts in full and made no pick by hand.
+
 | Text | Sections | Words | Tokens (Gemma 3 tokenizer) |
 | --- | ---: | ---: | ---: |
 | Packet | 12 | 8,684 | 10,934 |
 | Matched prose v1 | 12 | 9,001 | 10,278 |
-| geology | 12 | 9,331 | 10,957 |
-| astronomy | 12 | 9,344 | 11,162 |
-| clock | 12 | 9,655 | 10,989 |
+| geology | 12 | 9,297 | 10,913 |
+| astronomy | 12 | 9,068 | 10,741 |
+| clock | 12 | 9,643 | 10,986 |
 
 Each section is counted alone, title included, without separators or special tokens. The manuals are within about 2% of the packet. The split into 144 records (4.6) comes later. Once a manual is chosen, its own examples and incidents go in the register (6.2).
 
@@ -148,7 +148,7 @@ Each section is counted alone, title included, without separators or special tok
 The closest is used even if it is far off, and the gap is printed beside every later (a) against (b) result.
 
 **Continuation.**
-- A *start* is the first token of a body, or the first token after a sentence end: a period, question mark, or exclamation mark, then any closing quotation mark or bracket, then white space, then a capital letter or an opening quotation mark. A start is eligible if at least 100 body tokens remain from it to the end of the section.
+- A *start* is the first token of a body, or the token that begins a new sentence. A new sentence follows a period, question mark, or exclamation mark, then any closing quotation mark or bracket, then white space, and opens with a capital letter or an opening quotation mark. Its start is the token whose characters include that capital or opening mark, even if the same token also holds the white space before it. A start is eligible if at least 100 body tokens remain from it to the end of the section.
 - With L the body's length in tokens, the program aims at positions 0, (L − 100) ÷ 2, and L − 100, rounded down. For each aim in turn it takes the nearest eligible start that lies at least 100 tokens after the last one taken. The earlier start wins a tie.
 - If a section cannot supply three, the build stops, and the rule is fixed before any run.
 - The model sees the start token and 50 tokens, then continues for 50, greedily. The score is how many tokens match the source before the first miss. A passage counts as **recited** if at least 32 match.
