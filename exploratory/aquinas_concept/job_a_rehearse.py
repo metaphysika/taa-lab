@@ -9,6 +9,15 @@ from .job_a_run import approval
 from .openbook_inputs import encode
 
 
+def unpack_like_kaggle(folder):
+    """Kaggle unpacks each top-level folder of a dataset without that folder's own name."""
+    for child in [p for p in folder.iterdir() if p.is_dir()]:
+        moved = child.rename(folder/(child.name + '.unpacking'))
+        for item in list(moved.iterdir()):
+            item.rename(folder/item.name)
+        moved.rmdir()
+
+
 def rehearse(stage, output):
     import papermill
     stage, output = Path(stage).resolve(), Path(output).resolve()
@@ -19,6 +28,7 @@ def rehearse(stage, output):
         root=Path(td)/'input'
         shutil.copytree(stage,root)
         source=root/binding['source_dataset'].split('/')[1]
+        unpack_like_kaggle(source)
         receipt=root/binding['receipt_dataset'].split('/')[1]/'receipt.json'
         # Synthetic receipt exists only in this temporary scripted fixture.
         receipt.write_bytes(encode(dict(approved=True,approval_words=approval(binding),binding=binding)))

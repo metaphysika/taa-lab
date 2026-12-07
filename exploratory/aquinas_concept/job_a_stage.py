@@ -37,8 +37,10 @@ def stage(output, commit, owner):
     if output.is_relative_to(ROOT.resolve()):
         raise ValueError('stage outside repo')
     output.mkdir(parents=True,exist_ok=False)
-    source = output/(slug+'-source')
-    source.mkdir()
+    dataset = output/(slug+'-source')
+    # Kaggle unpacks each top-level folder without its own name; the wrapper keeps exploratory/ (openbook_stage).
+    source = dataset/'taa-lab'
+    source.mkdir(parents=True)
     (source/'COMMIT.txt').write_text(commit+'\n',encoding='utf-8')
     for name,data in files.items():
         dest=source/name
@@ -48,7 +50,7 @@ def stage(output, commit, owner):
     receipt.mkdir()
     (receipt/'receipt.json').write_bytes(encode(dict(approved=False,approval_words=None,
              required_approval_words=approval(binding),binding=binding)))
-    for folder,ref in ((source,binding['source_dataset']),(receipt,binding['receipt_dataset'])):
+    for folder,ref in ((dataset,binding['source_dataset']),(receipt,binding['receipt_dataset'])):
         (folder/'dataset-metadata.json').write_bytes(encode(dict(id=ref,title=folder.name,
                                   licenses=[dict(name='other')],isPrivate=True)))
     notebook=output/slug

@@ -129,7 +129,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
                 save_atomic(output/'raw.json', raw)
             raw['status'] = 'complete'
         except BaseException as exc:
-            raw.update(status='stopped', exception_class=type(exc).__name__)
+            raw.update(status='stopped', exception_class=type(exc).__name__, exception_message=str(exc)[:500])  # public texts only
             save_atomic(output/'raw.json', raw)
             save_atomic(output/'summary.json', score(inputs, rows))
             raise

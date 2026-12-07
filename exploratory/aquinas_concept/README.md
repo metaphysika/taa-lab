@@ -186,3 +186,5 @@ untracked files under `exploratory/aquinas_concept/`, `exploratory/__init__.py` 
 files, including the cell renderer alone, needs a fresh 768 room report at the new commit.
 The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
 Whether the cap changes timing or fp16 token choices is unverified.
+- `job_a_*.py`, `job_a_inputs_v1.json`: Job A of the base-model check (amendment 2). See `docs/process/AQUINAS_JOB_A_BUILD.md`
+  and the run note `docs/process/AQUINAS_JOB_A_RUN_NOTE.md`.

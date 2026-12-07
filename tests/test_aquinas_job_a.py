@@ -179,7 +179,63 @@ class JobATests(unittest.TestCase):
             nb=json.loads((stage/slug/'job_a.ipynb').read_bytes())
             self.assertEqual(nb['metadata']['kernelspec']['name'],'python3')
             self.assertEqual(nb['cells'][0]['id'],'aquinas-agentic')
+            from exploratory.aquinas_concept.job_a_rehearse import unpack_like_kaggle
+            source=stage/(slug+'-source')
+            unpack_like_kaggle(source)
+            self.assertTrue((source/'COMMIT.txt').is_file())
+            for name,digest in binding['source_sha256'].items():
+                self.assertEqual(sha((source/name).read_bytes()),digest)
             receipt=json.loads((stage/(slug+'-receipt')/'receipt.json').read_bytes())
             with self.assertRaises(ValueError):
                 verify(binding,receipt)
             self.assertEqual(binding['inputs_sha256'],INPUT_SHA)
+
+    def test_real_inference_code_on_a_tiny_random_gemma(self):
+        """Chunked, cached scoring equals one full pass, past the sliding window; continuation equals plain greedy."""
+        try:
+            import torch
+            from transformers import Gemma3Config, Gemma3ForConditionalGeneration
+        except ImportError:
+            self.skipTest('torch and transformers not installed')
+        import random
+        from exploratory.aquinas_concept import job_a_backend
+        torch.manual_seed(1)
+        rng,size=random.Random(1),400
+        config=Gemma3Config(
+            text_config=dict(vocab_size=size,hidden_size=64,intermediate_size=128,num_hidden_layers=7,
+                             num_attention_heads=4,num_key_value_heads=2,head_dim=16,sliding_window=40,
+                             max_position_embeddings=4096,query_pre_attn_scalar=16),
+            vision_config=dict(hidden_size=32,intermediate_size=64,num_hidden_layers=1,num_attention_heads=2,
+                               image_size=56,patch_size=14),
+            mm_tokens_per_image=4,image_token_index=size-1,boi_token_index=size-2,eoi_token_index=size-3)
+        model=Gemma3ForConditionalGeneration._from_config(config,attn_implementation='sdpa').eval()
+        self.assertLessEqual({'sliding_attention','full_attention'},set(model.config.text_config.layer_types))
+        with torch.no_grad():
+            for p in model.parameters():
+                if p.dim()==2:
+                    p.mul_(6)  # so that predictions visibly depend on context
+        class OnCPU:
+            def __getattr__(self,name):
+                return getattr(torch,name)
+            def tensor(self,*a,device=None,**k):
+                return torch.tensor(*a,**k)
+            def ones(self,*a,device=None,**k):
+                return torch.ones(*a,**k)
+        with (patch.object(job_a_backend,'load_model',lambda mounted,load_tokenizer:(OnCPU(),None,model,None)),
+              patch.object(Path,'is_file',lambda self:True),
+              patch('exploratory.aquinas_concept.openbook_inputs.checked')):
+            surprise,continuation=job_a_backend.backend(None,dict(start_token=2,tokenizer_sha256=''))
+        for length in (31,32,33,150):
+            tokens=[rng.randrange(5,size-5) for _ in range(length)]
+            scored=list(range(7,length))
+            got=surprise(dict(tokens=tokens,scored_positions=scored))
+            with torch.inference_mode():
+                full=torch.log_softmax(model(input_ids=torch.tensor([[2]+tokens]),use_cache=False).logits.float(),-1)[0]
+            for i,value in zip(scored,got):
+                self.assertAlmostEqual(value,full[i,tokens[i]].item(),places=4)
+        ids=[2]+[rng.randrange(5,size-5) for _ in range(50)]
+        plain=list(ids)
+        with torch.inference_mode():
+            for _ in range(50):
+                plain.append(model(input_ids=torch.tensor([plain]),use_cache=False).logits[0,-1].argmax().item())
+        self.assertEqual(continuation(dict(prompt=ids)),plain[51:])
