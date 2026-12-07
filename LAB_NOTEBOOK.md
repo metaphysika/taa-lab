@@ -17973,3 +17973,12 @@ No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_
 **Astra's review at `76c00647`: NOT READY on one rule; the program confirmed.** With its own code it rebuilt all 60 sections and 180 passages and matched the scorer on made-up rows. (1) The run note let the program change before a relaunch, after some values could have been seen. A relaunch now uses exactly the same files, as amendment 2 says. (2) In offline replay, a broken continuation row could erase a valid manual choice. Fixed, with a test. No second review, because both changes follow its findings and are covered by the amendment or a test. It could not check 4-bit numbers, GPU memory, speed, or startup on Kaggle.
 
 No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_RUN_NOTE.md` and `docs/process/AQUINAS_JOB_A_BUILD.md`.
+
+
+## 2026-12-07: Aquinas Job A approved by Chris (v0.24.146, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-07 15:29 UTC, before any upload):
+
+> Approve Aquinas Job A at d74314f6f8cc5d633e3c0cc49e499877282bbd6f inputs a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6 binding a8188317692a4798378170f1440ff2644173a614cc8cdccb2fe33ea82f3e3e52
+
+It covers one free Kaggle launch on public texts and nothing else. The forecast is the one in the run note, unchanged. The message asking for it said that the full-size model has never run this program on Kaggle's hardware.
