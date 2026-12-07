@@ -17962,3 +17962,14 @@ No model was called. Nothing is approved to run.
 **Astra's third review at `f0bf709f`: NOT READY on two Job B rules; Job A can be built as written.** It regenerated the excerpts byte for byte, reproduced every count, and found all 180 continuation passages. (1) An adapter that only learned to format its replies could have passed recall. Invalid replies now count as right for the base model and wrong for adapters. (2) A late rewrite could have undone the held-out draw. All rewrites now come first, with new (b2) partners, and links are then recomputed on the complete arms. A claim about section openings was also narrowed. No further review of this text, because the changes follow the findings and touch no code or data. Job B gets its own review before any approval.
 
 No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_2.md`.
+
+
+## 2026-12-07: Aquinas Job A: program and pre-run note (v0.24.146, offline, $0)
+
+**Built, not run.** Sol wrote the program for the first base-model job (amendment 2): committed token lists for 60 sections and 180 continuation passages, a runner, a scorer, and a local stager. The run note fixes what an early stop means. The forecast is the one in the amendment 2 entry, unchanged.
+
+**Found by the planner before any launch.** The staged upload lacked the wrapper folder that Kaggle's unpacking needs, so the job would have stopped at startup. Fixed, and the rehearsal now unpacks files as Kaggle does. The real scoring code was also checked on a tiny random Gemma 3 on CPU: scoring in chunks matches one full pass, and continuation matches plain greedy decoding.
+
+**Astra's review at `76c00647`: NOT READY on one rule; the program confirmed.** With its own code it rebuilt all 60 sections and 180 passages and matched the scorer on made-up rows. (1) The run note let the program change before a relaunch, after some values could have been seen. A relaunch now uses exactly the same files, as amendment 2 says. (2) In offline replay, a broken continuation row could erase a valid manual choice. Fixed, with a test. No second review, because both changes follow its findings and are covered by the amendment or a test. It could not check 4-bit numbers, GPU memory, speed, or startup on Kaggle.
+
+No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_RUN_NOTE.md` and `docs/process/AQUINAS_JOB_A_BUILD.md`.

@@ -29,7 +29,7 @@ def prompt(tokenizer, messages, tokenize=True, model="gemma-3-1b-it"):
     return list(result)
 
 
-def backend(mounted, cap):
+def load_model(mounted, *, load_tokenizer=True):
     """Mirror the pinned good-habit NF4 loader with SDPA for the long prompt."""
     from importlib.metadata import version
     import subprocess
@@ -53,12 +53,14 @@ def backend(mounted, cap):
     if len(found) != 1:
         raise ValueError('missing or ambiguous pinned model mount')
     path = found.pop()
-    tokenizer = transformers.AutoTokenizer.from_pretrained(
-        path, local_files_only=True, trust_remote_code=False)
-    ending = tokenizer.convert_tokens_to_ids('<end_of_turn>')
-    if (tokenizer.encode('<end_of_turn>', add_special_tokens=False) != [ending]
-            or ending == tokenizer.unk_token_id):
-        raise ValueError('invalid end-of-turn token')
+    tokenizer = None
+    if load_tokenizer:
+        tokenizer = transformers.AutoTokenizer.from_pretrained(
+            path, local_files_only=True, trust_remote_code=False)
+        ending = tokenizer.convert_tokens_to_ids('<end_of_turn>')
+        if (tokenizer.encode('<end_of_turn>', add_special_tokens=False) != [ending]
+                or ending == tokenizer.unk_token_id):
+            raise ValueError('invalid end-of-turn token')
     def memory():
         return dict(allocated_bytes=torch.cuda.memory_allocated(),
                     reserved_bytes=torch.cuda.memory_reserved(),
@@ -79,6 +81,13 @@ def backend(mounted, cap):
     if model.config.text_config._attn_implementation != SETTINGS['attention']:
         raise ValueError('attention backend mismatch')
     model.eval()
+
+    return torch, tokenizer, model, memory
+
+
+def backend(mounted, cap):
+    torch, tokenizer, model, memory = load_model(mounted)
+    ending = tokenizer.convert_tokens_to_ids('<end_of_turn>')
 
     def tokenize(messages):
         return prompt(tokenizer, messages, model='gemma-3-12b-it')

@@ -12,6 +12,8 @@ come later. Plan, prior work, selection and Chris's decisions:
 - `manual_excerpts.py`, `manual_*_v1.txt`, `manual_excerpts_v1_manifest.json`: the three candidate manuals for the neutral
   arm (b), cut by program to mirror the packet (amendment 2). Source books: Project Gutenberg 4204, 28570, and 61494, pinned by
   hash and kept outside Git.
+- `job_a_*.py`, `job_a_inputs_v1.json`: Job A of the base-model check (amendment 2). See `docs/process/AQUINAS_JOB_A_BUILD.md`
+  and the run note `docs/process/AQUINAS_JOB_A_RUN_NOTE.md`.
 - `base_list_v1.json`: the approved base list for the later training arms (no text, references only).
 
 Matched ordinary prose (the comparison text): `matched_prose_v1_grounding.txt` restates the first

@@ -441,6 +441,20 @@ class AgenticTests(unittest.TestCase):
         from exploratory.aquinas_concept import agentic_backend, openbook_run
         def normalized(fn):
             tree=ast.parse(inspect.getsource(fn))
+            if fn is agentic_backend.backend:
+                # Expand the shared loader with its default tokenizer path.
+                loader=ast.parse(inspect.getsource(agentic_backend.load_model)).body[0].body[:-1]
+                expanded=[]
+                for node in loader:
+                    if (isinstance(node,ast.Assign) and isinstance(node.targets[0],ast.Name)
+                            and node.targets[0].id=='tokenizer' and isinstance(node.value,ast.Constant)
+                            and node.value.value is None):
+                        continue
+                    if isinstance(node,ast.If) and isinstance(node.test,ast.Name) and node.test.id=='load_tokenizer':
+                        expanded.extend(node.body)
+                    else:
+                        expanded.append(node)
+                tree.body[0].body=expanded+tree.body[0].body[2:]
             # The sole intended change is the tokenizer closure's message input.
             tree.body[0].body=[ast.parse('def tokenize(): pass').body[0]
                                if isinstance(node,ast.FunctionDef) and node.name=='tokenize' else node
