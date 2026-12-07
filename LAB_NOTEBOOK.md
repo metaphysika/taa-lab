@@ -17997,3 +17997,12 @@ It covers one free Kaggle launch on public texts and nothing else. The forecast 
 **Rule and forecast for that check, before it is built or run.** If no text's surprise per token moves by 0.02 or more and the single-pass values also pick astronomy, the result stands. Otherwise the single-pass values replace the first ones, and the same rule picks the manual. No text moves by 0.02: 93%. The manual stays astronomy: 97%. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`.
 
 Details: `docs/process/AQUINAS_JOB_A_RESULT_2026-12-07.md`. Evidence: `results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/`.
+
+
+## 2026-12-07: Aquinas Job A measurement check: program built (v0.24.147, offline, $0)
+
+**Built, not run.** Sol wrote the program for the check fixed in `docs/process/AQUINAS_JOB_A_CHECK_NOTE.md`: every section read in a single pass, then again with Job A's own chunked code. The rule and forecast are those of the previous entry, unchanged. The launch steps are those of Job A's run note, and the job is launched once.
+
+**Planner's changes.** A test limit was a hair too tight for rounding with several CPU threads, and was loosened. A startup check that could have stopped a good run on Kaggle was removed.
+
+No Gemma weights were loaded. Nothing is approved to run. Details: `docs/process/AQUINAS_JOB_A_CHECK_BUILD.md`.

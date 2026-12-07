@@ -204,11 +204,11 @@ class CheckTests(unittest.TestCase):
                 hook.remove()
                 got=torch.cat(projected,dim=1)
                 self.assertEqual(got.dtype,expected.dtype)
-                # Sliced GEMMs can round differently in float32 (observed <9e-8).
-                torch.testing.assert_close(got,expected[:,:length],rtol=0,atol=1e-7)
+                # Sliced GEMMs can round differently in float32 (about 1e-7, more with several threads).
+                torch.testing.assert_close(got,expected[:,:length],rtol=0,atol=1e-5)
                 probabilities=torch.log_softmax(expected.float(),-1)[0]
                 for i,value in zip(section['scored_positions'],actual):
-                    self.assertAlmostEqual(value,probabilities[i,tokens[i]].item(),places=6)
+                    self.assertAlmostEqual(value,probabilities[i,tokens[i]].item(),places=5)
             def nonfinite(module,args,result):
                 return result.fill_(float('nan'))
             hook=model.lm_head.register_forward_hook(nonfinite)

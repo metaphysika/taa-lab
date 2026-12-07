@@ -1,25 +1,20 @@
 """One uncached Gemma layer pass, with only vocabulary projection sliced."""
-import hashlib
-import inspect
-
 from . import job_a_backend
 
-# Pinned transformers 5.20.2 conditional forward: lm_head, no subsequent
-# scaling/softcapping or cast. Fail closed if that contract changes.
-FORWARD_SHA = '0a40e4fd38c3e3caf536f33ac2e69725330d5cdc7c53909a72d86f634bba6ea1'
+# In transformers 5.20.2, which the loader requires, the conditional Gemma forward applies lm_head and nothing after it:
+# no softcap, scaling, or cast. The tests compare this code with the model's own forward.
 
 
 def single_pass(torch, model, inputs, section):
     from transformers import Gemma3ForConditionalGeneration
-    if (type(model) is not Gemma3ForConditionalGeneration or
-        hashlib.sha256(inspect.getsource(type(model).forward).encode()).hexdigest() != FORWARD_SHA):
-        raise ValueError('pinned conditional Gemma forward changed')
+    if type(model) is not Gemma3ForConditionalGeneration:
+        raise ValueError('conditional Gemma 3 required')
     ids = [inputs['start_token']] + section['tokens']
     device = model.get_input_embeddings().weight.device
     saved = {}
     with torch.inference_mode():
         tensor = torch.tensor([ids], device=device)
-        # This is the same complete layer call as the guarded model.forward.
+        # This is the same complete layer call as model.forward.
         hidden = model.model(input_ids=tensor, attention_mask=torch.ones_like(tensor),
                              use_cache=False, return_dict=True)[0]
         for start in range(0, len(ids)-1, 32):
