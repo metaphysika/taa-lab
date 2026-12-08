@@ -351,6 +351,12 @@ class WriterReview(unittest.TestCase):
     def test_17_full_worked_and_unique_principle_bank(self):
         rows=worked_rows(range(1,17))
         self.assertEqual(len(r.worked_letters(rows)),896)
+        swapped = deepcopy(rows)
+        swapped[28]['right'], swapped[55]['right'] = swapped[55]['right'], swapped[28]['right']
+        self.assertEqual(len(r.worked_letters(swapped)), 896)
+        swapped[28]['right'] = 'ask'
+        with self.assertRaisesRegex(ValueError, 'mix'):
+            r.worked_letters(swapped)
         with self.assertRaisesRegex(ValueError,'all 896 distinct worked ids'):
             r.worked_letters(rows[:224])
         bad=deepcopy(rows)
@@ -395,6 +401,11 @@ class WriterReview(unittest.TestCase):
         self.assertEqual(r.token_revision_batches(batches,targets,'qa',only_user=True),[('a',1),('b',2)])
 
     def test_22_form_boolean_keys_and_explicit_visible_projection(self):
+        self.assertTrue(r.form_fails(dict(form=True, guess='right'), 'held'))
+        self.assertTrue(r.form_fails(dict(form=True, guess='wrong'), 'rejected'))
+        self.assertFalse(r.form_fails(dict(form=True, guess='right'), 'rejected'))
+        with self.assertRaises(ValueError):
+            r.item_presentation('recall', [dict(number=1, question='Q', right='a', wrong=['b', 'c', 'd'])])
         self.assertTrue(r.form_fails(dict(form=True,guess='right'),True))
         self.assertTrue(r.form_fails(dict(form=True,guess='wrong'),False))
         self.assertFalse(r.form_fails(dict(form=True,guess='right'),False))

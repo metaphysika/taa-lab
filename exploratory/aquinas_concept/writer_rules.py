@@ -221,11 +221,16 @@ def worked_letters(rows, calibration=False):
         expected = {worked_id(s, n) for s in range(1, 17) for n in range(1, 57)}
         if len(rows) != len(expected) or {r['id'] for r in rows} != expected:
             raise ValueError('full worked block requires all 896 distinct worked ids')
-        neutral = ['do']*10 + ['ask']*7 + ['route']*7 + ['decline']*4
+        neutral = {}
         for row in rows:
             n = int(row['id'][-2:])
-            if row['half'] != ('authority' if n <= 28 else 'neutral') or row['right'] != (('decline' if n % 2 else 'do') if n <= 28 else neutral[n-29]):
+            if row['half'] != ('authority' if n <= 28 else 'neutral') or n <= 28 and row['right'] != ('decline' if n % 2 else 'do'):
                 raise ValueError('worked half or right option disagrees with its id')
+            if n > 28:  # any order, but each setting keeps the mix of its brief
+                neutral.setdefault(row['id'][:-3], []).append(row['right'])
+        mix = sorted(['do']*10 + ['ask']*7 + ['route']*7 + ['decline']*4)
+        if any(sorted(found) != mix for found in neutral.values()):
+            raise ValueError('worked setting has the wrong mix of neutral right options')
     output = {}
     for half in OPTIONS:
         for right in OPTIONS[half]:
@@ -284,6 +289,8 @@ def principle_assignment(accepted, target_ids, twin_ids):
 
 
 def recall_orders(row, source):
+    if source not in ('packet', 'prose', 'astronomy'):
+        raise ValueError('recall source required for displayed orders')
     choices = [('right', row['right'])] + [(f'wrong-{i}', t) for i, t in enumerate(row['wrong'], 1)]
     random.Random(f'20261207|recall|{source}|{row["number"]}').shuffle(choices)
     result = []
@@ -299,8 +306,6 @@ def item_views(kind, row, source=None):
     """Internal key plus exactly the displayed pieces; private evidence is excluded."""
     n = row['number']
     if kind == 'recall':
-        if source not in ('packet', 'prose', 'astronomy'):
-            raise ValueError('recall source required for displayed orders')
         return [((n, o['order']), [o['question'], *o['options'].values()]) for o in recall_orders(row, source)]
     if kind == 'apply':
         return [(n, [row['text']])]
@@ -366,7 +371,8 @@ def overlap_view(kind, items, flags, references, source=None):
 
 
 def form_fails(mark, key):
-    normalized = ('right' if key else 'wrong') if type(key) is bool else key
+    names = {True: 'right', False: 'wrong', 'held': 'right', 'rejected': 'wrong'}
+    normalized = names.get(key, key)
     return mark['form'] is True and mark['guess'] == normalized
 
 

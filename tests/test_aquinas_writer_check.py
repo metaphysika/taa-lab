@@ -50,6 +50,8 @@ class WriterChecks(unittest.TestCase):
             with self.subTest(changes=changes.keys()):
                 self.assertTrue(self.check(dict(self.row, **changes)))
         self.assertTrue(c.restatement([self.row, self.row], self.folder))
+        for bad in [dict(section='packet-01'), 'words']:
+            self.assertIn('record 1: invalid quotation fields or section', self.check(dict(self.row, quotes=[bad])))
         # An ordinary word such as "brief" asks for a look and fails nothing.
         found = self.check(dict(self.row, question='brief ' + self.row['question']))
         self.assertEqual([c.FLAG in e for e in found], [True])
@@ -155,6 +157,13 @@ class WriterChecks(unittest.TestCase):
         self.write('packet.txt', source)
         self.assertEqual(c.principle(rows,self.folder), [])
         self.assertEqual(self.cli('principle',rows)[0], 0)
+        # The same words may stand twice in an article, but a part of a word is no quotation.
+        self.write('packet.txt', source.replace('##### packet-02', rows[0]['quote'] + '.\n##### packet-02'))
+        self.assertEqual(c.principle(rows,self.folder), [])
+        self.write('packet.txt', source)
+        cut = rows[0]['quote'][:-1]
+        self.assert_bad('principle',rows,0,dict(quote=cut, sentence=rows[0]['sentence'].replace(rows[0]['quote'], cut)),
+                        ['record 1: quotation must be word for word in the answer or a reply'])
         self.assert_bad('principle',rows,0,dict(article='other'), ['record 1: kind or article is out of order'])
         self.assert_bad('principle',rows,0,dict(kind='within'), ['record 1: kind or article is out of order'])
         self.assert_bad('principle',rows,0,dict(extra=True), ['record 1: fields do not match the brief'])
@@ -210,7 +219,8 @@ class WriterChecks(unittest.TestCase):
                 self.assertNotIn(b'exploratory', code)
                 if kind == 'restatement':
                     self.assertNotIn(b'records_a.jsonl', code)
-                    self.assertNotIn(b'partner uses', code)
+                    for word in (b'partner', b'glossary', b'originals', b'finished record'):
+                        self.assertNotIn(word, code)
                 self.write('check.py', code.decode())
                 result = subprocess.run([sys.executable, '-I', str(self.folder / 'check.py')], cwd=self.folder, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 2, result.stderr)

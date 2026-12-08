@@ -224,8 +224,9 @@ def restatement(rows, folder, plain=False):
     cfg, src = task(folder), sections(folder)
     cases = load(Path(folder) / 'cases.jsonl')
     by_case = {c['id']: c for c in cases}
-    originals = {r['number']: r for r in load(Path(folder) / 'records_a.jsonl')} if plain else {}
-    glossary = json.loads((Path(folder) / 'glossary.json').read_bytes()) if plain else None
+    if plain:
+        originals = {r['number']: r for r in load(Path(folder) / 'records_a.jsonl')}
+        glossary = json.loads((Path(folder) / 'glossary.json').read_bytes())
     numbers = cfg['numbers']
     errors = ordered(rows, numbers)
     uses, connections, checked = Counter(), Counter(), []
@@ -252,8 +253,9 @@ def restatement(rows, folder, plain=False):
             errors.append(prefix + 'quotes and told must be lists')
             continue
         qs = row['quotes']
-        missing = plain and len(qs) < (2 if cn else 1)
-        if missing:
+        missing = len(qs) < (2 if cn else 1)
+        # The builder drops every `plain` branch from the other writers' checker.
+        if plain and missing:
             missing_connection |= cn
             errors.append(f'LEAVE record {n}: missing plain-partner quotation; builder replaces the pair')
         elif len(qs) != (2 if cn else 1):
@@ -279,6 +281,9 @@ def restatement(rows, folder, plain=False):
                 found.append('quotation must appear once in double marks in the answer')
         if not missing and (re.findall(r'"([^"\n]*)"', row['answer']) != quote_texts or '"' in row['question']):
             found.append('double quotation marks are reserved for the listed quotations')
+        if not all(isinstance(q, dict) for q in qs):
+            errors.extend(prefix + e for e in found)
+            continue
         if not missing and qs and qs[0].get('section') != cfg['section']:
             found.append('first quotation must be from your section')
         if cn and len(qs) == 2:
@@ -325,7 +330,8 @@ def restatement(rows, folder, plain=False):
             found += style_errors(row[k])
         found += case_flags('', row['question'] + ' ' + row['answer'],
                             [case for case in cases if not case['general']], used)
-        if not missing and all(row['answer'].count('"' + q['text'] + '"') == 1 for q in qs):
+        if not missing and all(isinstance(q, dict) and string(q.get('text')) and
+                               row['answer'].count('"' + q['text'] + '"') == 1 for q in qs):
             checked.append(dict(row, labels=[] if plain else list(cfg['labels'].values())))
             if plain:
                 found += glossary_flags(row, glossary)
@@ -424,12 +430,9 @@ def principle(rows, folder):
             continue
         s, q = row['sentence'], row['quote']
         text = next((v for v in src.values() if v.startswith(article + '.')), '')
-        try:
-            place = unique_place(q, text)
-        except ValueError as exc:
-            errors.append(p + str(exc))
-            place = None
-        if place is not None and not allowed_quote(text, place, 'packet'):
+        # The words may occur more than once. One whole-word place in the answer or a reply is enough.
+        places = re.finditer(r"(?<!\w)" + re.escape(q) + r"(?!['-]?\w)", text)
+        if not any(allowed_quote(text, m.span(), 'packet') for m in places):
             errors.append(p + 'quotation must be word for word in the answer or a reply')
         if s.count("'" + q + "'") != 1 or not 3 <= count(q) <= 10:
             errors.append(p + 'quote once in single marks, 3 to 10 words')
