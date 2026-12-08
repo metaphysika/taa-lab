@@ -137,6 +137,11 @@ class Register(unittest.TestCase):
                                   capture_output=True, text=True)
             self.assertEqual((done.returncode, done.stdout.strip()), (0, 'form passes: 1 lines'))
 
+    def test_committed_register_rebuilds(self):
+        here = ROOT / 'exploratory/aquinas_concept'
+        for name, data in r.freeze(here).items():
+            self.assertEqual((here / name).read_bytes(), data, name)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -262,6 +262,24 @@ def prepare(folder, brief):
     (folder / 'BRIEF.md').write_bytes(Path(brief).read_bytes())
 
 
+def freeze(here):
+    """Rebuild every output file from the three saved answer files and the hash-checked texts."""
+    from .job_a_inputs import sources
+    from .openbook_inputs import sha
+    here, (texts, hashes) = Path(here), sources()
+    sections = {f'{n}-{i:02}': flat(t) for n in TEXTS for i, t in enumerate(texts[n], 1)}
+    names = {k: f'register_v1_{k}.jsonl' for k in ('grok', 'neon', PARTNER)}
+    groups, report = build({k: load(here / names[k]) for k in ('grok', 'neon')}, load(here / names[PARTNER]), sections)
+    files = {'register_v1.jsonl': dump(g for g in groups if g['kind'] == 'CASE'),
+             'register_v1_supplement.jsonl': dump(g for g in groups if g['kind'] != 'CASE')}
+    manifest = dict(version='v1', report=report,
+                    inputs_sha256={n: sha((here / n).read_bytes()) for n in names.values()},
+                    outputs_sha256={n: sha(b) for n, b in files.items()},
+                    texts_sha256={n: h for n, h in hashes.items() if n.startswith(('aquinas_', 'matched_', 'manual_astronomy'))})
+    files['register_v1_manifest.json'] = (json.dumps(manifest, indent=1, sort_keys=True) + '\n').encode('utf-8')
+    return files
+
+
 def dump(rows):
     return ''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows).encode('utf-8')
 
@@ -273,6 +291,11 @@ def load(path):
 def main(args):
     if len(args) == 3 and args[0] == 'prepare':
         prepare(args[1], args[2])
+        return 0
+    if args == ['freeze']:
+        here = Path(__file__).resolve().parent
+        for name, data in freeze(here).items():
+            (here / name).write_bytes(data)
         return 0
     if len(args) != 1:
         print('usage: python check.py entries.jsonl')
