@@ -15,7 +15,7 @@ Agreement is counted on the first two readers alone, before the two partner entr
 - **Readers.** Grok 4.7 listed 215 entries (158 cases), and Neon listed 169 (97 cases). Each reported reading all three texts in full, reading them a second time, and opening nothing outside its folder. Those are their own reports.
 - **Partners.** Two packet cases had no case partner in the prose. A fresh Fable task found both. In both, the prose keeps less of the occasion than the packet does: a past event becomes a general remark, and a mediator who stood there "at that time" becomes a likeness. Matched prose v1 was also written by a Fable task, in an earlier and separate context.
 - **The readers differ mostly on how much to list.** Of the 17 packet case groups that only one reader listed, 16 are Grok's. Many are short Scripture quotations or near-rules, kept because the brief says to list when unsure.
-- **Same passage, two kinds.** In 18 places, a case overlaps a comparison. Both are kept, as the rules say.
+- **Same passage, two kinds.** In 19 places (18 before the review), a case overlaps a comparison. Both are kept, as the rules say.
 
 ## Corrected after Astra's review, before the freeze
 
