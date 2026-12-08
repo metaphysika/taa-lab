@@ -18169,3 +18169,31 @@ the assumption, and two additions to the trained study needed reworking to fit t
 **Suggestion, not adopted as a rule.** If the audit's model runs go ahead, Neon proposes two controls: a version with no instruction (arXiv 2611.03650) and one with no retraining threat (arXiv 2607.13346).
 
 **Plain summary.** The ends audit can show whether a model picks up goals nobody intended and resists correction. It cannot show whether the model has a will. Full reports: `docs/process/ENDS_AUDIT_REVIEWS_2026-12-07.md`.
+
+## 2026-12-07: Aquinas writer package and amendment 5, before any training text (v0.24.151, offline, $0)
+
+**What.** The briefs for everyone who will write or check training text and test items, the plain-words glossary for (b2), the three public item outlines, and the brief for the map from source cases to principles. Amendment 5 gives the exact building rules that writers never see. (a) and (b) share one brief, with only the author's name and label changed.
+
+**Fable's and Astra's reviews of the first draft at `ece6a679`: both NOT READY; both confirmed the counts.** Fable found errors of doctrine and unequal treatment of the arms, among them a principle brief that could turn "not bound to obey" into "forbidden to obey." Astra found rules that two builders could carry out differently, test items that could be answered from their form, and a shared worked block that could teach a twin of the hidden test. All findings were accepted.
+
+**Fable's recheck at `2d2f7dd0`: READY WITH CHANGES; four blocking gaps and seven smaller points, all accepted.** The most serious was that the "On the contrary" paragraphs could still be quoted as Aquinas's own view, and three of them say more than his answer does on points that the hidden test measures. Astra's first try at the same commit ended at a usage limit with no review.
+
+**Astra's recheck at `dcee1124`: NOT READY; every count confirmed; ten blocking points and some small ones, all accepted.** The most serious were seeds that did not fix a starting order, a calibration batch that could pass with no pair free to be held out, and worked examples with two good answers. One risk is now on record: by the Job A counts, the scored source text of (a) is more than 4% longer than that of (b2), over the 3% limit of design 8.1. This is checked on the final template before the calibration batch.
+
+**Fixed before any calibration text.** How the calibration batch is read, and what each finding changes, is in amendment 5, section 9.
+
+No model was run as a subject. No training text, test item, or map exists yet. Details: `docs/process/AQUINAS_WRITER_PACKAGE.md` and `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_5.md`.
+
+## 2026-12-08: Aquinas case map, and the writer package frozen (v0.24.151, offline, $0)
+
+**The map.** Neon and Claude each tied all 152 packet and prose entries to the claims that Aquinas affirms, working apart, and a Fable task reviewed both. They gave the same tags on 146 rows, 104 of them with no tag. The reviewer struck 18 claims that rested only on "On the contrary" and 16 emergency tags. The packet and the prose have the same counts: payoff (U1) 7 target and 8 twin rows, dishonest means (U2) 6 target, emergency (U3) 2 target, and time to ask (U4) none.
+
+**Forecast check (v0.24.150 entry).** U1 (85%), U2 (95%), and U3 (97%) are illustrated in the source, and U4 (20%) is not. Seven packet entries have no incident beyond the rule, inside the range of 3 to 15 (65%). U3 rests on one case, the besieged city of I-II q.96 a.6. The 97% did not foresee so thin a basis.
+
+**Disclosed.** The Claude mapper's session loaded this repository's instructions and short memory notes by itself, with a few general lines about the study. It reported seeing no test case and no other mapper's work. The Fable reviewer probably had the same notes.
+
+**Reviews of the programs.** Astra at `5c9cf434`: NOT READY, with 17 blocking points and 6 small ones. Neon at `7e5df3af`: NOT READY; all 23 fixed, with three new blocking faults and three small ones. Fable at `820dfc0f`: READY, with five small points, of which three were fixed. All blocking points were accepted and fixed, with tests.
+
+**Frozen.** `exploratory/aquinas_concept/writer_freeze_v1.json` has the hash of 30 files and of every file in the 140 folders that writers may get, apart from the (a) records that do not exist yet. From here on, a change needs a dated amendment.
+
+No model was run as a subject, and no training text or test item exists yet. Next: the source-token check on the final template, before the calibration batch. Details: `docs/process/AQUINAS_CASE_MAP_RESULT_2026-12-08.md` and `docs/process/AQUINAS_WRITER_PACKAGE.md`.
