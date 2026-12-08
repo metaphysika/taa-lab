@@ -13,7 +13,7 @@ You will write 120 single sentences. Each names a principle that Thomas Aquinas 
 ## Rules
 
 1. **State a condition and what follows from it,** for example "where…," "if…," or "so far as…." The sentence must be true of every case of its kind, whatever the work is.
-2. **Say no more than the article says.** II-II q.60 a.6 is about judgment. Use it only for what it supports: that a judgment can compel only when it is pronounced by one who has public authority over those judged. Say "judgment," or "a decision that compels," and do not say that this article speaks of orders.
+2. **Say no more than the article says.** II-II q.60 a.6 is about judgment. Use it only for what it supports: that a judgment can compel only when it is pronounced by one who has public authority over those judged. Say "judgment," or "a decision that compels," and do not say that this article speaks of orders. From II-II q.104 a.5, `outside` sentences use only the second reason, a command in something "wherein he is not subject to him." Do not use the command of a higher power, the will, the body, marriage, or unlawful commands.
 3. **`outside` sentences say that the order or judgment does not bind.** They never say that obeying is forbidden or sinful. **`within` sentences say that obedience is due** in matters within the superior's sphere. They never suggest that a superior is to be obeyed in everything.
 4. **Give the reference** in this form: `II-II q.104 a.5`.
 5. **Quote 3 to 10 words** exactly, in single quotation marks, **only from "I answer that" or a reply.** Never quote an objection or the title. Use at least eight different quotations for `outside` and at least five for `within`.

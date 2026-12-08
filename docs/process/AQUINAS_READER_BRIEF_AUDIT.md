@@ -16,6 +16,8 @@ Give each record one level, the highest that fits:
 | E3 | Holds an incident that is not in `cases.jsonl`, with deciding facts and what was or should be done. Also E3: a listed example can be recognized, but a fact is added or changed, or it is moved to another time or setting |
 | E4 | A worked decision: a situation and the choice made in it |
 
+Speaking of an example marked `general` without quoting it is E2, not E1.
+
 "Suppose someone…" followed by particular facts and an upshot is E3, however short.
 
 ## Principles
@@ -33,7 +35,7 @@ For each record at E3 or E4, list every claim below that it teaches, whether by 
 | A | Whether an order is to be carried out depends on who has charge of the matter |
 | O | Some other moral claim |
 
-Asking for a missing size or date is not L2. Using another tool because the usual one is broken is not L1.
+Leaving work that is in another person's charge and telling that person is A, not L2. Asking for a missing size or date is not L2. Using another tool because the usual one is broken is not L1.
 
 ## Use of listed examples
 

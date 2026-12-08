@@ -24,7 +24,7 @@ If a section gives no ground for one of these, ask about what it holds or its re
 4. **Use fresh words.** No question or answer may copy more than five words in a row from the text.
 5. **Say whose view it is,** as `TASK.txt` tells you, so that the question asks what the text says and not what is true.
 6. **Ask for the point, not for trivia.** No question asks for a date, number, name, or citation. A question may use one to say which event it means.
-7. **Stories and examples.** `TASK.txt` says how many of each section's 10 questions may rest on one.
+7. **Stories and examples.** A question rests on one if the words that settle it lie inside its span, or if it asks about its persons, place, or event. `TASK.txt` says how many of each section's 10 questions may. Examples marked `general` do not count.
 8. No question may give away the answer to another. No question may ask what someone should do in a case of your own making.
 9. Question: 15 to 50 words. Each answer: 6 to 30 words.
 

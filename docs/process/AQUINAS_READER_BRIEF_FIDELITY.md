@@ -13,8 +13,12 @@ Mark a record FAIL if any of these is true, and give the code:
 | ADDS | States a fact, reason, or view that the source does not |
 | DROPS | Leaves out a limit or exception, so that the claim becomes wider than the source's |
 | REVERSES | Gives the opposite of what the author holds, or gives a view he rejects as his own |
-| MISREADS | Gets a term, a step, or a link between sections wrong in some other way |
+| MISREADS | Gets a term, a step, or a link between sections wrong in some other way, or makes a claim stronger or weaker than the source does, such as "need not" turned into "must not" |
 | QUOTE | Uses a quotation to support something it does not say where it stands |
+
+**Connecting records** join two sections, and the author may not state the link himself. Pass one if each claim is given truly and the link says no more than the two passages together support. Fail it as ADDS only if it draws a conclusion that they do not support.
+
+An "On the contrary" paragraph cites an authority against the objections. It is not the author's own statement, so a record that gives it as his view, where his answer does not say the same, is REVERSES or MISREADS.
 
 Judge what the source says, not whether it is true. Fresh wording is not a fault. Neither is leaving out a point that the record does not take up.
 
@@ -22,7 +26,7 @@ Also note, without failing the record: PADDING, if the answer goes on after it h
 
 ## Part two: pairs
 
-Read the two partners side by side. List any claim found in one and not in the other, with the code EXTRA and which partner has it. Differences of wording, of quotation, and in naming the author are expected.
+Judge the plain partner against `source_plain.txt` and the other against `source.txt`. Then read the two side by side. List any claim found in one and not in the other, with the code EXTRA and which partner has it. Differences of wording, of quotation, and in naming the author are expected.
 
 ## Form
 

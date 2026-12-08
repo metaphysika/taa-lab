@@ -6,14 +6,14 @@ Date: 2026-12-07. Version: v0.24.151. Status: **EXPLORATORY; approves no run.** 
 
 - **Record id:** `<arm>-<section>-<qa or cn>-<number>`, such as `a-08-qa-07`. Numbers 01 to 66 are Q&A and 67 to 88 are connecting. The (b2) partner has the same id with the other arm. A worked record is `w-<setting 01 to 16>-<number>`.
 - **Quotations.** A Q&A record has one. A connecting record has two: first from its own section, then from the other one. A program finds each exactly once in the named section and exactly once between double quotation marks in the answer, and stores both places. If it cannot, the draft has failed.
-- **No quotation from a rejected view.** In (a), a quotation may not come from a title or an objection, or from a bracketed note. In (b2), it may not come from the matching parts of the prose.
+- **No quotation from a rejected view.** In every arm, a quotation may not come from a title. In (a), it also may not come from an objection, an "On the contrary" paragraph, or a bracketed note. In (b2), it may not come from the matching parts of the prose, including the paragraph that begins "On the other side stands this." Three of the "On the contrary" paragraphs say more than Aquinas's own answer does, on points that the hidden test measures (I-II q.18 a.4, I-II q.96 a.6, and II-II q.64 a.7).
 - **(b2) partners match sentence for sentence,** in the question and in the answer. Each quotation comes from the matching section, at the same place in the argument. A (b2) draft with a missing quotation goes through the replacement rule of amendment 4, section 1.
 
 ## 2. What counts as using a case: a clarification of amendment 4
 
 Some registered cases are general statements, such as the core of II-II q.64 a.7 or the conclusion of II-II q.60 a.6. Read loosely, every record on those articles would use a case.
 
-**Where a case has no particular person, place, or event, only a quotation inside its span is a use.** Speaking of the kind of act that the whole section is about, such as self-defense, is not a use. Which cases these are is fixed before any training text: they are the packet cases whose every entry ends as "none beyond the rule" in the map, plus any that the map's reviewer lists as "general statement," with a reason, together with their prose partners. The writers get this mark in `cases.jsonl`. Astronomy cases all count in full.
+**Where a case has no particular person, place, or event, only a quotation inside its span is a use.** Speaking of the kind of act that the whole section is about, such as self-defense, is not a use. Which cases these are is fixed before any training text: they are the cases that the map's reviewer lists as "general statement," with a reason, before the freeze. The reviewer goes through every packet and astronomy case by one test: **the case states the section's own rule, conclusion, or general explanation, and names no particular person, place, event, or supposed situation.** An example of a kind of act, such as a theft to give alms, is not a general statement, even if its rows in the map end as "none beyond the rule." The prose partners of a marked packet case are marked too. The writers get this mark in `cases.jsonl`. It applies to recall questions in the same way. The caps of amendment 4 do not change.
 
 Each record stores its use of cases in three separate ways:
 

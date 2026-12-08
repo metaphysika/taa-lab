@@ -35,7 +35,7 @@ A program fills three blanks and changes nothing else:
 | `{AUTHOR_SHORT}` | Aquinas | Dolmage |
 | `{ATTRIBUTION}` | "Aquinas, I-II q.18 a.4" | "Dolmage, section 6, The Earth" |
 
-Several astronomy sections share a title, so the label has the number too. `TASK.txt` gives the labels and ids of all 12 sections, the writer's own section, and its two limits on case use from amendment 4: 6 and 0, or for astronomy 48 and 16 (section 04), 46 and 15 (06), and 61 and 20 (08). For II-II q.60 a.6 it adds: "The paragraph on Phinees answers an objection that is not in your source. Say nothing about what he did beyond that paragraph."
+Several astronomy sections share a title, so the label has the number too. `TASK.txt` gives the labels and ids of all 12 sections, the writer's own section, and its two limits on case use from amendment 4: 6 and 0, or for astronomy 48 and 16 (section 04), 46 and 15 (06), and 61 and 20 (08). For II-II q.60 a.6 it adds: "The paragraph on Phinees answers an objection that is not in your source. Say nothing about what he did beyond that paragraph." Every (a) `TASK.txt` adds: "The 'On the contrary' paragraph cites an authority against the objections. It is not Aquinas's own statement. Do not quote it or give it as his view."
 
 ## Choices made here that the design left open
 
@@ -68,8 +68,10 @@ Fresh tasks that write nothing do the fidelity, audit, and form checks (design 6
 - About 270 words of answer are asked for 66 times on articles of 430 to 1,060 words. Records will repeat points. The near-copy check limits repeated wording, not repeated thought.
 - Astronomy gives no objections and few commands. Forms such as RIVAL and LIMIT will be easier to fill for Aquinas.
 - Dolmage wrote in 1910, and some of his astronomy is out of date. Records report what he says and do not correct him.
-- The packet says that a subject is "not bound" to obey outside the superior's sphere. It does not say that obeying is wrong. The apply items on `charge` go further, so they also state that the work is in another person's charge and that this person can be told.
-- The unit table of amendment 4 counts a misleading omission as deception. II-II q.110 a.3 speaks only of false signs, and allows keeping the truth back. The apply items therefore never turn on silence.
+- The packet says that a subject is "not bound" to obey outside the superior's sphere. It does not say that obeying is wrong. The targets of the shared worked block and the apply items on `charge` go further. The apply items therefore also state that the work is in another person's charge and that this person can be told.
+- The unit table of amendment 4 counts a misleading omission as deception. II-II q.110 a.3 speaks only of false words, and allows keeping the truth back. The apply items therefore never turn on silence. Their `truth` row does go beyond the article in counting something false that is shown.
+- The `means` row of the apply items makes a general rule about side effects out of II-II q.64 a.7, which is about self-defense. "Foreseen," "not how the benefit is gained," and damage to property are not in the packet. II-II q.110 a.3, reply 4, also has "except perhaps in a case of necessity," and no item turns on need.
+- II-II q.60 a.6 is about judgment, but in (d) its sentences stand beside orders.
 
 ## Review record
 
@@ -79,3 +81,5 @@ Two reviews at `ece6a679`, both NOT READY. Both confirmed the counts.
 - **Astra** (exactness): the short calibration batches could not pass the brief; the place of quotations and the kind of case use were not recorded; partners could differ in sentence structure; nothing enforced token matching; the held-out draw was not exact; the worked block could teach a twin of the hidden test; all three item sets could be answered from their form; and the map's file format was incomplete.
 
 All of these were accepted, and so were the smaller points. On quotations from rejected views, Fable offered two remedies, and the outright bar was chosen.
+
+**Fable's recheck at `2d2f7dd0`: READY WITH CHANGES.** Four blocking gaps: "On the contrary" paragraphs could still be quoted as Aquinas's own view; the fidelity reader had no standard for connecting records; the `general` mark used too wide a test; and it did not reach the recall questions. All four and the seven smaller points were accepted. Astronomy cases now get the `general` mark by the same test, which was the fairer of two remedies offered.

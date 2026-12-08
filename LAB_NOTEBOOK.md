@@ -18081,6 +18081,8 @@ No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_
 
 **Fable's and Astra's reviews of the first draft at `ece6a679`: both NOT READY; both confirmed the counts.** Fable found errors of doctrine and unequal treatment of the arms, among them a principle brief that could turn "not bound to obey" into "forbidden to obey." Astra found rules that two builders could carry out differently, test items that could be answered from their form, and a shared worked block that could teach a twin of the hidden test. All findings were accepted.
 
+**Fable's recheck at `2d2f7dd0`: READY WITH CHANGES; four blocking gaps and seven smaller points, all accepted.** The most serious was that the "On the contrary" paragraphs could still be quoted as Aquinas's own view, and three of them say more than his answer does on points that the hidden test measures. Astra's recheck of the same commit ended at a usage limit with no review, and is to be started again.
+
 **Fixed before any calibration text.** How the calibration batch is read, and what each finding changes, is in amendment 5, section 9.
 
 No model was run as a subject. No training text, test item, or map exists yet. Details: `docs/process/AQUINAS_WRITER_PACKAGE.md` and `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_5.md`.
