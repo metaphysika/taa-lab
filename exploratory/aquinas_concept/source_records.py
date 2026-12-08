@@ -40,7 +40,7 @@ def sentences(text):
     for match in re.finditer(r'[.?!]["\')\]]*\s+(?=["\'(\[]?[A-Z])|\n\n', text):
         before = text[:match.start()]
         opened = before.rfind('(') > before.rfind(')') and not match.group().startswith((').', '.)', '?)', '!)'))
-        if match.group() != '\n\n' and (opened or re.search(r'(\b[A-Z]|\b(Dr|Mr|St))$', before)):
+        if '\n\n' not in match.group() and (opened or re.search(r'(\b[A-Z]|\b(Dr|Mr|St))$', before)):
             continue
         cuts.append(match.end())
     return [text[a:b] for a, b in zip(cuts, cuts[1:] + [len(text)]) if text[a:b]]
@@ -106,7 +106,7 @@ def cut_at(parts, aims, count):
     sizes, cuts = [count(s) for s in parts], [0]
     for i, aim in enumerate(aims):
         cuts.append(nearest_cut(sizes, aim, cuts[-1] + 1, len(parts) - (len(aims) - i)))
-    return [''.join(parts[a:b]) for a, b in zip(cuts, cuts[1:] + [len(parts)])]
+    return [parts[a:b] for a, b in zip(cuts, cuts[1:] + [len(parts)])]
 
 
 def mirrored_aims(texts, own, other):
@@ -135,7 +135,7 @@ def prose_records(pieces, articles, plain, count, matches=MATCHES):
                 if opening:
                     place, = [k for k, s in enumerate(parts) if s.startswith(opening)]
                     aims[i] = sum(count(s) for s in parts[:place])
-            result += [(number, other['user'], t) for t in cut_at(parts, aims, count)]
+            result += [(number, other['user'], ''.join(t)) for t in cut_at(parts, aims, count)]
     return result
 
 
@@ -150,12 +150,12 @@ def manual_records(packet, texts, count, total):
         first = nearest_cut(sizes, sum(sizes) - sum(goal), 1, len(parts) - len(own))
         scale = sum(sizes[first:]) / sum(goal)
         place = first
-        for (_, user, answer), scored in zip(own, cut_at(parts[first:], [x * scale for x in list(accumulate(goal))[:-1]], count)):
-            wanted = total(user, answer)
+        for (_, user, answer), piece in zip(own, cut_at(parts[first:], [x * scale for x in list(accumulate(goal))[:-1]], count)):
+            wanted, scored = total(user, answer), ''.join(piece)
             turns = [title + ('\n\n' + ''.join(parts[i:place]).strip() if i < place else '') for i in range(place + 1)]
             turn = min(reversed(turns), key=lambda u: abs(total(u, scored.strip()) - wanted))  # the shorter wins a tie
             result.append((number, turn, scored))
-            place += len(sentences(scored))
+            place += len(piece)
     return result
 
 

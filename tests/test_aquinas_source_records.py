@@ -21,10 +21,12 @@ class SourceRecords(unittest.TestCase):
         self.assertEqual([p.strip() for p in parts],
                          ['He says (De Civ. Dei xix, 26): "As is."', 'Dr. W. Wilson saw it.', '(It was so.)', 'Then?', 'New one.'])
 
+        self.assertEqual(len(S.sentences('In the reign of James I.\n\nSome say so.')), 2)
+
     def test_aims_respect_parts(self):
         # A cut at the end of the first part falls at the end of the partner's first part.
         self.assertEqual(S.mirrored_aims([10, 10, 20], [10, 30], [4, 60]), [4, 24])
-        self.assertEqual(S.cut_at(['a ', 'b ', 'c '], [0, 0], lambda s: 1), ['a ', 'b ', 'c '])
+        self.assertEqual(S.cut_at(['a ', 'b ', 'c '], [0, 0], lambda s: 1), [['a '], ['b '], ['c ']])
         with self.assertRaises(ValueError):
             S.cut_at(['a'], [1], lambda s: 1)
 
