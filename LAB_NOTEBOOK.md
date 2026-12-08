@@ -18058,3 +18058,14 @@ No run is involved. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_3.md`
 **To settle before the writer briefs are frozen.** (1) Cases fill 73%, 70%, and 94% of astronomy sections 04, 06, and 08, so the cap must be amended. (2) Some setting words, such as *order* and *authority*, are too general to ban from sealed cases. (3) Some fact patterns are close to the principle under test, so the bar on them needs a line. (4) One "affirmed" mark per group is too coarse for tagging principles. Amendment 3 foresaw only a small part of (2), and none of (3) or (4). The register itself is not changed.
 
 No study model was run. Details: `docs/process/AQUINAS_REGISTER_RESULT_2026-12-07.md`.
+
+
+## 2026-12-07: Aquinas trained study amendment 4: how the illustration register is used (v0.24.150, offline, $0)
+
+**Why.** The frozen register raised four points about its use, to be settled before the writer briefs. The register is unchanged. No training text, test item, or sealed case exists yet.
+
+**Decided.** (1) If cases fill more than half of a section, the number of records that may use a case rises to that share. Only astronomy 04, 06, and 08 qualify. This covers connecting records too, which the planner had missed: section 08 has one sentence outside its cases. (2) A sealed case fails if it holds two setting words of the same source case, not any one setting word. On 43 public pairs the old rule flags 39, sparing words that other public pairs use still flags 22, and the new rule flags 3, all false alarms. The rule was chosen on those pairs. (3) Sealed cases may not repeat a source incident (same thing asked, same deciding fact, and same roles), but may share its principle. (4) Two separate mappers tie every packet entry to the exact claim Aquinas affirms. A claim that rejects an objection's case counts too.
+
+**Forecast, before any mapping.** Tagged as illustrated in the source: U1 85%, U2 95%, U3 97%, U4 20%. Between 3 and 15 packet entries have no incident beyond the rule, 65%.
+
+No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_4.md`.
