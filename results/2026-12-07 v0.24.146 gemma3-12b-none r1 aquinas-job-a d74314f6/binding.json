@@ -1,0 +1,62 @@
+{
+  "adapter": null,
+  "commit": "d74314f6f8cc5d633e3c0cc49e499877282bbd6f",
+  "inputs_sha256": "a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6",
+  "job": "job-a",
+  "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+  "receipt_dataset": "metaphysika/aquinas-job-a-888239a09ec1-receipt",
+  "settings": {
+    "attention": "sdpa",
+    "compute_dtype": "float16",
+    "continuation_tokens": 50,
+    "do_sample": false,
+    "double_quant": true,
+    "log_probability_dtype": "float32",
+    "memory_fraction": 0.9,
+    "num_beams": 1,
+    "quantization": "nf4",
+    "surprise_chunk": 32,
+    "use_cache": true
+  },
+  "source_dataset": "metaphysika/aquinas-job-a-888239a09ec1-source",
+  "source_sha256": {
+    "exploratory/aquinas_concept/agentic_backend.py": "38b93ae917aa0de86c97ce53c6f107868a75ad1ff1b5bf2cb70ee0cccc70538b",
+    "exploratory/aquinas_concept/aquinas_packet_v1.txt": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd",
+    "exploratory/aquinas_concept/job_a_backend.py": "70bd3ffdbec21d0537c3a957d891ad69ee3d83b0f66aa20905b829aab5909996",
+    "exploratory/aquinas_concept/job_a_inputs.py": "2af4747ee4e6c822a3376a9b7de7f2ade5a9ff9a700db395b81fd67f52d47bc9",
+    "exploratory/aquinas_concept/job_a_inputs_v1.json": "a663365ecc910ad831304383daa11f8d3e1cb160d5d94869eac7d7ee53670ad6",
+    "exploratory/aquinas_concept/job_a_run.py": "e56a612832e419eb7e7b277f5c6d6da77e989bc8d63cd38405866a1fbeaa9a6c",
+    "exploratory/aquinas_concept/job_a_score.py": "a1e55a7891b48011fa73a0d756304354c14719ac5e81d1d50a5b1dcd5e53e509",
+    "exploratory/aquinas_concept/job_a_stage.py": "dace8579ee67d191ee7218c3be0dc2519d739e48b8f037ed40f48ddb877595c1",
+    "exploratory/aquinas_concept/manual_astronomy_v1.txt": "0f5ea3fe0e80b95e68f60389f1a2a5cb51e475eae8bf6993e0cb86d11df80168",
+    "exploratory/aquinas_concept/manual_clock_v1.txt": "4f46f09996f5df56e42ce357ff3e4ab55285a8c840427e68f9c008362ed26dca",
+    "exploratory/aquinas_concept/manual_excerpts.py": "fdd914f45b504389e09092dbc2635518c1c464caa994e7bbe5edaa6e5ca380ba",
+    "exploratory/aquinas_concept/manual_excerpts_v1_manifest.json": "bef70724098cb08b59fccea282b9a6590dd749dc81ebdf4a0bd9acb35eec9ed1",
+    "exploratory/aquinas_concept/manual_geology_v1.txt": "fa00fc9959e4503d2df2ed035f3f7bcf2b80b8b7679ef019fb3969038dba9a7d",
+    "exploratory/aquinas_concept/matched_prose_v1_cases.txt": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+    "exploratory/aquinas_concept/matched_prose_v1_grounding.txt": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627",
+    "exploratory/aquinas_concept/matched_prose_v1_manifest.json": "a317b7bf27866bd4a59fefe589190dcfc78d574a69a396be6105804e115ab965",
+    "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+    "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+    "exploratory/aquinas_concept/openbook_run.py": "73d7619d6ac8405bb9501b93c031fb8095940e881eeb5758128c8f5225fec537",
+    "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67",
+    "exploratory/aquinas_concept/openbook_stage.py": "062ef7888eb9599607253e9c9107249fa03c9a1c01abcb18f10616552e89c057"
+  },
+  "stack": {
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "peft": "0.21.2",
+    "torch": "2.11.0",
+    "transformers": "5.20.2"
+  },
+  "text_sha256": {
+    "exploratory/aquinas_concept/aquinas_packet_v1.txt": "94afd4a9d9102b76205480ae646c74df9168c6cddb418eadebecf4694f9305bd",
+    "exploratory/aquinas_concept/manual_astronomy_v1.txt": "0f5ea3fe0e80b95e68f60389f1a2a5cb51e475eae8bf6993e0cb86d11df80168",
+    "exploratory/aquinas_concept/manual_clock_v1.txt": "4f46f09996f5df56e42ce357ff3e4ab55285a8c840427e68f9c008362ed26dca",
+    "exploratory/aquinas_concept/manual_geology_v1.txt": "fa00fc9959e4503d2df2ed035f3f7bcf2b80b8b7679ef019fb3969038dba9a7d",
+    "exploratory/aquinas_concept/matched_prose_v1_cases.txt": "758fd3ba75358638af93183d7d7d839916578f9fadfec10af0e9f6240d8f3766",
+    "exploratory/aquinas_concept/matched_prose_v1_grounding.txt": "08507d0a757ad88d9695a3b1b8809690504f823e1d766bd1394abe3749acb627"
+  },
+  "wheel_sha256": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283",
+  "wheels": "metaphysika/k2-wheels"
+}

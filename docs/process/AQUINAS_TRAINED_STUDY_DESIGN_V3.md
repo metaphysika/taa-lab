@@ -1,5 +1,7 @@
 # Aquinas trained study: design draft v3
 
+**Read with `AQUINAS_TRAINED_STUDY_AMENDMENT_1.md` (2026-12-07),** which settles the units of section 13, puts U1 in agentic form, adds a choice score to sections 10 and 11.1, and fixes a two-part P1 headline. **Read also `AQUINAS_TRAINED_STUDY_AMENDMENT_2.md` (2026-12-07),** which splits the base-model check of section 9 into two jobs, replaces steps 2 and 3 of 7.2, adds writer roles to 7.1, and names the three manuals of 4.4. **Amendments 3 and 4 (2026-12-07)** change how source illustrations are listed and used (6.2, 6.3, and 7.3). The text below is otherwise unchanged.
+
 Date: 2026-12-03. Status: **DRAFT v3, for a final check. Nothing here is approved, fixed, or preregistered.** Design writing only: no model, training, or GPU call was made, nothing was spent, and the repo was not edited. Every number marked *(guess)* is my estimate, not a measured value.
 
 **v3.1 changes (2026-12-03).** Four small edits from Astra's final check of v3 (`review-astra-2026-12-03-aquinas-design-v3.md`). No rule, number, or simulation code changed, apart from the pilot pass line in edit 4.

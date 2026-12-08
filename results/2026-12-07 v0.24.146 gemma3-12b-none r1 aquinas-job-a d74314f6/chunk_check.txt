@@ -1,0 +1,22 @@
+== chunk_check_1
+mean 2.344 sd 2.8 pos31 2.097 n 1654 z -3.58
+[2.41, 2.28, 2.28, 2.3, 2.24, 2.34, 2.33, 2.3, 2.51, 2.45, 2.51, 2.41, 2.34, 2.35, 2.38, 2.41, 2.36, 2.38, 2.37, 2.41, 2.18, 2.26, 2.37, 2.3, 2.33, 2.32, 2.34, 2.32, 2.38, 2.42, 2.33, 2.1]
+common tokens at pos31: 1170 observed 1.58 expected from same tokens elsewhere 1.681
+random chunk alignments: lowest of 32 at least this low 0.0035 ; one named position 0.00025
+packet all 2.147 pos31 2.018 without 2.151
+prose all 2.077 pos31 2.067 without 2.078
+geology all 2.647 pos31 2.101 without 2.665
+astronomy all 2.178 pos31 1.917 without 2.186
+clock all 2.645 pos31 2.375 without 2.654
+== chunk_check_2
+sd raw 2.804 residual 2.309
+predicted from tokens alone: pos31 -0.09 | left over: -0.156 z -2.75
+left-over z by position [1.3, 0.2, -1.3, -0.9, -0.8, -0.4, -0.3, 0.0, 1.8, 1.3, 2.4, -0.1, 0.5, -0.8, 0.7, 0.4, 0.5, -0.1, -0.4, 1.4, -1.7, -0.9, -0.4, -0.6, -0.8, -0.5, 0.4, -0.1, 0.8, 1.3, -0.4, -2.8]
+packet left over at 31 -0.116
+prose left over at 31 -0.074
+geology left over at 31 -0.332
+astronomy left over at 31 -0.099
+clock left over at 31 -0.155
+== chunk_check_3
+A all but last n {'packet': 10315, 'geology': 10498, 'astronomy': 10336, 'clock': 10521} rates {'packet': 2.151, 'geology': 2.665, 'astronomy': 2.186, 'clock': 2.654} distance {'geology': 0.514, 'astronomy': 0.035, 'clock': 0.503} closest in resampled sections {'geology': 0.0, 'astronomy': 0.998, 'clock': 0.002}
+B only last n {'packet': 336, 'geology': 335, 'astronomy': 329, 'clock': 338} rates {'packet': 2.018, 'geology': 2.101, 'astronomy': 1.917, 'clock': 2.375} distance {'geology': 0.084, 'astronomy': 0.101, 'clock': 0.358} closest in resampled sections {'geology': 0.438, 'astronomy': 0.425, 'clock': 0.137}

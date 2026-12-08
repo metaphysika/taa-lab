@@ -1,0 +1,17 @@
+"""If the dip were a fault: the manual choice using (A) every position except the last of each chunk, (B) only the last."""
+import json,pathlib,random,statistics as st,sys
+R=pathlib.Path(sys.argv[1]); raw=json.loads((R/'raw.json').read_bytes())['rows']
+N=('packet','geology','astronomy','clock'); rng=random.Random(20261207)
+D={n:[] for n in N}
+for r in raw:
+    n=r['id'].rsplit('-',1)[0]
+    if r['kind']=='surprise' and n in D: D[n].append([(p%32,-v) for p,v in zip(r['positions'],r['log_probabilities'])])
+def rate(secs,keep): v=[x for s in secs for p,x in s if keep(p)]; return st.fmean(v)
+for name,keep in (('A all but last',lambda p:p!=31),('B only last',lambda p:p==31)):
+    m={n:rate(D[n],keep) for n in N}; d={n:round(abs(m[n]-m['packet']),3) for n in N[1:]}
+    W={n:0 for n in N[1:]}; T=1000
+    F={n:[[(p,x) for p,x in s if keep(p)] for s in D[n]] for n in N}
+    for _ in range(T):
+        b={n:rate([rng.choice(F[n]) for _ in F[n]],lambda p:True) for n in N}
+        W[min(N[1:],key=lambda n:abs(b[n]-b['packet']))]+=1
+    print(name,'n',{n:sum(len(s) for s in F[n]) for n in N},'rates',{k:round(v,3) for k,v in m.items()},'distance',d,'closest in resampled sections',{k:v/T for k,v in W.items()})

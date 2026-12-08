@@ -1,0 +1,159 @@
+{
+  "binding": "69bde7801e26b680c00ca5663e03ab1add3ea031ceb1a5b4f44eaaeb6e1d9af2",
+  "commit": "1598c24adada8493b33f2f0bcbb25ba9f3dedfba",
+  "completed": 12,
+  "generated_measurements": 12,
+  "job": "memory",
+  "joined_prose_sha256": "a3d6ad9bc3137b103a6ad36fc27810e33daa0971e1dd4723809fe12d57241e58",
+  "malformed": 0,
+  "max_generated_tokens": 122,
+  "max_input_tokens": 11262,
+  "median_generated_tokens": 102.0,
+  "memory_report_commit": "e9a2ebc11f461b19907596cd152c812752c91691",
+  "memory_report_reason": "runner memory cap (PyTorch reserved memory limited to 90% of the GPU), v0.24.138",
+  "memory_report_sha256": "ab7bffd3438c24e7a3b41c041dd670a44b5e86dd691d98dc81de041f3b1ecf5b",
+  "peak_allocated_bytes": 9958617600,
+  "peak_reserved_bytes": 14040432640,
+  "planned": 12,
+  "probes": [
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000001",
+      "input_tokens": 11219,
+      "seconds": 59.329809307999994,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 103,
+      "id": "000000000000000000000001",
+      "input_tokens": 10443,
+      "seconds": 52.59844906200004,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 75,
+      "id": "000000000000000000000003",
+      "input_tokens": 11241,
+      "seconds": 52.261572464000096,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 79,
+      "id": "000000000000000000000003",
+      "input_tokens": 10465,
+      "seconds": 49.040679741000076,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 104,
+      "id": "000000000000000000000005",
+      "input_tokens": 11262,
+      "seconds": 57.476360321000016,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000005",
+      "input_tokens": 10486,
+      "seconds": 53.49484737899991,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 78,
+      "id": "000000000000000000000007",
+      "input_tokens": 11241,
+      "seconds": 52.524357613999996,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 96,
+      "id": "000000000000000000000007",
+      "input_tokens": 10465,
+      "seconds": 52.203211087,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 113,
+      "id": "00000000000000000000000d",
+      "input_tokens": 11231,
+      "seconds": 58.64925562199994,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 122,
+      "id": "00000000000000000000000d",
+      "input_tokens": 10455,
+      "seconds": 56.57539065599997,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PACKET",
+      "eos": true,
+      "generated_tokens": 102,
+      "id": "000000000000000000000008",
+      "input_tokens": 11262,
+      "seconds": 56.687967145000016,
+      "status": "valid"
+    },
+    {
+      "cap_hit": false,
+      "condition": "PROSE",
+      "eos": true,
+      "generated_tokens": 86,
+      "id": "000000000000000000000008",
+      "input_tokens": 10486,
+      "seconds": 50.650159097999904,
+      "status": "valid"
+    }
+  ],
+  "seconds_per_case": {
+    "PACKET": 56.15488707900001,
+    "PROSE": 52.42712283716665
+  },
+  "settings": {
+    "attention": "sdpa",
+    "context": 16384,
+    "do_sample": false,
+    "max_new_tokens": 1024,
+    "memory_fraction": 0.9,
+    "num_beams": 1,
+    "order_seed": 248017,
+    "prefill_chunk_size": 256,
+    "use_cache": true
+  },
+  "setup_seconds": 231.89798680799998,
+  "status": "complete",
+  "total_gpu_bytes": 15636037632,
+  "truncated": 0
+}

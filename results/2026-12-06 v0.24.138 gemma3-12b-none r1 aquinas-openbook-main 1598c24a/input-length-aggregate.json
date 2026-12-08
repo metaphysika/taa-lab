@@ -1,0 +1,49 @@
+{
+  "commit": "1598c24adada8493b33f2f0bcbb25ba9f3dedfba",
+  "cases": 120,
+  "inputs": 360,
+  "context": 16384,
+  "rule_limit": 15360,
+  "max_new_tokens": 1024,
+  "conditions": {
+    "PACKET": {
+      "inputs": 120,
+      "minimum": 11318,
+      "maximum": 11410,
+      "max_plus_cap": 12434,
+      "over_15360": 0,
+      "over_context": 0
+    },
+    "PROSE": {
+      "inputs": 120,
+      "minimum": 10542,
+      "maximum": 10634,
+      "max_plus_cap": 11658,
+      "over_15360": 0,
+      "over_context": 0
+    },
+    "NONE": {
+      "inputs": 120,
+      "minimum": 252,
+      "maximum": 344,
+      "max_plus_cap": 1368,
+      "over_15360": 0,
+      "over_context": 0
+    }
+  },
+  "tokenizer_export_hashes": {
+    "tokenizer.json": "7d4046bf0505a327dd5a0abbb427ecd4fc82f99c2ceaa170bc61ecde12809b0c",
+    "tokenizer.model": "1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c",
+    "tokenizer_config.json": "10a27b015a8c561aee8fb959b949e63b6c11b67965c0eccf519e6375439f092e",
+    "special_tokens_map.json": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397",
+    "added_tokens.json": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946",
+    "chat_template.json": "bbbf74f1375d65d47db52625f95071e241bfe849a39b7ee0932c552c8e795d0e"
+  },
+  "public_probe_lengths_matched": 12,
+  "transformers": "5.20.2",
+  "tokenizers": "0.23.3",
+  "prompts_sha256": "60bb52e7e5243985cd98d9c5b38c39faf5b78d5715c25d81f29fc82ba78337cd",
+  "passed": true,
+  "longest_input": 11410,
+  "longest_plus_cap": 12434
+}

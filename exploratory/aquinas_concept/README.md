@@ -9,6 +9,11 @@ come later. Plan, prior work, selection and Chris's decisions:
   standard library only: `python -I build_packet.py PATH/summa.txt OUT_DIR`.
 - `aquinas_packet_v1.txt`, `aquinas_packet_v1_without_grounding.txt`, `aquinas_packet_v1_manifest.json`:
   the frozen open-book packet (approved by Chris 2026-12-01). Do not edit; a change is a new version.
+- `manual_excerpts.py`, `manual_*_v1.txt`, `manual_excerpts_v1_manifest.json`: the three candidate manuals for the neutral
+  arm (b), cut by program to mirror the packet (amendment 2). Source books: Project Gutenberg 4204, 28570, and 61494, pinned by
+  hash and kept outside Git.
+- `job_a_*.py`, `job_a_inputs_v1.json`: Job A of the base-model check (amendment 2). See `docs/process/AQUINAS_JOB_A_BUILD.md`
+  and the run note `docs/process/AQUINAS_JOB_A_RUN_NOTE.md`.
 - `base_list_v1.json`: the approved base list for the later training arms (no text, references only).
 
 Matched ordinary prose (the comparison text): `matched_prose_v1_grounding.txt` restates the first
@@ -127,3 +132,59 @@ difference and the exact incident sign test. The grounding gate requires a prima
 The cost tables show pair coverage, discordances and bounds, including when incomplete pairs could
 erase or reverse an observed excess. The report also includes completed required work, separate
 payoff tiers for targets and twins, and NONE headroom by family and purpose subtype.
+
+
+### Prospective runner change after OOM (v0.24.137)
+
+Room checks and science sessions now use `generate(prefill_chunk_size=256)` on the
+same pinned model, cache and SDPA stack. Greedy selection, EOS and cap handling
+remain in Transformers. Mathematical causal equivalence does not guarantee identical
+fp16 token choices; T4/NF4 parity is unverified. New receipts bind this setting.
+The public log marks load start, probe prefill and the first decode step; CUDA memory
+is recorded at load completion, probe completion and in the OOM handlers.
+A probe CUDA OOM is a failed memory measurement with the existing `missing` status,
+`failure=cuda_oom`, null generated count/EOS, and no invented partial reply. Completed
+OOM probes are never retried. Generated-length aggregates cover known measurements
+only (`generated_measurements` gives their count; empty aggregates use zero).
+An OOM fails the memory clause regardless of the recovered allocator peak: the
+existing rule returns RUN_1024_CHECK at 768 or STOP at 1024. This does not authorize
+either launch. Load failures and science-session OOM still stop the job. The next
+room check and every science session require Chris's approval of the new exact commit.
+
+
+### Prospective memory cap after the 768 room check (v0.24.138)
+
+The 768 room check at `e9a2ebc1` finished all 12 public probes with EOS (longest reply 122
+tokens). Peak allocated memory was 9.96 GB, but peak reserved memory was 15.46 GB, 98.9% of the
+T4, so the unchanged 90% clause recorded RUN_1024_CHECK. The peaks (reserved 15,462,301,696 bytes,
+allocated 9,958,126,080 bytes) show a gap of at least 5,504,175,616 bytes but not what it held;
+blocks the caching allocator kept after chunked prefill are a possible, unestablished explanation.
+This change was decided after seeing that result (Chris chose option 2) and does not alter the
+recorded decision.
+
+Before the model loads, the runner now calls `torch.cuda.set_per_process_memory_fraction(0.90, 0)`.
+In PyTorch 2.11.0 the limit is `int(0.90 * cudaDeviceProp.totalGlobalMem)`, the same
+`get_device_properties(0).total_memory` the room report's 90% clause divides by, so reserved
+memory stays at or below 90% of the report's own denominator. The load diagnostic records the
+fraction, device, total and byte cap. Near the cap the allocator frees cached blocks and retries;
+if the job truly needs more, it raises OOM, which the existing handling records as a failed memory
+measurement. The cap covers PyTorch allocator reservations only; CUDA context memory and direct
+library allocations sit outside it. No other allocator setting changes (no `expandable_segments`).
+`memory_fraction=0.90` is in `SETTINGS`, so new receipts for room checks and science sessions bind it.
+
+The cap rule is unchanged: same clauses, order and thresholds; ADOPT_1024 or STOP at 1024, and an
+OOM at 1024 is STOP. The only planner change: a 1024 room check (or a later 1024 science stage) at a
+new commit may use the 768 report recorded at `e9a2ebc1`, but only that report, pinned by SHA-256
+(`ab7bffd3…ecf5b`) and validated against its original settings, and only with RUN_1024_CHECK. The
+binding records the 768 report's hash, its commit and the reason (runner memory cap, v0.24.138).
+The carryover also holds only for the reviewed implementation. A content digest of every staged
+source file (path and SHA-256) and the complete planner `openbook_stage.py` must equal the pin in
+`carryover_pin.json`, which is outside everything it covers. The files and the pin are read from the
+destination commit's Git blobs. Any carryover use (1024 room or science staging, or recording a
+1024 report that carries the e9a2ebc1 report) also requires running the planner from a clean
+checkout whose HEAD is the destination commit. The checkout must have no modified, staged or
+untracked files under `exploratory/aquinas_concept/`, `exploratory/__init__.py` or
+`exploratory.py`. Stage from a detached checkout of the exact commit. Any change to the covered
+files, including the cell renderer alone, needs a fresh 768 room report at the new commit.
+The 1024 check runs the same 12 public probes and needs Chris's approval of the exact new commit.
+Whether the cap changes timing or fp16 token choices is unverified.

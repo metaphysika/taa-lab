@@ -33,3 +33,28 @@ exploratory/aquinas_concept/aquinas_packet_v1*.txt -text
 # Aquinas concept test matched ordinary prose: keep exact bytes (hashes in the manifest).
 exploratory/aquinas_concept/matched_prose_v1_*.txt -text
 exploratory/aquinas_concept/sealed_counts_openbook_v2.json -text
+
+# Aquinas room-check evidence: retain exact bytes.
+"results/2026-12-04 v0.24.131 gemma3-12b-none r1 aquinas-openbook-room-768 695a712f/**" -text
+
+# Aquinas room-check relaunch evidence: retain exact bytes.
+"results/2026-12-04 v0.24.136 gemma3-12b-none r1 aquinas-openbook-room-768 50d368a5/**" -text
+
+# Aquinas room check at e9a2ebc1 evidence: retain exact bytes.
+"results/2026-12-05 v0.24.137 gemma3-12b-none r1 aquinas-openbook-room-768 e9a2ebc1/**" -text
+"results/2026-12-06 v0.24.138 gemma3-12b-none r1 aquinas-openbook-room-1024 1598c24a/**" -text
+"results/2026-12-06 v0.24.138 gemma3-12b-none r1 aquinas-openbook-main 1598c24a/**" -text
+"results/2026-12-06 v0.24.139 aquinas-u1-public-giveaway/**" -text
+
+# Public agentic case drafts, blind views, and checker answers: keep exact bytes.
+"results/2026-12-06 v0.24.141 aquinas-agentic-public-cases/**" -text
+exploratory/aquinas_agentic_public/*.json -text
+"results/2026-12-06 v0.24.142 gemma3-12b-none r1 aquinas-agentic-gate launch1-no-reply 32eb75a2/**" -text
+"results/2026-12-07 v0.24.143 gemma3-12b-none r1 aquinas-agentic-gate relaunch 4377db32/**" -text
+
+# Aquinas manual excerpts are bound by hash: keep exact bytes.
+exploratory/aquinas_concept/manual_* -text
+"results/2026-12-07 v0.24.146 gemma3-12b-none r1 aquinas-job-a d74314f6/**" -text
+"results/2026-12-07 v0.24.147 gemma3-12b-none r1 aquinas-job-a-check 3c92b13c/**" -text
+# Aquinas illustration register is bound by hash: keep exact bytes.
+exploratory/aquinas_concept/register_v1* -text
