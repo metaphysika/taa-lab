@@ -79,7 +79,7 @@ Local Windows Python 3.12.14 measurements, excluding dependency installation,
 checkout and queue time: 415 units passed in 74.904 seconds, with all scripted
 scenarios completing in 75.354 seconds total; smoke passed 21 tests in 0.175
 seconds, 0.401 seconds total. Hosted estimates from Claude remain 3-5 minutes
-for exploratory smoke, 7-10 minutes for an ordinary PR, and about 80 minutes for
+for exploratory smoke, 7-12 minutes for an ordinary PR, and about 80 minutes for
 the full suite; these are estimates, not measured Linux CI durations. An
 exploratory PR also runs the fast workflow in parallel.
 
