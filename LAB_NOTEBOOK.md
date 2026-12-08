@@ -18211,3 +18211,22 @@ No model was run as a subject, and no training text or test item exists yet. Nex
 **Neon's review at `51b4c5d6`: READY WITH CHANGES; both blocking points accepted.** One missed paragraph break in an astronomy section was fixed, and the figures here are from after the fix. The program and its output are now named as the exact specification.
 
 No model was run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_6.md`.
+
+## 2026-12-08: Aquinas calibration batch: started, with a forecast before any record was read (v0.24.152, offline, $0)
+
+**What.** Seven fresh Astra tasks (`gpt-6.2-astra`, medium effort) are writing the calibration batch of amendment 5, section 9: Aquinas and astronomy sections 07, 08, and 09, and worked setting 01 (freight yard). The plain-words partners follow from the accepted Aquinas records. Every folder matched the freeze before its writer got it. The setting is the first in the list of 16, since no rule named one. Everything written here will be discarded, and its writers are not used again.
+
+**Disclosed.** The tasks had to start inside this repository, so each may have loaded `AGENTS.md` by itself. They were told to set it aside, to read only their folder, and to say whether they opened anything else. The briefs forbid outside material. Nothing but these instructions enforces it.
+
+**Forecast (the planner's, before reading any record).** The rules for each check are in amendment 5, section 9.
+
+| Event | Chance |
+| --- | ---: |
+| Near-copy limit stays at six words and 0.50 | 50% |
+| At most 7 of 140 records fail the fidelity reading, in (a) | 65% |
+| The same, in (b) | 70% |
+| The same, in (b2), where a claim that only one partner has also counts | 45% |
+| Astronomy 08 gives at least 5 Q&A and 2 connecting records with no case, each different | 55% |
+| At most 2 of 56 worked answers differ from the key or name two options | 65% |
+| PADDING and CIRCLE are each at most 10% in every arm | 55% |
+| All checks pass and no brief or cap is amended | 12% |
