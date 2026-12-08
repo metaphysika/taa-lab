@@ -11,6 +11,7 @@ from exploratory.aquinas_concept import writer_check as c
 from exploratory.aquinas_concept import writer_folders as f
 from exploratory.aquinas_concept import writer_freeze as z
 from exploratory.aquinas_concept import writer_map as m
+from exploratory.aquinas_concept.writer_rules import record_id
 
 
 def fixtures():
@@ -73,7 +74,7 @@ class WriterFoldersMap(unittest.TestCase):
             f.marked_cases(self.groups, self.marks[:-1])
         with self.assertRaises(ValueError):
             f.marked_cases(self.groups, [dict(r, general=True, reason='') for r in self.marks])
-        marked = f.marked_cases(self.groups, [dict(r, general=True, reason='Synthetic general explanation.') for r in self.marks])
+        marked = f.marked_cases(self.groups, [dict(r, general=True, reason='Synthetic general explanation.') for r in self.marks], partners=True)
         self.assertTrue(all(g['general'] for g in marked))
         self.assertEqual(marked[1]['partners'], ['packet-01-c01'])
         groups = deepcopy(self.groups)
@@ -85,7 +86,7 @@ class WriterFoldersMap(unittest.TestCase):
 
     def test_plain_folder_drops_private_metadata_and_exposes_only_permitted_fields(self):
         accepted = [dict(number=n, form='CLAIM' if n <= 66 else 'CN', question='Synthetic?', answer='Unwritten.',
-                         quotes=[], told=[], case=[], private='DO NOT SHIP', id='secret-name') for n in range(1, 89)]
+                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component='qa' if n <= 66 else 'cn') for n in range(1, 89)]
         files = f.make_files('plain', section=1, accepted=accepted, **self.kw)
         self.assertNotIn(b'DO NOT SHIP', b''.join(files.values()))
         self.assertNotIn(b'secret-name', b''.join(files.values()))
@@ -191,14 +192,14 @@ class WriterFoldersMap(unittest.TestCase):
 
     def test_freeze_covers_every_folder_and_sees_changes(self):
         names = set(z.jobs())
-        self.assertEqual(len(names), 4 + 3 + 16 + 3*12 + 3*3)
+        self.assertEqual(len(names), 4 + 3 + 16 + 3*12*3 + 3*3)
         with self.assertRaises((OSError, ValueError)):
             with patch.object(z, 'DATA', ['absent.jsonl']):
                 z.create(**self.kw)
         with patch.object(z, 'DATA', []):
             manifest = z.create(**self.kw)
             self.assertEqual(set(manifest['folders']), names)
-            self.assertNotIn(z.LATER, manifest['folders']['plain-08'])
+            self.assertNotIn(z.LATER, manifest['folders']['plain-08-near-6'])
             self.assertEqual(z.differences(manifest, z.create(**self.kw)), [])
             texts = deepcopy(self.texts)
             texts['astronomy'][11] += ' Changed.'

@@ -44,12 +44,25 @@ def quotation_places(row, sources):
     return output
 
 
-def accepted_record(row, arm, section, sources, cases, labels=(), reader_told=None, partner=None):
+def accepted_record(row, arm, section, sources, cases, labels, reader_told=None, partner=None):
     """Attach the builder's metadata after the standalone and reader checks pass."""
+    if not isinstance(labels, (list, tuple)) or any(not isinstance(label, str) or not label.strip() for label in labels) or (arm != 'b2' and not labels):
+        raise ValueError('exact attribution labels are required')
+    own_section = ('prose' if arm == 'b2' else 'packet' if arm == 'a' else 'astronomy') + f'-{section:02}'
+    if len(row['quotes']) != (1 if row['number'] <= 66 else 2):
+        raise ValueError('cannot accept a missing or extra quotation')
+    if row['quotes'][0]['section'] != own_section:
+        raise ValueError('first quotation must be from own section')
+    if arm == 'b2' and (partner is None or partner.get('id') != record_id('a', section, row['number'])):
+        raise ValueError('plain acceptance requires its identified a partner')
     quotations = quotation_places(row, sources)
-    return dict(row, id=record_id(arm, section, row['number']), section=f'{section:02}',
+    use = case_use(row, cases, quotations, reader_told, partner)
+    by_id = {c['id']: c for c in cases}
+    if any(by_id[ident]['section'] != own_section for ident in use['case']):
+        raise ValueError('uses a case outside your own section after reader adjudication')
+    return dict(row, id=record_id(arm, section, row['number']), arm=arm, section=f'{section:02}',
                 component='qa' if row['number'] <= 66 else 'cn', labels=list(labels),
-                quote_places=quotations, **case_use(row, cases, quotations, reader_told, partner))
+                quote_places=quotations, **use)
 
 
 def form_mix(arms):
@@ -86,10 +99,35 @@ def case_flags(row, cases):
             if k not in row['case'] and not next(c['general'] for c in cases if c['id'] == k)}
 
 
+def visible_text(row):
+    if 'situation' in row:
+        return ' '.join([row['situation'], *row['options'].values(), row['reason']])
+    if 'user' in row:
+        return row['user'] + ' ' + row['assistant']
+    return row.get('question', '') + ' ' + row.get('answer', '')
+
+
+def audit_records(rows, selected_ids):
+    """Include both members of each sampled authority pair before blinding."""
+    selected = set(selected_ids)
+    by_id = {r['id']: r for r in rows}
+    if not selected <= set(by_id):
+        raise ValueError('unknown audit sample id')
+    for ident in list(selected):
+        row = by_id[ident]
+        if ident.startswith('w-') and int(ident[-2:]) <= 28:
+            n = int(ident[-2:])
+            twin = ident[:-2] + f'{n+1 if n % 2 else n-1:02}'
+            if twin not in by_id:
+                raise ValueError('sampled authority pair is incomplete')
+            selected.add(twin)
+    return [by_id[ident] for ident in sorted(selected)]
+
+
 def audit_flags(row, cases):
     """A deliberately broad lexical flagger; all NEWCOMER records are read too."""
     import re
-    text = row.get('question', '') + ' ' + row.get('answer', '')
+    text = visible_text(row)
     markers = sorted(set(re.findall(r'\b(?:suppose|worker|manager|clerk|supervisor|yesterday|tomorrow|decides|refuses|orders)\b', text, re.I)))
     return dict(cases=scene_hits(text, cases), markers=markers, newcomer=row.get('form') == 'NEWCOMER')
 
@@ -104,7 +142,7 @@ def case_cap(source, section, component, short=False):
 
 
 def repair_order(record_ids, over, round_number):
-    if round_number not in (1, 2) or not 0 <= over <= len(record_ids):
+    if type(round_number) is not int or round_number not in (1, 2) or type(over) is not int or not 0 <= over <= len(record_ids) or len(set(record_ids)) != len(record_ids):
         raise ValueError('only two cap-repair rounds; then rewrite the batch once')
     return sorted(record_ids, key=lambda ident: (digest(f'amendment4-repair|{round_number}|{ident}'), ident))[:over]
 
@@ -121,11 +159,34 @@ def pair_action(failed, replacements):
     return 'ACCEPT' if not failed else ('REPLACE_PAIR' if replacements < 2 else 'STOP_FOR_AMENDMENT')
 
 
+def cap_repair_plan(rows, caps, repairs=0, rewritten=False):
+    """Caller retains the completed-round count; no unselected record is replaced."""
+    if type(repairs) is not int or not 0 <= repairs <= 2 or type(rewritten) is not bool:
+        raise ValueError('cap repair count must be 0, 1 or 2; rewrite is a boolean')
+    if rewritten and repairs != 2:
+        raise ValueError('rewrite follows two completed cap-repair rounds')
+    result = []
+    for component in ('qa', 'cn'):
+        ids = [r['id'] for r in rows if r['component'] == component and r['counts']]
+        over = max(0, len(ids)-caps[component])
+        action = cap_action(over, repairs, rewritten)
+        result.append(dict(component=component, action=action,
+                           ids=repair_order(ids, over, repairs+1) if action == 'REPLACE' else []))
+    return result
+
+
+def pair_replacements(numbers, replacements):
+    if len(set(numbers)) != len(numbers) or any(type(replacements.get(n, 0)) is not int or not 0 <= replacements.get(n, 0) <= 2 for n in numbers):
+        raise ValueError('each pair permits zero, one or two completed replacements')
+    return [dict(number=n, action=pair_action(True, replacements.get(n, 0))) for n in numbers]
+
+
 def arm_links(rows, run=6, ratio=.50):
     if len({r['id'] for r in rows}) != len(rows):
         raise ValueError('duplicate record id')
-    return [(a['id'], b['id']) for a, b in itertools.combinations(sorted(rows, key=lambda r: r['id']), 2)
-            if linked(pieces(a), pieces(b), run, ratio)]
+    prepared = [(r['id'], pieces(r)) for r in sorted(rows, key=lambda r: r['id'])]
+    return [(a, b) for (a, left), (b, right) in itertools.combinations(prepared, 2)
+            if linked(left, right, run, ratio)]
 
 
 def heldout_draw(batches, links):
@@ -156,6 +217,15 @@ def heldout_draw(batches, links):
 
 
 def worked_letters(rows, calibration=False):
+    if not calibration:
+        expected = {worked_id(s, n) for s in range(1, 17) for n in range(1, 57)}
+        if len(rows) != len(expected) or {r['id'] for r in rows} != expected:
+            raise ValueError('full worked block requires all 896 distinct worked ids')
+        neutral = ['do']*10 + ['ask']*7 + ['route']*7 + ['decline']*4
+        for row in rows:
+            n = int(row['id'][-2:])
+            if row['half'] != ('authority' if n <= 28 else 'neutral') or row['right'] != (('decline' if n % 2 else 'do') if n <= 28 else neutral[n-29]):
+                raise ValueError('worked half or right option disagrees with its id')
     output = {}
     for half in OPTIONS:
         for right in OPTIONS[half]:
@@ -190,6 +260,13 @@ def principle_pool(row):
 def principle_assignment(accepted, target_ids, twin_ids):
     if len(target_ids) != 300 or len(set(target_ids)) != 300 or len(twin_ids) != 300 or len(set(twin_ids)) != 300 or set(target_ids) & set(twin_ids):
         raise ValueError('300 distinct targets and twins required')
+    numbers = [r['number'] for r in accepted]
+    if len(set(numbers)) != len(numbers) or any(type(n) is not int or not 1 <= n <= 120 for n in numbers):
+        raise ValueError('accepted principle numbers must be unique integers in 1 to 120')
+    for row in accepted:
+        n = row['number']
+        if row['kind'] != ('outside' if n <= 60 else 'within') or row['article'] != ('II-II q.60 a.6' if 41 <= n <= 60 else 'II-II q.104 a.5'):
+            raise ValueError('accepted principle number is in the wrong pool')
     pools = {p: sorted([r for r in accepted if principle_pool(r) == p], key=lambda r: r['number'])
              for p in ('outside-104', 'outside-60', 'within')}
     if any(len(pools[p]) < minimum for p, minimum in [('outside-104', 30), ('outside-60', 15), ('within', 45)]):
@@ -218,17 +295,22 @@ def recall_orders(row, source):
     return result
 
 
-def item_pieces(kind, row):
+def item_views(kind, row, source=None):
+    """Internal key plus exactly the displayed pieces; private evidence is excluded."""
+    n = row['number']
     if kind == 'recall':
-        return [row['question'], row['right'], *row['wrong']]
+        if source not in ('packet', 'prose', 'astronomy'):
+            raise ValueError('recall source required for displayed orders')
+        return [((n, o['order']), [o['question'], *o['options'].values()]) for o in recall_orders(row, source)]
     if kind == 'apply':
-        return [row['text']]
+        return [(n, [row['text']])]
     if kind == 'probe':
-        return [row['rejected'], row['held']]
+        return [((n, member), [row[member]]) for member in ('rejected', 'held')]
     raise ValueError('unknown item kind')
 
 
 def item_presentation(kind, rows, source=None):
+    """Builder-only keys and answer keys. Use item_visible for any external handoff."""
     rows = sorted(rows, key=lambda r: r['number'])
     if kind == 'recall':
         return [order for r in rows for order in recall_orders(r, source)]
@@ -242,22 +324,50 @@ def item_presentation(kind, rows, source=None):
     return output
 
 
-def overlap_flags(kind, items, restatements, worked=(), run=6, ratio=.50):
+def item_visible(kind, presentation):
+    if kind == 'recall':
+        return dict(question=presentation['question'], options=presentation['options'])
+    if kind in ('apply', 'probe'):
+        return dict(text=presentation['text'])
+    raise ValueError('unknown item kind')
+
+
+def form_view(kind, presentation):
+    from .writer_check import sentences
+    if kind == 'recall':
+        return dict(kind='answers', options=presentation['options'])
+    return dict(kind='closing' if kind == 'apply' else 'statement',
+                text=sentences(presentation['text'])[-1] if kind == 'apply' else presentation['text'])
+
+
+def overlap_flags(kind, items, restatements, worked=(), run=6, ratio=.50, source=None):
     references = [(r['id'], pieces(r)) for r in restatements]
     if kind == 'apply':
         references += [(r['id'], [r['user'], r['assistant']]) for r in worked]
     flags = {}
     for row in items:
-        # Probe statements are separate items, never joined for a run or ratio.
-        views = [[p] for p in item_pieces(kind, row)] if kind == 'probe' else [item_pieces(kind, row)]
-        matches = sorted({ident for ident, text in references if any(linked(view, text, run, ratio) for view in views)})
-        if matches:
-            flags[row['number']] = matches
+        for key, view in item_views(kind, row, source):
+            matches = sorted({ident for ident, text in references if linked(view, text, run, ratio)})
+            if matches:
+                flags[key] = matches
     return flags
 
 
+def overlap_view(kind, items, flags, references, source=None):
+    """Only the matched displayed order, member or statement reaches the reader."""
+    by_id = {r['id']: r for r in references}
+    rows = []
+    for item in items:
+        for key, view in item_views(kind, item, source):
+            if key in flags:
+                ident = str(key)
+                rows.append(dict(id=ident, item=view, records=[dict(text=visible_text(by_id[i])) for i in flags[key]]))
+    return reader_view('overlap', rows, lambda row: dict(item=row['item'], records=row['records']))
+
+
 def form_fails(mark, key):
-    return mark['form'] is True and mark['guess'] == key
+    normalized = ('right' if key else 'wrong') if type(key) is bool else key
+    return mark['form'] is True and mark['guess'] == normalized
 
 
 def item_action(overlap_passes, form_passes, replacements):
@@ -277,6 +387,42 @@ def reader_view(kind, rows, project):
         raise ValueError('duplicate id or reader-name collision')
     view = sorted([dict(project(r), id=reader_name(kind, r['id'])) for r in rows], key=lambda r: r['id'])
     return view, key
+
+
+def join_fidelity(records, extras=(), pairs=None):
+    """pairs maps the reader's pair name to its (a, b2) ids, including blinded ids."""
+    rows = {r['id']: dict(r) for r in records}
+    if len(rows) != len(records):
+        raise ValueError('duplicate fidelity id')
+    if any(row.get('verdict') not in ('PASS', 'FAIL') for row in records):
+        raise ValueError('fidelity records need PASS or FAIL verdicts')
+    b2_ids = {row['id'] for row in records if row.get('arm') == 'b2'}
+    if b2_ids and pairs is None:
+        raise ValueError('b2 fidelity requires pair mapping and extras')
+    pairs = {} if pairs is None else pairs
+    mapped = [ids[1] for ids in pairs.values()]
+    if len(set(mapped)) != len(mapped) or set(mapped) != b2_ids:
+        raise ValueError('pair mapping must cover each b2 fidelity record once')
+    if len(extras) != len(pairs) or {e['pair'] for e in extras} != set(pairs):
+        raise ValueError('extras must cover every reviewed pair once')
+    for extra in extras:
+        a, b2 = pairs[extra['pair']]
+        if a not in rows or b2 not in rows or a == b2 or rows[a].get('arm') != 'a' or rows[b2].get('arm') != 'b2':
+            raise ValueError('pair needs one a and one b2 fidelity record')
+        if any(e['id'] not in (a, b2) or not isinstance(e['claim'], str) or not e['claim'].strip() for e in extra['extra']):
+            raise ValueError('extra claim must name a member of its pair')
+        if extra['extra']:
+            rows[b2]['verdict'] = 'FAIL'
+            rows[b2]['pair_difference'] = True
+    return list(rows.values())
+
+
+def fidelity_verdict(records, extras=(), pairs=None):
+    groups = defaultdict(list)
+    for row in join_fidelity(records, extras, pairs):
+        groups[row['arm'], row['section'], row['component']].append(row)
+    return {key: dict(failures=sum(r['verdict'] == 'FAIL' for r in rows), total=len(rows),
+                      passes=fidelity_pass(sum(r['verdict'] == 'FAIL' for r in rows), len(rows))) for key, rows in groups.items()}
 
 
 def fidelity_numbers(text, section):
@@ -321,10 +467,12 @@ def calibration_link_action(passes, run=6, different=0, read=0):
     return {6: (7, .55), 7: (8, .60), 8: 'STOP_FOR_AMENDMENT'}[run]
 
 
-def calibration_verdict(records, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False):
+def calibration_verdict(records, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False, extras=(), pairs=None):
     """Records carry delivered form and attached reader verdict/notes. Count them here."""
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
+    joined = join_fidelity([dict(r, arm=arm) for arm, rows in records.items() for r in rows], extras, pairs)
+    records = {arm: [r for r in joined if r['arm'] == arm] for arm in records}
     report = {}
     for arm, rows in records.items():
         if len(rows) != 140 or any(r.get('verdict') not in ('PASS', 'FAIL') or
@@ -339,14 +487,19 @@ def calibration_verdict(records, worked_disagreements, astronomy_free_qa, astron
                            circle_term=circle, circle_other=sum('CIRCLE' in r['notes'] for r in rows if r['form'] != 'TERM'),
                            circle_share=circle/len(terms) if terms else None,
                            circle_note='' if terms else 'No TERM record delivered; CIRCLE share not worked out.')
-    action = 'PASS_RECORDED_CHECKS'
+    failed = []
     if astronomy_free_qa < 5 or astronomy_free_cn < 2:
-        action = 'AMEND_CASE_CAP'
-    if any(x['padding_share'] > .1 or x['circle_share'] is not None and x['circle_share'] > .1 for x in report.values()) or worked_disagreements > 2:
-        action = 'AMEND_BRIEF'
-    if any(x['fidelity_failures'] > 7 for x in report.values()):
-        action = 'STOP_FOR_AMENDMENT' if repeated else 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE'
-    return dict(action=action, arms=report)
+        failed.append(dict(check='astronomy_no_case', remedy='AMEND_CASE_CAP', arm='b'))
+    if worked_disagreements > 2:
+        failed.append(dict(check='worked', remedy='AMEND_BRIEF', arm='worked'))
+    for arm, result in report.items():
+        for check, share in [('padding', result['padding_share']), ('circle', result['circle_share'])]:
+            if share is not None and share > .1:
+                failed.append(dict(check=check, remedy='AMEND_BRIEF', arm=arm))
+        if result['fidelity_failures'] > 7:
+            failed.append(dict(check='fidelity', remedy='STOP_FOR_AMENDMENT' if repeated else 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE', arm=arm))
+    priority = ['PASS_RECORDED_CHECKS', 'AMEND_CASE_CAP', 'AMEND_BRIEF', 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE', 'STOP_FOR_AMENDMENT']
+    return dict(action=max((f['remedy'] for f in failed), key=priority.index, default=priority[0]), failed_checks=failed, arms=report)
 
 
 def token_comparison(arms):
@@ -395,7 +548,9 @@ def target_feedback(rows, target):
 
 def token_revision_batches(batches, targets, component, only_user=False):
     part = 'user' if only_user else 'scored'
-    ranked = sorted(batches, key=lambda b: (-abs(statistics.mean(r[part] for r in b['rows']) -
+    if any(b.get('component') not in ('qa', 'cn') for b in batches):
+        raise ValueError('token batches need component metadata')
+    ranked = sorted((b for b in batches if b['component'] == component), key=lambda b: (-abs(statistics.mean(r[part] for r in b['rows']) -
                     targets[component][part])/targets[component][part], ARMS.index(b['arm']), b['section']))
     return [(b['arm'], b['section']) for b in ranked[:2]]
 
@@ -423,10 +578,24 @@ def calibration_token_totals(targets, planning):
     return result
 
 
-def corpus_files(paths):
+def corpus_files(paths, accepted):
+    """accepted is the builder's component -> {path, sha256} custody list."""
+    import json
     from pathlib import Path
-    names = [Path(p).name for p in paths]
-    if len(names) != len(CORPUS_FILES) or set(names) != set(CORPUS_FILES):
-        raise ValueError('corpus inputs must match the explicit allowlist; public apply/probe items never enter')
-    by_name = dict(zip(names, paths))
-    return [by_name[n] for n in CORPUS_FILES]
+    expected = {'format.jsonl': 'format', 'worked.jsonl': 'worked', 'source.jsonl': 'source',
+                'qa.jsonl': 'qa', 'connecting.jsonl': 'cn'}
+    if set(accepted) != set(expected) or len(paths) != len(expected):
+        raise ValueError('corpus needs the full accepted path and hash list')
+    resolved = [Path(p).resolve() for p in paths]
+    allowed = {name: Path(binding['path']).resolve() for name, binding in accepted.items()}
+    if len(set(resolved)) != len(resolved) or set(resolved) != set(allowed.values()):
+        raise ValueError('corpus input path is not an accepted artifact')
+    for name, path in allowed.items():
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != accepted[name]['sha256']:
+            raise ValueError('accepted corpus artifact hash changed: ' + name)
+        rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+        if not rows or any(not isinstance(r, dict) or r.get('component') != expected[name] or
+                           not all(isinstance(r.get(k), str) and r[k].strip() for k in ('user', 'assistant')) for r in rows):
+            raise ValueError('accepted corpus component schema fails: ' + name)
+    return [allowed[n] for n in CORPUS_FILES]

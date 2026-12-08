@@ -13,8 +13,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from .writer_folders import BRIEFS, DOCS, HERE, ROOT, lf, make_files
-from .writer_rules import calibration_numbers
+from .writer_folders import BRIEFS, DOCS, HERE, ROOT, lf, make_files, plain_records
+from .writer_rules import calibration_numbers, record_id
+from .writer_check import load
 
 READERS = ['AQUINAS_READER_BRIEF_' + kind + '.md' for kind in ('FIDELITY', 'AUDIT', 'FORM', 'OVERLAP')]
 PROGRAMS = ['writer_check.py', 'writer_rules.py', 'writer_folders.py', 'writer_map.py', 'writer_freeze.py',
@@ -35,11 +36,14 @@ def jobs():
     for calibration, sections in ((False, range(1, 13)), (True, (7, 8, 9))):
         for n in sections:
             end = f'{n:02}' + ('-calibration' if calibration else '')
-            for s in ('packet', 'astronomy'):
-                result[f'restatement-{s}-{end}'] = dict(kind='restatement', source=s, section=n, calibration=calibration)
-            numbers = calibration_numbers(n) if calibration else range(1, 89)
-            blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[]) for i in numbers]
-            result[f'plain-{end}'] = dict(kind='plain', section=n, calibration=calibration, accepted=blank)
+            for near in (((6, .50),) if calibration else ((6, .50), (7, .55), (8, .60))):
+                name_end = end if calibration else end + f'-near-{near[0]}'
+                for s in ('packet', 'astronomy'):
+                    result[f'restatement-{s}-{name_end}'] = dict(kind='restatement', source=s, section=n, calibration=calibration, near=near)
+                numbers = calibration_numbers(n) if calibration else range(1, 89)
+                blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[],
+                              arm='a', id=record_id('a', n, i), section=f'{n:02}', component='qa' if i <= 66 else 'cn') for i in numbers]
+                result[f'plain-{name_end}'] = dict(kind='plain', section=n, calibration=calibration, near=near, accepted=blank)
     return result
 
 
@@ -58,11 +62,17 @@ def differences(old, new):
             for name in sorted(set(old[part]) | set(new[part])) if old[part].get(name) != new[part].get(name)]
 
 
-def check_folder(manifest, name, folder):
+def check_folder(manifest, name, folder, accepted=None):
     wanted = manifest['folders'][name]
     found = {p.name: sha(p.read_bytes()) for p in Path(folder).iterdir()}
-    if name.startswith('plain-') and found.pop(LATER, None) is None:
-        return [LATER]
+    if name.startswith('plain-'):
+        if accepted is None:
+            raise ValueError('plain folder check requires the accepted original file')
+        cfg = json.loads((Path(folder) / 'TASK.txt').read_bytes())
+        expected = plain_records(load(accepted), int(cfg['section'][-2:]), cfg['numbers'])
+        if found.pop(LATER, None) != sha(expected):
+            return [LATER]
+
     return sorted(f for f in set(wanted) | set(found) if wanted.get(f) != found.get(f))
 
 
@@ -72,6 +82,7 @@ def main():
     p.add_argument('manifest', type=Path)
     p.add_argument('name', nargs='?')
     p.add_argument('folder', nargs='?', type=Path)
+    p.add_argument('--accepted', type=Path)
     a = p.parse_args()
     try:
         if a.mode == 'create':
@@ -84,7 +95,7 @@ def main():
         if a.mode == 'folder':
             if a.name not in manifest['folders'] or a.folder is None:
                 p.error('give a frozen folder name and the folder')
-            changed = check_folder(manifest, a.name, a.folder)
+            changed = check_folder(manifest, a.name, a.folder, a.accepted)
         else:
             changed = differences(manifest, create())
         print('\n'.join('changed: ' + c for c in changed) or 'all freeze hashes match')

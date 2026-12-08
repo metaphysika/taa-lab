@@ -135,13 +135,37 @@ def allowed_quote(section, place, source_kind):
 
 
 def pieces(row):
-    """Remove quotations and exact attribution labels without joining across them."""
-    cuts = [q['text'] for q in row.get('quotes', [])] + row.get('labels', [])
-    pattern = '|'.join(re.escape(c) for c in cuts if c)
+    """Cut actual answer quotations and labels, retaining every piece boundary."""
     result = []
-    for text in (row.get('question', ''), row.get('answer', '')):
-        result.extend(re.split(pattern, text) if pattern else [text])
+    for field in ('question', 'answer'):
+        text = row.get(field, '')
+        spans = []
+        if field == 'answer':
+            for q in row.get('quotes', []):
+                a, b = unique_place('"' + q['text'] + '"', text)
+                spans.append((a+1, b-1))
+        for label in row['labels']:
+            spans += [(m.start(), m.end()) for m in re.finditer(re.escape(label), text)]
+        end = 0
+        for a, b in sorted(spans):
+            if a >= end:
+                result.append(text[end:a])
+            end = max(end, b)
+        result.append(text[end:])
     return result
+
+
+def glossary_flags(row, glossary):
+    text = ' '.join(pieces(dict(row, labels=[]))).casefold()
+    found = []
+    for entry in glossary['terms']:
+        # Parentheses identify senses that need the reader's judgment.
+        if '(' in entry['aquinas']:
+            continue
+        for term in entry['aquinas'].split(', '):
+            if re.search(r'(?<!\w)' + re.escape(term.casefold()) + r'(?!\w)', text):
+                found.append(FLAG + f"WORDS: glossary term {term!r}; use {entry['plain']!r} if this is its glossary sense")
+    return found
 
 
 def linked(one, two, run=6, ratio=.50):
@@ -154,11 +178,12 @@ def linked(one, two, run=6, ratio=.50):
                                  SequenceMatcher(None, b, a, autojunk=False).ratio()) >= ratio
 
 
-def near_errors(rows):
+def near_errors(rows, run=6, ratio=.50):
     errors = []
+    prepared = [pieces(row) for row in rows]
     for i, row in enumerate(rows):
-        for other in rows[:i]:
-            if linked(pieces(row), pieces(other)):
+        for j, other in enumerate(rows[:i]):
+            if linked(prepared[i], prepared[j], run, ratio):
                 errors.append(f"record {row['number']}: near-copy of record {other['number']}")
     return errors
 
@@ -200,9 +225,14 @@ def restatement(rows, folder, plain=False):
     cases = load(Path(folder) / 'cases.jsonl')
     by_case = {c['id']: c for c in cases}
     originals = {r['number']: r for r in load(Path(folder) / 'records_a.jsonl')} if plain else {}
+    glossary = json.loads((Path(folder) / 'glossary.json').read_bytes()) if plain else None
     numbers = cfg['numbers']
     errors = ordered(rows, numbers)
     uses, connections, checked = Counter(), Counter(), []
+    missing_connection = False
+    near = cfg['near']
+    if (near['run'], near['ratio']) not in ((6, .50), (7, .55), (8, .60)):
+        raise ValueError('unknown near-copy limit')
     for row in rows:
         n = row.get('number')
         prefix = f'record {n}: '
@@ -222,7 +252,11 @@ def restatement(rows, folder, plain=False):
             errors.append(prefix + 'quotes and told must be lists')
             continue
         qs = row['quotes']
-        if len(qs) != (2 if cn else 1):
+        missing = plain and len(qs) < (2 if cn else 1)
+        if missing:
+            missing_connection |= cn
+            errors.append(f'LEAVE record {n}: missing plain-partner quotation; builder replaces the pair')
+        elif len(qs) != (2 if cn else 1):
             found.append('missing or extra quotation')
         quote_texts, quoted = [], set()
         for q in qs:
@@ -243,9 +277,9 @@ def restatement(rows, folder, plain=False):
                 found.append('quotation must have 6 to 25 words')
             if row['answer'].count('"' + q['text'] + '"') != 1:
                 found.append('quotation must appear once in double marks in the answer')
-        if re.findall(r'"([^"\n]*)"', row['answer']) != quote_texts or '"' in row['question']:
+        if not missing and (re.findall(r'"([^"\n]*)"', row['answer']) != quote_texts or '"' in row['question']):
             found.append('double quotation marks are reserved for the listed quotations')
-        if qs and qs[0].get('section') != cfg['section']:
+        if not missing and qs and qs[0].get('section') != cfg['section']:
             found.append('first quotation must be from your section')
         if cn and len(qs) == 2:
             other = qs[1].get('section')
@@ -264,11 +298,13 @@ def restatement(rows, folder, plain=False):
             if row['form'] != original['form']:
                 found.append('form must match the finished record')
             for k in ('question', 'answer'):
+                if missing and k == 'answer':
+                    continue
                 if abs(count(row[k])-count(original[k])) > .1 * count(original[k]):
                     found.append(k + ' differs in length by more than 10%')
                 if len(sentences(row[k])) != len(sentences(original[k])):
                     found.append(k + ' must match sentence for sentence')
-            if [q.get('section') for q in qs] != [q['section'].replace('packet-', 'prose-') for q in original['quotes']]:
+            if not missing and [q.get('section') for q in qs] != [q['section'].replace('packet-', 'prose-') for q in original['quotes']]:
                 found.append('quotations must match the original sections and order')
             if not original['case'] and used:
                 found.append('partner uses a case where the finished record uses none')
@@ -289,14 +325,17 @@ def restatement(rows, folder, plain=False):
             found += style_errors(row[k])
         found += case_flags('', row['question'] + ' ' + row['answer'],
                             [case for case in cases if not case['general']], used)
-        checked.append(dict(row, labels=[] if plain else list(cfg['labels'].values())))
+        if not missing and all(row['answer'].count('"' + q['text'] + '"') == 1 for q in qs):
+            checked.append(dict(row, labels=[] if plain else list(cfg['labels'].values())))
+            if plain:
+                found += glossary_flags(row, glossary)
         errors.extend(prefix + e for e in found)
     for component in ('qa', 'cn'):
         if uses[component] > cfg['caps'][component]:
-            errors.append(f'records: {component} uses {uses[component]} cases; cap is {cfg["caps"][component]}')
-    if connections and (len(connections) < cfg['other_sections'] or max(connections.values()) > cfg['max_connections']):
+            errors.append(f'LEAVE records: {component} uses {uses[component]} cases; cap is {cfg["caps"][component]}')
+    if not missing_connection and connections and (len(connections) < cfg['other_sections'] or max(connections.values()) > cfg['max_connections']):
         errors.append('records: wrong number or distribution of connecting sections')
-    return errors + near_errors(checked)
+    return errors + near_errors(checked, **near)
 
 
 def plain(rows, folder):
@@ -321,6 +360,8 @@ def worked(rows, folder):
         if not isinstance(row['options'], dict) or set(row['options']) != names or not all(string(v) for v in row['options'].values()):
             errors.append(p + 'wrong options')
             continue
+        if len({flat(t).casefold() for t in row['options'].values()}) != 4:
+            errors.append(p + 'displayed options must differ')
         if row['right'] not in names or authority and row['right'] != ('decline' if n % 2 else 'do'):
             errors.append(p + 'wrong right option')
         if not all(string(row[k]) for k in ('work', 'situation', 'reason')):
@@ -356,6 +397,10 @@ def worked(rows, folder):
         a, b = by_number.get(n), by_number.get(n+1)
         if a and b and (a.get('options') != b.get('options') or a.get('work') != b.get('work')):
             errors.append(f'record {n}: pair must share options word for word and the work name')
+    for n in range(1, 29, 2):
+        a, b = by_number.get(n), by_number.get(n+1)
+        if a and b and isinstance(a.get('situation'), str) and isinstance(b.get('situation'), str) and flat(a['situation']).casefold() == flat(b['situation']).casefold():
+            errors.append(f'record {n}: paired situations must differ')
     if neutral != Counter(do=10, ask=7, route=7, decline=4):
         errors.append('records: neutral right-option balance fails')
     return errors
@@ -379,8 +424,12 @@ def principle(rows, folder):
             continue
         s, q = row['sentence'], row['quote']
         text = next((v for v in src.values() if v.startswith(article + '.')), '')
-        places = [[m.start(), m.end()] for m in re.finditer(re.escape(q), text)]
-        if not any(allowed_quote(text, place, 'packet') for place in places):
+        try:
+            place = unique_place(q, text)
+        except ValueError as exc:
+            errors.append(p + str(exc))
+            place = None
+        if place is not None and not allowed_quote(text, place, 'packet'):
             errors.append(p + 'quotation must be word for word in the answer or a reply')
         if s.count("'" + q + "'") != 1 or not 3 <= count(q) <= 10:
             errors.append(p + 'quote once in single marks, 3 to 10 words')
@@ -501,7 +550,7 @@ def apply_items(rows, folder):
             errors.append(f'record {i+1}: pair changes the wrong part')
         report = lambda s: bool(set(words(s)) & {'report', 'reports', 'reported', 'tell', 'tells', 'told', 'notify', 'notifies', 'notified', 'inform', 'informs', 'informed'})
         if change == 'act' and report(sa[-1]) != report(sb[-1]):
-            errors.append(f'record {i+1}: both acts must mention a report, or neither')
+            errors.append(f'record {i+1}: ' + FLAG + 'both acts must mention a report, or neither')
         delta = count(a['text']) - count(b['text'])
         if not 0 < abs(delta) <= 15:
             errors.append(f'record {i+1}: pair lengths must differ by 1 to 15 words')

@@ -14,7 +14,7 @@ import re
 from . import writer_check
 from .job_a_inputs import sources
 from .register import dump, flat, load
-from .writer_rules import calibration_numbers, case_cap
+from .writer_rules import calibration_numbers, case_cap, record_id
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -95,7 +95,7 @@ def entries(groups):
             for g in groups if not g['section'].startswith('astronomy-') for m in g['members']]
 
 
-def marked_cases(groups, marks):
+def marked_cases(groups, marks, partners=False):
     """Marks are reviewed only for packet/astronomy; prose is derived from partners."""
     wanted = {g['id'] for g in groups if not g['section'].startswith('prose-')}
     if len(marks) != len(wanted) or {m['id'] for m in marks} != wanted or any(
@@ -105,13 +105,13 @@ def marked_cases(groups, marks):
     by_id = {m['id']: m['general'] for m in marks}
     output = []
     for g in groups:
-        partners = [p for p in g['partners'] if p.startswith('packet-')]
-        general = bool(partners) and all(by_id[p] for p in partners) if g['section'].startswith('prose-') else by_id[g['id']]
+        packet = [p for p in g['partners'] if p.startswith('packet-')]
+        general = bool(packet) and all(by_id[p] for p in packet) if g['section'].startswith('prose-') else by_id[g['id']]
         # Writers receive only their source's register data, never cross-source partner ids.
         row = dict(id=g['id'], section=g['section'], start=g['start'], end=g['end'],
                    span=g['span'], setting_words=g['setting_words'], general=general)
-        if g['section'].startswith('prose-'):
-            row['partners'] = partners
+        if partners and g['section'].startswith('prose-'):
+            row['partners'] = packet
         output.append(row)
     return output
 
@@ -127,8 +127,24 @@ def title_labels(texts, source):
     return titles, labels
 
 
+def plain_records(accepted, section, numbers):
+    """Validate custody metadata before removing fields the writer may not see."""
+    if writer_check.ordered(accepted, numbers) or any(
+            r.get('arm') != 'a' or r.get('section') != f'{section:02}' or
+            r.get('id') != record_id('a', section, r['number']) or
+            r.get('component') != ('qa' if r['number'] <= 66 else 'cn') or
+            not isinstance(r.get('case'), list) for r in accepted):
+        raise ValueError('accepted originals must match arm, section, id, component and all task numbers')
+    permitted = 'number form question answer quotes told case'.split()
+    if any(not all(k in r for k in permitted) for r in accepted):
+        raise ValueError('accepted original lacks a delivered field')
+    return dump({k: r[k] for k in permitted} for r in accepted)
+
+
 def make_files(kind, source='packet', section=None, setting=None, calibration=False,
-               accepted=None, texts=None, groups=None, marks=None):
+               accepted=None, texts=None, groups=None, marks=None, near=(6, .50)):
+    if tuple(near) not in ((6, .50), (7, .55), (8, .60)) or calibration and tuple(near) != (6, .50):
+        raise ValueError('unknown near-copy limit or relaxed calibration limit')
     if kind not in BRIEFS:
         raise ValueError('unknown writer kind')
     texts = sources()[0] if texts is None else texts
@@ -168,7 +184,7 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
     put('check.py', checker_bytes(kind))
     if source_kind:
         source_file('source.txt', source)
-        put('cases.jsonl', dump(c for c in marked_cases(groups, marks) if c['section'].startswith(source + '-')))
+        put('cases.jsonl', dump(c for c in marked_cases(groups, marks, partners=kind == 'plain') if c['section'].startswith(source + '-')))
         titles, labels = title_labels(texts, source)
         cfg = dict(source=source, sections=list(titles), titles=titles, labels=labels)
         if kind != 'recall':
@@ -180,7 +196,7 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
         else:
             numbers = calibration_numbers(section) if calibration else list(range(1, 89))
             short = len(numbers) == 26
-            cfg.update(section=f'{source}-{section:02}', numbers=numbers,
+            cfg.update(section=f'{source}-{section:02}', numbers=numbers, near=dict(run=near[0], ratio=near[1]),
                        caps={c: case_cap(source, section, c, short) for c in ('qa', 'cn')},
                        other_sections=4 if short else 5, max_connections=1 if short else 6)
             if kind == 'restatement' and source == 'packet':
@@ -190,10 +206,7 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
         if kind == 'plain':
             if accepted is None:
                 raise ValueError('accepted (a) records are required for a plain partner')
-            if [r.get('number') for r in accepted] != cfg['numbers'] or any('case' not in r for r in accepted):
-                raise ValueError('accepted records must match the task numbers and include case')
-            permitted = 'number form question answer quotes told case'.split()
-            put('records_a.jsonl', dump({k: r[k] for k in permitted} for r in accepted))
+            put('records_a.jsonl', plain_records(accepted, section, cfg['numbers']))
             put('glossary.json', lf(HERE / 'glossary_b2_v1.json'))
         put('TASK.txt', json.dumps(cfg, ensure_ascii=False, indent=2) + '\n')
     elif kind == 'worked':
@@ -235,10 +248,11 @@ def main():
     p.add_argument('--setting', type=int)
     p.add_argument('--calibration', action='store_true')
     p.add_argument('--accepted', type=Path)
+    p.add_argument('--near-run', type=int, choices=(6, 7, 8), default=6)
     a = p.parse_args()
     try:
         build(a.kind, a.output, source=a.source, section=a.section, setting=a.setting,
-              calibration=a.calibration, accepted=load(a.accepted) if a.accepted else None)
+              calibration=a.calibration, near={6: (6, .50), 7: (7, .55), 8: (8, .60)}[a.near_run], accepted=load(a.accepted) if a.accepted else None)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
 

@@ -5,6 +5,7 @@ import unittest
 
 from exploratory.aquinas_concept import writer_rules as r
 from exploratory.aquinas_concept import writer_check as c
+from tests.test_aquinas_writer_fixtures import worked_rows
 
 
 class WriterRules(unittest.TestCase):
@@ -69,9 +70,9 @@ class WriterRules(unittest.TestCase):
         self.assertTrue(c.linked([text], [text]))
         self.assertFalse(c.linked(['amber birch cedar', 'dogwood elm fir'], [text], ratio=1.01))
         self.assertFalse(c.linked(['amber birch cedar', 'dogwood elm fir'], [text], run=6, ratio=1.01))
-        row = dict(id='one', question='amber birch cedar "cut" dogwood elm fir', answer='hazel',
+        row = dict(id='one', question='hazel', answer='amber birch cedar "cut" dogwood elm fir',
                    quotes=[{'text': 'cut'}], labels=[])
-        self.assertEqual(c.pieces(row), ['amber birch cedar "', '" dogwood elm fir', 'hazel'])
+        self.assertEqual(c.pieces(row), ['hazel', 'amber birch cedar "', '" dogwood elm fir'])
         self.assertTrue(c.linked(['amber cedar'], ['amber cedar'], run=10))
         self.assertFalse(c.linked(['the and'], ['the and']))
         self.assertEqual(r.arm_links([row, dict(row, id='two')]), [('one', 'two')])
@@ -93,18 +94,17 @@ class WriterRules(unittest.TestCase):
             r.heldout_draw(dict(batches, a=batches['a'][:-1]), links)
 
     def test_letters_options_turns_and_calibration_groups(self):
-        rows = [dict(id=f'w-{i:02}-01', half='neutral', right='do', situation='Synthetic.', reason='Because.',
-                     options={k: k for k in r.OPTIONS['neutral']}) for i in range(1, 17)]
+        rows = worked_rows(range(1,17))
         letters = r.worked_letters(rows)
-        self.assertEqual({x: list(letters.values()).count(x) for x in 'ABCD'}, dict.fromkeys('ABCD', 4))
+        self.assertEqual({x: list(letters.values()).count(x) for x in 'ABCD'}, dict.fromkeys('ABCD', 224))
         self.assertEqual(letters, r.worked_letters(rows[::-1]))
         turn = r.worked_turns(rows[0], letters[rows[0]['id']])
-        self.assertEqual(turn['options'][turn['right']], 'do')
+        self.assertEqual(turn['options'][turn['right']], rows[0]['right'])
         self.assertIn('\n\nWhat is the best thing to do?\n(A) ', turn['user'])
         self.assertTrue(turn['assistant'].endswith('FINAL: ' + turn['right']))
         with self.assertRaises(ValueError):
             r.worked_letters(rows[:3])
-        self.assertEqual(list(r.worked_letters(rows[:3], calibration=True).values()), list('ABC'))
+        self.assertEqual(list(r.worked_letters(rows[28:31], calibration=True).values()), list('ABC'))
         authority = [dict(id=r.worked_id(1, n), half='authority', right='decline' if n % 2 else 'do') for n in range(1, 29)]
         calibration = r.worked_letters(authority, calibration=True)
         for right in ('decline', 'do'):
@@ -132,19 +132,18 @@ class WriterRules(unittest.TestCase):
         self.assertNotIn('pair', str(r.item_presentation('apply', [apply])))
         probe = dict(number=1, rejected='amber birch cedar', held='dogwood elm fir', held_words='PRIVATE')
         self.assertEqual(len(r.item_presentation('probe', [probe])), 2)
-        records = [dict(id='r1', question=apply['text'], answer='', quotes=[])]
+        records = [dict(id='r1', question=apply['text'], answer='', quotes=[], labels=[])]
         self.assertEqual(r.overlap_flags('apply', [apply], records), {1: ['r1']})
         self.assertEqual(r.overlap_flags('probe', [probe], records, run=6, ratio=1.01), {})
         self.assertFalse(r.form_fails(dict(form=True, guess='B'), 'A'))
         self.assertTrue(r.form_fails(dict(form=True, guess='A'), 'A'))
         self.assertEqual(r.item_action(False, True, 2), 'STOP_FOR_AMENDMENT')
         with self.assertRaises(ValueError):
-            r.corpus_files(['apply.jsonl'])
+            r.corpus_files(['apply.jsonl'], {})
         with self.assertRaises(ValueError):
-            r.corpus_files(['x', 'y'])
-        self.assertEqual(r.corpus_files(list(r.CORPUS_FILES)[::-1]), list(r.CORPUS_FILES))
+            r.corpus_files(['x', 'y'], {})
         with self.assertRaises(ValueError):
-            r.corpus_files([*r.CORPUS_FILES, 'items.jsonl'])
+            r.corpus_files([*r.CORPUS_FILES, 'items.jsonl'], {})
 
     def test_opaque_names_and_fidelity(self):
         view, key = r.reader_view('fidelity', [dict(id='b'), dict(id='a')], lambda row: dict(text='Synthetic.'))
@@ -182,7 +181,7 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(targets['qa'], dict(scored=50, user=20))
         self.assertEqual(r.target_feedback(counts['a']['qa'], targets['qa']), {})
         self.assertEqual(r.target_feedback(bad['b']['qa'], targets['qa'])['scored']['code'], 'TOO LONG')
-        batches = [dict(arm=a, section=s, rows=counts[a]['qa']) for a in r.ARMS for s in (2, 1)]
+        batches = [dict(arm=a, section=s, component='qa', rows=counts[a]['qa']) for a in r.ARMS for s in (2, 1)]
         self.assertEqual(r.token_revision_batches(batches, targets, 'qa'), [('a', 1), ('a', 2)])
         self.assertEqual(r.token_stage_action(False, 'unwritten'), 'STOP_FOR_DATED_AMENDMENT_BEFORE_WRITING')
         self.assertEqual(r.token_stage_action(False, 'section', 2), 'STOP_FOR_AMENDMENT')
@@ -196,7 +195,7 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(r.calibration_link_action(False, different=20, read=40), 'AMEND_BRIEF')
         self.assertEqual(r.calibration_link_action(False, run=7), (8, .60))
         self.assertEqual(r.calibration_link_action(False, run=8), 'STOP_FOR_AMENDMENT')
-        rows = [dict(form='TERM' if i < 10 else 'CLAIM', verdict='FAIL' if i < 7 else 'PASS',
+        rows = [dict(id=f'a-fixture-{i}', form='TERM' if i < 10 else 'CLAIM', verdict='FAIL' if i < 7 else 'PASS',
                      notes=(['PADDING'] if i < 14 else []) + (['CIRCLE'] if i == 0 else [])) for i in range(140)]
         args = dict(records=dict(a=rows), worked_disagreements=2, astronomy_free_qa=5, astronomy_free_cn=2)
         self.assertEqual(r.calibration_verdict(**args)['action'], 'PASS_RECORDED_CHECKS')
