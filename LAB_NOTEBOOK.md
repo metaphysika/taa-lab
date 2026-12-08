@@ -18211,3 +18211,45 @@ No model was run as a subject, and no training text or test item exists yet. Nex
 **Neon's review at `51b4c5d6`: READY WITH CHANGES; both blocking points accepted.** One missed paragraph break in an astronomy section was fixed, and the figures here are from after the fix. The program and its output are now named as the exact specification.
 
 No model was run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_6.md`.
+
+## 2026-12-08: Aquinas calibration batch: started, with a forecast before any record was read (v0.24.152, offline, $0)
+
+**What.** Seven fresh Astra tasks (`gpt-6.2-astra`, medium effort) are writing the calibration batch of amendment 5, section 9: Aquinas and astronomy sections 07, 08, and 09, and worked setting 01 (freight yard). The plain-words partners follow from the accepted Aquinas records. Every folder matched the freeze before its writer got it. The setting is the first in the list of 16, since no rule named one. Everything written here will be discarded, and its writers are not used again.
+
+**Disclosed.** The tasks had to start inside this repository, so each may have loaded `AGENTS.md` by itself. They were told to set it aside, to read only their folder, and to say whether they opened anything else. The briefs forbid outside material. Nothing but these instructions enforces it.
+
+**Forecast (the planner's, before reading any record).** The rules for each check are in amendment 5, section 9.
+
+| Event | Chance |
+| --- | ---: |
+| Near-copy limit stays at six words and 0.50 | 50% |
+| At most 7 of 140 records fail the fidelity reading, in (a) | 65% |
+| The same, in (b) | 70% |
+| The same, in (b2), where a claim that only one partner has also counts | 45% |
+| Astronomy 08 gives at least 5 Q&A and 2 connecting records with no case, each different | 55% |
+| At most 2 of 56 worked answers differ from the key or name two options | 65% |
+| PADDING and CIRCLE are each at most 10% in every arm | 55% |
+| All checks pass and no brief or cap is amended | 12% |
+
+**Same day: usage measured, and the start message changed for the rest of the batch.** The seven writers stopped after about 5 minutes with 134 of 336 records. They had used a whole 5-hour ChatGPT allowance, which began at 0%, and 15 points of the weekly one (73% to 88%). My message had told them to save records as they finished them, so they wrote one to four records per step, and every step read some 35,000 to 60,000 tokens again. When they resume, they are told to write about eight per step. The frozen briefs, checker, and folders do not change. So the first 134 records and the rest were written in different step sizes, and any difference between them is printed with the result. The Aquinas writers resume first; the others wait for the weekly reset on 2026-12-14.
+
+**Disclosed.** While looking up the usage, the planner saw parts of 11 section 07 Aquinas records. The forecast above was committed before that.
+
+**Same day: writing paused, and a writer trial (owner's request), written before any trial record exists.** Both restarts are off. Astra's writing would take four to five weeks of the whole ChatGPT allowance at the pace measured above. Two fresh Sonnet tasks (`claude-sonnet-5-5`, on the owner's Claude plan) get copies of two frozen folders without Astra's records, and write only what Astra had finished: 18 Aquinas records of section 07 and worked records 1 to 26. They write about eight per step and keep a first draft from before the form check, since Astra's records were never checked. Neon then reads both writers' records, mixed and unnamed, with the frozen fidelity brief (Aquinas) and the frozen question (worked), and says which of each pair is better written.
+
+How it will be read: Sonnet is worth a full calibration if it fails no more than one record more than Astra in each set, and has no more than two more PADDING or CIRCLE notes. This is a screen on 44 records, not evidence that the two write equally well. It changes no plan. A new writer family would need an amendment, review, and a new calibration batch, and no trial record is used for anything else. The tasks start inside this repository, so they may have loaded its notes; they are told to set them aside.
+
+**Same day: writer trial, result. Sonnet meets the screen.** Neon read both writers' unrevised drafts, mixed and unnamed.
+
+| | Astra | Sonnet |
+| --- | ---: | ---: |
+| Aquinas 07, failed the fidelity reading | 3 of 18 | 2 of 18 |
+| PADDING; CIRCLE | 3; 0 | 0; 0 |
+| Near-copy pairs at six words and 0.50 | 0 | 15 (0 after its own repair) |
+| Better of the two, 18 pairs (1 the same) | 6 | 11 |
+| Worked, answer differs from the key or names two | 0 of 26 | 0 of 26 |
+| Worked, marks 3 / 2 / 1 | 6 / 14 / 6 | 7 / 19 / 0 |
+
+All three Astra failures turn "must either act according to the letter of the law, or consult those in power" into something softer. Both Sonnet failures drop the condition of necessity or sudden peril, which is the line between L1 and L2. Its own repair for near-copies did not touch either fault. Both writers are far above the 5% that calibration allows, so the brief probably needs a plain rule about keeping conditions and the force of "must", whoever writes. One reader, one section, 44 records each: this says Sonnet is worth a calibration, not that it writes better. A full section has 88 records, so near-copies are its main risk. Sonnet's two tasks wrote 96,222 output tokens, thinking and repair included, and each loaded about 62,000 tokens before starting. No plan has changed.
+
+**Same day: the owner approved Sonnet as the writer of all training text (amendment 7, v0.24.153).** The Astra batch above is set aside unfinished. Its forecast will not be scored, because no check of section 9 was ever read on it. Three writer briefs change: conditions and "must" must be kept, records are written about eight at a time with a check after each group, (a) and (b) start from a plan, and times in the worked situations must agree. Readers' briefs, checkers, and limits stay as they were. `writer_freeze_v2.json` replaces v1, which is kept. Calibration starts again with (a) section 08 alone. The new forecast is in the amendment. No new record exists yet, and no model was run as a subject.

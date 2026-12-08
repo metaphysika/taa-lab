@@ -49,9 +49,9 @@ def jobs():
 
 def create(**inputs):
     docs = [*BRIEFS.values(), *READERS, 'AQUINAS_WRITER_PACKAGE.md',
-            'AQUINAS_TRAINED_STUDY_AMENDMENT_4.md', 'AQUINAS_TRAINED_STUDY_AMENDMENT_5.md']
+            *(f'AQUINAS_TRAINED_STUDY_AMENDMENT_{n}.md' for n in (4, 5, 7))]
     paths = [DOCS / name for name in docs] + [HERE / name for name in PROGRAMS + DATA]
-    return dict(version=1, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
+    return dict(version=2, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
                 folders={name: {f: sha(data) for f, data in make_files(**job, **inputs).items() if f != LATER}
                          for name, job in jobs().items()})
 

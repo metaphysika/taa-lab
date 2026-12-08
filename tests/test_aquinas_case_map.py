@@ -37,9 +37,13 @@ class CaseMap(unittest.TestCase):
         self.assertEqual(sum(r['general'] for r in load(m.HERE / 'general_v1.jsonl')), 15)
 
     def test_frozen_package_is_unchanged(self):
-        manifest = json.loads((m.HERE / 'writer_freeze_v1.json').read_bytes())
-        self.assertEqual((len(manifest['files']), len(manifest['folders'])), (30, 140))
+        first, manifest = (json.loads((m.HERE / f'writer_freeze_v{n}.json').read_bytes()) for n in (1, 2))
+        self.assertEqual((len(manifest['files']), len(manifest['folders'])), (31, 140))
         self.assertEqual(writer_freeze.differences(manifest, writer_freeze.create()), [])
+        # Amendment 7 changes three writer briefs and nothing else that a writer gets.
+        for name, files in manifest['folders'].items():
+            changed = [f for f in files if files[f] != first['folders'][name][f]]
+            self.assertEqual(changed, ['BRIEF.md'] if name.startswith(('restatement-', 'plain-', 'worked-')) else [], name)
 
 
 if __name__ == '__main__':
