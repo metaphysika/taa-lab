@@ -9,7 +9,7 @@ from exploratory.aquinas_concept import calibration as C
 from exploratory.aquinas_concept import writer_rules as R
 from exploratory.aquinas_concept.register import dump, flat, load
 from exploratory.aquinas_concept.writer_check import sections, task
-from exploratory.aquinas_concept.writer_folders import make_files, plain_records
+from exploratory.aquinas_concept.writer_folders import make_files
 from tests.test_aquinas_writer_fixtures import filler, worked_rows
 
 
@@ -42,8 +42,7 @@ class Calibration(unittest.TestCase):
 
     def partner(self):
         for s in C.SECTIONS:
-            C.put(self.work / f'r{s:02}' / 'records_a.jsonl', plain_records(
-                load(self.work / 'accepted' / f'a-{s:02}.jsonl'), s, R.calibration_numbers(s)))
+            C.put(self.work / 'keys' / f'pair-{s:02}.json', json.dumps(C.pair_hashes(self.work, s)))
 
     def readers(self):
         with mock.patch.object(C, 'form_check', return_value=(0, [])):
@@ -148,6 +147,20 @@ class Calibration(unittest.TestCase):
         self.partner()
         self.readers()
 
+    def test_early_reading(self):
+        self.assertIsNone(C.early(self.work))
+        sample = load(self.work / 'e-a08' / 'sample.jsonl')
+        self.assertEqual((len(sample), set(sample[0])), (88, {'id', 'section', 'question', 'answer', 'quotes'}))
+        for bad, action in ((7, 'GO_ON'), (8, 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP')):
+            C.put(self.work / 'e-a08' / 'verdicts.jsonl', dump(
+                dict(id=r['id'], verdict='FAIL' if i < bad else 'PASS', codes=['DROPS'] if i < bad else [], notes=[],
+                     why='Drops it.' if i < bad else '') for i, r in enumerate(sample)))
+            self.assertEqual(C.early(self.work), dict(read=88, failed=bad, action=action))
+        path = self.work / 'accepted' / 'a-08.jsonl'
+        C.put(path, path.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'other records'):
+            C.early(self.work)
+
     def test_form_check_reads_any_character(self):
         C.put(self.work / 'x' / 'check.py', "print('LEAVE \u2019')\nraise SystemExit(3)\n")
         self.assertEqual(C.form_check(self.work / 'x'), (3, ['LEAVE \u2019']))
@@ -197,8 +210,6 @@ class Calibration(unittest.TestCase):
         with mock.patch.object(C, 'form_check', return_value=(0, [])):
             self.assertFalse(C.accept(self.work, 'b', 7))
             self.assertFalse(out.exists())
-            for s in (8, 9):
-                C.put(self.work / 'drafts' / f'b-{s:02}.jsonl', b'')
             C.flags(self.work, 'b')
             chosen = load(self.work / 'f-b' / 'records.jsonl')
             self.assertEqual(len(chosen), 1)

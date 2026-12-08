@@ -5,6 +5,7 @@ python -m exploratory.aquinas_concept.calibration MODE WORK [ARM] [SECTION] [opt
   accept ARM SECTION   build records; they reach WORK/accepted only if form, flags, and caps are all settled
   flags ARM            folder f-ARM for the reader of flagged records (audit brief)
   settle ARM           take in f-ARM/levels.jsonl; then run accept again
+  early                the early reading of (a) 08 (amendment 7): folder e-a08, or its count once it is read
   readers              fidelity folders g-*, and h-w01, the worked records with no key and no reason
   links                near-copy counts (--run 6, 7, or 8)
   report               every row of the table, with --tokenizer FOLDER; --repeated ARM after a repeat
@@ -35,6 +36,7 @@ CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3', 'A', 'O'}
 # Design 4.1. User is total less scored, less the 10 unscored template tokens of each record.
 PLANNING = dict(qa=dict(records=720, scored=250_000, user=70_000 - 7_200), cn=dict(records=240, scored=110_000, user=30_000 - 2_400))
 LINK_REMEDY = {6: 'BLIND_READER_OF_LINKED_PAIRS', 7: 'MOVE_TO_8_AND_0.60', 8: 'STOP_FOR_AMENDMENT'}
+VERDICT = ('id', 'verdict', 'codes', 'notes', 'why')
 READ = ('verdicts.jsonl', 'extras.jsonl', 'answers.jsonl')
 QUESTION = '''Read `records.jsonl`. Each record is a short workplace situation with four options.
 
@@ -85,18 +87,19 @@ def settled(work, arm):
     return json.loads(path.read_bytes()) if path.exists() else {}
 
 
-def stored(work, kind, arm):
-    return [r for s in SECTIONS for r in load(work / kind / f'{arm}-{s:02}.jsonl')]
+def ready(work, path):
+    return [s for s in SECTIONS if (work / path(s)).exists()]
 
 
 def accepted(work, arm):
-    return stored(work, 'accepted', arm)
+    return [r for s in SECTIONS for r in load(work / 'accepted' / f'{arm}-{s:02}.jsonl')]
 
 
 def accept(work, arm, section, repairs=0, rewritten=False):
     """True if the batch is accepted. The reader's list, once there is one for these very words, replaces the writer's."""
     folder, target = work / f'{FOLDER[arm]}{section:02}', f'{arm}-{section:02}.jsonl'
-    (work / 'accepted' / target).unlink(missing_ok=True)
+    for old in (arm, 'b2') if arm == 'a' else (arm,):  # new originals need new partners
+        (work / 'accepted' / f'{old}-{section:02}.jsonl').unlink(missing_ok=True)
     code, lines = form_check(folder)
     leaves = [x for x in lines if x.startswith('LEAVE')]
     need(code in (0, 3), 'form check fails:\n' + '\n'.join(x for x in lines if 'PLEASE CHECK' not in x))
@@ -119,19 +122,27 @@ def accept(work, arm, section, repairs=0, rewritten=False):
     done = not flagged and not banned and all(p['action'] == 'ACCEPT' for p in plan)
     if done:
         put(work / 'accepted' / target, dump(rows))
+        if arm == 'b2':
+            put(work / 'keys' / f'pair-{section:02}.json', json.dumps(pair_hashes(work, section)))
     print(json.dumps(dict(accepted=done, records=len(rows), unsettled_flags=len(flagged), replace_new_incidents=banned, caps=plan,
                           uses={c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')})))
     return done
 
 
+def pair_hashes(work, section):
+    return [sha((work / 'accepted' / f'{arm}-{section:02}.jsonl').read_bytes()) for arm in ('a', 'b2')]
+
+
 def all_cases(work, arm):
-    return list({c['id']: c for s in SECTIONS for c in load(work / f'{FOLDER[arm]}{s:02}' / 'cases.jsonl')}.values())
+    return list({c['id']: c for s in ready(work, lambda s: f'{FOLDER[arm]}{s:02}/cases.jsonl') for c in load(work / f'{FOLDER[arm]}{s:02}' / 'cases.jsonl')}.values())
 
 
 def flags(work, arm):
-    """Records that may point to a case the writer did not list."""
+    """Records, in the sections drafted so far, that may point to a case the writer did not list."""
     out, cases, told = work / f'f-{arm}', all_cases(work, arm), settled(work, arm)
-    chosen = [r for r in stored(work, 'drafts', arm) if content(r) not in told and R.case_flags(r, cases)]
+    drafts = [r for s in ready(work, lambda s: f'drafts/{arm}-{s:02}.jsonl') for r in load(work / 'drafts' / f'{arm}-{s:02}.jsonl')]
+    need(drafts, f'no drafts of {arm}')
+    chosen = [r for r in drafts if content(r) not in told and R.case_flags(r, cases)]
     need(not (out / 'levels.jsonl').exists(), f'{out} has been read already; move it first')
     view, key = R.reader_view('audit', chosen, lambda r: dict(text=r['question'] + '\n\n' + r['answer'], flag=True))
     put(out / 'BRIEF.md', lf(DOCS / 'AQUINAS_READER_BRIEF_AUDIT.md'))
@@ -161,13 +172,41 @@ def parts():
             '08y': (8, list(range(45, 89))), '09': (9, R.calibration_numbers(9))}
 
 
+def visible(r):
+    return {k: r[k] for k in ('section', 'question', 'answer', 'quotes')}
+
+
+def good_verdict(r):
+    return (r['verdict'] in ('PASS', 'FAIL') and text_list(r['codes'], CODES) and text_list(r['notes'], {'PADDING', 'CIRCLE'})
+            and isinstance(r['why'], str) and bool(r['codes']) == (r['verdict'] == 'FAIL')
+            and (r['verdict'] == 'PASS' or bool(r['why'].strip())))
+
+
+def early(work):
+    """Amendment 7, section 4. It can stop the work, but it never passes anything."""
+    out, data = work / 'e-a08', (work / 'accepted' / 'a-08.jsonl').read_bytes()
+    keyfile = work / 'keys' / 'e-a08.json'
+    if not (out / 'verdicts.jsonl').exists():
+        view, ids = R.reader_view('early', load(work / 'accepted' / 'a-08.jsonl'), visible)
+        for name, value in {'BRIEF.md': lf(DOCS / 'AQUINAS_READER_BRIEF_FIDELITY.md'), 'sample.jsonl': dump(view),
+                            'source.txt': (work / 'p08' / 'source.txt').read_bytes()}.items():
+            put(out / name, value)
+        put(keyfile, json.dumps(dict(sha256=sha(data), ids=ids), indent=1))
+        return None
+    key = json.loads(keyfile.read_bytes())
+    need(key['sha256'] == sha(data), 'e-a08 was read with other records; move it first')
+    rows = rows_for(out / 'verdicts.jsonl', key['ids'], VERDICT)
+    need(all(good_verdict(r) and 'WORDS' not in r['codes'] for r in rows), 'e-a08: malformed or contradictory verdict')
+    failed = sum(r['verdict'] == 'FAIL' for r in rows)
+    return dict(read=len(rows), failed=failed, action='AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP' if failed > 7 else 'GO_ON')
+
+
 def readers(work):
     arms = {arm: {(int(r['section']), r['number']): r for r in accepted(work, arm)} for arm in R.ARMS}
     for s in SECTIONS:
-        need((work / f'r{s:02}' / 'records_a.jsonl').read_bytes() == plain_records(
-            load(work / 'accepted' / f'a-{s:02}.jsonl'), s, R.calibration_numbers(s)), f'(b2) section {s:02} was made from other (a) records')
+        need(json.loads((work / 'keys' / f'pair-{s:02}.json').read_bytes()) == pair_hashes(work, s),
+             f'(b2) section {s:02} was made from other (a) records')
     need(form_check(work / 'w01')[0] == 0, 'the worked setting does not pass its form check')
-    visible = lambda r: {k: r[k] for k in ('section', 'question', 'answer', 'quotes')}
     folders, keys = {}, {}
     for name, (section, numbers) in parts().items():
         for kind, group in (('aq', ('a', 'b2')), ('as', ('b',))):
@@ -215,10 +254,8 @@ def verdicts(work):
     by_id, extras, pairs = {r['id']: r for arm in R.ARMS for r in accepted(work, arm)}, [], {}
     for name in (f'g-{kind}-{part}' for part in parts() for kind in ('aq', 'as')):
         key = json.loads((work / 'keys' / f'{name}.json').read_bytes())
-        for r in rows_for(work / name / 'verdicts.jsonl', key['ids'], ('id', 'verdict', 'codes', 'notes', 'why')):
-            need(r['verdict'] in ('PASS', 'FAIL') and text_list(r['codes'], CODES) and text_list(r['notes'], {'PADDING', 'CIRCLE'})
-                 and isinstance(r['why'], str) and bool(r['codes']) == (r['verdict'] == 'FAIL') == bool(r['why'].strip() and r['codes']),
-                 f'{name}: malformed or contradictory verdict {r["id"]}')
+        for r in rows_for(work / name / 'verdicts.jsonl', key['ids'], VERDICT):
+            need(good_verdict(r), f'{name}: malformed or contradictory verdict {r["id"]}')
             need('WORDS' not in r['codes'] or key['ids'][r['id']].startswith('b2-'), f'{name}: WORDS is only for plain records')
             by_id[key['ids'][r['id']]].update({k: r[k] for k in ('verdict', 'codes', 'notes', 'why')})
         if key['pairs']:
@@ -284,7 +321,7 @@ def report(work, measure, run=6, repeated=()):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('mode', choices=('accept', 'flags', 'settle', 'readers', 'links', 'report'))
+    p.add_argument('mode', choices=('accept', 'flags', 'settle', 'early', 'readers', 'links', 'report'))
     p.add_argument('work', type=Path)
     p.add_argument('arm', nargs='?', choices=R.ARMS)
     p.add_argument('section', nargs='?', type=int, choices=SECTIONS)
@@ -300,6 +337,8 @@ def main():
         return int(not accept(a.work, a.arm, a.section, a.repairs, a.rewritten))
     if a.mode in ('flags', 'settle'):
         globals()[a.mode](a.work, a.arm)
+    elif a.mode == 'early':
+        print(json.dumps(early(a.work) or 'folder e-a08 is ready for its reader'))
     elif a.mode == 'readers':
         readers(a.work)
     elif a.mode == 'links':

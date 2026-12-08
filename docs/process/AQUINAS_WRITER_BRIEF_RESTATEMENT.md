@@ -67,7 +67,7 @@ One JSON object per line, with exactly these fields:
 
 1. First write `plan.txt`, with one short line for each record: its point, its quotation, and how it opens. Change the plan until no two lines make the same point in the same way.
 2. Write the records in order and in your own words, about eight at a time, and save each group in one step. Do not generate them with a script or from fill-in patterns.
-3. After each group, run `python check.py records.jsonl` and fix what it reports before you go on. Until the last group is in, ignore a line about wrong numbers, count, or order.
+3. After each group, run `python check.py records.jsonl` and fix what it reports before you go on. Until the last group is in, ignore a line about wrong numbers, count, or order, or about the number or distribution of connecting sections.
 
 When all the records are in, run the check once more and fix what it reports. A line that starts with `LEAVE` is for the person who collects your work: do not act on it, and copy it into your reply. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more. For each claim, find the sentence it rests on. Correct any claim that says more or less than that sentence, says it more strongly or weakly, or has lost its condition.
 

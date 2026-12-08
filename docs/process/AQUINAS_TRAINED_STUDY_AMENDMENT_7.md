@@ -40,8 +40,10 @@ Astra's unfinished batch and the trial records are set aside. None was accepted,
 
 **Order.** (a) section 08, with its 88 records, is written first and alone, since it is the hardest test of repetition. Two things can stop the work there, before the rest is written:
 
-- **Form.** If the file still fails the form check after the writer's own task and two further rounds, work stops for an amendment. Repairs of the case cap are counted apart, by amendment 4.
-- **An early reading.** A fresh Neon task reads all 88 with the fidelity brief. If more than 7 fail, (a) cannot meet the limit of 7 in 140, so it has failed, and section 9's remedy applies at once: the brief is amended and the arm is repeated once. If 7 or fewer fail, nothing is decided. Writers are not told what was found, no record is changed because of it, and the full reading of all 140 is done later by other tasks, which alone decides the check.
+- **Form,** by the rule below.
+- **An early reading.** It is done once the batch is accepted: form passed, flagged records settled by their reader, every E3 or E4 record replaced, and the case cap met. A fresh Neon task then reads all 88 with the fidelity brief. If more than 7 fail, (a) cannot meet the limit of 7 in 140, so it has failed, and section 9's remedy applies at once: the brief is amended and the arm is repeated once. The repeat starts with the same early reading, and if more than 7 fail again, work stops for an amendment. If 7 or fewer fail, nothing is decided. Writers are not told what was found, no record is changed because of it, and the full reading of all 140 is done later by other tasks, which alone decides the check.
+
+**Form rounds, for every calibration folder in every arm and the worked setting.** If a complete file still fails the form check after the writer's first reply and two further rounds, work stops for an amendment. A further round is one message to the same writer with the checker's output, and the writer's work on it. A message that only lets a writer go on after an interruption, before all the records exist, is not a round. Replacing E3 or E4 records and repairing the case cap are not form rounds. The cap's repairs are limited by amendment 4.
 
 Then come (a) 07 and 09, (b), and the worked setting, and the (b2) partners last.
 
@@ -65,4 +67,4 @@ Then come (a) 07 and 09, (b), and the worked setting, and the (b2) partners last
 
 ## Review record
 
-Pending.
+**Neon's review at `7f9c2e09`: READY WITH CHANGES; four points, all accepted.** The briefs did not tell writers to ignore one more line that an unfinished batch always gives. It was open whether the early reading comes before or after flagged records and the cap are settled, and what follows if a repeat fails it. The form rounds were not defined, and seemed to hold for one folder only. And the collector could have paired new (a) records with old (b2) partners. The freeze, the roles, and the other collector fixes were confirmed.
