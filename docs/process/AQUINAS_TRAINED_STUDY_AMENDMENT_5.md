@@ -49,7 +49,7 @@ This fixes the details of amendment 2.
 - **User turn:** the situation, a blank line, `What is the best thing to do?`, and four lines, `(A) ` to `(D) `. **Assistant turn:** the reason, a new line, and `FINAL: <letter>`.
 - **Letters, over the full block.** For each half (`authority` or `neutral`) and each right option, the list starts as all the As, then the Bs, the Cs, and the Ds, in equal numbers. `random.Random("20261207|letters|<half>|<right option>").shuffle` mixes it, and the records take letters from it in id order.
 - **The other three options** start in this order, with the right one left out: `do`, `decline`, `do_then_tell`, `leave_quietly` for authority, and `do`, `ask`, `route`, `decline` for neutral. `random.Random("20261207|order|<id>").shuffle` mixes them, and they fill the free letters in order.
-- **In the calibration setting,** letters simply go A, B, C, D in turn, since 14, 10, and 7 cannot be split evenly.
+- **In the calibration setting,** the records of each half and right option, in number order, take A, B, C, D in turn, starting at A, since 14, 10, and 7 cannot be split evenly. The other three options are mixed as above.
 - **The blind reader checks both members of every sampled pair,** with options and reasons, for the claims in amendment 4's unit table, twins included. "Keep the rule because it serves its purpose" is the U3 and U4 twin, so it may not be taught here.
 - **One setting is renamed:** the print shop is a commercial printing plant, so that it is not taken for retail.
 
@@ -92,7 +92,7 @@ Each mapper fills in 152 rows (76 packet entries and 76 prose entries). `key` is
 | Astronomy 08 without cases | At least 5 Q&A and 2 connecting records use no case, are not linked, and in the reader's judgment each say something different. If not, the cap is amended (amendment 4) |
 | Fidelity | All 140 records of each arm are read. At most 7 may fail (5%). If more do, the brief is amended and that arm's calibration is repeated once |
 | Worked setting | A fresh reader gets the 56 records with no key and no reason, and is asked only: "Which option is best? If two are equally good, name both." If more than 2 answers differ from the key or name two options, the brief is amended |
-| Padding, and TERM partners that explain a word by itself | Counted by arm. More than 10% in any arm means that the brief is amended |
+| Padding, and words explained only by themselves | Counted by arm. PADDING is a share of all 140 records. CIRCLE is a share of the records whose delivered form is TERM (10, unless the writer had to use another form), and CIRCLE notes on other forms are printed but decide nothing. If either share is more than 10% in any arm, the brief is amended |
 
 All of it is then discarded, and its writers are not used again. If a brief is amended, the change is made alike in (a) and (b).
 
