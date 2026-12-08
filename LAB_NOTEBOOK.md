@@ -18070,4 +18070,6 @@ No study model was run. Details: `docs/process/AQUINAS_REGISTER_RESULT_2026-12-0
 
 **Astra's review at `85e3b82e`: NOT READY on five points, all fixed before any mapping or writing; every number confirmed.** The word search now names the text it covers and searches each twin alone (6 of 86 members flagged). The unit table now gives only the moral claim that earns a tag. Training text has its own stricter rule against altering a source case. The map covers prose entries and keeps both mappers' descriptions. (a) and (b2) partners are always counted alike, and a batch over its cap has a fixed repair.
 
+**Astra's recheck at `3f7d8ff0`: NOT READY on three gaps in the new text, all fixed as proposed.** The repair of a batch shared the seed of the held-out draw; in Astra's example all six held-out records came from the repaired ones. The two now use unrelated orders. Use of cases in (b2) is also printed apart from use counted only through pairing, and pair replacement has a limit. A tag now falls with its claim. No third review.
+
 No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_4.md`.

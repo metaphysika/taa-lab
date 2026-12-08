@@ -37,11 +37,17 @@ Only three sections have more than half:
 
 **How uses are counted.** Every record carries a `case` field: the case ids it uses, or an empty list. It also carries the place of each quotation in its source. A program counts any quotation that overlaps a case span as a use, whatever the field says. It also flags a record that holds two or more setting words of one case not named in its field. A reader who writes nothing settles the flagged records. The same steps run in (a), (b), and (b2).
 
-**Pairs of (a) and (b2) records.** The (a) record decides. If it uses a case, its (b2) partner is counted as a use too. If it does not, the partner may not either, even by quoting inside a prose span. A (b2) record that breaks this is redone with another quotation. If the prose offers none, the whole pair is replaced, starting from a new (a) record. So both arms always have the same count. Each writer gets the case ids and spans of its own source.
+**Pairs of (a) and (b2) records.** The (a) record decides. If it uses a case, its (b2) partner is counted as a use too. If it does not, the partner may not either, even by quoting inside a prose span. A (b2) record that breaks this is redone with another quotation that supports the same claim at the same place in the argument (design 4.3). If the prose offers none, the whole pair is replaced, starting from a new (a) record. A record number may be replaced twice for this reason. If the third pair fails too, work on that section stops for an amendment. So both arms always have the same count. Each writer gets the case ids and spans of its own source.
 
-**A batch over its cap.** This is a full count, not the sampled fidelity check of 7.4. With seed 20261207, a program picks as many case-using records as the batch is over, and the writer replaces them with records that use no case. The batch is then counted again. After two such rounds the batch is written anew, once. If it is still over, work on that section stops for an amendment. All this is finished before the held-out draw of amendment 2. Step 6 of that draw rechecks the numbers above on the final 60 and 20.
+**A batch over its cap.** This is a full count, not the sampled fidelity check of 7.4. Q&A and connecting records are handled apart, section by section:
 
-**What is printed.** For the final records of each arm and component: how many only quote inside a case span, and how many tell or point to the occasion.
+1. A program puts the case-using records in order by the SHA-256 of the text `amendment4-repair|<round>|<record id>`, and takes as many from the front as the batch is over. This order has nothing to do with the seed of the held-out draw.
+2. The writer replaces those records with ones that use no case. An (a) record is replaced together with its (b2) partner, if it has one yet.
+3. The batch is counted again. After two such rounds the batch is written anew, once, and counted. If it is still over, work on that section stops for an amendment.
+
+Amendment 2 allows one later rewrite of a batch with too few records free of links. That rewrite goes through the same three steps. Only when every batch of every arm is within its cap are links worked out again on the complete arms, and the draw is made once. Step 6 of amendment 2 then only confirms the numbers above on the final 60 and 20. It repairs nothing.
+
+**What is printed.** For the final records of each arm and component: how many only quote inside a case span, how many tell or point to the occasion, and, for (b2), how many do neither and are counted only because their (a) partner uses a case.
 
 **Still open.** Section 08 needs at least 5 Q&A and 2 connecting records with no case, from a title and one sentence. The calibration batch must include them. If they cannot be written without repeating one another, the cap is amended before any test item or corpus is written.
 
@@ -119,9 +125,10 @@ One public file, `case_map_v1.jsonl`, has a row for **every packet entry and eve
 1. Two fresh tasks from different families each fill in every row, working apart. Neither has been a register reader, and neither later writes or checks training text or sealed cases. They read the packet, the prose, the entries of both, and sections 3 and 4. They see no test case.
 2. A program checks that every entry has a row and that every quotation stands word for word in the article and part it names.
 3. **Disagreements go the cautious way.** If the two describe an incident differently, both descriptions are kept, and matching either one bars a sealed case. "None beyond the rule" stands only if both say it. Every claim and tag either task gives is kept.
-4. A reviewer checks every row against the text. The reviewer may strike an incident that the passage does not contain, a claim that the author does not affirm, or a tag that does not meet the test above. Each is struck on its own, and listed with the reason. If a row loses its only incident, the reviewer writes the correct one.
+4. A reviewer checks every row against the text. The reviewer may strike an incident that the passage does not contain, a claim that the author does not affirm, or a tag that does not meet the test above. Each is struck on its own and stays in the file, marked as struck, with the reason. If no incident is left in a row, the reviewer settles it with a reason: either one incident that the passage supports, or "none beyond the rule."
+5. **A tag counts only if** the claim it belongs to still stands and the row still has an incident.
 
-The planner wrote the unit claims and compiles the file, but adds no incident, claim, or tag. The map is frozen with the writer briefs.
+The planner wrote the unit claims and compiles the file, but adds and strikes nothing. The map is frozen with the writer briefs.
 
 **The exclusion list** for the sealed-spec writer and the private reader is made by program. For every case of all three texts it gives the setting words, kept together by case. For every entry it gives the surviving incidents, or "none beyond the rule." Astronomy entries are not mapped, so each gives its reader's own fact pattern. The list has no spans and no source text, as amendment 3 says.
 
@@ -140,3 +147,5 @@ If U4 alone is untagged, the split by tag rests on 9 pairs against 27. It is an 
 ## Review record
 
 Astra's review at `85e3b82e`: NOT READY; every number reproduced. Five points, all accepted and fixed above before any mapping or writing. (1) The word search did not say which text it covers, and it joined the twins. (2) The unit table mixed the moral claim with the whole right answer, and its U2 and U4 rows were loose. (3) The test for copied sealed cases would have let training text alter a source case. (4) The exclusion list had no rule for two different descriptions or for prose entries. (5) (a) and (b2) partners could have been counted differently, and nothing said what to do with a batch over its cap. The forecast is unchanged.
+
+Astra's recheck at `3f7d8ff0`: NOT READY; points 1 to 3 settled, and three gaps left in the new text. (1) The repair of a batch used the same seed as the held-out draw, so repaired records could all have been held out. (2) Equal counts could hide unequal use of cases, and the replacement of pairs had no end. (3) A tag could outlive its claim, and the reviewer could be made to write an incident where there is none. All three are fixed above as Astra proposed, so there was no third review.
