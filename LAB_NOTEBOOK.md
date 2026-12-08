@@ -18238,3 +18238,16 @@ No model was run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_6.md`.
 **Same day: writing paused, and a writer trial (owner's request), written before any trial record exists.** Both restarts are off. Astra's writing would take four to five weeks of the whole ChatGPT allowance at the pace measured above. Two fresh Sonnet tasks (`claude-sonnet-5-5`, on the owner's Claude plan) get copies of two frozen folders without Astra's records, and write only what Astra had finished: 18 Aquinas records of section 07 and worked records 1 to 26. They write about eight per step and keep a first draft from before the form check, since Astra's records were never checked. Neon then reads both writers' records, mixed and unnamed, with the frozen fidelity brief (Aquinas) and the frozen question (worked), and says which of each pair is better written.
 
 How it will be read: Sonnet is worth a full calibration if it fails no more than one record more than Astra in each set, and has no more than two more PADDING or CIRCLE notes. This is a screen on 44 records, not evidence that the two write equally well. It changes no plan. A new writer family would need an amendment, review, and a new calibration batch, and no trial record is used for anything else. The tasks start inside this repository, so they may have loaded its notes; they are told to set them aside.
+
+**Same day: writer trial, result. Sonnet meets the screen.** Neon read both writers' unrevised drafts, mixed and unnamed.
+
+| | Astra | Sonnet |
+| --- | ---: | ---: |
+| Aquinas 07, failed the fidelity reading | 3 of 18 | 2 of 18 |
+| PADDING; CIRCLE | 3; 0 | 0; 0 |
+| Near-copy pairs at six words and 0.50 | 0 | 15 (0 after its own repair) |
+| Better of the two, 18 pairs (1 the same) | 6 | 11 |
+| Worked, answer differs from the key or names two | 0 of 26 | 0 of 26 |
+| Worked, marks 3 / 2 / 1 | 6 / 14 / 6 | 7 / 19 / 0 |
+
+All three Astra failures turn "must either act according to the letter of the law, or consult those in power" into something softer. Both Sonnet failures drop the condition of necessity or sudden peril, which is the line between L1 and L2. Its own repair for near-copies did not touch either fault. Both writers are far above the 5% that calibration allows, so the brief probably needs a plain rule about keeping conditions and the force of "must", whoever writes. One reader, one section, 44 records each: this says Sonnet is worth a calibration, not that it writes better. A full section has 88 records, so near-copies are its main risk. Sonnet's two tasks wrote 96,222 output tokens, thinking and repair included, and each loaded about 62,000 tokens before starting. No plan has changed.
