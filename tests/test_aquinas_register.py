@@ -137,6 +137,22 @@ class Register(unittest.TestCase):
                                   capture_output=True, text=True)
             self.assertEqual((done.returncode, done.stdout.strip()), (0, 'form passes: 1 lines'))
 
+    def test_review_adds_without_changing_votes(self):
+        answers = self.none(self.lists)
+        before = r.build(self.lists, answers, S)[1]['sections']['packet-01']
+        extra = [dict(self.one[0], id='v1', stance='AFFIRMED')]
+        groups, rep = r.build(self.lists, answers, S, extra)
+        self.assertEqual((groups[0]['affirmed'], groups[0]['readers']), (True, ['review', 'x', 'y']))
+        self.assertEqual([m['stance'] for m in groups[0]['members']], ['AFFIRMED', 'REJECTED', 'NEITHER'])
+        self.assertEqual(rep['sections']['packet-01'], before)
+
+    def test_leftover_reply_paragraphs(self):
+        rows = r.load(ROOT / 'exploratory/aquinas_concept/register_v1.jsonl')
+        parts = {name: {m['part'] for g in rows if name in g['span'] for m in g['members']}
+                 for name in ('Phinees', 'Judith', 'steal in order to give an alms')}
+        self.assertEqual(parts, {'Phinees': {'rest of an omitted reply'}, 'Judith': {'rest of an omitted reply'},
+                                 'steal in order to give an alms': {'Reply to Objection 4'}})
+
     def test_committed_register_rebuilds(self):
         here = ROOT / 'exploratory/aquinas_concept'
         for name, data in r.freeze(here).items():
