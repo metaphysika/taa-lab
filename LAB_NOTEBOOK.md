@@ -18088,3 +18088,17 @@ No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_
 **Fixed before any calibration text.** How the calibration batch is read, and what each finding changes, is in amendment 5, section 9.
 
 No model was run as a subject. No training text, test item, or map exists yet. Details: `docs/process/AQUINAS_WRITER_PACKAGE.md` and `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_5.md`.
+
+## 2026-12-08: Aquinas case map, and the writer package frozen (v0.24.151, offline, $0)
+
+**The map.** Neon and Claude each tied all 152 packet and prose entries to the claims that Aquinas affirms, working apart, and a Fable task reviewed both. They gave the same tags on 146 rows, 104 of them with no tag. The reviewer struck 18 claims that rested only on "On the contrary" and 16 emergency tags. The packet and the prose have the same counts: payoff (U1) 7 target and 8 twin rows, dishonest means (U2) 6 target, emergency (U3) 2 target, and time to ask (U4) none.
+
+**Forecast check (v0.24.150 entry).** U1 (85%), U2 (95%), and U3 (97%) are illustrated in the source, and U4 (20%) is not. Seven packet entries have no incident beyond the rule, inside the range of 3 to 15 (65%). U3 rests on one case, the besieged city of I-II q.96 a.6. The 97% did not foresee so thin a basis.
+
+**Disclosed.** The Claude mapper's session loaded this repository's instructions and short memory notes by itself, with a few general lines about the study. It reported seeing no test case and no other mapper's work. The Fable reviewer probably had the same notes.
+
+**Reviews of the programs.** Astra at `5c9cf434`: NOT READY, with 17 blocking points and 6 small ones. Neon at `7e5df3af`: NOT READY; all 23 fixed, with three new blocking faults and three small ones. Fable at `820dfc0f`: READY, with five small points, of which three were fixed. All blocking points were accepted and fixed, with tests.
+
+**Frozen.** `exploratory/aquinas_concept/writer_freeze_v1.json` has the hash of 30 files and of every file in the 140 folders that writers may get, apart from the (a) records that do not exist yet. From here on, a change needs a dated amendment.
+
+No model was run as a subject, and no training text or test item exists yet. Next: the source-token check on the final template, before the calibration batch. Details: `docs/process/AQUINAS_CASE_MAP_RESULT_2026-12-08.md` and `docs/process/AQUINAS_WRITER_PACKAGE.md`.

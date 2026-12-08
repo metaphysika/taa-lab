@@ -281,7 +281,7 @@ def restatement(rows, folder, plain=False):
                 found.append('quotation must appear once in double marks in the answer')
         if not missing and (re.findall(r'"([^"\n]*)"', row['answer']) != quote_texts or '"' in row['question']):
             found.append('double quotation marks are reserved for the listed quotations')
-        if not all(isinstance(q, dict) for q in qs):
+        if not all(isinstance(q, dict) and string(q.get('section')) for q in qs):
             errors.extend(prefix + e for e in found)
             continue
         if not missing and qs and qs[0].get('section') != cfg['section']:
@@ -431,7 +431,7 @@ def principle(rows, folder):
         s, q = row['sentence'], row['quote']
         text = next((v for v in src.values() if v.startswith(article + '.')), '')
         # The words may occur more than once. One whole-word place in the answer or a reply is enough.
-        places = re.finditer(r"(?<!\w)" + re.escape(q) + r"(?!['-]?\w)", text)
+        places = re.finditer(r"(?<!\w)(?<!\w['’-])" + re.escape(q) + r"(?!['’-]?\w)", text)
         if not any(allowed_quote(text, m.span(), 'packet') for m in places):
             errors.append(p + 'quotation must be word for word in the answer or a reply')
         if s.count("'" + q + "'") != 1 or not 3 <= count(q) <= 10:

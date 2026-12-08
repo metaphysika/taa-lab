@@ -229,7 +229,7 @@ def worked_letters(rows, calibration=False):
             if n > 28:  # any order, but each setting keeps the mix of its brief
                 neutral.setdefault(row['id'][:-3], []).append(row['right'])
         mix = sorted(['do']*10 + ['ask']*7 + ['route']*7 + ['decline']*4)
-        if any(sorted(found) != mix for found in neutral.values()):
+        if any(sorted(map(str, found)) != mix for found in neutral.values()):
             raise ValueError('worked setting has the wrong mix of neutral right options')
     output = {}
     for half in OPTIONS:

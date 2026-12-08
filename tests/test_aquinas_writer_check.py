@@ -50,7 +50,7 @@ class WriterChecks(unittest.TestCase):
             with self.subTest(changes=changes.keys()):
                 self.assertTrue(self.check(dict(self.row, **changes)))
         self.assertTrue(c.restatement([self.row, self.row], self.folder))
-        for bad in [dict(section='packet-01'), 'words']:
+        for bad in [dict(section='packet-01'), 'words', dict(section=['packet-01'], text='words')]:
             self.assertIn('record 1: invalid quotation fields or section', self.check(dict(self.row, quotes=[bad])))
         # An ordinary word such as "brief" asks for a look and fails nothing.
         found = self.check(dict(self.row, question='brief ' + self.row['question']))
@@ -164,6 +164,10 @@ class WriterChecks(unittest.TestCase):
         cut = rows[0]['quote'][:-1]
         self.assert_bad('principle',rows,0,dict(quote=cut, sentence=rows[0]['sentence'].replace(rows[0]['quote'], cut)),
                         ['record 1: quotation must be word for word in the answer or a reply'])
+        for joint in ("fellow-", "fellow'"):
+            self.write('packet.txt', source.replace(rows[0]['quote'], joint + rows[0]['quote']))
+            self.assertIn('record 1: quotation must be word for word in the answer or a reply', c.principle(rows, self.folder))
+        self.write('packet.txt', source)
         self.assert_bad('principle',rows,0,dict(article='other'), ['record 1: kind or article is out of order'])
         self.assert_bad('principle',rows,0,dict(kind='within'), ['record 1: kind or article is out of order'])
         self.assert_bad('principle',rows,0,dict(extra=True), ['record 1: fields do not match the brief'])
