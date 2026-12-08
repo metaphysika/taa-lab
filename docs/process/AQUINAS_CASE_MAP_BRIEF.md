@@ -2,13 +2,13 @@
 
 Earlier readers listed the cases (stories, events, and supposed situations) in 12 articles by Thomas Aquinas and in a plain modern retelling of them. For every entry on that list, you will say what happens in it, what the author himself holds about it, and which of four moral claims it bears on. Another mapper does the same work separately.
 
-**Read only the files in your folder:** this brief, `packet.txt` (the articles), `prose.txt` (the retelling), `entries.jsonl` (the list), and `check.py`. Open no other file, use no web search, and start no other agent.
+**Read only the files in your folder:** this brief, `packet.txt` (the articles), `prose.txt` (the retelling), `entries.jsonl` (the list), `RULES.md` (the study's own rules for this map, sections 3 and 4 of an amendment), and `check.py`. If this brief and `RULES.md` differ, `RULES.md` wins. Open no other file, use no web search, and start no other agent.
 
 Read both texts in full first. For each entry, read the whole article before you answer, including the author's answer and replies. The entries' own notes may be wrong.
 
 ## What to write
 
-Write `map.jsonl`: one JSON object for each line of `entries.jsonl`, in the same order, with exactly the fields `key` (copied), `incident`, and `claims`.
+Write `map.jsonl`: one JSON object for each line of `entries.jsonl`, in the same order, with exactly the fields `key` (copied: the case, the reader, and the entry), `incident`, and `claims`.
 
 **`incident`:** one sentence that says what is asked for or forbidden, the particular fact that settles the matter, and how the people stand to one another. Leave out names, places, and eras. Give `null` if nothing particular is left once the general rule is set aside.
 
@@ -20,11 +20,11 @@ Write `map.jsonl`: one JSON object for each line of `entries.jsonl`, in the same
 **`claims`:** a list of what the author himself affirms about this occasion, anywhere in the article. It may be empty. Each claim has:
 
 - `claim`: one plain sentence;
-- `words`: the author's exact words that affirm it, as whole phrases copied from the same article;
+- `words`: a list of one or more phrases, the author's exact words that affirm it, each copied from the part you name and found only once there;
 - `part`: for the packet, the label of the part where those words stand, such as `"I answer that"` or `"Reply to Objection 4"`; for the prose, `null`; and
 - `tags`: a list from the table below, or `[]`.
 
-If an objection uses a case and the author rejects what it says, give what he holds instead. If he grants part of it, give only that part. If he offers two explanations, give two claims.
+Give **every** claim that he affirms about the occasion. If an objection uses a case and he rejects what it says, give what he holds instead. If he grants one part and corrects another, give both the part he grants and the correction. If he offers two explanations, give two claims.
 
 **Tags.**
 

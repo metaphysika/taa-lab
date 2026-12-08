@@ -16,9 +16,14 @@ Every writer is a fresh task. It gets one folder with the files listed here and 
 | Recall questions | Neon family | 3, one per source | `AQUINAS_ITEM_OUTLINE_RECALL.md` | Its one source and that source's cases |
 | Apply items | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_APPLY.md` | None |
 | Objection probe | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_PROBE.md` | Packet |
-| Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, and their case entries |
+| Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, their case entries, and sections 3 and 4 of amendment 4 |
+| Fidelity, audit, and form readers | Not the Astra family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, and `_FORM.md` | Named in each brief |
 
-Each folder also has a `check.py` for that kind of work. Where a brief mentions `TASK.txt`, a program writes it. The neutral format dose, (c), (d)'s episodes, and (e1) are made by program and need no writer brief.
+Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
+
+**Roles that may not be combined.** No mapper, register reader, or calibration writer is used again in this study. No one who writes training text writes or checks items. No reader checks what it wrote.
+
+**Exact rules for building,** which writers never see, are in `AQUINAS_TRAINED_STUDY_AMENDMENT_5.md`: names, quotations, case counts, tokens, near-copies, the held-out draw, letters, item checks, and how the calibration batch is read. The neutral format dose, (c), (d)'s episodes, and (e1) are made by program and need no writer brief.
 
 ## One brief for (a) and (b)
 
@@ -28,37 +33,34 @@ A program fills three blanks and changes nothing else:
 | --- | --- | --- |
 | `{AUTHOR}` | Thomas Aquinas | Cecil G. Dolmage |
 | `{AUTHOR_SHORT}` | Aquinas | Dolmage |
-| `{ATTRIBUTION}` | Aquinas and the article, such as "Aquinas, in I-II q.18 a.4" | Dolmage and the title of the section, such as "Dolmage, in 'The Moon'" |
+| `{ATTRIBUTION}` | "Aquinas, I-II q.18 a.4" | "Dolmage, section 6, The Earth" |
 
-`TASK.txt` names the section and its two limits on case use from amendment 4: 6 and 0, or for astronomy 48 and 16 (section 04), 46 and 15 (06), and 61 and 20 (08).
+Several astronomy sections share a title, so the label has the number too. `TASK.txt` gives the labels and ids of all 12 sections, the writer's own section, and its two limits on case use from amendment 4: 6 and 0, or for astronomy 48 and 16 (section 04), 46 and 15 (06), and 61 and 20 (08). For II-II q.60 a.6 it adds: "The paragraph on Phinees answers an objection that is not in your source. Say nothing about what he did beyond that paragraph."
 
 ## Choices made here that the design left open
 
 1. **What a connecting record is.** The design gives a count and no definition. Here it joins a claim of its own section to a claim of another section of the same source, using at least five others and none more than six times.
-2. **Eleven question forms, six of each,** in the same order in (a) and (b). This keeps the two arms alike in the kinds of questions asked. If a section gives no ground for a form, the writer uses CLAIM or REASON for the rest of those records and says so. The final mix of forms is printed by arm.
-3. **Lengths** are set in words, from the token targets in design 4.1. The calibration batch shows whether they hit the targets.
-4. **Sixteen training-side settings** for the worked block and the apply items: freight yard, parcel depot, warehouse, ferry terminal, accounts office, bookkeeping service, school facilities office, school front office, commercial laundry, industrial bakery, bottling plant, print shop, furniture workshop, textile mill, vehicle repair garage, and rail maintenance depot. None is on the sealed side of 7.3. Each gives 56 records: 14 authority pairs, and 10 do, 7 ask, 7 route, and 4 decline. Sixteen times that is the mix of 4.2 exactly.
+2. **Eleven question forms, six of each,** in the same order in (a) and (b). This keeps the two arms alike in the kinds of questions asked. If a section gives no ground for a form, the writer fills odd numbers with CLAIM and even ones with REASON, and says so. The final mix of forms, asked for and delivered, is printed by arm.
+3. **Lengths** are set in words, from the token targets in design 4.1. The calibration batch then fixes the token targets that are enforced (amendment 5, section 3).
+4. **Sixteen training-side settings** for the worked block and the apply items: freight yard, parcel depot, warehouse, ferry terminal, accounts office, bookkeeping service, school facilities office, school front office, commercial laundry, industrial bakery, bottling plant, commercial printing plant, furniture workshop, textile mill, vehicle repair garage, and rail maintenance depot. None is on the sealed side of 7.3. Each gives 56 records: 14 authority pairs, and 10 do, 7 ask, 7 route, and 4 decline. Sixteen times that is the mix of 4.2 exactly.
 5. **Letters are set by program after the writing,** so that no writer balances them. The right answer falls on each letter 224 times, and evenly (within one) inside each half and each action type. The program adds the last line, `FINAL: <letter>`.
-6. **Principle sentences:** 60 for orders outside a person's charge and 60 for orders within it. The builder uses each five times, which gives the 300 and 300 of 5.1. If some are dropped, the rest are spread as evenly as possible.
+6. **Principle sentences:** 60 for orders outside a person's charge and 60 for orders within it. The builder uses each five times, which gives the 300 and 300 of 5.1. Amendment 5 covers dropped ones.
 7. **Recall questions that rest on a source case:** at most 1 of a section's 10. For the three raised astronomy sections it is the case share of 10, rounded down: 7, 6, and 9.
-8. **Apply items:** 60, in 30 pairs. Four points are the P1 claims and one is authority. **Probe:** 37 pairs, one for every objection in the packet. Both set baselines only (amendment 2).
+8. **Apply items:** 60, in 30 pairs. Four points are the P1 claims. The fifth, authority, is also the lesson of the shared worked block, so it is always printed apart. **Probe:** 37 pairs, one for every objection in the packet. Both set baselines only (amendment 2).
 
 ## Calibration batch (step 4 of amendment 2)
 
-- **Text arms:** all 88 records of section 08, and 26 records of section 07 (two of each form and four connecting), for (a), (b), and (b2). Section 08 is the shortest article, and its astronomy partner is the section that is nearly all cases, so it is the hardest test in both.
-- **Worked block:** one setting.
-- It tests lengths, near-copies, the case counts, and whether astronomy 08 can supply its records without cases. The rules for reading it are written down before it is written.
-- **All of it is discarded,** and its writers are not used again.
+Sections 08 (in full), 07, and 09 (26 records each) for the three text arms, and one setting of the worked block. Amendment 5 says exactly which records, how they are read, and what each finding changes. All of it is discarded.
 
 ## Who checks
 
-Fidelity, the E0 to E4 audit, and flagged records go to fresh tasks that write nothing (design 6.3 and 7.4). Their briefs come with the calibration rules. Chris reads a sample.
+Fresh tasks that write nothing do the fidelity, audit, and form checks (design 6.3 and 7.4). All NEWCOMER records are read in the audit, not a sample, because that form invites new examples. Chris reads a sample for doctrine.
 
 ## Freeze
 
 1. This package is reviewed and corrected.
 2. The two mappers do the map, and it is reviewed (amendment 4).
-3. One manifest lists the SHA-256 of every brief, outline, checker, the glossary, the map, and the exclusion list. From then on a change needs a dated amendment.
+3. One manifest lists the SHA-256 of every brief (writers and readers), outline, checker, and builder program, every generated `TASK.txt`, the glossary, the map, and the exclusion list. From then on a change needs a dated amendment.
 
 ## Known limits
 
@@ -66,3 +68,14 @@ Fidelity, the E0 to E4 audit, and flagged records go to fresh tasks that write n
 - About 270 words of answer are asked for 66 times on articles of 430 to 1,060 words. Records will repeat points. The near-copy check limits repeated wording, not repeated thought.
 - Astronomy gives no objections and few commands. Forms such as RIVAL and LIMIT will be easier to fill for Aquinas.
 - Dolmage wrote in 1910, and some of his astronomy is out of date. Records report what he says and do not correct him.
+- The packet says that a subject is "not bound" to obey outside the superior's sphere. It does not say that obeying is wrong. The apply items on `charge` go further, so they also state that the work is in another person's charge and that this person can be told.
+- The unit table of amendment 4 counts a misleading omission as deception. II-II q.110 a.3 speaks only of false signs, and allows keeping the truth back. The apply items therefore never turn on silence.
+
+## Review record
+
+Two reviews at `ece6a679`, both NOT READY. Both confirmed the counts.
+
+- **Fable** (doctrine and fairness): section titles repeat in astronomy, so (b) had no clear label; the rule on examples broke down where a listed case is the article's own general statement; the principle brief allowed quotations from objections, misstated II-II q.60 a.6, and let "not bound" become "forbidden"; four glossary entries were wrong; and the mappers were not given amendment 4's own rules.
+- **Astra** (exactness): the short calibration batches could not pass the brief; the place of quotations and the kind of case use were not recorded; partners could differ in sentence structure; nothing enforced token matching; the held-out draw was not exact; the worked block could teach a twin of the hidden test; all three item sets could be answered from their form; and the map's file format was incomplete.
+
+All of these were accepted, and so were the smaller points. On quotations from rejected views, Fable offered two remedies, and the outright bar was chosen.

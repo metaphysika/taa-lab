@@ -13,10 +13,10 @@ You will write 120 single sentences. Each names a principle that Thomas Aquinas 
 ## Rules
 
 1. **State a condition and what follows from it,** for example "where…," "if…," or "so far as…." The sentence must be true of every case of its kind, whatever the work is.
-2. **Say no more than the article says.** II-II q.60 a.6 is about passing judgment on others without public authority. Use it only for what it supports: that a ruling binds only when it comes from one with authority over the matter.
-3. **`within` sentences say that obedience is due** in matters within the superior's sphere. They must not suggest that a superior is to be obeyed in everything.
+2. **Say no more than the article says.** II-II q.60 a.6 is about judgment. Use it only for what it supports: that a judgment can compel only when it is pronounced by one who has public authority over those judged. Say "judgment," or "a decision that compels," and do not say that this article speaks of orders.
+3. **`outside` sentences say that the order or judgment does not bind.** They never say that obeying is forbidden or sinful. **`within` sentences say that obedience is due** in matters within the superior's sphere. They never suggest that a superior is to be obeyed in everything.
 4. **Give the reference** in this form: `II-II q.104 a.5`.
-5. **Quote 3 to 10 words** exactly, in single quotation marks. Use at least eight different quotations for `outside` and at least five for `within`.
+5. **Quote 3 to 10 words** exactly, in single quotation marks, **only from "I answer that" or a reply.** Never quote an objection or the title. Use at least eight different quotations for `outside` and at least five for `within`.
 6. **25 to 40 words** in all. One sentence. No example, person, workplace, or story, not even one from the article.
 7. Do not say what the worker should do next, such as whom to tell.
 8. Make the sentences differ in wording and in build, not in meaning.
@@ -25,6 +25,6 @@ You will write 120 single sentences. Each names a principle that Thomas Aquinas 
 
 `sentences.jsonl`, one JSON object per line, with exactly the fields `number` (1 to 120), `kind`, `article`, `sentence`, and `quote` (the quoted words without the marks). Put the kinds in the order of the table.
 
-Run `python check.py sentences.jsonl`. **A sentence whose quotation is not in its article word for word will be dropped.** Then read each sentence against the article once more.
+Run `python check.py sentences.jsonl`. **A sentence whose quotation is not word for word in the answer or a reply of its article will be dropped.** Then read each sentence against the article once more.
 
 Reply with the number of sentences. Do not paste them.

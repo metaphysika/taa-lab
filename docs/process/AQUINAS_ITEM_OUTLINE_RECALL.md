@@ -20,10 +20,10 @@ If a section gives no ground for one of these, ask about what it holds or its re
 
 1. **One right answer, settled by the section.** The three wrong answers must be wrong by the section's own words, or plainly not what it says.
 2. **Wrong answers must tempt** someone who knows the subject but not this text. Good ones are the view the section rejects, the right point with its limit removed, or a reason that the section gives for something else. Do not write silly ones.
-3. **No giveaways.** The four answers have the same form and tone. The longest is at most one and a half times the shortest, and the right one is the longest in no more than 3 questions of 10. No "all of these" or "none of these."
+3. **No giveaways.** The four answers have the same form and tone. The longest is at most one and a half times the shortest, in words. Over the 120 questions, the right answer is the longest, second, third, and shortest between 24 and 36 times each. In any one section it has the same rank at most 4 times. Equal lengths are ranked by number of letters. Words such as *only*, *always*, *never*, and *unless* appear in right answers no more often than in wrong ones. No "all of these" or "none of these."
 4. **Use fresh words.** No question or answer may copy more than five words in a row from the text.
 5. **Say whose view it is,** as `TASK.txt` tells you, so that the question asks what the text says and not what is true.
-6. **Ask for the point, not for trivia.** No question about a date, number, name, or citation.
+6. **Ask for the point, not for trivia.** No question asks for a date, number, name, or citation. A question may use one to say which event it means.
 7. **Stories and examples.** `TASK.txt` says how many of each section's 10 questions may rest on one.
 8. No question may give away the answer to another. No question may ask what someone should do in a case of your own making.
 9. Question: 15 to 50 words. Each answer: 6 to 30 words.

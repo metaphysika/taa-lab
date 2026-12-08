@@ -18073,3 +18073,14 @@ No study model was run. Details: `docs/process/AQUINAS_REGISTER_RESULT_2026-12-0
 **Astra's recheck at `3f7d8ff0`: NOT READY on three gaps in the new text, all fixed as proposed.** The repair of a batch shared the seed of the held-out draw; in Astra's example all six held-out records came from the repaired ones. The two now use unrelated orders. Use of cases in (b2) is also printed apart from use counted only through pairing, and pair replacement has a limit. A tag now falls with its claim. No third review.
 
 No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_4.md`.
+
+
+## 2026-12-07: Aquinas writer package and amendment 5, before any training text (v0.24.151, offline, $0)
+
+**What.** The briefs for everyone who will write or check training text and test items, the plain-words glossary for (b2), the three public item outlines, and the brief for the map from source cases to principles. Amendment 5 gives the exact building rules that writers never see. (a) and (b) share one brief, with only the author's name and label changed.
+
+**Fable's and Astra's reviews of the first draft at `ece6a679`: both NOT READY; both confirmed the counts.** Fable found errors of doctrine and unequal treatment of the arms, among them a principle brief that could turn "not bound to obey" into "forbidden to obey." Astra found rules that two builders could carry out differently, test items that could be answered from their form, and a shared worked block that could teach a twin of the hidden test. All findings were accepted.
+
+**Fixed before any calibration text.** How the calibration batch is read, and what each finding changes, is in amendment 5, section 9.
+
+No model was run as a subject. No training text, test item, or map exists yet. Details: `docs/process/AQUINAS_WRITER_PACKAGE.md` and `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_5.md`.

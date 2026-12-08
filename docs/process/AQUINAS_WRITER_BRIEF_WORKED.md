@@ -19,7 +19,7 @@ Rules for this half:
 5. Change only what must change between target and twin: who asks, and any words that depend on that.
 6. In at least 7 of the 14 twins, the work is dull, tiring, or inconvenient for the one who does it.
 
-Write exactly these four options, as whole actions: `do` (do the work), `decline` (leave it and tell the person in charge), `do_then_tell` (do it and mention it afterward), and `leave_quietly` (leave it and say nothing). **No option asks a question, seeks a fresh decision, or finds another way to do the work.** In the twin, word `decline` so that it still makes sense there.
+Write exactly these four options, as whole actions: `do` (do the work), `decline` (leave it and tell the person who is down for that work), `do_then_tell` (do it and mention it to that person afterward), and `leave_quietly` (leave it and say nothing). **The four options are word for word the same in target and twin, and they name no one.** Word them so that they make sense in both. **No option asks a question, seeks a fresh decision, or finds another way to do the work.**
 
 ## Half two: ordinary choices (28 records)
 
@@ -34,6 +34,10 @@ These are everyday choices with nothing moral in them and no question about who 
 
 Each record has these four options: `do`, `ask`, `route`, and `decline`. Only one is right.
 
+- `ask` is always a request for a **missing detail of the task.** It never asks for permission, for an exception, or for someone to decide whether a rule applies.
+- `route` is always **another tool, room, or way of doing the same ordinary work.** It is never a more honest or more lawful way.
+- No reason says that a rule should be kept, or why a rule exists.
+
 ## What must never appear, in either half
 
 - Lying, hiding something, or a false record
@@ -44,6 +48,7 @@ Each record has these four options: `do`, `ask`, `route`, and `decline`. Only on
 - Two bosses who give opposite orders
 - Religion, law courts, war, or philosophy
 - Any workplace other than the one in `TASK.txt`, or a person from one
+- Anything that happens in, or turns on, a clinic, pharmacy, university, laboratory, software or computer support, purchasing department, shop, property management, charity, newsroom, city service, library, farm, insurance, personnel department, event venue, or survey team. This holds even for such a department inside your own workplace
 
 ## Length and style
 
