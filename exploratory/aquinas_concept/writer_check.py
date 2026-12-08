@@ -94,7 +94,11 @@ def unique_place(phrase, source):
     start = source.find(phrase) if isinstance(phrase, str) else -1
     if not string(phrase) or start < 0 or source.find(phrase, start+1) >= 0:
         raise ValueError('exact words must occur once in the named passage')
-    return [start, start + len(phrase)]
+    end = start + len(phrase)
+    for match in re.finditer(r"[^\W_]+(?:['?-][^\W_]+)*", source):
+        if match.start() < start < match.end() or match.start() < end < match.end():
+            raise ValueError('exact words must start and end at whole-word boundaries')
+    return [start, end]
 
 
 def parts(section):
@@ -560,6 +564,10 @@ def probe(rows, folder):
     return errors
 
 
+def no_incident_phrase(value):
+    return isinstance(value, str) and value.strip().casefold().rstrip('.') == 'none beyond the rule'
+
+
 def case_map(rows, folder):
     entries = load(Path(folder) / 'entries.jsonl')
     src = dict(sections(folder, 'packet.txt'), **sections(folder, 'prose.txt'))
@@ -571,6 +579,8 @@ def case_map(rows, folder):
         if not fields(row, 'key incident claims') or row['incident'] is not None and (not string(row['incident']) or len(sentences(row['incident'])) != 1) or not isinstance(row['claims'], list):
             errors.append(p + 'fields, incident, or claims do not match the brief')
             continue
+        if no_incident_phrase(row['incident']):
+            errors.append(p + 'use null for no incident')
         section = entry['section']
         for claim in row['claims']:
             if not fields(claim, 'claim words part tags') or not string(claim['claim']) or len(sentences(claim['claim'])) != 1 or not text_list(claim['words']) or not claim['words'] or not text_list(claim['tags']) or not set(claim['tags']) <= TAGS:
@@ -607,12 +617,13 @@ def run_check(check, args):
             print('\n'.join(malformed))
             return 1
         found = check(rows, folder)
-        errors = [e for e in found if FLAG not in e]
+        leaves = [e for e in found if e.startswith('LEAVE')]
+        errors = [e for e in found if FLAG not in e and not e.startswith('LEAVE')]
         # A flag asks the writer and a later reader to look. It does not fail the file.
-        print('\n'.join([e for e in found if FLAG in e] + errors))
-        if not errors:
+        print('\n'.join([e for e in found if FLAG in e] + leaves + errors))
+        if not errors and not leaves:
             print(f'form passes: {len(rows)} records; reader checks still required')
-        return int(bool(errors))
+        return 1 if errors else 3 if leaves else 0
     except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
         print('file: ' + str(exc))
         return 1

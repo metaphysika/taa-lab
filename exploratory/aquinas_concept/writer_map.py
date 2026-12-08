@@ -59,7 +59,7 @@ def compile_map(groups, sections, first, second, review):
     by_key = {key_text(r['key']): r for r in compiled}
     seen = set()
     for s in review['strikes']:
-        if set(s) != {'key', 'mapper', 'target', 'claim', 'tag', 'reason'} or not writer_check.string(s['reason']) or s['mapper'] not in (1, 2):
+        if set(s) != {'key', 'mapper', 'target', 'claim', 'tag', 'reason'} or not writer_check.string(s['reason']) or type(s['mapper']) is not int or s['mapper'] not in (1, 2):
             raise ValueError('strike needs a known mapper, exact fields, and a reason')
         row = by_key.get(key_text(s['key']))
         if row is None:
@@ -73,6 +73,8 @@ def compile_map(groups, sections, first, second, review):
             if target['incident'] is None:
                 raise ValueError('cannot strike an absent incident')
         else:
+            if type(s['claim']) is not int or s['claim'] < 1:
+                raise ValueError('strike claim must be a positive integer')
             target = next((c for c in row['claims'] if c['mapper'] == s['mapper'] and c['number'] == s['claim']), None)
             if target is None:
                 raise ValueError('strike has an unknown claim')
@@ -86,11 +88,19 @@ def compile_map(groups, sections, first, second, review):
     for settlement in review['settlements']:
         if set(settlement) != {'key', 'incident', 'reason'} or not writer_check.string(settlement['reason']) or settlement['incident'] is not None and not writer_check.string(settlement['incident']):
             raise ValueError('settlement needs exact fields and a reason')
+        if writer_check.no_incident_phrase(settlement['incident']):
+            raise ValueError('use null for no incident')
+        if settlement['incident'] is not None and len(writer_check.sentences(settlement['incident'])) != 1:
+            raise ValueError('settlement incident must be one sentence')
         row = by_key.get(key_text(settlement['key']))
         if row is None or row['settlement'] is not None or any(i['incident'] is not None and i['strike'] is None for i in row['incidents']):
             raise ValueError('settle once, only when no incident remains')
         row['settlement'] = dict(incident=settlement['incident'], reason=settlement['reason'])
     for row in compiled:
+        for claim in row['claims']:
+            live_tags = {t['tag'] for t in claim['tags'] if t['strike'] is None}
+            if claim['strike'] is None and (('U3-twin' in live_tags) != ('U4-twin' in live_tags)):
+                raise ValueError('review must keep or strike U3-twin and U4-twin together on each claim')
         live = [i['incident'] for i in row['incidents'] if i['incident'] is not None and i['strike'] is None]
         if not live and row['settlement'] is None:
             raise ValueError('reviewer must settle every row without a surviving incident, with a reason')
