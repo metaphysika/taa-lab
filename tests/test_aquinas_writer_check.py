@@ -25,7 +25,8 @@ class WriterChecks(unittest.TestCase):
         self.write('source.txt', '##### packet-01\n' + self.source)
         self.write('cases.jsonl', '')
         self.cfg = dict(numbers=[1], source='packet', section='packet-01', titles={'packet-01': 'Fiction?'},
-                        labels={'packet-01': 'Aquinas, I-II q.1 a.1'}, caps=dict(qa=6, cn=0), other_sections=5, max_connections=6)
+                        labels={'packet-01': 'Aquinas, I-II q.1 a.1'}, caps=dict(qa=6, cn=0), other_sections=5, max_connections=6,
+                        barred={'packet-01': c.barred(self.source, 'packet', 'Fiction?')})
         self.config()
         self.row = dict(number=1, form='CLAIM', question=filler('question', 35) + '?',
                         answer='Aquinas, I-II q.1 a.1 ' + filler('answer', 240) + ' "' + self.quote + '".',
@@ -48,6 +49,9 @@ class WriterChecks(unittest.TestCase):
             with self.subTest(changes=changes.keys()):
                 self.assertTrue(self.check(dict(self.row, **changes)))
         self.assertTrue(c.restatement([self.row, self.row], self.folder))
+        # An ordinary word such as "brief" asks for a look and fails nothing.
+        found = self.check(dict(self.row, question='brief ' + self.row['question']))
+        self.assertEqual([c.FLAG in e for e in found], [True])
 
     def test_quotes_exact_once_barred_places_and_marks(self):
         for quote in ['missing words', 'Blue clouds cover a copper bridge', 'Fiction?', self.quote + 'x']:
@@ -78,6 +82,7 @@ class WriterChecks(unittest.TestCase):
     def test_connecting_quote_order_and_calibration_distribution(self):
         self.cfg.update(numbers=[67], other_sections=1, max_connections=1)
         self.cfg['titles']['packet-02'] = 'Other?'
+        self.cfg['barred']['packet-02'] = [[0, 6]]
         self.cfg['labels']['packet-02'] = 'Aquinas, I-II q.2 a.2'
         self.config()
         other = 'violet flowers grow beside the river'
@@ -94,7 +99,8 @@ class WriterChecks(unittest.TestCase):
     def test_plain_length_sentences_quotes_case_and_attribution(self):
         original = dict(self.row, case=[])
         self.write('records_a.jsonl', json.dumps(original))
-        self.cfg.update(source='prose', section='prose-01', titles={'prose-01': 'Fiction?'}, labels={'prose-01': 'the text'})
+        self.cfg.update(source='prose', section='prose-01', titles={'prose-01': 'Fiction?'}, labels={'prose-01': 'the text'},
+                        barred={'prose-01': [[0, 8]]})
         self.config()
         self.write('source.txt', '##### prose-01\nFiction? The answer is this. ' + self.quote + '.')
         partner = dict(self.row, answer=self.row['answer'].replace('Aquinas, I-II q.1 a.1', 'The text'),
@@ -133,7 +139,7 @@ class WriterChecks(unittest.TestCase):
         self.write('records.jsonl', '\n'.join(json.dumps(row) for row in rows))
         result = subprocess.run([sys.executable, '-I', str(self.folder / 'check.py'), 'records.jsonl'], cwd=self.folder, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
-        self.assertIn('record 1: READER FLAG setting words', result.stdout)
+        self.assertIn('record 1: PLEASE CHECK: setting words', result.stdout)
 
     def test_principle_exact_quotations_fields_reference_and_order(self):
         self.write('packet.txt', '##### packet-01\nII-II q.104 a.5. Fiction? I answer that, amber stones rest beneath green leaves.\n'

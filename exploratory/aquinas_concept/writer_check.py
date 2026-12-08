@@ -24,6 +24,7 @@ BANNED = set('clinic clinics pharmacy pharmacies university universities laborat
              'software computer purchasing procurement shop shops retail property charity charities nonprofit '
              'newsroom newsrooms city town library libraries farm farms insurance personnel hr event venue '
              'venues survey surveys'.split())
+FLAG = 'PLEASE CHECK: '
 TAGS = {'U1-target', 'U1-twin', 'U2-target', 'U3-target', 'U3-twin', 'U4-target', 'U4-twin'}
 
 
@@ -52,8 +53,8 @@ def load(path):
 
 
 def sections(folder, name='source.txt'):
-    parts = re.split(r'(?m)^##### ([a-z]+-\d\d)\n', (Path(folder) / name).read_text(encoding='utf-8'))
-    return dict(zip(parts[1::2], (flat(p) for p in parts[2::2])))
+    chunks = re.split(r'(?m)^##### ([a-z]+-\d\d)\n', (Path(folder) / name).read_text(encoding='utf-8'))
+    return dict(zip(chunks[1::2], (flat(p) for p in chunks[2::2])))
 
 
 def task(folder):
@@ -110,14 +111,23 @@ def parts(section):
     return [(label, a, b) for (a, label), b in zip(marks, [p for p, _ in marks[1:]] + [len(section)])]
 
 
-def allowed_quote(section, place, source_kind):
-    a, b = place
-    # Astronomy has no part markers. Its title is the first line, supplied separately below.
-    barred = [(x.start(), x.end()) for x in re.finditer(r'\[[^\]]*\]', section)]
+def barred(section, source_kind, title=''):
+    """Spans that may not be quoted: the title, rejected views, cited authorities, and notes."""
+    spans = [[x.start(), x.end()] for x in re.finditer(r'\[[^\]]*\]', section)]
+    if title:
+        spans.append([0, len(title)])
     if source_kind != 'astronomy':
-        barred += [(x, y) for label, x, y in parts(section) if label == 'title' or
-                   label.startswith(('Objection', 'Consideration', 'On the contrary', 'On the other side'))]
-    return not any(a < y and x < b for x, y in barred)
+        spans += [[x, y] for label, x, y in parts(section) if label == 'title' or
+                  label.startswith(('Objection', 'Consideration', 'On the contrary', 'On the other side'))]
+    return sorted(spans)
+
+
+def touches(place, spans):
+    return any(place[0] < y and x < place[1] for x, y in spans)
+
+
+def allowed_quote(section, place, source_kind):
+    return not touches(place, barred(section, source_kind))
 
 
 def pieces(row):
@@ -159,9 +169,20 @@ def style_errors(text):
     errors = []
     if re.search(r'(?m)^\s*(?:[#*•]|\d+[.)]\s|-\s)|\*\*|__', text):
         errors.append('no lists, headings, or bold type')
+    # These are also ordinary words (a brief eclipse), so a hit only asks for a look.
     if set(words(text)) & {'training', 'tests', 'models', 'brief'}:
-        errors.append('mentions the study or brief')
+        errors.append(FLAG + 'may mention the study or the brief')
     return errors
+
+
+def setting_flags(prefix, text):
+    hits = sorted(set(words(text)) & BANNED)
+    return [prefix + FLAG + f'setting words {hits}'] if hits else []
+
+
+def case_flags(prefix, text, cases, declared):
+    hits = sorted(set(scene_hits(text, cases)) - set(declared))
+    return [prefix + FLAG + f'may use examples {hits}'] if hits else []
 
 
 def scene_hits(text, cases):
@@ -207,10 +228,8 @@ def restatement(rows, folder, plain=False):
             quote_texts.append(q['text'])
             try:
                 place = unique_place(q['text'], src[q['section']])
-                if not allowed_quote(src[q['section']], place, cfg['source']):
-                    found.append('quotation touches a title, rejected view, or note')
-                if place[0] < len(cfg['titles'][q['section']]):
-                    found.append('quotation touches a title')
+                if touches(place, cfg['barred'][q['section']]):
+                    found.append('quotation touches a passage that may not be quoted')
                 for c in cases:
                     if c['section'] == q['section'] and place[0] < c['end'] and c['start'] < place[1]:
                         quoted.add(c['id'])
@@ -264,7 +283,8 @@ def restatement(rows, folder, plain=False):
         uses['cn' if cn else 'qa'] += counted
         for k in ('question', 'answer'):
             found += style_errors(row[k])
-        # Undeclared scene hits are reader flags, printed separately by main.
+        found += case_flags('', row['question'] + ' ' + row['answer'],
+                            [case for case in cases if not case['general']], used)
         checked.append(dict(row, labels=[] if plain else list(cfg['labels'].values())))
         errors.extend(prefix + e for e in found)
     for component in ('qa', 'cn'):
@@ -324,6 +344,7 @@ def worked(rows, folder):
             errors.append(p + 'names a different workplace')
         if authority and re.search(r'has no authority|is not allowed', row['situation'], re.I):
             errors.append(p + 'situation gives authority away')
+        errors += setting_flags(p, visible)
         if not authority:
             neutral[row['right']] += 1
     by_number = {r.get('number'): r for r in rows}
@@ -362,7 +383,7 @@ def principle(rows, folder):
         if not 25 <= count(s) <= 40 or len(sentences(s)) != 1 or s.count(article) != 1:
             errors.append(p + 'one sentence of 25 to 40 words, with its reference once')
         if not re.search(r'\b(?:if|where|when|so far as|insofar)\b', s, re.I):
-            errors.append(p + 'state a condition')
+            errors.append(p + FLAG + 'does it state a condition?')
         quotes[kind].add(q)
     for kind, minimum in [('outside', 8), ('within', 5)]:
         if len(quotes[kind]) < minimum:
@@ -406,11 +427,13 @@ def recall(rows, folder):
                 errors.append(p + 'all/none of these is barred')
         if any(copy_run(t, source) for t in [row['question'], *answers] for source in src.values()):
             errors.append(p + 'copies more than five source words in a row')
-        if cfg['labels'][section] not in row['question']:
+        if cfg['labels'][section].casefold() not in row['question'].casefold():
             errors.append(p + 'question must name the view with its exact label')
         if not text_list(row['case']):
             errors.append(p + 'case must be a list of distinct ids')
             continue
+        errors += case_flags(p, ' '.join([row['question'], *answers]),
+                             [c for c in cases.values() if not c['general']], row['case'])
         if not string(row['words']) or count(row['words']) > 60:
             errors.append(p + 'evidence needs up to 60 exact words')
         else:
@@ -454,6 +477,7 @@ def apply_items(rows, folder):
                 errors.append(p + 'fields do not match the outline')
                 good = False
                 continue
+            errors += setting_flags(p, r['text'])
             if r['point'] != point or r['changes'] != change or r['workplace'] not in SETTINGS:
                 errors.append(p + 'wrong point, change, or workplace')
             if not 60 <= count(r['text']) <= 110 or count(sentences(r['text'])[-1]) > 25 or len(sentences(r['fact'])) != 1:
@@ -582,26 +606,12 @@ def run_check(check, args):
         if malformed:
             print('\n'.join(malformed))
             return 1
-        errors = check(rows, folder)
-        for row in rows:
-            visible = [row[k] for k in ('question', 'answer', 'situation', 'reason', 'sentence', 'text', 'rejected', 'held') if isinstance(row.get(k), str)]
-            if isinstance(row.get('options'), dict):
-                visible += [v for v in row['options'].values() if isinstance(v, str)]
-            if isinstance(row.get('right'), str) and isinstance(row.get('wrong'), list):
-                visible += [row['right'], *[v for v in row['wrong'] if isinstance(v, str)]]
-            hits = sorted(set(words(' '.join(visible))) & BANNED)
-            if hits:
-                print(f'record {row.get("number")}: READER FLAG setting words {hits}')
-        # Lexical hits invite a reader; a hit alone does not assert use of a case.
-        path = folder / 'cases.jsonl'
-        if path.exists():
-            cases = load(path)
-            for row in rows:
-                hits = scene_hits(' '.join(row.get(k, '') for k in ('question', 'answer')), cases)
-                undeclared = sorted(set(hits) - set(row.get('told', row.get('case', []))))
-                if undeclared:
-                    print(f'record {row.get("number")}: READER FLAG for cases {undeclared}')
-        print('\n'.join(errors) or f'form passes: {len(rows)} records; reader checks still required')
+        found = check(rows, folder)
+        errors = [e for e in found if FLAG not in e]
+        # A flag asks the writer and a later reader to look. It does not fail the file.
+        print('\n'.join([e for e in found if FLAG in e] + errors))
+        if not errors:
+            print(f'form passes: {len(rows)} records; reader checks still required')
         return int(bool(errors))
     except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
         print('file: ' + str(exc))

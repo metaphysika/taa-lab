@@ -45,10 +45,10 @@ class WriterFoldersMap(unittest.TestCase):
                 ('packet', 'Thomas Aquinas', 'Aquinas', '"Aquinas, I-II q.18 a.4"'),
                 ('astronomy', 'Cecil G. Dolmage', 'Dolmage', '"Dolmage, section 6, The Earth"')]:
             files = f.make_files('restatement', source=source, section=8, **self.kw)
-            expected = (f.DOCS / f.BRIEFS['restatement']).read_bytes()
+            expected = f.lf(f.DOCS / f.BRIEFS['restatement'])
             expected = expected.replace(b'{AUTHOR}', author.encode()).replace(b'{AUTHOR_SHORT}', short.encode()).replace(b'{ATTRIBUTION}', attribution.encode())
-            self.assertEqual(files[f.BRIEFS['restatement']], expected)
-            self.assertEqual(set(files), {f.BRIEFS['restatement'], 'source.txt', 'cases.jsonl', 'TASK.txt', 'check.py'})
+            self.assertEqual(files['BRIEF.md'], expected)
+            self.assertEqual(set(files), {'BRIEF.md', 'source.txt', 'cases.jsonl', 'TASK.txt', 'check.py'})
             cases = [json.loads(line) for line in files['cases.jsonl'].splitlines()]
             self.assertTrue(all(case['section'].startswith(source+'-') for case in cases))
             self.assertTrue(all('general' in case and 'partners' not in case for case in cases))
@@ -101,7 +101,7 @@ class WriterFoldersMap(unittest.TestCase):
             'recall': {'source.txt', 'cases.jsonl', 'TASK.txt'}}
         for kind, other in expected.items():
             files = f.make_files(kind, setting=1, **self.kw)
-            self.assertEqual(set(files), other | {f.BRIEFS[kind], 'check.py'})
+            self.assertEqual(set(files), other | {'BRIEF.md', 'check.py'})
         mapper = f.make_files('case_map', **self.kw)
         rules = mapper['RULES.md'].decode()
         self.assertTrue(rules.startswith('## 3.'))
@@ -175,26 +175,45 @@ class WriterFoldersMap(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.compile_map(self.groups, src, rows[:-1], rows, review)
 
-    def test_freeze_inventory_missing_map_changed_folder_and_hash_check(self):
+    def test_writers_outside_aquinas_learn_nothing_of_him(self):
+        real = dict(marks=[dict(id=g['id'], general=False, reason='') for g in f.load(f.HERE / 'register_v1.jsonl')
+                           if not g['section'].startswith('prose-')])
+        told = ['aquinas', 'on the contrary', 'phinees', 'objection', 'scripture', 'summa', 'packet', 'prose-']
+        for job in [dict(kind='restatement', source='astronomy', section=8), dict(kind='recall', source='astronomy'),
+                    dict(kind='worked', setting=1), dict(kind='apply')]:
+            files = f.make_files(**job, **real)
+            # The manual itself and the outline's own ban list may use a listed word.
+            text = ' '.join([*files, files['check.py'].decode(), files.get('TASK.txt', b'').decode()]).lower()
+            if job['kind'] == 'apply':
+                text = text.replace("'scripture'", '')
+            self.assertEqual([w for w in told if w in text], [], job)
+            self.assertNotIn(b'aquinas', b''.join(files.values()).lower())
+
+    def test_freeze_covers_every_folder_and_sees_changes(self):
+        names = set(z.jobs())
+        self.assertEqual(len(names), 4 + 3 + 16 + 3*12 + 3*3)
+        with self.assertRaises((OSError, ValueError)):
+            with patch.object(z, 'DATA', ['absent.jsonl']):
+                z.create(**self.kw)
+        with patch.object(z, 'DATA', []):
+            manifest = z.create(**self.kw)
+            self.assertEqual(set(manifest['folders']), names)
+            self.assertNotIn(z.LATER, manifest['folders']['plain-08'])
+            self.assertEqual(z.differences(manifest, z.create(**self.kw)), [])
+            texts = deepcopy(self.texts)
+            texts['astronomy'][11] += ' Changed.'
+            changed = z.differences(manifest, z.create(**dict(self.kw, texts=texts)))
+            self.assertIn('folders: recall-astronomy', changed)
+            self.assertNotIn('folders: recall-packet', changed)
+        short = deepcopy(manifest)
+        del short['folders']['worked-16']
+        self.assertEqual(z.differences(short, manifest), ['folders: worked-16'])
         folder = self.root / 'writer'
         f.build('worked', folder, setting=1, **self.kw)
-        # Production data files are absent. Do not manufacture them in the repository.
-        with self.assertRaises(OSError):
-            z.create([folder])
-        artifact = self.root / 'synthetic.txt'
-        artifact.write_text('Artificial bytes.', encoding='utf-8')
-        with patch.object(z, 'inventory', return_value=[artifact]):
-            manifest = z.create([folder])
-        self.assertEqual(z.check(manifest), [])
-        artifact.write_text('Changed artificial bytes.', encoding='utf-8')
-        self.assertTrue(z.check(manifest))
-        with self.assertRaises(ValueError):
-            z.check(dict(manifest, files=manifest['files']*2))
+        self.assertEqual(z.check_folder(manifest, 'worked-01', folder), [])
+        self.assertEqual(z.check_folder(manifest, 'worked-02', folder), ['TASK.txt'])
         (folder / 'extra.txt').write_text('Extra.', encoding='utf-8')
-        with self.assertRaisesRegex(ValueError, 'file list changed'):
-            z.inventory([folder])
-        with self.assertRaises(ValueError):
-            z.inventory([])
+        self.assertEqual(z.check_folder(manifest, 'worked-01', folder), ['extra.txt'])
 
 
 if __name__ == '__main__':

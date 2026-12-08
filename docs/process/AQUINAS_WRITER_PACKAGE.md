@@ -19,7 +19,7 @@ Every writer is a fresh task. It gets one folder with the files listed here and 
 | Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, their case entries, and sections 3 and 4 of amendment 4 |
 | Fidelity, audit, form, and overlap readers | Not the Astra family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
 
-Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
+Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. In the folder the brief is called `BRIEF.md`, since the file names here would tell every writer that the study is about Aquinas. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
 
 **Roles that may not be combined.** No mapper, register reader, or calibration writer is used again in this study. No one who writes training text writes or checks items. No reader checks what it wrote.
 

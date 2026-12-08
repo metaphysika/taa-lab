@@ -25,23 +25,30 @@ BRIEFS = dict(restatement='AQUINAS_WRITER_BRIEF_RESTATEMENT.md', plain='AQUINAS_
               probe='AQUINAS_ITEM_OUTLINE_PROBE.md', case_map='AQUINAS_CASE_MAP_BRIEF.md')
 CHECKS = dict(restatement='restatement', plain='plain', worked='worked', principle='principle',
               recall='recall', apply='apply_items', probe='probe', case_map='case_map')
-COMMON = {'STOP', 'BANNED', 'flat', 'words', 'content_tokens', 'load', 'sections', 'task', 'count', 'sentences',
-          'fields', 'string', 'text_list', 'ordered', 'unique_place', 'parts', 'allowed_quote',
-          'pieces', 'linked', 'near_errors', 'copy_run', 'style_errors', 'scene_hits', 'run_check'}
+
+
+def needed(tree, start):
+    """Names of the top-level functions and constants that a checker really uses."""
+    tops = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            tops[node.name] = node
+        elif isinstance(node, ast.Assign):
+            tops[node.targets[0].id] = node
+    found, todo = set(), list(start)
+    while todo:
+        name = todo.pop()
+        if name in tops and name not in found:
+            found.add(name)
+            todo += [n.id for n in ast.walk(tops[name]) if isinstance(n, ast.Name)]
+    return found
 
 
 def checker_bytes(kind):
-    """Select code by an explicit list; never ship corpus rules or unrelated checks."""
+    """Ship only the code this checker uses, so that it says nothing about other work."""
     path = Path(writer_check.__file__)
     source = path.read_text(encoding='utf-8')
     tree = ast.parse(source)
-    names = COMMON | {CHECKS[kind]}
-    if kind in ('restatement', 'plain'):
-        names |= {'FORMS', 'restatement'}
-    if kind in ('worked', 'apply'):
-        names |= {'SETTINGS', 'BANNED'}
-    if kind == 'case_map':
-        names |= {'TAGS'}
     selected = []
     class Specialize(ast.NodeTransformer):
         def visit_Name(self, node):
@@ -61,10 +68,13 @@ def checker_bytes(kind):
             self.generic_visit(node)
             return (node.body if node.test.value else node.orelse) if isinstance(node.test, ast.Constant) else node
     for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name == 'restatement':
+            ast.fix_missing_locations(Specialize().visit(node))
+    names = needed(tree, [CHECKS[kind], 'run_check'])
+    for node in tree.body:
         name = node.name if isinstance(node, ast.FunctionDef) else (node.targets[0].id if isinstance(node, ast.Assign) else None)
         if isinstance(node, (ast.Import, ast.ImportFrom)) or name in names:
             if name == 'restatement':
-                node = ast.fix_missing_locations(Specialize().visit(node))
                 selected.append(ast.unparse(node))
             else:
                 selected.append(ast.get_source_segment(source, node))
@@ -72,6 +82,11 @@ def checker_bytes(kind):
     result = '\n\n'.join(selected) + '\n'
     compile(result, 'check.py', 'exec')
     return result.encode('utf-8')
+
+
+def lf(path):
+    """File bytes with LF line ends, so that hashes do not depend on the checkout."""
+    return Path(path).read_bytes().replace(b'\r\n', b'\n')
 
 
 def entries(groups):
@@ -142,21 +157,25 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
         files[name] = value if isinstance(value, bytes) else value.encode('utf-8')
     def source_file(name, text_source):
         put(name, ''.join(f'##### {text_source}-{i:02}\n{text}\n\n' for i, text in enumerate(texts[text_source], 1)))
-    brief = (DOCS / BRIEFS[kind]).read_bytes()
+    brief = lf(DOCS / BRIEFS[kind])
     if kind == 'restatement':
         a = source == 'packet'
         for old, new in {'{AUTHOR}': 'Thomas Aquinas' if a else 'Cecil G. Dolmage',
                          '{AUTHOR_SHORT}': 'Aquinas' if a else 'Dolmage',
                          '{ATTRIBUTION}': '"Aquinas, I-II q.18 a.4"' if a else '"Dolmage, section 6, The Earth"'}.items():
             brief = brief.replace(old.encode('utf-8'), new.encode('utf-8'))
-    put(BRIEFS[kind], brief)
+    put('BRIEF.md', brief)  # the repo's file names would name Aquinas to every writer
     put('check.py', checker_bytes(kind))
     if source_kind:
         source_file('source.txt', source)
         put('cases.jsonl', dump(c for c in marked_cases(groups, marks) if c['section'].startswith(source + '-')))
         titles, labels = title_labels(texts, source)
         cfg = dict(source=source, sections=list(titles), titles=titles, labels=labels)
+        if kind != 'recall':
+            cfg['barred'] = {s: writer_check.barred(flat(text), source, flat(titles[s]))
+                             for s, text in zip(titles, texts[source])}
         if kind == 'recall':
+            cfg['note'] = 'In each question, say whose view it is with the exact label of its section.'
             cfg['caps'] = {s: ({4: 7, 6: 6, 8: 9}.get(int(s[-2:]), 1) if source == 'astronomy' else 1) for s in titles}
         else:
             numbers = calibration_numbers(section) if calibration else list(range(1, 89))
@@ -175,7 +194,7 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
                 raise ValueError('accepted records must match the task numbers and include case')
             permitted = 'number form question answer quotes told case'.split()
             put('records_a.jsonl', dump({k: r[k] for k in permitted} for r in accepted))
-            put('glossary.json', (HERE / 'glossary_b2_v1.json').read_bytes())
+            put('glossary.json', lf(HERE / 'glossary_b2_v1.json'))
         put('TASK.txt', json.dumps(cfg, ensure_ascii=False, indent=2) + '\n')
     elif kind == 'worked':
         if type(setting) is not int or not 1 <= setting <= 16:
