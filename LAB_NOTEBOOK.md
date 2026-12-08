@@ -18045,3 +18045,16 @@ Details: `docs/process/AQUINAS_JOB_A_CHECK_RESULT_2026-12-07.md`. Evidence: `res
 **Forecast, before any reading** (set again for the narrower test; the first version is in Git). The packet has 15 to 40 case groups, 65%. Both readers listed at least half of them, 70%. Astronomy has more case groups than the packet, 45%. Cases fill more than half of at least one astronomy section, 70%, and of at least one packet section, 15%.
 
 No run is involved. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_3.md`.
+
+
+## 2026-12-07: Aquinas illustration register v1: 38 packet cases, 41 prose, 55 astronomy (v0.24.149, offline, $0)
+
+**Result.** Grok and Neon each read the packet, matched prose v1, and the astronomy manual, and listed the illustrations they found. Nothing was removed. Case groups from these two: packet 37 (20 listed by both), prose 38 (20 by both), and astronomy 52 (41 by both). Two packet cases lacked a prose partner, and a third reader (Fable) found both. Grok listed many more near-rules and short quotations than Neon.
+
+**Astra's review at `0c3c8838`: NOT READY; every number and the rebuild confirmed, but both readers had missed cases.** Five passages were added, among them the two effects of self-defense, the heart of II-II q.64 a.7. Two entries were added to correct the mark on the joke-lie case, and two article labels were fixed. The additions are in a separate file marked `review`, and no reader's vote was changed. Final case groups: packet 38, prose 41, astronomy 55. No second review, because the changes follow the findings and the rebuild is tested.
+
+**Forecasts.** Occurred: the packet has 15 to 40 cases (65%), both readers listed at least half of them (70%, narrowly), astronomy has more than the packet (45%), and cases fill more than half of an astronomy section (70%; three sections). Did not occur: the same for a packet section (15%).
+
+**To settle before the writer briefs are frozen.** (1) Cases fill 73%, 70%, and 94% of astronomy sections 04, 06, and 08, so the cap must be amended. (2) Some setting words, such as *order* and *authority*, are too general to ban from sealed cases. (3) Some fact patterns are close to the principle under test, so the bar on them needs a line. (4) One "affirmed" mark per group is too coarse for tagging principles. Amendment 3 foresaw only a small part of (2), and none of (3) or (4). The register itself is not changed.
+
+No study model was run. Details: `docs/process/AQUINAS_REGISTER_RESULT_2026-12-07.md`.

@@ -13,6 +13,9 @@ MARK = re.compile(r'(?m)^##### ([a-z]+-\d\d)\n')
 CLOSERS = '"\'”’)]'
 OPENERS = '"\'“‘(['
 PARTNER = 'partner'
+REVIEW = 'review'
+# Paragraphs left in the packet when the labeled start of their reply was omitted (build_packet.OMIT).
+LEFTOVER = {'packet-08': 'With regard to Phinees', 'packet-11': 'Some, however, are commended in the Scriptures'}
 SHORT = re.compile(r'\b(Dr|Mr|Mrs|St|Prof|Phys|Ethic|Div|Nom|Civ|i\.e|e\.g|viz|cf)\.$')
 # A keyword screen for the settings in design 7.3, for the report only. It is not complete.
 SEALED_SIDE = set('''clinic clinics pharmacy pharmacies university laboratory lab labs software computer
@@ -147,10 +150,12 @@ def check_partners(answers, asks, sections):
     return errors
 
 
-def packet_part(section, start):
+def packet_part(name, section, start):
     """Which part of the article a packet span starts in."""
     marks = [(m.start(), m.group()) for m in re.finditer(
         r'(?<=\s)(Objection \d+:|On the contrary,|I answer that,|Reply to Objection \d+:)', section)]
+    if name in LEFTOVER and LEFTOVER[name] in section:
+        marks = sorted(marks + [(section.index(LEFTOVER[name]), 'rest of an omitted reply')])
     before = [label for place, label in marks if place <= start]
     return before[-1].rstrip(':,') if before else 'title'
 
@@ -188,13 +193,13 @@ def group(members, links, sections):
 
 def place(reader, row, sections):
     start, end = locate(row['span'], sections[row['section']])
-    part = packet_part(sections[row['section']], start) if row['section'].startswith('packet-') else None
+    part = packet_part(row['section'], sections[row['section']], start) if row['section'].startswith('packet-') else None
     return dict(row, reader=reader, start=start, end=end, part=part)
 
 
 def collect(lists, sections):
     """Both first readers' lists -> (members, links)."""
-    if len(lists) != 2 or PARTNER in lists:
+    if len(lists) != 2 or {PARTNER, REVIEW} & set(lists):
         raise ValueError('exactly two first readers required')
     members, links = [], []
     for reader, rows in sorted(lists.items()):
@@ -218,8 +223,8 @@ def make_asks(lists, sections):
             and (m['reader'], m['id']) not in linked]
 
 
-def build(lists, answers, sections):
-    """Two lists and the partner reader's answers -> (all groups, report)."""
+def build(lists, answers, sections, review=()):
+    """Two lists, the partner reader's answers, and entries added on review -> (all groups, report)."""
     members, links = collect(lists, sections)
     errors = check_partners(answers, make_asks(lists, sections), sections)
     if errors:
@@ -229,6 +234,11 @@ def build(lists, answers, sections):
         if answer['entry'] is not None:
             members.append(dict(place(PARTNER, answer['entry'], sections), ask=answer['ask']))
             links.append(((PARTNER, answer['entry']['id']), tuple(answer['ask'].split(':', 1))))
+    errors = check(list(review), sections)
+    if errors:
+        raise ValueError(f'review: {errors}')
+    members += [place(REVIEW, row, sections) for row in review]
+    links += [((REVIEW, row['id']), (REVIEW, m)) for row in review for m in row['mirrors']]
     final = group(members, links, sections)
     by_section = {}
     for name, text in sections.items():
@@ -240,6 +250,7 @@ def build(lists, answers, sections):
                                    by_both=sum(g['kind'] == k and len(g['readers']) == 2 for g in early))
                            for k in ('CASE', 'COMPARISON')},
             final_cases=len(cases), from_partner_only=sum(g['readers'] == [PARTNER] for g in cases),
+            from_review_only=sum(g['readers'] == [REVIEW] for g in cases),
             words=total, case_words=inside, over_half=2 * inside > total)
     used = {w for g in final if g['kind'] == 'CASE' for w in g['setting_words']}
     return final, dict(
@@ -262,6 +273,25 @@ def prepare(folder, brief):
     (folder / 'BRIEF.md').write_bytes(Path(brief).read_bytes())
 
 
+def freeze(here):
+    """Rebuild every output file from the four saved entry files and the hash-checked texts."""
+    from .job_a_inputs import sources
+    from .openbook_inputs import sha
+    here, (texts, hashes) = Path(here), sources()
+    sections = {f'{n}-{i:02}': flat(t) for n in TEXTS for i, t in enumerate(texts[n], 1)}
+    names = {k: f'register_v1_{k}.jsonl' for k in ('grok', 'neon', PARTNER, REVIEW)}
+    groups, report = build({k: load(here / names[k]) for k in ('grok', 'neon')}, load(here / names[PARTNER]),
+                           sections, load(here / names[REVIEW]))
+    files = {'register_v1.jsonl': dump(g for g in groups if g['kind'] == 'CASE'),
+             'register_v1_supplement.jsonl': dump(g for g in groups if g['kind'] != 'CASE')}
+    manifest = dict(version='v1', report=report,
+                    inputs_sha256={n: sha((here / n).read_bytes()) for n in names.values()},
+                    outputs_sha256={n: sha(b) for n, b in files.items()},
+                    texts_sha256={n: h for n, h in hashes.items() if n.startswith(('aquinas_', 'matched_', 'manual_astronomy'))})
+    files['register_v1_manifest.json'] = (json.dumps(manifest, indent=1, sort_keys=True) + '\n').encode('utf-8')
+    return files
+
+
 def dump(rows):
     return ''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows).encode('utf-8')
 
@@ -273,6 +303,11 @@ def load(path):
 def main(args):
     if len(args) == 3 and args[0] == 'prepare':
         prepare(args[1], args[2])
+        return 0
+    if args == ['freeze']:
+        here = Path(__file__).resolve().parent
+        for name, data in freeze(here).items():
+            (here / name).write_bytes(data)
         return 0
     if len(args) != 1:
         print('usage: python check.py entries.jsonl')

@@ -22,7 +22,9 @@ Everything else in 6.2 stands.
 1. **Nothing is dropped.** Every entry of every reader is kept whole, with its own span, article part, point, and fact pattern. No one, including the planner, may remove one.
 2. **Grouping.** CASE entries of the same section whose spans overlap form one case group. COMPARISON entries are grouped in the same way, apart from the cases, and go to the supplement. If one reader calls a passage a case and the other a comparison, it is in both. Links never change a kind.
 3. **Partners.** The prose retells the packet, so each case in one should be linked to a case in the other. For every single CASE entry that its own reader did not link to a CASE, the partner reader finds the passage in the matching section that retells it and fills in a full CASE entry, or answers "none." Its answers are kept in their own file, named by reader and entry id. The program then groups everything again. Agreement is counted before the partner entries are added.
-4. The final register can be rebuilt from the two lists (labeled `grok` and `neon`), the partner file, and the hash-checked texts in the repo.
+4. The final register can be rebuilt from the two lists (labeled `grok` and `neon`), the partner file, the review file (point 5), and the hash-checked texts in the repo.
+
+5. **Added after the readings, before the freeze (2026-12-07).** The review of the finished register may add entries that the readers missed or misjudged. They go in a separate file marked `review`, change no reader's file or vote, and do not count toward agreement. The first text of this amendment did not provide for this.
 
 ## Reported with the register
 
