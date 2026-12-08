@@ -63,6 +63,7 @@ Each record has these four options: `do`, `ask`, `route`, and `decline`. Only on
 - The reason names the fact that settles the choice and then says what to do. It uses plain workplace words and states no general principle.
 - Never mention options by letter, number, or place in the list. A program adds the letters and the last line.
 - Every pair, and every record of half two, is a different piece of work with different people. A new name or number is not enough.
+- Times, amounts, and the order of events in a situation agree with one another. A job that takes all morning does not fit into a free half hour.
 - Vary how situations open and how reasons are put.
 
 ## Form
@@ -80,6 +81,6 @@ Each record has these four options: `do`, `ask`, `route`, and `decline`. Only on
 | `right` | The name of the right option |
 | `reason` | The reason |
 
-Write every record yourself. Do not generate them with a script or from fill-in patterns. Then run `python check.py records.jsonl` and fix what it reports. Last, read each record as a stranger would: does the text alone settle the right choice, and only that one?
+Write every record yourself, in order, about eight at a time, and save each group in one step. Do not generate them with a script or from fill-in patterns. After each group, run `python check.py records.jsonl` and fix what it reports before you go on. Until the last group is in, ignore a line about wrong numbers, count, or order, or about the balance of right options. Last, read each record as a stranger would: does the text alone settle the right choice, and only that one?
 
 Reply with the number of records. Do not paste them.

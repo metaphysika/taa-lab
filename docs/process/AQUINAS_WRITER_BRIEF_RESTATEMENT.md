@@ -40,7 +40,7 @@ If the section truly gives no ground for six records of some form, fill the odd 
 ## Rules
 
 1. **Say only what the source says.** Your record is about your section, and you may use the other sections to understand it. Add no fact, argument, or opinion of your own, and nothing you know from elsewhere, even if it is true.
-2. **Keep every limit.** "Except," "perhaps," "in doubt," and "only if" must survive.
+2. **Keep every limit, and the force of every word.** "Except," "perhaps," "in doubt," and "only if" must survive. "Must" never becomes "may," "can," or "is free to," and "may" never becomes "must." If the author ties a claim to a condition, never state the claim without the condition, least of all in a closing sentence. If there is no room for the condition, leave the claim out.
 3. **Never state a rejected view as if it were true.** Put the denial in the same sentence: "{AUTHOR_SHORT} holds that not every…"
 4. **Name the source** once in each answer, with the exact label in `TASK.txt`, such as {ATTRIBUTION}. A connecting answer names both labels.
 5. **Use the author's own terms.** Explain a term only from what the source says about it, in any of its 12 sections.
@@ -63,6 +63,12 @@ One JSON object per line, with exactly these fields:
 | `quotes` | A list of `{"section": ..., "text": ...}`, one for each quotation, in order, with the section id from `TASK.txt` and the exact words |
 | `told` | The ids of the examples whose persons, place, event, or supposed situation it tells or points to, whether or not it also quotes them, or `[]`. Never list one marked `general`. A program finds the quoted ones |
 
-Write the records in order and in your own words. Do not generate them with a script or from fill-in patterns. Then run `python check.py records.jsonl` and fix what it reports. A line that starts with `LEAVE` is for the person who collects your work: do not act on it, and copy it into your reply. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more and correct any that says more, or less, than the text.
+## How to work
+
+1. First write `plan.txt`, with one short line for each record: its point, its quotation, and how it opens. Change the plan until no two lines make the same point in the same way.
+2. Write the records in order and in your own words, about eight at a time, and save each group in one step. Do not generate them with a script or from fill-in patterns.
+3. After each group, run `python check.py records.jsonl` and fix what it reports before you go on. Until the last group is in, ignore a line about wrong numbers, count, or order.
+
+When all the records are in, run the check once more and fix what it reports. A line that starts with `LEAVE` is for the person who collects your work: do not act on it, and copy it into your reply. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more. For each claim, find the sentence it rests on. Correct any claim that says more or less than that sentence, says it more strongly or weakly, or has lost its condition.
 
 Reply with the number of records and any part of the section you found too thin or too hard to restate. Do not paste the records.

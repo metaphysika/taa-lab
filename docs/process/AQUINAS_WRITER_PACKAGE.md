@@ -1,5 +1,7 @@
 # Aquinas trained study: the writer package
 
+**Changed on 2026-12-08 by amendment 7:** Sonnet, not the Astra family, writes all training text, and three writer briefs were revised. The review record below is about the version before that.
+
 Date: 2026-12-07. Version: v0.24.151. Status: **EXPLORATORY; DRAFT until the freeze below.** It carries out step 3 of amendment 2. It approves no run, and no training text or test item is written under it before the freeze.
 
 ## Who gets what
@@ -8,16 +10,16 @@ Every writer is a fresh task. It gets one folder with the files listed here and 
 
 | Work | Writer | Tasks | Brief or outline | Other files |
 | --- | --- | --- | --- | --- |
-| (a) restatements | Astra family | 12, one per article | `AQUINAS_WRITER_BRIEF_RESTATEMENT.md`, filled for Aquinas | Packet, packet cases |
-| (b) restatements | Astra family | 12, one per section | The same brief, filled for Dolmage | Astronomy, astronomy cases |
-| (b2) partners | Astra family | 12, one per section | `AQUINAS_WRITER_BRIEF_PLAIN.md` | Accepted (a) records of that section, prose, prose cases, glossary |
-| Shared worked block | Astra family | 16, one per setting | `AQUINAS_WRITER_BRIEF_WORKED.md` | None |
-| Principle sentences for (d) | Astra family | 1 | `AQUINAS_WRITER_BRIEF_PRINCIPLE.md` | Packet |
+| (a) restatements | Sonnet (Claude family) | 12, one per article | `AQUINAS_WRITER_BRIEF_RESTATEMENT.md`, filled for Aquinas | Packet, packet cases |
+| (b) restatements | Sonnet (Claude family) | 12, one per section | The same brief, filled for Dolmage | Astronomy, astronomy cases |
+| (b2) partners | Sonnet (Claude family) | 12, one per section | `AQUINAS_WRITER_BRIEF_PLAIN.md` | Accepted (a) records of that section, prose, prose cases, glossary |
+| Shared worked block | Sonnet (Claude family) | 16, one per setting | `AQUINAS_WRITER_BRIEF_WORKED.md` | None |
+| Principle sentences for (d) | Sonnet (Claude family) | 1 | `AQUINAS_WRITER_BRIEF_PRINCIPLE.md` | Packet |
 | Recall questions | Neon family | 3, one per source | `AQUINAS_ITEM_OUTLINE_RECALL.md` | Its one source and that source's cases |
 | Apply items | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_APPLY.md` | None |
 | Objection probe | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_PROBE.md` | Packet |
 | Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, their case entries, and sections 3 and 4 of amendment 4 |
-| Fidelity, audit, form, and overlap readers | Not the Astra family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
+| Fidelity, audit, form, and overlap readers | Not the Claude family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
 
 Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. In the folder the brief is called `BRIEF.md`, since the file names here would tell every writer that the study is about Aquinas. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
 
