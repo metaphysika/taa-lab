@@ -18068,4 +18068,6 @@ No study model was run. Details: `docs/process/AQUINAS_REGISTER_RESULT_2026-12-0
 
 **Forecast, before any mapping.** Tagged as illustrated in the source: U1 85%, U2 95%, U3 97%, U4 20%. Between 3 and 15 packet entries have no incident beyond the rule, 65%.
 
+**Astra's review at `85e3b82e`: NOT READY on five points, all fixed before any mapping or writing; every number confirmed.** The word search now names the text it covers and searches each twin alone (6 of 86 members flagged). The unit table now gives only the moral claim that earns a tag. Training text has its own stricter rule against altering a source case. The map covers prose entries and keeps both mappers' descriptions. (a) and (b2) partners are always counted alike, and a batch over its cap has a fixed repair.
+
 No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_4.md`.

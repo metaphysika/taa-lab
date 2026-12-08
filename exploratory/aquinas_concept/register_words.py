@@ -23,6 +23,12 @@ def scene_hits(text, groups):
     return {k: v for k, v in hits.items() if len(v) >= 2}
 
 
+def pair_hits(pair, groups):
+    """The members that fail, each searched alone. A pair fails if this is not empty."""
+    hits = {member: scene_hits(text, groups) for member, text in pair.items()}
+    return {member: found for member, found in hits.items() if found}
+
+
 def caps(section):
     """Most records of one section's written batch that may use a case."""
     inside, total = section['case_words'], section['words']
@@ -32,7 +38,7 @@ def caps(section):
 
 
 def public_pairs():
-    """Pair name -> {member: all text a reader of the case would see}."""
+    """Pair name -> {member: the words its writer wrote for the model}. Fixed instructions are left out."""
     pairs = {}
     for row in json.loads((HERE / 'openbook_public_examples.json').read_text(encoding='utf-8')):
         member = 'target' if row['target'] else 'twin'
@@ -56,14 +62,13 @@ def report():
     listed = {w for g in groups for w in g['setting_words']}
     # A word is spared if any other public pair has it. The pair being judged never spares its own words.
     spared = {k: {w for j in used if j != k for w in used[j]} for k in used}
-    two = {k: scene_hits(' '.join(v.values()), groups) for k, v in pairs.items()}
-    cases = [scene_hits(text, groups) for v in pairs.values() for text in v.values()]
+    two = {k: pair_hits(v, groups) for k, v in pairs.items()}
     return dict(
-        pairs=len(pairs), cases=len(cases),
+        pairs=len(pairs), members=sum(map(len, pairs.values())),
         flagged_by_any_word=sum(bool(used[k] & listed) for k in used),
         flagged_by_any_word_not_spared=sum(bool(used[k] & listed - spared[k]) for k in used),
         flagged_by_two_words_of_one_case=sum(map(bool, two.values())),
-        cases_flagged_by_two_words=sum(map(bool, cases)),
+        members_flagged_by_two_words=sum(map(len, two.values())),
         two_word_hits={k: v for k, v in two.items() if v},
         raised_caps={k: caps(v) for k, v in sections.items() if caps(v) != PLAIN})
 
