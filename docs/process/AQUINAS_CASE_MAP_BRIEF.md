@@ -10,7 +10,7 @@ Read both texts in full first. For each entry, read the whole article before you
 
 Write `map.jsonl`: one JSON object for each line of `entries.jsonl`, in the same order, with exactly the fields `key` (copied: the case, the reader, and the entry), `incident`, and `claims`.
 
-**`incident`:** one sentence that says what is asked for or forbidden, the particular fact that settles the matter, and how the people stand to one another. Leave out names, places, and eras. Give `null` if nothing particular is left once the general rule is set aside.
+**`incident`:** one sentence that says what is asked for or forbidden, the particular fact that settles the matter, and how the people stand to one another. Leave out names, places, and eras. Give `null` if nothing particular is left once the general rule is set aside, and never a phrase that says so.
 
 | Passage (made up) | Incident |
 | --- | --- |

@@ -40,7 +40,8 @@ This fixes the details of amendment 2.
 - **Text compared:** question and answer, without any quotation and without any attribution label. A connecting record loses both of each.
 - **Content words:** `content_tokens` in `openbook_inputs.py`, taken from each remaining piece of text apart.
 - **Linked:** one shared run of six content words, or a similarity of 0.50 or more. A run lies inside one piece. It does not cross a removed part or pass from the question to the answer. Similarity uses all the pieces of a record joined in order, question first. It is the larger of the two `SequenceMatcher` ratios over the two lists of words (automatic junk off), one in each direction.
-- **Writers fix near-copies that their own checker reports inside their batch.** This is a rule of good writing, the same in every arm. Links across a whole arm are worked out later, by program, and only bar a record from being held out.
+- **Writers fix near-copies that their own checker reports inside their batch.** This is a rule of good writing, the same in every arm. Links across a whole arm are worked out later, by program, and only bar a record from being held out. The checker reads its limit from `TASK.txt`. The folders of the real batches are frozen with each of the three limits that section 9 allows, and the calibration batch picks one.
+- **Two things a writer never repairs alone.** If a batch is over its cap, the repair order of amendment 4 picks the records. If a (b2) quotation cannot be found, the pair goes to amendment 4's replacement rule. The checker marks both `LEAVE`. The builder then names the records to the same writer. A file with a `LEAVE` line is not accepted.
 - **Draw.** For each section and component, the pool is the list of free record numbers, as whole numbers from low to high. For Aquinas, a number is free only if both partners are. `random.Random("20261207|<text>|<section>|<component>|holdout").sample(pool, min(need, len(pool)))` draws them. `<text>` is `aquinas` or `astronomy`, `<section>` has two digits, `<component>` is `qa` or `cn`, and `need` is 6 or 2.
 - **If the pool is short,** the shortfall is drawn the same way, with `surplus` in place of `holdout`, from all the numbers not held out, low to high. Those records are dropped. (a) and (b2) always lose the same numbers. The order of steps and the floor of 72 of 96 stay as in amendment 2.
 
@@ -67,7 +68,7 @@ This fixes the details of amendment 2.
 
 ## 7. Public test items
 
-- **Words the model sees,** and the only words used in any overlap check: recall, the question and four answers; apply, the text; probe, each statement. Evidence fields and keys are never shown or compared. The question and each answer are separate pieces, in the sense of section 4.
+- **Words the model sees,** and the only words used in any overlap check: recall, the question and four answers; apply, the text; probe, each statement. Evidence fields and keys are never shown or compared. The question and each answer are separate pieces, in the sense of section 4. A recall question is compared in all four of its orders, and one hit in any order flags it. Each member and each statement is compared alone.
 - **Recall orders.** The list `[right, *wrong]` is mixed by `random.Random("20261207|recall|<source>|<number>").shuffle`. `<source>` is `packet`, `prose`, or `astronomy`, and `<number>` has no leading zeros. The four orders are that list turned left by 0, 1, 2, and 3 places, so the right answer stands once at each letter. Questions run in number order, with the four orders together.
 - **Apply and probe.** Every member and every statement is shown alone, with no pair name. Apply members start in number order, and statements start in pair order, the rejected one first. `random.Random("20261207|apply").shuffle` and `random.Random("20261207|probe").shuffle` mix them.
 - **Overlap.** Items are compared with the sets named in amendment 2, by the limits of section 4 as the calibration batch leaves them. A fresh reader settles the flagged ones with `AQUINAS_READER_BRIEF_OVERLAP.md`. An item that fails is replaced under the code OVERLAP.
@@ -83,7 +84,7 @@ Each mapper fills in 152 rows (76 packet entries and 76 prose entries). `key` is
 
 **What is written.** For each text arm: section 08 in full (88), and 26 records each of sections 07 and 09. The 26 are the first two of each question form (1, 2, 7, 8, and so on to 61 and 62) and numbers 67 to 70, which must join four different other sections. In the short batches at most 2 Q&A records and no connecting record may use a case. One setting of the worked block is also written. Section 09 was added because half of II-II q.64 a.7 lies inside cases.
 
-**How it is read, fixed now:**
+**How it is read, fixed now.** Every check is read, and every failed one is acted on:
 
 | Check | Rule |
 | --- | --- |
@@ -98,7 +99,7 @@ All of it is then discarded, and its writers are not used again. If a brief is a
 
 ## 10. Fidelity in the real batches
 
-Design 7.4 gives the 5% rule but no sample size. For each arm and section, 22 Q&A records and all 22 connecting records are read. The Q&A numbers are the first 22 in order of the SHA-256 of `amendment5-fidelity|<text>|<section>|<number>`, so (a) and (b2) have the same ones. One failure in 22 passes, and two reject the batch. A claim that one partner has and the other lacks counts as a failure of the (b2) record, whose only job is to match.
+Design 7.4 gives the 5% rule but no sample size. For each arm and section, 22 Q&A records and all 22 connecting records are read. The Q&A numbers are the first 22 in order of the SHA-256 of `amendment5-fidelity|<text>|<section>|<number>`, with no leading zero in the number, as in `amendment5-fidelity|aquinas|08|1`, so (a) and (b2) have the same ones. One failure in 22 passes, and two reject the batch. A claim that one partner has and the other lacks counts as a failure of the (b2) record, whose only job is to match.
 
 ## Review record
 

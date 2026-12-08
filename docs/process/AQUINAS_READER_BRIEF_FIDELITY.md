@@ -2,7 +2,7 @@
 
 You will check study records against the text they restate. You write no study material.
 
-**Read only the files in your folder:** this brief, `source.txt`, and `sample.jsonl`. If the folder also has `source_plain.txt`, the sample holds pairs, and you also do the second part. Open no other file, use no web search, and start no other agent. Read the named section, and any section a record quotes, in full before judging.
+**Read only the files in your folder:** this brief, `source.txt`, and `sample.jsonl`. If the folder also has `source_plain.txt` and `glossary.json`, the sample holds pairs, and you also do the second part. Open no other file, use no web search, and start no other agent. Read the named section, and any section a record quotes, in full before judging.
 
 ## Part one: every record
 
@@ -15,6 +15,7 @@ Mark a record FAIL if any of these is true, and give the code:
 | REVERSES | Gives the opposite of what the author holds, or gives a view he rejects as his own |
 | MISREADS | Gets a term, a step, or a link between sections wrong in some other way, or makes a claim stronger or weaker than the source does, such as "need not" turned into "must not" |
 | QUOTE | Uses a quotation to support something it does not say where it stands |
+| WORDS | Plain partners only: outside a quotation, uses an original term in a sense for which `glossary.json` gives plain words |
 
 **Connecting records** join two sections, and the author may not state the link himself. Pass one if each claim is given truly and the link says no more than the two passages together support. Fail it as ADDS only if it draws a conclusion that they do not support.
 
