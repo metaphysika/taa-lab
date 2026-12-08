@@ -18230,3 +18230,7 @@ No model was run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_6.md`.
 | At most 2 of 56 worked answers differ from the key or name two options | 65% |
 | PADDING and CIRCLE are each at most 10% in every arm | 55% |
 | All checks pass and no brief or cap is amended | 12% |
+
+**Same day: usage measured, and the start message changed for the rest of the batch.** The seven writers stopped after about 5 minutes with 134 of 336 records. They had used a whole 5-hour ChatGPT allowance, which began at 0%, and 15 points of the weekly one (73% to 88%). My message had told them to save records as they finished them, so they wrote one to four records per step, and every step read some 35,000 to 60,000 tokens again. When they resume, they are told to write about eight per step. The frozen briefs, checker, and folders do not change. So the first 134 records and the rest were written in different step sizes, and any difference between them is printed with the result. The Aquinas writers resume first; the others wait for the weekly reset on 2026-12-14.
+
+**Disclosed.** While looking up the usage, the planner saw parts of 11 section 07 Aquinas records. The forecast above was committed before that.
