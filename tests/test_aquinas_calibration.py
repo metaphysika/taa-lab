@@ -9,7 +9,7 @@ from exploratory.aquinas_concept import calibration as C
 from exploratory.aquinas_concept import writer_rules as R
 from exploratory.aquinas_concept.register import dump, flat, load
 from exploratory.aquinas_concept.writer_check import sections, task
-from exploratory.aquinas_concept.writer_folders import make_files
+from exploratory.aquinas_concept.writer_folders import make_files, plain_records
 from tests.test_aquinas_writer_fixtures import filler, worked_rows
 
 
@@ -36,7 +36,16 @@ class Calibration(unittest.TestCase):
                 C.put(folder / 'source.txt', f'{arm} source')
                 C.put(folder / 'cases.jsonl', dump([dict(id='x-07-c01', section='x-07', start=0, end=5, span='a b', general=False,
                                                          setting_words=['a7q1z0', 'a7q1z1'])]))
+        self.partner()
         C.put(self.work / 'w01' / 'records.jsonl', dump([{k: v for k, v in r.items() if k != 'id'} for r in worked_rows()]))
+        self.readers()
+
+    def partner(self):
+        for s in C.SECTIONS:
+            C.put(self.work / f'r{s:02}' / 'records_a.jsonl', plain_records(
+                load(self.work / 'accepted' / f'a-{s:02}.jsonl'), s, R.calibration_numbers(s)))
+
+    def readers(self):
         with mock.patch.object(C, 'form_check', return_value=(0, [])):
             C.readers(self.work)
 
@@ -110,12 +119,38 @@ class Calibration(unittest.TestCase):
     def test_near_copies_reach_the_result(self):
         for arm in ('a', 'b2'):
             path = self.work / 'accepted' / f'{arm}-08.jsonl'
-            C.put(path, dump(dict(r, answer='one two three four five six seven') for r in load(path)))
+            C.put(path, dump(dict(r, answer='one two three four five six seven eight nine ten') for r in load(path)))
         C.put(self.work / 'keys' / 'read.json', json.dumps(C.hashes(self.work)))
         self.read()
         result = self.report()
         self.assertEqual([(f['check'], f['arm']) for f in result['failed']], [('near_copies', 'aquinas')])
         self.assertEqual(len(result['linked_pairs']['aquinas']), 40)
+        for run, remedy in ((7, 'MOVE_TO_8_AND_0.60'), (8, 'STOP_FOR_AMENDMENT')):
+            result = self.report(run=run)
+            self.assertEqual(([f['remedy'] for f in result['failed']], result['linked_pairs']), ([remedy], {}))
+
+    def test_an_old_reading_never_meets_new_records(self):
+        self.read()
+        self.readers()  # nothing changed, so the readings stand
+        self.report()
+        path = self.work / 'accepted' / 'b-08.jsonl'
+        C.put(path, dump(dict(r, answer=r['answer'] + ' more') for r in load(path)))
+        with self.assertRaisesRegex(ValueError, 'move it first'):
+            self.readers()
+        with self.assertRaises(ValueError):
+            self.report()
+
+    def test_plain_records_must_come_from_these_originals(self):
+        path = self.work / 'accepted' / 'a-07.jsonl'
+        C.put(path, dump(dict(r, answer=r['answer'] + ' more') for r in load(path)))
+        with self.assertRaisesRegex(ValueError, 'other \\(a\\) records'):
+            self.readers()
+        self.partner()
+        self.readers()
+
+    def test_form_check_reads_any_character(self):
+        C.put(self.work / 'x' / 'check.py', "print('LEAVE \u2019')\nraise SystemExit(3)\n")
+        self.assertEqual(C.form_check(self.work / 'x'), (3, ['LEAVE \u2019']))
 
     def test_worked_reader_who_names_two_options_differs(self):
         self.read()
@@ -128,13 +163,15 @@ class Calibration(unittest.TestCase):
         for name, fields in [('g-as-07/verdicts.jsonl', dict(codes=['REVERSES'])), ('g-as-07/verdicts.jsonl', dict(verdict='FAIL')),
                              ('g-as-07/verdicts.jsonl', dict(notes='PADDING')), ('g-aq-07/extras.jsonl', dict(extra='')),
                              ('g-aq-07/extras.jsonl', dict(extra=[dict(id='r0', claim='x')])),
-                             ('h-w01/answers.jsonl', dict(answer='A')), ('h-w01/answers.jsonl', dict(answer=[]))]:
+                             ('h-w01/answers.jsonl', dict(answer='A')), ('h-w01/answers.jsonl', dict(answer=[])),
+                             ('h-w01/answers.jsonl', dict(answer=['A', 'B', 'C'])),
+                             ('g-as-07/verdicts.jsonl', dict(verdict='FAIL', codes=['WORDS'], why='Old word.'))]:
             with self.subTest(name=name, fields=fields):
                 self.change(name, **fields)
                 self.refused()
         for name in ('g-as-07/verdicts.jsonl', 'h-w01/answers.jsonl', 'g-aq-09/extras.jsonl'):
             rows = load(self.work / name)
-            for changed in (rows[1:], rows + rows[:1]):
+            for changed in (rows[1:], rows + rows[:1], [[1]] + rows[1:]):
                 C.put(self.work / name, dump(changed))
                 self.refused()
 
@@ -169,6 +206,14 @@ class Calibration(unittest.TestCase):
             C.put(self.work / 'f-b' / 'levels.jsonl', dump(levels))
             with self.assertRaises(ValueError):
                 C.settle(self.work, 'b')
+            for bad in (dict(level='E1', why=''), dict(level='E1', claims=['M1'])):
+                C.put(self.work / 'f-b' / 'levels.jsonl', dump([dict(levels[0], **bad)]))
+                with self.assertRaises(ValueError):
+                    C.settle(self.work, 'b')
+            C.put(self.work / 'f-b' / 'levels.jsonl', dump([dict(levels[0], level='E3')]))
+            C.settle(self.work, 'b')
+            self.assertFalse(C.accept(self.work, 'b', 7))  # a new incident is banned
+            self.assertFalse(out.exists())
             C.put(self.work / 'f-b' / 'levels.jsonl', dump([dict(levels[0], level='E1')]))
             C.settle(self.work, 'b')
             self.assertTrue(C.accept(self.work, 'b', 7))

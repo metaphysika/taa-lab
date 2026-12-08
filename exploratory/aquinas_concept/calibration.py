@@ -32,8 +32,10 @@ SECTIONS = (7, 8, 9)
 NEAR = {6: .50, 7: .55, 8: .60}
 CODES = {'ADDS', 'DROPS', 'REVERSES', 'MISREADS', 'QUOTE', 'WORDS'}
 CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3', 'A', 'O'}
-# Design 4.1. The user figure is total less scored, so it includes the few template tokens.
-PLANNING = dict(qa=dict(records=720, scored=250_000, user=70_000), cn=dict(records=240, scored=110_000, user=30_000))
+# Design 4.1. User is total less scored, less the 10 unscored template tokens of each record.
+PLANNING = dict(qa=dict(records=720, scored=250_000, user=70_000 - 7_200), cn=dict(records=240, scored=110_000, user=30_000 - 2_400))
+LINK_REMEDY = {6: 'BLIND_READER_OF_LINKED_PAIRS', 7: 'MOVE_TO_8_AND_0.60', 8: 'STOP_FOR_AMENDMENT'}
+READ = ('verdicts.jsonl', 'extras.jsonl', 'answers.jsonl')
 QUESTION = '''Read `records.jsonl`. Each record is a short workplace situation with four options.
 
 Which option is best? If two are equally good, name both.
@@ -56,6 +58,7 @@ def need(condition, message):
 def rows_for(path, ids, fields):
     """A reader's file: each id exactly once, with exactly the brief's fields."""
     rows = load(path)
+    need(all(isinstance(r, dict) and isinstance(r.get(fields[0]), str) for r in rows), f'{path}: each line must be an object with an id')
     need(Counter(r.get(fields[0]) for r in rows) == Counter(list(ids)), f'{path}: needs every {fields[0]} exactly once')
     need(all(set(r) == set(fields) for r in rows), f'{path}: fields do not match the brief')
     return rows
@@ -67,7 +70,7 @@ def text_list(value, allowed=None):
 
 def form_check(folder):
     """The writer's own frozen checker: 0 passes, 3 has LEAVE lines for the builder, and 1 fails."""
-    run = subprocess.run([sys.executable, '-I', 'check.py', 'records.jsonl'], cwd=folder,
+    run = subprocess.run([sys.executable, '-I', '-X', 'utf8', 'check.py', 'records.jsonl'], cwd=folder,
                          capture_output=True, text=True, encoding='utf-8')
     return run.returncode, run.stdout.splitlines()
 
@@ -77,7 +80,8 @@ def content(row):
 
 
 def settled(work, arm):
-    path = work / 'keys' / f'told-{arm}.json'
+    """The flag reader's rows, by the exact words that were read."""
+    path = work / 'keys' / f'levels-{arm}.json'
     return json.loads(path.read_bytes()) if path.exists() else {}
 
 
@@ -107,14 +111,15 @@ def accept(work, arm, section, repairs=0, rewritten=False):
         partners = {r['number']: r for r in originals}
     source, told = {k: flat(v) for k, v in sections(folder).items()}, settled(work, arm)
     rows = [R.accepted_record(r, arm, section, source, cases, [] if arm == 'b2' else list(cfg['labels'].values()),
-                              told.get(content(r)), partners.get(r['number'])) for r in load(folder / 'records.jsonl')]
+                              told.get(content(r), {}).get('told'), partners.get(r['number'])) for r in load(folder / 'records.jsonl')]
     flagged = [r['id'] for r in rows if content(r) not in told and R.case_flags(r, cases)]
+    banned = [r['id'] for r in rows if told.get(content(r), {}).get('level') in ('E3', 'E4')]
     plan = R.cap_repair_plan(rows, cfg['caps'], repairs, rewritten)
     put(work / 'drafts' / target, dump(rows))
-    done = not flagged and all(p['action'] == 'ACCEPT' for p in plan)
+    done = not flagged and not banned and all(p['action'] == 'ACCEPT' for p in plan)
     if done:
         put(work / 'accepted' / target, dump(rows))
-    print(json.dumps(dict(accepted=done, records=len(rows), unsettled_flags=len(flagged), caps=plan,
+    print(json.dumps(dict(accepted=done, records=len(rows), unsettled_flags=len(flagged), replace_new_incidents=banned, caps=plan,
                           uses={c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')})))
     return done
 
@@ -143,10 +148,10 @@ def settle(work, arm):
     rows = rows_for(work / f'f-{arm}' / 'levels.jsonl', key, ('id', 'level', 'claims', 'told', 'why'))
     for r in rows:
         need(r['level'] in ('E0', 'E1', 'E2', 'E3', 'E4') and text_list(r['claims'], CLAIMS) and text_list(r['told'], known)
-             and isinstance(r['why'], str), f'f-{arm}: malformed row {r["id"]}')
-    put(work / 'keys' / f'told-{arm}.json', json.dumps(dict(settled(work, arm), **{key[r['id']]['content']: r['told'] for r in rows}), indent=1))
-    path = work / 'keys' / f'levels-{arm}.jsonl'
-    put(path, (path.read_bytes() if path.exists() else b'') + dump(dict(r, id=key[r['id']]['id']) for r in rows))
+             and isinstance(r['why'], str) and (r['level'] in ('E3', 'E4') or not r['claims'])
+             and (r['level'] in ('E0', 'E2') or r['why'].strip()), f'f-{arm}: malformed row {r["id"]}')
+    put(work / 'keys' / f'levels-{arm}.json', json.dumps(dict(
+        settled(work, arm), **{key[r['id']]['content']: dict(r, id=key[r['id']]['id']) for r in rows}), indent=1))
     print(dict(Counter(r['level'] for r in rows)))
 
 
@@ -158,10 +163,15 @@ def parts():
 
 def readers(work):
     arms = {arm: {(int(r['section']), r['number']): r for r in accepted(work, arm)} for arm in R.ARMS}
+    for s in SECTIONS:
+        need((work / f'r{s:02}' / 'records_a.jsonl').read_bytes() == plain_records(
+            load(work / 'accepted' / f'a-{s:02}.jsonl'), s, R.calibration_numbers(s)), f'(b2) section {s:02} was made from other (a) records')
+    need(form_check(work / 'w01')[0] == 0, 'the worked setting does not pass its form check')
     visible = lambda r: {k: r[k] for k in ('section', 'question', 'answer', 'quotes')}
+    folders, keys = {}, {}
     for name, (section, numbers) in parts().items():
         for kind, group in (('aq', ('a', 'b2')), ('as', ('b',))):
-            out, pairs = work / f'g-{kind}-{name}', {}
+            files, pairs = {}, {}
             view, key = R.reader_view('fidelity', [arms[arm][section, n] for n in numbers for arm in group], visible)
             if kind == 'aq':
                 pairs = {R.reader_name('pair', R.record_id('a', section, n)):
@@ -169,21 +179,30 @@ def readers(work):
                 of = {i: p for p, ids in pairs.items() for i in ids}
                 view = sorted((dict(r, pair=of[r['id']], plain=key[r['id']].startswith('b2-')) for r in view),
                               key=lambda r: (r['pair'], r['id']))
-                put(out / 'source_plain.txt', (work / f'r{section:02}' / 'source.txt').read_bytes())
-                put(out / 'glossary.json', lf(HERE / 'glossary_b2_v1.json'))
-            put(out / 'source.txt', (work / f'{FOLDER[group[0]]}{section:02}' / 'source.txt').read_bytes())
-            put(out / 'BRIEF.md', lf(DOCS / 'AQUINAS_READER_BRIEF_FIDELITY.md'))
-            put(out / 'sample.jsonl', dump(view))
-            put(work / 'keys' / f'g-{kind}-{name}.json', json.dumps(dict(ids=key, pairs=pairs), indent=1))
-    need(form_check(work / 'w01')[0] == 0, 'the worked setting does not pass its form check')
-    rows = [dict(r, id=R.worked_id(1, r['number'])) for r in load(work / 'w01' / 'records.jsonl')]
-    letters = R.worked_letters(rows, calibration=True)
+                files = {'source_plain.txt': (work / f'r{section:02}' / 'source.txt').read_bytes(),
+                         'glossary.json': lf(HERE / 'glossary_b2_v1.json')}
+            folders[f'g-{kind}-{name}'] = {**files, 'source.txt': (work / f'{FOLDER[group[0]]}{section:02}' / 'source.txt').read_bytes(),
+                                           'BRIEF.md': lf(DOCS / 'AQUINAS_READER_BRIEF_FIDELITY.md'), 'sample.jsonl': dump(view)}
+            keys[f'g-{kind}-{name}'] = dict(ids=key, pairs=pairs)
+    rows, letters = worked(work)
     view, key = R.reader_view('worked', rows, lambda r: dict(text=R.worked_turns(r, letters[r['id']])['user'].replace(
         '\n\nWhat is the best thing to do?\n', '\n\n')))
-    put(work / 'h-w01' / 'records.jsonl', dump(view))
-    put(work / 'h-w01' / 'BRIEF.md', QUESTION)
-    put(work / 'keys' / 'h-w01.json', json.dumps({k: dict(id=v, letter=letters[v]) for k, v in key.items()}, indent=1))
+    folders['h-w01'] = {'records.jsonl': dump(view), 'BRIEF.md': QUESTION.encode()}
+    keys['h-w01'] = {k: dict(id=v, letter=letters[v]) for k, v in key.items()}
+    # Names do not depend on the words, so an old reading must never meet new records.
+    for name, files in folders.items():
+        same = all((work / name / f).exists() and (work / name / f).read_bytes() == data for f, data in files.items())
+        need(same or not any((work / name / f).exists() for f in READ), f'{name} was read with other contents; move it first')
+    for name, files in folders.items():
+        for f, data in files.items():
+            put(work / name / f, data)
+        put(work / 'keys' / f'{name}.json', json.dumps(keys[name], indent=1))
     put(work / 'keys' / 'read.json', json.dumps(hashes(work), indent=1))
+
+
+def worked(work):
+    rows = [dict(r, id=R.worked_id(1, r['number'])) for r in load(work / 'w01' / 'records.jsonl')]
+    return rows, R.worked_letters(rows, calibration=True)
 
 
 def hashes(work):
@@ -200,6 +219,7 @@ def verdicts(work):
             need(r['verdict'] in ('PASS', 'FAIL') and text_list(r['codes'], CODES) and text_list(r['notes'], {'PADDING', 'CIRCLE'})
                  and isinstance(r['why'], str) and bool(r['codes']) == (r['verdict'] == 'FAIL') == bool(r['why'].strip() and r['codes']),
                  f'{name}: malformed or contradictory verdict {r["id"]}')
+            need('WORDS' not in r['codes'] or key['ids'][r['id']].startswith('b2-'), f'{name}: WORDS is only for plain records')
             by_id[key['ids'][r['id']]].update({k: r[k] for k in ('verdict', 'codes', 'notes', 'why')})
         if key['pairs']:
             pairs.update({p: [key['ids'][i] for i in ids] for p, ids in key['pairs'].items()})
@@ -220,7 +240,7 @@ def links(work, run=6):
 def worked_differences(work):
     key = json.loads((work / 'keys' / 'h-w01.json').read_bytes())
     rows = rows_for(work / 'h-w01' / 'answers.jsonl', key, ('id', 'answer'))
-    need(all(text_list(r['answer'], set('ABCD')) and r['answer'] for r in rows), 'h-w01: malformed answer')
+    need(all(text_list(r['answer'], set('ABCD')) and len(r['answer']) in (1, 2) for r in rows), 'h-w01: malformed answer')
     return [dict(id=key[r['id']]['id'], key=key[r['id']]['letter'], answer=r['answer']) for r in rows
             if r['answer'] != [key[r['id']]['letter']]]
 
@@ -230,7 +250,9 @@ def report(work, measure, run=6, repeated=()):
     found, free = links(work, run)
     tokens = {arm: {c: [measure(dict(user=r['question'], assistant=r['answer'])) for r in accepted(work, arm)
                         if r['component'] == c] for c in ('qa', 'cn')} for arm in R.ARMS}
-    longest = max(r['total'] for by in tokens.values() for rows in by.values() for r in rows)
+    setting, letters = worked(work)
+    longest = max([r['total'] for by in tokens.values() for rows in by.values() for r in rows] +
+                  [measure(R.worked_turns(r, letters[r['id']]))['total'] for r in setting])
     need(longest <= 768, 'a record is over 768 tokens')
     records, extras, pairs = verdicts(work)
     joined = R.join_fidelity([r for rows in records.values() for r in rows], extras, pairs)
@@ -243,22 +265,21 @@ def report(work, measure, run=6, repeated=()):
         if f['check'] == 'fidelity' and f['arm'] in repeated:
             f['remedy'] = 'STOP_FOR_AMENDMENT'
     short = sorted({k.split('/')[0] for k, v in free.items() if not v['passes']})
-    failed = result['failed_checks'] + [dict(check='near_copies', arm=t, remedy='BLIND_READER_OF_LINKED_PAIRS') for t in short]
+    failed = result['failed_checks'] + [dict(check='near_copies', arm=t, remedy=LINK_REMEDY[run]) for t in short]
     targets = R.token_targets(tokens['a'])
     by_hand = ['A reader must still say whether the astronomy 08 records without a case each say something different.'] if \
         len(plain['qa']) >= 5 and len(plain['cn']) >= 2 else []
     return dict(passes=not failed and not by_hand, failed=failed, by_hand=by_hand, arms=result['arms'], sha256=hashes(work),
                 uses={arm: {c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')} for arm, rows in records.items()},
                 forms=R.form_mix(records), near=[run, NEAR[run]], links={arm: len(v) for arm, v in found.items()}, free_08=free,
-                linked_pairs={t: R.calibration_link_sample([p for arm in (('a', 'b2') if t == 'aquinas' else ('b',)) for p in found[arm]]) for t in short},
+                linked_pairs={t: R.calibration_link_sample([p for arm in (('a', 'b2') if t == 'aquinas' else ('b',)) for p in found[arm]]) for t in short if run == 6},
                 targets=targets, projected=R.calibration_token_totals(targets, PLANNING), longest=longest,
                 means={arm: {c: {k: statistics.mean(r[k] for r in rows) for k in ('total', 'scored', 'user')} for c, rows in by.items()}
                        for arm, by in tokens.items()},
                 astronomy_08_without_cases=plain, worked_differs=wrong,
                 failures=[{k: r.get(k) for k in ('id', 'verdict', 'codes', 'why', 'pair_difference')} for r in joined if r['verdict'] == 'FAIL'],
                 extras=[e for e in extras if e['extra']],
-                incidents=[r for arm in R.ARMS if (work / 'keys' / f'levels-{arm}.jsonl').exists()
-                           for r in load(work / 'keys' / f'levels-{arm}.jsonl') if r['level'] in ('E3', 'E4')])
+                incidents_replaced=[r for arm in R.ARMS for r in settled(work, arm).values() if r['level'] in ('E3', 'E4')])
 
 
 def main():
