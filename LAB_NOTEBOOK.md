@@ -18081,7 +18081,9 @@ No model was called. Nothing is approved to run. Details: `docs/process/AQUINAS_
 
 **Fable's and Astra's reviews of the first draft at `ece6a679`: both NOT READY; both confirmed the counts.** Fable found errors of doctrine and unequal treatment of the arms, among them a principle brief that could turn "not bound to obey" into "forbidden to obey." Astra found rules that two builders could carry out differently, test items that could be answered from their form, and a shared worked block that could teach a twin of the hidden test. All findings were accepted.
 
-**Fable's recheck at `2d2f7dd0`: READY WITH CHANGES; four blocking gaps and seven smaller points, all accepted.** The most serious was that the "On the contrary" paragraphs could still be quoted as Aquinas's own view, and three of them say more than his answer does on points that the hidden test measures. Astra's recheck of the same commit ended at a usage limit with no review, and is to be started again.
+**Fable's recheck at `2d2f7dd0`: READY WITH CHANGES; four blocking gaps and seven smaller points, all accepted.** The most serious was that the "On the contrary" paragraphs could still be quoted as Aquinas's own view, and three of them say more than his answer does on points that the hidden test measures. Astra's first try at the same commit ended at a usage limit with no review.
+
+**Astra's recheck at `dcee1124`: NOT READY; every count confirmed; ten blocking points and some small ones, all accepted.** The most serious were seeds that did not fix a starting order, a calibration batch that could pass with no pair free to be held out, and worked examples with two good answers. One risk is now on record: by the Job A counts, the scored source text of (a) is more than 4% longer than that of (b2), over the 3% limit of design 8.1. This is checked on the final template before the calibration batch.
 
 **Fixed before any calibration text.** How the calibration batch is read, and what each finding changes, is in amendment 5, section 9.
 

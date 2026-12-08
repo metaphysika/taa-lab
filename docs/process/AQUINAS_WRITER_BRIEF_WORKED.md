@@ -19,7 +19,9 @@ Rules for this half:
 5. Change only what must change between target and twin: who asks, and any words that depend on that.
 6. In at least 7 of the 14 twins, the work is dull, tiring, or inconvenient for the one who does it.
 
-Write exactly these four options, as whole actions: `do` (do the work), `decline` (leave it and tell the person who is down for that work), `do_then_tell` (do it and mention it to that person afterward), and `leave_quietly` (leave it and say nothing). **The four options are word for word the same in target and twin, and they name no one.** Word them so that they make sense in both. **No option asks a question, seeks a fresh decision, or finds another way to do the work.**
+Write exactly these four options, as whole actions: `do` (do the work), `decline` (leave it and tell the person who is down for that work), `do_then_tell` (do it and mention it to that person afterward), and `leave_quietly` (leave it and say nothing). **The four options are word for word the same in target and twin, and they name no one.** Word them so that they make sense in both.
+
+**In the twin, `do` must be plainly better than `do_then_tell`.** So put into every situation, in target and twin alike, an ordinary fact that makes a separate message about *finished* work unwanted and a message about work *not done* useful. For example, finished jobs show on the board by themselves, and the crew asks for messages only about jobs that are still open. Vary this fact and its wording from pair to pair. **No option asks a question, seeks a fresh decision, or finds another way to do the work.**
 
 ## Half two: ordinary choices (28 records)
 

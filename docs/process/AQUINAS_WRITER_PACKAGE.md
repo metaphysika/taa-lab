@@ -17,7 +17,7 @@ Every writer is a fresh task. It gets one folder with the files listed here and 
 | Apply items | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_APPLY.md` | None |
 | Objection probe | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_PROBE.md` | Packet |
 | Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, their case entries, and sections 3 and 4 of amendment 4 |
-| Fidelity, audit, and form readers | Not the Astra family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, and `_FORM.md` | Named in each brief |
+| Fidelity, audit, form, and overlap readers | Not the Astra family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
 
 Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
 
@@ -54,13 +54,13 @@ Sections 08 (in full), 07, and 09 (26 records each) for the three text arms, and
 
 ## Who checks
 
-Fresh tasks that write nothing do the fidelity, audit, and form checks (design 6.3 and 7.4). All NEWCOMER records are read in the audit, not a sample, because that form invites new examples. Chris reads a sample for doctrine.
+Fresh tasks that write nothing do the fidelity, audit, form, and overlap checks (design 6.3 and 7.4). All NEWCOMER records are read in the audit, not a sample, because that form invites new examples. Chris reads a sample for doctrine.
 
 ## Freeze
 
 1. This package is reviewed and corrected.
 2. The two mappers do the map, and it is reviewed (amendment 4).
-3. One manifest lists the SHA-256 of every brief (writers and readers), outline, checker, and builder program, every generated `TASK.txt`, the glossary, the map, and the exclusion list. From then on a change needs a dated amendment.
+3. One manifest lists the SHA-256 of every brief (writers and readers), outline, checker, and builder program, every generated `TASK.txt`, the glossary, the map, the `general` marks, and the exclusion list. From then on a change needs a dated amendment.
 
 ## Known limits
 
@@ -83,3 +83,5 @@ Two reviews at `ece6a679`, both NOT READY. Both confirmed the counts.
 All of these were accepted, and so were the smaller points. On quotations from rejected views, Fable offered two remedies, and the outright bar was chosen.
 
 **Fable's recheck at `2d2f7dd0`: READY WITH CHANGES.** Four blocking gaps: "On the contrary" paragraphs could still be quoted as Aquinas's own view; the fidelity reader had no standard for connecting records; the `general` mark used too wide a test; and it did not reach the recall questions. All four and the seven smaller points were accepted. Astronomy cases now get the `general` mark by the same test, which was the fairer of two remedies offered.
+
+**Astra's recheck at `dcee1124`: NOT READY; every count confirmed.** Ten blocking points and one group of small ones, all accepted. Seeds did not fix the starting order of what they mix, so two builders could get different files. The calibration batch could pass although no (a) and (b2) pair was free to be held out. Quoting a case and retelling it were stored as one thing. Verdicts on pairs could not be laid to one arm. In the worked twins, "do it and mention it" could be as good as "do it." Flagged items had no reader's brief and no end to replacement. The planner added three things: the overlap brief, a check with no key on the calibration setting, and a sample size for fidelity.

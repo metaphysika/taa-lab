@@ -25,7 +25,7 @@ You will get finished records of study material on one section of a text. There 
 
 ## Form of a record
 
-`records.jsonl`, one JSON object per line, in the same order, with the same fields: `number` and `form` (copied), `question`, `answer`, `quotes`, and `case`. In `case`, give the ids from your own `cases.jsonl` that your record uses, or `[]`.
+`records.jsonl`, one JSON object per line, in the same order, with the same fields: `number` and `form` (copied), `question`, `answer`, `quotes`, and `told`. In `told`, give the ids from your own `cases.jsonl` whose persons, place, event, or supposed situation your record tells or points to, or `[]`. Never list one marked `general`. The finished records also have a `case` field, which lists every example they use in any way. Leave it out of yours.
 
 Write each partner yourself. Do not swap words with a script. Then run `python check.py records.jsonl` and fix what it reports. Last, read each pair side by side: is there any claim in one that is not in the other?
 

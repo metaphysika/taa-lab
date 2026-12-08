@@ -26,10 +26,12 @@ Also note, without failing the record: PADDING, if the answer goes on after it h
 
 ## Part two: pairs
 
-Judge the plain partner against `source_plain.txt` and the other against `source.txt`. Then read the two side by side. List any claim found in one and not in the other, with the code EXTRA and which partner has it. Differences of wording, of quotation, and in naming the author are expected.
+Each partner gets its own verdict in part one. Judge the plain partner against `source_plain.txt` and the other against `source.txt`. Then read the two side by side, and list any claim found in one and not in the other. Differences of wording, of quotation, and in naming the author are expected.
 
 ## Form
 
-`verdicts.jsonl`, one JSON object per record or pair, in order: `id`, `verdict` (`"PASS"` or `"FAIL"`), `codes`, `notes` (`"PADDING"`, `"CIRCLE"`, or neither, as a list), and `why` (one sentence that names the words at fault, or `""`).
+`verdicts.jsonl`, one JSON object per record, in order, with both partners of a pair on lines of their own: `id`, `verdict` (`"PASS"` or `"FAIL"`), `codes`, `notes` (`"PADDING"`, `"CIRCLE"`, or neither, as a list), and `why` (one sentence that names the words at fault, or `""`).
+
+If the sample holds pairs, also `extras.jsonl`, one JSON object per pair, in order: `pair`, and `extra`, a list of `{"id": ..., "claim": ...}` that names the partner that has the claim, or `[]`.
 
 Reply with the counts only.

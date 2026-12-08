@@ -61,7 +61,7 @@ One JSON object per line, with exactly these fields:
 | `question` | The reader's question |
 | `answer` | The answer |
 | `quotes` | A list of `{"section": ..., "text": ...}`, one for each quotation, in order, with the section id from `TASK.txt` and the exact words |
-| `case` | The ids of the examples that it tells, points to, or quotes from, or `[]` |
+| `told` | The ids of the examples whose persons, place, event, or supposed situation it tells or points to, whether or not it also quotes them, or `[]`. Never list one marked `general`. A program finds the quoted ones |
 
 Write the records in order and in your own words. Do not generate them with a script or from fill-in patterns. Then run `python check.py records.jsonl` and fix what it reports. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more and correct any that says more, or less, than the text.
 
