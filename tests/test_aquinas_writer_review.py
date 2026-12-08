@@ -328,9 +328,11 @@ class WriterReview(unittest.TestCase):
 
     def test_15_prose_recall_delivery_omits_packet_partners(self):
         texts,groups,marks=fixtures()
-        files=f.make_files('recall',source='prose',texts=texts,groups=groups,marks=marks)
-        self.assertNotIn(b'packet-',files['cases.jsonl'])
-        self.assertNotIn(b'partners',files['cases.jsonl'])
+        folder=self.root/'prose-recall-delivery'
+        f.build('recall',folder,source='prose',texts=texts,groups=groups,marks=marks)
+        delivered=(folder/'cases.jsonl').read_bytes()
+        self.assertNotIn(b'packet-',delivered)
+        self.assertNotIn(b'partners',delivered)
         accepted=[dict(number=n,form='CLAIM',question='Synthetic.',answer='Synthetic.',quotes=[],told=[],case=[],
                        arm='a',section='01',component='qa' if n<=66 else 'cn',id=r.record_id('a',1,n)) for n in range(1,89)]
         plain=f.make_files('plain',section=1,accepted=accepted,texts=texts,groups=groups,marks=marks)
