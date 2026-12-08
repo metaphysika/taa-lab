@@ -18197,3 +18197,17 @@ No model was run as a subject. No training text, test item, or map exists yet. D
 **Frozen.** `exploratory/aquinas_concept/writer_freeze_v1.json` has the hash of 30 files and of every file in the 140 folders that writers may get, apart from the (a) records that do not exist yet. From here on, a change needs a dated amendment.
 
 No model was run as a subject, and no training text or test item exists yet. Next: the source-token check on the final template, before the calibration batch. Details: `docs/process/AQUINAS_CASE_MAP_RESULT_2026-12-08.md` and `docs/process/AQUINAS_WRITER_PACKAGE.md`.
+
+## 2026-12-08: Aquinas source-token check: the main pair passes, the plain-words text misses, amendment 6 (v0.24.152, offline, $0)
+
+**What was checked.** Amendment 5 asks for the parts of the corpora that no one writes to be counted on the final template, tokenizer, and mask before any text is written. `source_records.py` builds the 144 source records of each text arm and counts them.
+
+**Result.** (a) Aquinas and (b) astronomy meet every limit: 0.3% apart in total tokens, 1.2% in scored tokens, and at most 2.4% at any decile cut. (b2), the plain prose, fails all three limits against both. Against (a) it is 13.0% apart in total tokens, 4.4% in scored tokens, and up to 17.1% at a decile cut. Amendment 5 had expected a miss of just over 4% in scored tokens. The larger gap in total tokens was not foreseen. It comes from unscored user turns, which repeat titles and objections that the prose words more briefly.
+
+**A second finding.** The design's "12 records for each article" cannot be done, since II-II q.60 a.6 has only 8 sentences that may be scored.
+
+**Amendment 6, written after these counts and before any training text.** The differences of (b2) in source text are printed and not limited, because they are under 0.1% of the arm's scored tokens and about 0.5% of its total by the planning figures. All other limits stand, and a 3% limit on whole arms is added. The 144 records are shared out by length, 7 to 20 per article.
+
+**Neon's review at `51b4c5d6`: READY WITH CHANGES; both blocking points accepted.** One missed paragraph break in an astronomy section was fixed, and the figures here are from after the fix. The program and its output are now named as the exact specification.
+
+No model was run. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_6.md`.
