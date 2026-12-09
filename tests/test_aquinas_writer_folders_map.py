@@ -11,7 +11,7 @@ from exploratory.aquinas_concept import writer_check as c
 from exploratory.aquinas_concept import writer_folders as f
 from exploratory.aquinas_concept import writer_freeze as z
 from exploratory.aquinas_concept import writer_map as m
-from exploratory.aquinas_concept.writer_rules import record_id
+from exploratory.aquinas_concept.writer_rules import component, record_id, record_numbers
 
 
 def fixtures():
@@ -48,7 +48,13 @@ class WriterFoldersMap(unittest.TestCase):
             files = f.make_files('restatement', source=source, section=8, **self.kw)
             expected = f.lf(f.DOCS / f.BRIEFS['restatement'])
             expected = expected.replace(b'{AUTHOR}', author.encode()).replace(b'{AUTHOR_SHORT}', short.encode()).replace(b'{ATTRIBUTION}', attribution.encode())
+            for old, new in f.batch_words(8).items():
+                expected = expected.replace(old.encode(), new.encode())
             self.assertEqual(files['BRIEF.md'], expected)
+            self.assertNotIn(b'{', files['BRIEF.md'].replace(b'{"section": ..., "text": ...}', b''))
+            for line in (b'with 44 records: 33 question-and-answer records, then 11 connecting', b'| 1 to 3 | CLAIM |',
+                         b'| 31 to 33 | WHOLE |', b'records 101 to 111.**', b'none more than 5 times'):
+                self.assertIn(line, files['BRIEF.md'])
             self.assertEqual(set(files), {'BRIEF.md', 'source.txt', 'cases.jsonl', 'TASK.txt', 'check.py'})
             cases = [json.loads(line) for line in files['cases.jsonl'].splitlines()]
             self.assertTrue(all(case['section'].startswith(source+'-') for case in cases))
@@ -58,16 +64,13 @@ class WriterFoldersMap(unittest.TestCase):
                 self.assertNotIn(b'packet-', b''.join(files.values()))
                 self.assertNotIn(b'Aquinas', b''.join(files.values()))
             task = json.loads(files['TASK.txt'])
-            self.assertEqual(task['caps'], dict(qa=6, cn=0) if source == 'packet' else dict(qa=61, cn=20))
+            self.assertEqual(task['caps'], dict(qa=3, cn=0) if source == 'packet' else dict(qa=30, cn=10))
 
-    def test_calibration_folder_short_numbers_and_limits(self):
-        files = f.make_files('restatement', source='astronomy', section=7, calibration=True, **self.kw)
-        cfg = json.loads(files['TASK.txt'])
-        self.assertEqual(len(cfg['numbers']), 26)
-        self.assertEqual(cfg['caps'], dict(qa=2, cn=0))
-        self.assertEqual((cfg['other_sections'], cfg['max_connections']), (4, 1))
-        with self.assertRaises(ValueError):
-            f.make_files('restatement', section=1, calibration=True, **self.kw)
+    def test_batch_size_follows_the_section(self):
+        for section, records, caps, most in ((1, 77, 5, 9), (8, 44, 3, 5), (10, 121, 8, 14)):
+            cfg = json.loads(f.make_files('restatement', section=section, **self.kw)['TASK.txt'])
+            self.assertEqual((len(cfg['numbers']), cfg['caps'], cfg['per_form']), (records, dict(qa=caps, cn=0), caps))
+            self.assertEqual((cfg['other_sections'], cfg['max_connections']), (3, most))
 
     def test_general_required_complete_and_prose_derived(self):
         with self.assertRaises(ValueError):
@@ -85,8 +88,8 @@ class WriterFoldersMap(unittest.TestCase):
                 f.make_files('recall', texts=self.texts, groups=self.groups)
 
     def test_plain_folder_drops_private_metadata_and_exposes_only_permitted_fields(self):
-        accepted = [dict(number=n, form='CLAIM' if n <= 66 else 'CN', question='Synthetic?', answer='Unwritten.',
-                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component='qa' if n <= 66 else 'cn') for n in range(1, 89)]
+        accepted = [dict(number=n, form='CLAIM' if n <= 100 else 'CN', question='Synthetic?', answer='Unwritten.',
+                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component=component(n)) for n in record_numbers(1)]
         files = f.make_files('plain', section=1, accepted=accepted, **self.kw)
         self.assertNotIn(b'DO NOT SHIP', b''.join(files.values()))
         self.assertNotIn(b'secret-name', b''.join(files.values()))
@@ -192,7 +195,7 @@ class WriterFoldersMap(unittest.TestCase):
 
     def test_freeze_covers_every_folder_and_sees_changes(self):
         names = set(z.jobs())
-        self.assertEqual(len(names), 4 + 3 + 16 + 3*12*3 + 3*3)
+        self.assertEqual(len(names), 4 + 3 + 16 + 3*12*3)
         with self.assertRaises((OSError, ValueError)):
             with patch.object(z, 'DATA', ['absent.jsonl']):
                 z.create(**self.kw)

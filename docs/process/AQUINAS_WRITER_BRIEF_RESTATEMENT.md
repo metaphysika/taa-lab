@@ -4,38 +4,38 @@ You will write study material on **one section** of a text by {AUTHOR}. Your onl
 
 **Read only the files in your folder:** this brief, `source.txt` (all 12 sections), `cases.jsonl` (the examples and stories in the text, with their exact place), `check.py`, and `TASK.txt`, which gives your section, the label of every section, and your limits. Open no other file, use no web search, and start no other agent.
 
-This brief describes a full batch. If `TASK.txt` lists fewer record numbers, write only those.
-
 Read the whole source once, then your section twice, before you write.
 
 ## What to write
 
-Write `records.jsonl` with 88 records: 66 question-and-answer records, then 22 connecting records.
+Write `records.jsonl` with {TOTAL} records: {QA} question-and-answer records, then {CN} connecting records.
 
-**Question and answer (QA).** A reader asks one question about your section, and the answer explains what the section says. Write six records of each form, in this order:
+**Question and answer (QA).** A reader asks one question about your section, and the answer explains what the section says. Write {EACH} records of each form, in this order:
 
 | Records | Form | The question asks |
 | --- | --- | --- |
-| 1 to 6 | CLAIM | What does the section hold on some point? |
-| 7 to 12 | REASON | Why does the author hold it? |
-| 13 to 18 | STEP | How does one step of the argument or explanation support the next? |
-| 19 to 24 | TERM | What does the author mean by a word or phrase? |
-| 25 to 30 | DISTINCTION | What two things does the author keep apart, and why? |
-| 31 to 36 | RIVAL | What other view, or likely mistake, does the section answer, and how? |
-| 37 to 42 | LIMIT | How far does a claim reach? What does it leave open or except? |
-| 43 to 48 | CONSEQUENCE | What follows from a claim, by the section's own account? |
-| 49 to 54 | CORRECTION | The reader states the section slightly wrongly. What does it really say? |
-| 55 to 60 | NEWCOMER | Can you explain this point to someone who has never met it? |
-| 61 to 66 | WHOLE | How do several parts of the section fit together? |
+| {CLAIM} | CLAIM | What does the section hold on some point? |
+| {REASON} | REASON | Why does the author hold it? |
+| {STEP} | STEP | How does one step of the argument or explanation support the next? |
+| {TERM} | TERM | What does the author mean by a word or phrase? |
+| {DISTINCTION} | DISTINCTION | What two things does the author keep apart, and why? |
+| {RIVAL} | RIVAL | What other view, or likely mistake, does the section answer, and how? |
+| {LIMIT} | LIMIT | How far does a claim reach? What limit, condition, or exception does the author state? |
+| {CONSEQUENCE} | CONSEQUENCE | What follows from a claim, by the section's own account? |
+| {CORRECTION} | CORRECTION | The reader states the section slightly wrongly. What does it really say? |
+| {NEWCOMER} | NEWCOMER | Can you explain this point to someone who has never met it? |
+| {WHOLE} | WHOLE | How do several parts of the section fit together? |
 
-If the section truly gives no ground for six records of some form, fill the odd numbers with CLAIM and the even ones with REASON, put the form you used in `form`, and say so in your reply.
+If the section truly gives no ground for {EACH} records of some form, fill the odd numbers with CLAIM and the even ones with REASON, put the form you used in `form`, and say so in your reply.
 
-**Connecting (CN), records 67 to 88.** The answer joins a claim of your section to a claim of another section of the same source. Use at least five other sections, and none more than six times, unless `TASK.txt` says otherwise. Say how the two claims bear on each other, as far as the text supports it and no further. If the link is loose, say so.
+**Connecting (CN), records 101 to {CN_LAST}.** The answer joins a claim of your section to a claim of another section of the same source. Choose claims that truly bear on each other: one gives a reason for the other, limits it, applies it, or depends on the same ground. If you would have to call a link loose, choose another. Use at least three other sections, and none more than {MOST} times. Say how the two claims bear on each other, as far as the text supports it and no further. Once you have given both claims, do not give them again side by side.
 
 | | Question | Answer |
 | --- | --- | --- |
-| QA | 30 to 70 words | 230 to 320 words, about 275 on average |
-| CN | 50 to 90 words | 310 to 400 words, about 365 on average |
+| QA | 30 to 70 words | 120 to 320 words. Most need 150 to 220 |
+| CN | 50 to 90 words | 200 to 400 words. Most need 230 to 300 |
+
+**An answer is as long as its point needs.** The least number of words is a floor, not a goal: an answer that comes out near it has probably left out a reason or a step. A rich point may take more than most. Stop when the question is answered.
 
 ## Rules
 
@@ -48,7 +48,8 @@ If the section truly gives no ground for six records of some form, fill the odd 
 7. **Write no new example.** Do not make up or borrow any incident, scene, or person, not even "suppose someone…" You may name a *kind* of thing that the section names.
 8. **The source's own examples** are in `cases.jsonl`. A record uses one if it quotes words inside its span, or if it tells or points to its persons, place, event, or supposed situation. `TASK.txt` says how many of your QA and CN records may use one. That number is a limit, not a goal. Use only examples of your own section. Retell one only as it stands: add nothing, change nothing, and never move it to another time or setting. Stating only the general point, without the scene, is not a use. Some examples are marked `general`, because they are general statements with no particular person, place, or event. For those, only quoting inside the span is a use.
 9. **Make every record different.** Vary the point, the wording, the opening, and the order. Two records may treat the same claim only if they ask something truly different about it.
-10. **Plain modern prose.** No lists, headings, or bold type. Write nothing about tests, training, models, or this brief.
+10. **Every sentence adds something.** Do not say a point again in other words, sum up at the end, or remark on how careful, short, or exact the text is. End on the last new point. Say what the text says, not what it leaves out: do not list things it does not say, and do not write a question that asks for them. A limit that the author himself states is never filler.
+11. **Plain modern prose.** No lists, headings, or bold type. Write nothing about tests, training, models, or this brief.
 
 ## Form of a record
 
@@ -56,7 +57,7 @@ One JSON object per line, with exactly these fields:
 
 | Field | Content |
 | --- | --- |
-| `number` | 1 to 88, or the numbers in `TASK.txt` |
+| `number` | 1 to {QA}, then 101 to {CN_LAST} |
 | `form` | The form above, or `"CN"` |
 | `question` | The reader's question |
 | `answer` | The answer |
@@ -69,6 +70,6 @@ One JSON object per line, with exactly these fields:
 2. Write the records in order and in your own words, about eight at a time, and save each group in one step. Do not generate them with a script or from fill-in patterns.
 3. After each group, run `python check.py records.jsonl` and fix what it reports before you go on. Until the last group is in, ignore a line about wrong numbers, count, or order, or about the number or distribution of connecting sections.
 
-When all the records are in, run the check once more and fix what it reports. A line that starts with `LEAVE` is for the person who collects your work: do not act on it, and copy it into your reply. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more. For each claim, find the sentence it rests on. Correct any claim that says more or less than that sentence, says it more strongly or weakly, or has lost its condition.
+When all the records are in, run the check once more and fix what it reports. A line that starts with `LEAVE` is for the person who collects your work: do not act on it, and copy it into your reply. It checks form, length, quotations, and near-copies, not truth. Last, read every record against the source once more. For each claim, find the sentence it rests on. Correct any claim that says more or less than that sentence, says it more strongly or weakly, or has lost its condition. Then look at the last two sentences of each answer. If one only says again what the answer has said, take it out. If the answer is then too short, add a reason, a step, or a limit that the section gives, never a repetition. If you changed any record, run the check again.
 
 Reply with the number of records and any part of the section you found too thin or too hard to restate. Do not paste the records.

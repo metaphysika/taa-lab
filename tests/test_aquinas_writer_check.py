@@ -25,7 +25,7 @@ class WriterChecks(unittest.TestCase):
         self.source = 'Fiction? Objection 1: Blue clouds cover a copper bridge. I answer that, ' + self.quote + '. Reply to Objection 1: Small things stay.'
         self.write('source.txt', '##### packet-01\n' + self.source)
         self.write('cases.jsonl', '')
-        self.cfg = dict(near=dict(run=6, ratio=.50), numbers=[1], source='packet', section='packet-01', titles={'packet-01': 'Fiction?'},
+        self.cfg = dict(per_form=3, near=dict(run=6, ratio=.50), numbers=[1], source='packet', section='packet-01', titles={'packet-01': 'Fiction?'},
                         labels={'packet-01': 'Aquinas, I-II q.1 a.1'}, caps=dict(qa=6, cn=0), other_sections=5, max_connections=6,
                         barred={'packet-01': c.barred(self.source, 'packet', 'Fiction?')})
         self.config()
@@ -83,14 +83,14 @@ class WriterChecks(unittest.TestCase):
         self.assertTrue(any('outside' in e for e in self.check(dict(self.row, told=['fiction']))))
 
     def test_connecting_quote_order_and_calibration_distribution(self):
-        self.cfg.update(numbers=[67], other_sections=1, max_connections=1)
+        self.cfg.update(numbers=[101], other_sections=1, max_connections=1)
         self.cfg['titles']['packet-02'] = 'Other?'
         self.cfg['barred']['packet-02'] = [[0, 6]]
         self.cfg['labels']['packet-02'] = 'Aquinas, I-II q.2 a.2'
         self.config()
         other = 'violet flowers grow beside the river'
         self.write('source.txt', '##### packet-01\n' + self.source + '\n##### packet-02\nOther? I answer that, ' + other + '.')
-        row = dict(self.row, number=67, form='CN', question=filler('connect', 55),
+        row = dict(self.row, number=101, form='CN', question=filler('connect', 55),
                    answer=self.row['answer'] + ' Aquinas, I-II q.2 a.2 "' + other + '" ' + filler('extra', 90),
                    quotes=[self.row['quotes'][0], dict(section='packet-02', text=other)])
         self.assertEqual(c.restatement([row], self.folder), [])

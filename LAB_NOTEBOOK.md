@@ -18253,3 +18253,55 @@ How it will be read: Sonnet is worth a full calibration if it fails no more than
 All three Astra failures turn "must either act according to the letter of the law, or consult those in power" into something softer. Both Sonnet failures drop the condition of necessity or sudden peril, which is the line between L1 and L2. Its own repair for near-copies did not touch either fault. Both writers are far above the 5% that calibration allows, so the brief probably needs a plain rule about keeping conditions and the force of "must", whoever writes. One reader, one section, 44 records each: this says Sonnet is worth a calibration, not that it writes better. A full section has 88 records, so near-copies are its main risk. Sonnet's two tasks wrote 96,222 output tokens, thinking and repair included, and each loaded about 62,000 tokens before starting. No plan has changed.
 
 **Same day: the owner approved Sonnet as the writer of all training text (amendment 7, v0.24.153).** The Astra batch above is set aside unfinished. Its forecast will not be scored, because no check of section 9 was ever read on it. Three writer briefs change: conditions and "must" must be kept, records are written about eight at a time with a check after each group, (a) and (b) start from a plan, and times in the worked situations must agree. Readers' briefs, checkers, and limits stay as they were. `writer_freeze_v2.json` replaces v1, which is kept. Calibration starts again with (a) section 08 alone. The new forecast is in the amendment. No new record exists yet, and no model was run as a subject.
+
+## 2026-12-08: Aquinas calibration starts again with Sonnet (v0.24.153, offline, $0)
+
+Written before any record of the new batch exists. Amendment 7 was merged as `4f02eb5c` (PR #305).
+
+**Setup, the same for every text arm.** Each writer is a fresh sub-agent of the type `folder-writer`, saved in `.claude/agents/folder-writer.md`: `claude-sonnet-5-5`, medium effort, and four tools (read, write, edit, and shell). It runs on the owner's Claude plan and loads about 21,000 tokens before it starts, against 62,000 in the trial. It starts inside this repository, so it may load the project's notes, and it is told to set them aside. The start message, with only the folder's name changed: "Your folder is C:/t/cal2/p08. Read BRIEF.md there in full and do exactly what it says. Read only the files in that folder, and write only there. Open no other folder, use no web search, use no memory of other work, and start no other agent."
+
+**First:** (a) section 08 alone, 88 records. Its folder matches `writer_freeze_v2.json`. The forecast is in amendment 7, section 6.
+
+**Same day: (a) 08 written and accepted; the early reading has started.** One Sonnet task wrote the 88 records in 22 minutes, with 154,952 output tokens (thinking and repair included). The file passed the form check when the writer first returned it, so no further form round was used. The checker flagged 37 records for possible use of a case. A Neon task settled them: 36 at E2 and 1 at E1, none at E3 or E4. Two connecting records (67 and 70) told a case of section 06, where none is allowed. The same writer replaced those two and nothing else (cap repair, round 1). Both were flagged again, and a second Neon task found no case in them. `accepted/a-08.jsonl` has SHA-256 `f92330cf31ea10a3e417565c9a8d6506fc8df4a319d9ea646534e93131af691b`. The planner saw four records in full while looking up the two faults. Answers average 238 words (Q&A) and 338 (connecting) against the brief's "about" 275 and 365, measured before the two replacements.
+
+**Same day: the early reading of (a) 08. 5 of 88 fail (limit 7), so by amendment 7 nothing is decided and work may go on. But 44 of 88 are marked PADDING.** Calibration allows 10%, or 14 of 140 in an arm, so (a) would fail that check even if no other record were marked. Nothing more is written until this is settled. All five failures are MISREADS, and four of them are in connecting records. Padding is most common in connecting records (19 of 22) and in LIMIT (5 of 6), and absent in CLAIM and STEP. The likely cause is the brief, not the writer: section 08 has 430 words, and the brief asks for 88 answers of at least 230 or 310 words on it. The count is also unsteady. The reader marked all of the first 11 records it read and 33 of the other 77, though the order is random.
+
+**A diagnostic reading, which decides no check.** A fresh Neon task gets the 44 even-numbered records with numbered sentences, and gives the last sentence that each answer needs. It is not told the result above. The figures will be used to propose a length, if the brief is amended. The owner decides on any change that lowers the amount of training text.
+
+**Same day: the diagnostic reading.** In 43 of the 44 sampled records the answer runs on past the last sentence it needs. The needed sentences come to 147 words on average for Q&A (66 to 217, against 237 written) and 244 for connecting (198 to 304, against 339). Records that the first reader marked PADDING and those it did not were trimmed about equally (66% and 62% of the words needed), so the first count probably understates the fault and its marks on single records are not reliable. The question put to this reader invites trimming, so its figures are nearer a floor than a target. Section 08 is also the shortest of the 12 (430 words; the others have 440 to 1,056). The planner will propose shorter answers to the owner. Writing stays paused.
+
+**Same day: second opinions, the owner's choice, and a length test, written before any of its records exist.** Neon and Fable reviewed the plan for shorter answers. Both said to proceed with changes. Both found that the one token target of amendment 5, section 3, would put the padding back, and that Sonnet writes close to whatever minimum it is given. Fable would keep 88 records in each section and let length follow the section. Neon would move records from thin sections to rich ones. The owner chose to test Fable's version first, with Neon's as the fallback.
+
+**The test.** Two fresh `folder-writer` tasks, set up as above, write 32 records each (the first two of each question form and 10 connecting) for II-II q.60 a.6 (section 08, 275 words that may be quoted) and section 10 (762, the most of the 12). The draft brief lowers the floors to 120 and 200 words, says that most answers need 150 to 220 and 230 to 300, bans repetition, closing sums, remarks on the text, and lists of what it does not say, and asks for links that truly hold (at least three other sections, where it was five). The drafts are outside the repository. The frozen package has not changed.
+
+**How padding is read.** The reader lists idle sentences by four written kinds. A record is padded if they hold more than 20% of the answer's words. Mixed in, unmarked, are 16 controls from the old (a) 08 batch: 8 answers cut to the sentences that the diagnostic reader called needed, and the same kind of cut answer, 8 others, with three idle sentences added by the planner. Two Neon tasks read half each.
+
+**Rules, fixed now.**
+
+- The reading counts only if at least 7 of the 8 answers with added filler, and at most 2 of the 8 cut ones, come out as padded. If not, the reader's brief is changed and the reading is done again.
+- Padded records: at most 4 of 32 in a section is good enough to go on to an amendment. If only section 08 has more, Neon's plan is taken up. If section 10 has more, the brief is at fault, and the planner goes back to the owner.
+- If the mean Q&A answer is under 150 words in either section, the owner decides before anything else is written.
+- Another Neon task reads all 64 with the frozen fidelity brief. If more than 5 fail, the brief is revised before any amendment.
+
+This is a test of a draft. No record from it is used for anything else, its writers are not used again, and it does not stand in for any calibration check.
+
+**Same day: result of the length test.** Both writers returned 32 records that pass the draft form check (SHA-256 of `records.jsonl`: section 08 `bd90355b…938c`, section 10 `b26b26c8…b5c1`).
+
+| | Section 08 | Section 10 | Rule |
+| --- | --- | --- | --- |
+| Mean Q&A answer, words | 131 | 144 | under 150 in either: the owner decides |
+| Mean connecting answer, words | 210 | 225 | none |
+| Padded records | 5 of 32 | 1 of 32 | at most 4 of 32 |
+| Fidelity failures | 0 of 32 | 2 of 32 (10-50 and 10-75, both MISREADS) | at most 5 of 64 |
+
+- **The padding reading counts.** 7 of the 8 filled controls and none of the 8 cut ones came out as padded. The controls were drawn by hash from the 44 of the diagnostic reading, 12 Q&A (with at least 110 needed words) and 4 connecting, after the test records were written and before any was read. The added sentences held 23% to 30% of their answers, so a reader who missed one could miss the record.
+- **The readers differ.** All 6 padded test records came from the first reader's half. The second marked idle sentences in its half, but never more than 20% of an answer.
+- **What the idle sentences are.** Nearly all are AGAIN, and many come at the end of an answer. In connecting records they often give the two claims over again ("In the first … In the second"). None is UNSAID or REMARK.
+- **The old PADDING note is unsteady.** The fidelity reader used it on 13 of 64. Only 3 of those are among the 6 padded by the new rule.
+- **Sonnet again wrote near the floor** (120 and 200 words), and not in the stated usual range.
+
+**By the rules:** only section 08 is over, so Neon's plan is taken up. Both means are under 150, so the owner decides before anything else is written. At these lengths, with means for the other sections placed on a line between 08 and 10 by the words that may be quoted, the 960 trained Q&A and connecting records hold about 180,000 scored tokens, with or without Neon's plan. The planning figure was 360,000, and the old (a) 08 lengths would give about 292,000.
+
+**A limit of this evidence.** Neon's plan asks for 44 records in section 08. The test had 32 there and was already one over, so moving records does not by itself show that section 08 will pass.
+
+**Same day: the owner accepts the shorter text, with records moved to the richer articles.** Amendment 8 (v0.24.154) puts it into rules: new batch sizes (Neon's), floors of 120 and 200 words, token targets taken section by section from (a), padding read by idle sentences with controls, and calibration on sections 08 and 09 in full. The planning total for the restatements goes from 360,000 to 182,000 scored tokens. Its forecast was written before any new record exists. Found on the way: the test asked for fewer records than the real batches have, so it does not show that a full batch of section 10 is free of padding.

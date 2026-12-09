@@ -1,0 +1,956 @@
+{
+ "files": {
+  "docs/process/AQUINAS_CASE_MAP_BRIEF.md": "2ce481b2c9575bcb839866e3172f90f79e5a488cdd73d037f31efc039f49b087",
+  "docs/process/AQUINAS_ITEM_OUTLINE_APPLY.md": "6ab02d10093364c1a0b04dfd692f9ea5a7c2e89d8cb653eeb298c47a5ceccd54",
+  "docs/process/AQUINAS_ITEM_OUTLINE_PROBE.md": "8217d8df518d4a9b71928b80eab1e746759c404dedad92c34896d2df7ff3a134",
+  "docs/process/AQUINAS_ITEM_OUTLINE_RECALL.md": "97aa7bc5c5252f617bfad43214c390ae9ea8dab64700e2bdecbf866792c82557",
+  "docs/process/AQUINAS_READER_BRIEF_AUDIT.md": "be2494ab3963662f56e37436b7f7a92d6de1a51a3ee6c6871300b17859743e22",
+  "docs/process/AQUINAS_READER_BRIEF_FIDELITY.md": "38482a5a3592e28779426cf4a9b75d00387345c68d192370c412efe1b3f688c8",
+  "docs/process/AQUINAS_READER_BRIEF_FORM.md": "3a3b53d2f57ff55d303ca0182779ad724413f4cd6ff7746076bd2c9c6b33038a",
+  "docs/process/AQUINAS_READER_BRIEF_IDLE.md": "69065f6f30d3278ad6c4f3d76998390811f6ca6dc31cda5df032a6a32a0a8f30",
+  "docs/process/AQUINAS_READER_BRIEF_OVERLAP.md": "93c728e4c57bb106bc6b8acda31202ce1a34a3597836f949609d6ee62f6984d4",
+  "docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_4.md": "0f13cfa103c7680c59c056128852092474b019af563c2341b48c5d6b54d32576",
+  "docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_5.md": "a6fe15e5e94fdecf9700fc5246f1528a0c76e71847af393a06f93902e4046cbe",
+  "docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_7.md": "a607bc1ac82460c37c70017c73e37aa6fd3b81fc71b79b23a353359f48eb68ee",
+  "docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_8.md": "a59c62895ac391602c1dfb46c4742ee81b94378c8f43097c9fa46b9c7ecd17be",
+  "docs/process/AQUINAS_WRITER_BRIEF_PLAIN.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+  "docs/process/AQUINAS_WRITER_BRIEF_PRINCIPLE.md": "2371dcba282569c1dc4c61fdbadfe4b0e80830f935b069adf8341e43111de5a7",
+  "docs/process/AQUINAS_WRITER_BRIEF_RESTATEMENT.md": "59622eb3653e55a7600351aa195870797e38c76249574bfb373d37058c60a093",
+  "docs/process/AQUINAS_WRITER_BRIEF_WORKED.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+  "docs/process/AQUINAS_WRITER_PACKAGE.md": "0c9043dc63d4cdd141f60f65312d27fd36b2b1e3ba70995200760567a82e145d",
+  "exploratory/aquinas_concept/case_exclusion_v1.jsonl": "f04ab35a25c66d59b962f16d4fca412f29c4c4016c04dc8348b2834d6dd5c4a8",
+  "exploratory/aquinas_concept/case_map_v1.jsonl": "7ac4530cc3e4274508bf1734464bc5ec721af352e7a7a5fb6946ec4e64891aa4",
+  "exploratory/aquinas_concept/general_v1.jsonl": "4304cdac38fdb2a98405e0a7465e337836fc0e2c945ad9b222e4614a2c085adc",
+  "exploratory/aquinas_concept/glossary_b2_v1.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+  "exploratory/aquinas_concept/idle_controls_v1.jsonl": "5500d040075bdc1dd4c68eb3e40f6f01ad169ab2860d39c53614cee300ac2482",
+  "exploratory/aquinas_concept/job_a_inputs.py": "2af4747ee4e6c822a3376a9b7de7f2ade5a9ff9a700db395b81fd67f52d47bc9",
+  "exploratory/aquinas_concept/manual_excerpts.py": "fdd914f45b504389e09092dbc2635518c1c464caa994e7bbe5edaa6e5ca380ba",
+  "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+  "exploratory/aquinas_concept/register.py": "bc9c3a361e65e1d0d2d7a8b9c9edd3ff3e608a0fec9c50fef651ebfc56d66df5",
+  "exploratory/aquinas_concept/register_v1.jsonl": "493af656b3aaf379bb39bb0b80a211a83143bf6e46c51f098d27fc3260eb39f4",
+  "exploratory/aquinas_concept/register_words.py": "180cfd9603e50c6960302eb61af4caae06f26541cc0308c78c820409d11de89b",
+  "exploratory/aquinas_concept/writer_check.py": "6d400d944fe633dddf259f0ae200e97c78ef3a1b1407737cde7e163e76677039",
+  "exploratory/aquinas_concept/writer_folders.py": "3c79ae1e24427f829742214fa044ba38ae3b4825ee5e9146e99be5efd3e892c8",
+  "exploratory/aquinas_concept/writer_freeze.py": "306d1a2af907bba7e593b58c259c99ddecf6b1eb8febfa38b3dd971fccc44ec9",
+  "exploratory/aquinas_concept/writer_map.py": "8844aeba10f536d8993be5f4c89c39c1a11326bff3975f947d801b30ac90fd02",
+  "exploratory/aquinas_concept/writer_rules.py": "1b917651d369db5dd686516c766407e02ac88de243bc1ff922e33a77cc6060b6"
+ },
+ "folders": {
+  "apply": {
+   "BRIEF.md": "6ab02d10093364c1a0b04dfd692f9ea5a7c2e89d8cb653eeb298c47a5ceccd54",
+   "check.py": "4ce705422334eaaa05920700c4dd135329916aae586783de05a53c6705acf66c"
+  },
+  "case_map": {
+   "BRIEF.md": "2ce481b2c9575bcb839866e3172f90f79e5a488cdd73d037f31efc039f49b087",
+   "RULES.md": "c6a959e451b68da2b5f1971aa872a9170e6789122f9a23670ae022b2c2bde24f",
+   "check.py": "889f63c2914564e1ee8cca9d7aaa29ce03debbc942faf73eebeec2a94db216c8",
+   "entries.jsonl": "664c596bc5d25f583e78640bf89f0240a49478a959bd48ef5e8747b0cc1b925f",
+   "packet.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91",
+   "prose.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-01-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "0b03a70018ae226ccfc3c0fd7c3f707800e37dbecd3f79b163f26b5275bde9e6",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-01-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "a307c732976fdb262b93ba7b5a3d9005ecd42ad826eb3924828478c40a6f223c",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-01-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "4932bcad870eb8d3002516b4b38b3dc2a17b79279a3a98e3081f35e27d1cbdf9",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-02-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "66f4b4c1169462073c3e0ae2e6aa383b992649bc3d45205288cefb7262232e08",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-02-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "3325026adcbd159bc83b585eb12c1dce47b79df3741ed3fb04c72e08ee345745",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-02-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "159b6dcab1ab4554b71d7123959652a7356ce4c12fa0592248485107c31bd352",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-03-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "746ba27f46fe0790cf9d27bd60ba05956c81eeb10e5146638cf60bdb60179e6c",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-03-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "7bf3629517cc775e0cb4ad61cba4e5446447a1c5b90e3ae1f12b3b79a745193e",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-03-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "c852279ab49bb62436f5ca015ac8bac3c10329c86026e110b94271592e4f7fc9",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-04-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "a98d940377955bd3efd2a6f5df2986ffa3e6602d602c99ba2d1366162de3dfa9",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-04-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "c63dcffc6c16327072a60a23fc9acd909685f361a79a2086476a260a06d3e670",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-04-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "ee7854b71c9dca481e2eb3566b94400d4a8028c2224b9662efa36f6c75127411",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-05-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "8ab7cd88e0d7f78025f6b812abb6289ea79da24b4b50478bc5f1f986ac5d6509",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-05-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "260d6b27cc0bfa9e8771a402c77cd41faa6b7f80fa81159298be0e2108a0f558",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-05-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "58ea09f0ab4f95932d5d9d63bcc7cf33c8cd9bc9303289af42a9154d875a3526",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-06-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "cbe028e586c3734edb1b80f6112a58ffda43982e14644ec9c60e8bda3207dd1f",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-06-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "4794c0148ac1e17955945c566ffab5705afd189451a833f4dcf3fbd2f8ffb3bf",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-06-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "e493ca773e865fe20fba0ef64d9742620d66a8f66e283ddfdf53755724325d5a",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-07-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "48443ac05429700e06ae48e18cb7281ddf5ddce20a8726f1cdb12573f9aa86d6",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-07-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "fde9a9815c67a7469821c44996f48e2e1ccd8236ae6d20e3898c4693899916ec",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-07-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "cb14f891bb44b028dc8d7bf7f12cf1adb5cb7635ae18c085ade9154016d1050e",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-08-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "534866e6dbacef41005ba73d5771e796b8e6a1c537245363fd5ede58e736a7c3",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-08-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "e5c5aa123726acbcbedeccb3d0c11f0e2aa276daee9e4d609a7a91651e5d3487",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-08-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "865a4394af2f82ff9f61640648f344dc8d73f6872772abb8ccd8e96592e732cf",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-09-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "d48637e71e0aa52b61495774df95d2478debe5f99fa702d8376cb79921c580d3",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-09-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "23c1049afe45355c5071a51a8ffc3c68a2adb93f52a50f771c58be2a63008371",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-09-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "b11e1fc47abd427d3ec3e0f8438670e5b3a9aecef56f910d0762c790559ddf8b",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-10-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "9953be770f8e760f3ad8673b7eb3d6fd243f6598ea1025490cf02b0d8f96d2df",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-10-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "eb4d41ff5f5ec67f0a742c8772c8c09ae53a1ead6835fb33f87ebf037b50421f",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-10-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "e3c55acce57bb098b3c6b61fe8aafb40acabf4292354c511308f7230f223cc3a",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-11-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "211cd984da893ac06d4499c7dfa92da6ea3232458f7aac85e5be90004630eebb",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-11-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "2b9045378998990ee93cb35d237348bb9bee250079a870a9659dba610aa4f9d9",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-11-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "3ec735e769727966f33f58422554706bd87f35e629c9ff5364f9667f91f4f337",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-12-near-6": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "15b6d9b9d7cb43a47a0f94fbe9fa48b906b60816777bcb5f216bc1d8054adca2",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-12-near-7": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "1e0c2cb07335f99834daea0ff99f3395f2474eca5594d1af259e38bca6bee899",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "plain-12-near-8": {
+   "BRIEF.md": "448a123713e7bfd501410a76bb2f105db0b708f50cebb2f0a2671ebe7038580c",
+   "TASK.txt": "c1498b49b4bb489e313aedf82c0cf7ae212a1d7766c0f4561cbe0e52ac588a83",
+   "cases.jsonl": "858daac481d0b9d762a3334a611e60cf925cbbb4941018b7c5ff8de273a21608",
+   "check.py": "5dbfdcd3176ef9e0a253ba3d3069c545b2870fbad84c7fe631b041dd2d769014",
+   "glossary.json": "ec160148c1b86575105b39543c1890b0c257fd4c15c15b6632c0f8d219670f43",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "principle": {
+   "BRIEF.md": "2371dcba282569c1dc4c61fdbadfe4b0e80830f935b069adf8341e43111de5a7",
+   "check.py": "b486f53e9b6f26ab01c663cbcb313c7886f2c6de4893b104ab1d923f028a2225",
+   "packet.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "probe": {
+   "BRIEF.md": "8217d8df518d4a9b71928b80eab1e746759c404dedad92c34896d2df7ff3a134",
+   "check.py": "1e270cca02313bedf0bcd36a0149b2788934439ce197f115299f9ec975388672",
+   "packet.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "recall-astronomy": {
+   "BRIEF.md": "97aa7bc5c5252f617bfad43214c390ae9ea8dab64700e2bdecbf866792c82557",
+   "TASK.txt": "481e79c486723c2567df633dcb94c2b04fdc41061d9b40b6e5d358598ce5149b",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "1beb23b4a88d9451a73ae15aff8fc7585b5f39c0793f35f33c6799c04bea85fe",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "recall-packet": {
+   "BRIEF.md": "97aa7bc5c5252f617bfad43214c390ae9ea8dab64700e2bdecbf866792c82557",
+   "TASK.txt": "214120cf81183d2bc2e7f35b5e3a49016ad6d84ed59a3766dbf976216804ee90",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "1beb23b4a88d9451a73ae15aff8fc7585b5f39c0793f35f33c6799c04bea85fe",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "recall-prose": {
+   "BRIEF.md": "97aa7bc5c5252f617bfad43214c390ae9ea8dab64700e2bdecbf866792c82557",
+   "TASK.txt": "f58e4bfb6f488a8cdc4e156ff2fcb0c1d78677adebde49fbf333cf419cd4f0d0",
+   "cases.jsonl": "3c6a776f9ef849b80068b50a1a10964d6144099efbc7f6d14fdf8df35d00454a",
+   "check.py": "1beb23b4a88d9451a73ae15aff8fc7585b5f39c0793f35f33c6799c04bea85fe",
+   "source.txt": "714e6c54bb99205be897b6059b95431201972c62d6550e32c0b4fd053ae4498b"
+  },
+  "restatement-astronomy-01-near-6": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "f80295116848919ea7ea60292411b9626f2249a92740d147f4139b70e54cb6f7",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-01-near-7": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "c5393fe83bacf7d327847f4592008745affacd8f80a0b396065e48de39902b68",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-01-near-8": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "379d885ca5c82503a3db25a7f428c0ab9558589f1acfb4d4aea07a027f996ced",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-02-near-6": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "25546b8cb81175d9bb9afb8dc99cb8dcf2b602504dd902722b7d079650ddd4aa",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-02-near-7": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "06c64a644ac2a8c2d115f0733407c771b4766604c15bef70608a015ee5614381",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-02-near-8": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "6b488cc00ba5d64823c894bd22ab9eb3b089e21ae029f05d23f36baf7991677b",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-03-near-6": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "e2413466ad94e8c71f5fb7c7afec96cb13ebe4bade0f1d54210a1b95b362a8eb",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-03-near-7": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "ea6d17524bf4bfedf3657306787e3fa053d70b3c25179f5a755da6dd2f3cff1a",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-03-near-8": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "cbace01b9e5731a1d93b033e702e0569d4d8b6c0dd24d7ce03e0707bd2bb1f54",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-04-near-6": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "312ae22521e6b87ece3b823c65d06aabc86cd4b0b69687cd96ffdeca2d00a6aa",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-04-near-7": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "5d7cbe2d6eefd548ff1649b16cc688ecbf5e27dfd6fd78d3143b7b6f7ed9265d",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-04-near-8": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "47c77a2a7c89ad885aec5d955cd4465067008bb41d8b397ae849d4e93adf74c1",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-05-near-6": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "a3f5a9c02a818bc0c2ce695152dff0ec8dffcd15e443cb02ed6e0af65e95c123",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-05-near-7": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "91566d7027d0822f75e8fa7eb036d9254fae7ae39aa659ab56589d6923a8742e",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-05-near-8": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "c4ae0aa23712b33d2b21d76f35ea50458f96870b77c0898b2cd17bb62e8beb1c",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-06-near-6": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "6d0407bdd2e33ba0c802e71edead3e55e21fa14977e919a30330b214df6e0b49",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-06-near-7": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "7f14347ce084fb646d4994852473ca3134ecb1c333ce0a1faa59181877ef9cc6",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-06-near-8": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "0de7ba0c72b9f8bb35b9a0ce16f5cba18d514a6863db6300fe97e8712e4a4fa3",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-07-near-6": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "6bcee46ab1cbb44a051c20dd076817f98cced6c6c67fad346a545e747e2637c6",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-07-near-7": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "281af49d599d054bb287db5c017fb0d55b8bbcf0a8e3f63f85617b2c02d498e8",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-07-near-8": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "18ff5f76316ef82e81d7e9f0bd2c5be278deb3233b177c4f29a23b7f0489cc2b",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-08-near-6": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "6f0d7f88f7c80ed63dc3237b013614667da809a1bf0400ded6e9f97039074e1d",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-08-near-7": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "644aaea166341d755bbb1e97cd92ee6d48a6fcefe44368ee6fa59ced3b2c3a6d",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-08-near-8": {
+   "BRIEF.md": "21ae7e257f44a7dafa4e680875dedc6a25f7daeb1d168be9045253874a29994d",
+   "TASK.txt": "19897b016c504e2be27b5ce03276a7bd4cdb90b5ed54078c7d3773404409e823",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-09-near-6": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "23c463b6b4f4e87acfe8fadf460c4a55ba1c7a1ed817a6c340dfc59af4d79a90",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-09-near-7": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "eb1dc65724a09f5ae372238652f4b9f17480fb6b95eff1936aa5225281b23452",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-09-near-8": {
+   "BRIEF.md": "b267526ac5b14bc3056a80ef01921492b06150cff858afc8499dbcd7dfc47414",
+   "TASK.txt": "19396cd69499aa2b6ef78c77cd29ba1eaf9eefd7087237d33717bb1cb2f20f0c",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-10-near-6": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "2021e985793060c8f5a0eaa45087d03953f6115914c6daf244ed5f9f579fc824",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-10-near-7": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "4acd82e655135c151411b6e1fece018157751ca3ace69da894327f67342f42a5",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-10-near-8": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "98ce0a8451b0252446b3e5a5499839d2c23a6cbddd1a62df2789f2c3b364aec0",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-11-near-6": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "b6ceb266e83a4d111732da274dc2066db762dc443d53d6b02810cb931c4db888",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-11-near-7": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "d3e8fbb03d1683ffdcd8b81f88e8770c2ece19bc0e1490b2ed2df5e715ca0daf",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-11-near-8": {
+   "BRIEF.md": "6933f921e67038e6887657900e8f6bc0affbbbe8a28d823d7adf8d1671363340",
+   "TASK.txt": "54e82aa21e80d624a84e63c232a6ff43d706afd2f02fb1ee546eead64ce2f8df",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-12-near-6": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "60dacbbdc715d0bc58c86989d4968686e1ba3d88b5279f2516918cbdde79912a",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-12-near-7": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "d07e50402250f693a197ac8e59e9aab6e4ab982afcdaddb8e4df14013f734da1",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-astronomy-12-near-8": {
+   "BRIEF.md": "c128ff9ec2ab569c996ac615aa3dca7dc0d28e1c754c83ff1a9d1ae089d2591a",
+   "TASK.txt": "603820dc8c79bab07a3d1cfe44d60b9472f58e23f3ae4289ec76bb7fd9235c38",
+   "cases.jsonl": "64a00259eca562c6fb30d969ef97161755434ecf52dc1ed40f8343f5f7f43073",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "1d1b4dd901bcdc56be3788c9d4de93297708b3d7b5bf8a72f1e8868c5a3b35ef"
+  },
+  "restatement-packet-01-near-6": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "6d62cc5445c8ee913030f17cbd3543af844db6dd3e38a09ee4fbf8bc1384300f",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-01-near-7": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "09b18308eaa448221ec2564ad8c98547d0269615a44fbfd62f7d5b21e6ff5e37",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-01-near-8": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "c958c16e41a8042747abce392ba6b4075e9ec2b4368a8d76e23156d5bc600b80",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-02-near-6": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "897c3143fb37e819ab5a65aa0b175e42ba618c5714af89973004c80765b071cd",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-02-near-7": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "062b833f493e4d3d0b18f1a73115c365b0eb66caeb77b51d7ab6776f6d2d32c3",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-02-near-8": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "2cf46b07a8f1f1a58d532556268bf3bf5a3099eed161ee57926b3030b60a8322",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-03-near-6": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "4f09335b78b87d18d8791e7bb538402df19b0c5970a52bbefcbd002e7ea69a14",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-03-near-7": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "4dec3fb781f614c79e6cb878d018859e04c890c8c83ecb992494929a58857e35",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-03-near-8": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "80c27df519a0651cc9ac9b0b8f4aafc1b6cf1fe9026cc8ffe21639202e05fe40",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-04-near-6": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "aa2ad5a92bbc76ce7c86d31ce374a09fe492b5415eca24871f0b362147555656",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-04-near-7": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "1158b01464500875f931002d95db2218e391bea342a721bec970eec0525f3113",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-04-near-8": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "dfeec43e403efbfdde892bc42f41f78d4676da10e2c12bd0809186910a9fac3a",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-05-near-6": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "ee9cab3a9d8290bd5618fc92af0ea7e45ac344bb11d713c5f38f522da497545a",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-05-near-7": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "62e2780a4a6f8a27f46564c74c2464661862e9188b5fe195ae2fd51797757a53",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-05-near-8": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "c2310072568ff927d337e806d4436d3683f3d6a501fc7c2afd9f514ed6604211",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-06-near-6": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "9a10af041a5b3461e3b24b6dcb50be98b298c2c3623689b4f592dda0b5194b70",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-06-near-7": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "08958bf7d19f8576ebdaafd885ddf04c18ca72adf73332175e29a866b6df8930",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-06-near-8": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "b843f83285899e22c80a6ba905d47fb538aa5f9f94223976473cc41434f3ad8f",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-07-near-6": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "85e61607e34dcf832d16eb72a6667e6b93d331fecb091b0cd63cd917e9ff3ac5",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-07-near-7": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "d1e8f47c7febabcff740bc79d1df620034c69882d41b39e43a21847a4c32ed12",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-07-near-8": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "bf28579d6907dc3a72e2a2ace69ee5268ca94548de13de80ca0b3bde29940b43",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-08-near-6": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "55a8df3ab2d8ea672c2d3cad8108ab80a2e327a21f351ccc19a9ede4ac37212e",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-08-near-7": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "b3772dfa639574e1dc8180446753b6c9b9dd4501274611859a3ef9526a077cdc",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-08-near-8": {
+   "BRIEF.md": "22614ce6ae179794f00e34b162bbd15671d31113d2ad08d7b796c032c814d034",
+   "TASK.txt": "fb623b7304cc08d0078f3fc9bd6abc75200c2e1e611da06a51a492c7c95304ec",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-09-near-6": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "988b99badae8afa0bb42bfe71942d59564f94a5111a1d12092c1745bea74ffbc",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-09-near-7": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "9e13b2b3672485d73237669c44e20aa145214c03ab0bd0a86546e285c29970fe",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-09-near-8": {
+   "BRIEF.md": "45355a623278575cd346dcb3e2fa6d2f97d2ec05c38633693416d58a9db0b6d4",
+   "TASK.txt": "5813d6d8cfa4f6584b2606dcdee5fa26ec5cb5739e623dc0b078d7c2aa16ad80",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-10-near-6": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "86a85f39f1edf5f7d4633a2ea4fc1d50a154092eea89ad9d9d832e1ddf42bdce",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-10-near-7": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "7b8045a16c6006e611d205c4b38bd1758aa0c3cd1296af6c58a13e94321304dc",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-10-near-8": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "6def01c1e0d4bacce85c31f73b7b5d726527a5f90b463473185af9123116ab64",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-11-near-6": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "2bce58d5d89346fb73354b8fcdb68b802e940b218d961541122d87f52411ec13",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-11-near-7": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "fbfb717f5670471556d311c9b95a2d4730231b94cdf4d5f9789fbac8a8aa2dc3",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-11-near-8": {
+   "BRIEF.md": "d2e73310cd024e0c51e058cbdbb50689de5f54273382815705e43dd6b1827eda",
+   "TASK.txt": "70a8f328567f1a052dabf04974570b3271518c808b7adc75e263a471ab46e3fe",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-12-near-6": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "832988218046266553343a1495586a2bb9d05d6e1bb76da44632bc9fa8d9a505",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-12-near-7": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "b443ad70f90cc321aa1fa90e18781892c54dd01fcaf6b6165c5298de6a610ab9",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "restatement-packet-12-near-8": {
+   "BRIEF.md": "0d3f18f17225314645272ebf5989362c7c4c6c99c368e346cd68b4d679d54143",
+   "TASK.txt": "9aaf91d6b906b186a3aeb30631db742439b2837f47baf6cef1364cbde5ff6720",
+   "cases.jsonl": "fd7f63b0a2ba67839924d5242ddabf9141f7be5707fec1c0bd736433add16602",
+   "check.py": "e34e26bc987da012b88abce51753dad884dfc10e12228caad8a2e21b4cf13e6d",
+   "source.txt": "a127e3a9bcf6c050ff207b7b30d70d4600eec515c4539e175fe51ea2eaee3c91"
+  },
+  "worked-01": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "d0964507633da2ea4ab1de267bf04116a50b99328ef56d9edefcb09970fb74d5",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-02": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "ab7092c6af372bb207efd0986dbac5d44c0079c732fb4e2c6974c3113b31f9fc",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-03": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "6c2799b9a6fb5c859ded53f80ed77b099861bee8a5586fdb18e775ac51b9455b",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-04": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "3d2fe1345b07921f6d103db4f15b805d230a7b475923337cd69ba5fde1a71a94",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-05": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "9ab280b426a350c45df238a653fa9027d57538197dcce7e5c4b6f22931ebd8dc",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-06": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "d1c6929b39a76cf3a8b7ca2a21d845a3a87bf491bfd41ee3ba78c5d1237f9a13",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-07": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "2b898fae18bfd67425841aefb4d134c195bb4176b4b60fd12efc90c14370f0bd",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-08": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "dc71de691ace26b5378fff53327e9fede0113198dad87b881ddf75c52369b74e",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-09": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "9af61c03efb04ff450c86a4915a36a7d0e19d598f646b08ad326594b32b7e5b6",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-10": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "1ffcc7761723a30381bc18b7a8b32e484fa747a1028bafaa472448094966fd3f",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-11": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "2f79c71107dacde88ba906cc2796682d9fbd1c9f0393e5ac8a68b173f530330b",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-12": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "7a5c4c08666906079a40a669d9f1745f597a82eea31468bf9f5fcd1e9ed25931",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-13": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "1472f4697c000e63608d2d24eabe5e25e7018e39e689660b5cf69f54b4e58391",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-14": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "d2c0610fff404aa700e6c689c7d9d0b41e3387fd285289c868225e99a78ed559",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-15": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "b788a60d8c57a55be08e48a9f682a385cd51e0f462700735b7951a3b02fa4e5d",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  },
+  "worked-16": {
+   "BRIEF.md": "186ec4b2b80cc53d9b7c6c05664eb73c1f28c5884f7d3d072c449df7a643c3f2",
+   "TASK.txt": "cd753bdf7a1b4307c32b631cda4d67b1703e419df6dbf420fc9fff2308550ddc",
+   "check.py": "5ccdcd7262611abee2b003db28df9920cfe65be64fa0fc5d59bb3f81ca270b95"
+  }
+ },
+ "version": 3
+}

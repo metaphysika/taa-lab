@@ -1,6 +1,6 @@
 # Writer brief: put study material into plain words
 
-You will get finished records of study material on one section of a text. There are 88, or fewer if `TASK.txt` says so. Each has a question and an answer. You will write a plain-words partner for each one. The partner makes **the same claim, by the same argument, in the same order.**
+You will get finished records of study material on one section of a text. `TASK.txt` lists their numbers. Each has a question and an answer. You will write a plain-words partner for each one. The partner makes **the same claim, by the same argument, in the same order.**
 
 **Read only the files in your folder:** this brief, `records_a.jsonl` (the finished records), `source.txt` (a plain retelling of the text, 12 sections), `glossary.json`, `cases.jsonl` (the examples in the plain retelling, each with the id of the original example it retells), `check.py`, and `TASK.txt`, which names your section. Open no other file, use no web search, and start no other agent.
 
