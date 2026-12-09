@@ -18269,3 +18269,18 @@ Written before any record of the new batch exists. Amendment 7 was merged as `4f
 **A diagnostic reading, which decides no check.** A fresh Neon task gets the 44 even-numbered records with numbered sentences, and gives the last sentence that each answer needs. It is not told the result above. The figures will be used to propose a length, if the brief is amended. The owner decides on any change that lowers the amount of training text.
 
 **Same day: the diagnostic reading.** In 43 of the 44 sampled records the answer runs on past the last sentence it needs. The needed sentences come to 147 words on average for Q&A (66 to 217, against 237 written) and 244 for connecting (198 to 304, against 339). Records that the first reader marked PADDING and those it did not were trimmed about equally (66% and 62% of the words needed), so the first count probably understates the fault and its marks on single records are not reliable. The question put to this reader invites trimming, so its figures are nearer a floor than a target. Section 08 is also the shortest of the 12 (430 words; the others have 440 to 1,056). The planner will propose shorter answers to the owner. Writing stays paused.
+
+**Same day: second opinions, the owner's choice, and a length test, written before any of its records exist.** Neon and Fable reviewed the plan for shorter answers. Both said to proceed with changes. Both found that the one token target of amendment 5, section 3, would put the padding back, and that Sonnet writes close to whatever minimum it is given. Fable would keep 88 records in each section and let length follow the section. Neon would move records from thin sections to rich ones. The owner chose to test Fable's version first, with Neon's as the fallback.
+
+**The test.** Two fresh `folder-writer` tasks, set up as above, write 32 records each (the first two of each question form and 10 connecting) for II-II q.60 a.6 (section 08, 275 words that may be quoted) and section 10 (762, the most of the 12). The draft brief lowers the floors to 120 and 200 words, says that most answers need 150 to 220 and 230 to 300, bans repetition, closing sums, remarks on the text, and lists of what it does not say, and asks for links that truly hold (at least three other sections, where it was five). The drafts are outside the repository. The frozen package has not changed.
+
+**How padding is read.** The reader lists idle sentences by four written kinds. A record is padded if they hold more than 20% of the answer's words. Mixed in, unmarked, are 16 controls from the old (a) 08 batch: 8 answers cut to the sentences that the diagnostic reader called needed, and the same kind of cut answer, 8 others, with three idle sentences added by the planner. Two Neon tasks read half each.
+
+**Rules, fixed now.**
+
+- The reading counts only if at least 7 of the 8 answers with added filler, and at most 2 of the 8 cut ones, come out as padded. If not, the reader's brief is changed and the reading is done again.
+- Padded records: at most 4 of 32 in a section is good enough to go on to an amendment. If only section 08 has more, Neon's plan is taken up. If section 10 has more, the brief is at fault, and the planner goes back to the owner.
+- If the mean Q&A answer is under 150 words in either section, the owner decides before anything else is written.
+- Another Neon task reads all 64 with the frozen fidelity brief. If more than 5 fail, the brief is revised before any amendment.
+
+This is a test of a draft. No record from it is used for anything else, its writers are not used again, and it does not stand in for any calibration check.
