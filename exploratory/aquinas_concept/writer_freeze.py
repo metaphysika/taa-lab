@@ -14,13 +14,14 @@ import json
 from pathlib import Path
 
 from .writer_folders import BRIEFS, DOCS, HERE, ROOT, lf, make_files, plain_records
-from .writer_rules import calibration_numbers, record_id
+from .writer_rules import component, record_id, record_numbers
 from .writer_check import load
 
-READERS = ['AQUINAS_READER_BRIEF_' + kind + '.md' for kind in ('FIDELITY', 'AUDIT', 'FORM', 'OVERLAP')]
+READERS = ['AQUINAS_READER_BRIEF_' + kind + '.md' for kind in ('FIDELITY', 'IDLE', 'AUDIT', 'FORM', 'OVERLAP')]
 PROGRAMS = ['writer_check.py', 'writer_rules.py', 'writer_folders.py', 'writer_map.py', 'writer_freeze.py',
             'register.py', 'register_words.py', 'job_a_inputs.py', 'openbook_inputs.py', 'manual_excerpts.py']
-DATA = ['register_v1.jsonl', 'glossary_b2_v1.json', 'case_map_v1.jsonl', 'general_v1.jsonl', 'case_exclusion_v1.jsonl']
+DATA = ['register_v1.jsonl', 'glossary_b2_v1.json', 'case_map_v1.jsonl', 'general_v1.jsonl', 'case_exclusion_v1.jsonl',
+        'idle_controls_v1.jsonl']
 LATER = 'records_a.jsonl'
 
 
@@ -33,25 +34,22 @@ def jobs():
     result = {kind: dict(kind=kind) for kind in ('principle', 'apply', 'probe', 'case_map')}
     result.update({f'recall-{s}': dict(kind='recall', source=s) for s in ('packet', 'prose', 'astronomy')})
     result.update({f'worked-{n:02}': dict(kind='worked', setting=n) for n in range(1, 17)})
-    for calibration, sections in ((False, range(1, 13)), (True, (7, 8, 9))):
-        for n in sections:
-            end = f'{n:02}' + ('-calibration' if calibration else '')
-            for near in (((6, .50),) if calibration else ((6, .50), (7, .55), (8, .60))):
-                name_end = end if calibration else end + f'-near-{near[0]}'
-                for s in ('packet', 'astronomy'):
-                    result[f'restatement-{s}-{name_end}'] = dict(kind='restatement', source=s, section=n, calibration=calibration, near=near)
-                numbers = calibration_numbers(n) if calibration else range(1, 89)
-                blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[],
-                              arm='a', id=record_id('a', n, i), section=f'{n:02}', component='qa' if i <= 66 else 'cn') for i in numbers]
-                result[f'plain-{name_end}'] = dict(kind='plain', section=n, calibration=calibration, near=near, accepted=blank)
+    for n in range(1, 13):  # the calibration batch uses the near-6 folders of its sections
+        blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[], arm='a',
+                      id=record_id('a', n, i), section=f'{n:02}', component=component(i)) for i in record_numbers(n)]
+        for near in ((6, .50), (7, .55), (8, .60)):
+            end = f'{n:02}-near-{near[0]}'
+            for s in ('packet', 'astronomy'):
+                result[f'restatement-{s}-{end}'] = dict(kind='restatement', source=s, section=n, near=near)
+            result[f'plain-{end}'] = dict(kind='plain', section=n, near=near, accepted=blank)
     return result
 
 
 def create(**inputs):
     docs = [*BRIEFS.values(), *READERS, 'AQUINAS_WRITER_PACKAGE.md',
-            *(f'AQUINAS_TRAINED_STUDY_AMENDMENT_{n}.md' for n in (4, 5, 7))]
+            *(f'AQUINAS_TRAINED_STUDY_AMENDMENT_{n}.md' for n in (4, 5, 7, 8))]
     paths = [DOCS / name for name in docs] + [HERE / name for name in PROGRAMS + DATA]
-    return dict(version=2, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
+    return dict(version=3, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
                 folders={name: {f: sha(data) for f, data in make_files(**job, **inputs).items() if f != LATER}
                          for name, job in jobs().items()})
 

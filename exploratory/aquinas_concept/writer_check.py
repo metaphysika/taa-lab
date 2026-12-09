@@ -244,8 +244,8 @@ def restatement(rows, folder, plain=False):
         if type(n) is not int or n not in numbers or not all(string(row[k]) for k in ('form', 'question', 'answer')):
             errors.append(prefix + 'invalid number or text')
             continue
-        cn = n >= 67
-        expected = 'CN' if cn else FORMS[(n-1)//6]
+        cn = n > 100
+        expected = 'CN' if cn else FORMS[(n-1)//cfg['per_form']]
         fallback = 'CLAIM' if n % 2 else 'REASON'
         if row['form'] not in ({'CN'} if cn else {expected, fallback}):
             found.append('wrong question form')
@@ -319,7 +319,7 @@ def restatement(rows, folder, plain=False):
         else:
             counted = bool(used)
             for k, lo, hi in [('question', 50 if cn else 30, 90 if cn else 70),
-                              ('answer', 310 if cn else 230, 400 if cn else 320)]:
+                              ('answer', 200 if cn else 120, 400 if cn else 320)]:
                 if not lo <= count(row[k]) <= hi:
                     found.append(f'{k} must have {lo} to {hi} words')
             labels = [cfg['labels'].get(q.get('section')) for q in qs]

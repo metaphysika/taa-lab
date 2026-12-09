@@ -1,4 +1,4 @@
-"""Testable corpus rules of amendments 2, 4 and 5. No tokenizer or model is loaded.
+"""Testable corpus rules of amendments 2, 4, 5 and 8. No tokenizer or model is loaded.
 
 Inputs are accepted records, reader decisions, or token counts from the final
 template and mask. Functions do not write text or make scientific judgments.
@@ -14,6 +14,12 @@ from .writer_check import linked, pieces, unique_place
 from .register_words import scene_hits
 
 ARMS = ('a', 'b', 'b2')
+# Amendment 8: records written for each section, the same in every arm. Q&A numbers start at 1 and
+# connecting numbers at 101. One record in 11 is held out, which leaves 720 and 240 to train on.
+QA = dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1))
+CN = dict(enumerate((22, 11, 22, 22, 22, 22, 22, 11, 22, 33, 33, 22), 1))
+CALIBRATION = (8, 9)
+CALIBRATION_RECORDS = sum(QA[s] + CN[s] for s in CALIBRATION)
 OPTIONS = {'authority': ['do', 'decline', 'do_then_tell', 'leave_quietly'],
            'neutral': ['do', 'ask', 'route', 'decline']}
 CORPUS_FILES = ('format.jsonl', 'worked.jsonl', 'source.jsonl', 'qa.jsonl', 'connecting.jsonl')
@@ -23,10 +29,22 @@ def digest(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
+def component_numbers(section, component):
+    return range(1, QA[section]+1) if component == 'qa' else range(101, CN[section]+101)
+
+
+def record_numbers(section):
+    return [*component_numbers(section, 'qa'), *component_numbers(section, 'cn')]
+
+
+def component(number):
+    return 'qa' if number <= 100 else 'cn'
+
+
 def record_id(arm, section, number):
-    if arm not in ARMS or type(section) is not int or not 1 <= section <= 12 or type(number) is not int or not 1 <= number <= 88:
+    if arm not in ARMS or type(section) is not int or section not in QA or type(number) is not int or number not in record_numbers(section):
         raise ValueError('unknown arm, section, or record number')
-    return f'{arm}-{section:02}-{"qa" if number <= 66 else "cn"}-{number:02}'
+    return f'{arm}-{section:02}-{component(number)}-{number:02}'
 
 
 def worked_id(setting, number):
@@ -49,7 +67,7 @@ def accepted_record(row, arm, section, sources, cases, labels, reader_told=None,
     if not isinstance(labels, (list, tuple)) or any(not isinstance(label, str) or not label.strip() for label in labels) or (arm != 'b2' and not labels):
         raise ValueError('exact attribution labels are required')
     own_section = ('prose' if arm == 'b2' else 'packet' if arm == 'a' else 'astronomy') + f'-{section:02}'
-    if len(row['quotes']) != (1 if row['number'] <= 66 else 2):
+    if len(row['quotes']) != (1 if component(row['number']) == 'qa' else 2):
         raise ValueError('cannot accept a missing or extra quotation')
     if row['quotes'][0]['section'] != own_section:
         raise ValueError('first quotation must be from own section')
@@ -61,7 +79,7 @@ def accepted_record(row, arm, section, sources, cases, labels, reader_told=None,
     if any(by_id[ident]['section'] != own_section for ident in use['case']):
         raise ValueError('uses a case outside your own section after reader adjudication')
     return dict(row, id=record_id(arm, section, row['number']), arm=arm, section=f'{section:02}',
-                component='qa' if row['number'] <= 66 else 'cn', labels=list(labels),
+                component=component(row['number']), labels=list(labels),
                 quote_places=quotations, **use)
 
 
@@ -69,7 +87,7 @@ def form_mix(arms):
     from .writer_check import FORMS
     report = {}
     for arm, rows in arms.items():
-        requested = Counter('CN' if r['number'] >= 67 else FORMS[(r['number']-1)//6] for r in rows)
+        requested = Counter('CN' if component(r['number']) == 'cn' else FORMS[(r['number']-1)//(QA[int(r['section'])]//11)] for r in rows)
         report[arm] = dict(requested=dict(requested), delivered=dict(Counter(r['form'] for r in rows)))
     return report
 
@@ -132,13 +150,11 @@ def audit_flags(row, cases):
     return dict(cases=scene_hits(text, cases), markers=markers, newcomer=row.get('form') == 'NEWCOMER')
 
 
-def case_cap(source, section, component, short=False):
+def case_cap(source, section, component):
     if component not in ('qa', 'cn'):
         raise ValueError('component must be qa or cn')
-    if short:
-        return 2 if component == 'qa' else 0
-    raised = {4: (48, 16), 6: (46, 15), 8: (61, 20)} if source == 'astronomy' else {}
-    return raised.get(section, (6, 0))[component == 'cn']
+    raised = {4: (56, 16), 6: (53, 15), 8: (30, 10)} if source == 'astronomy' else {}
+    return raised.get(section, (QA[section]//11, 0))[component == 'cn']
 
 
 def repair_order(record_ids, over, round_number):
@@ -200,12 +216,14 @@ def heldout_draw(batches, links):
     blocked = {arm: {ident for pair in links[arm] for ident in pair} for arm in ARMS}
     held, dropped = {a: [] for a in ARMS}, {a: [] for a in ARMS}
     for arm in ARMS:
-        expected = {record_id(arm, s, n) for s in range(1, 13) for n in range(1, 89)}
+        expected = {record_id(arm, s, n) for s in QA for n in record_numbers(s)}
         if {r['id'] for r in batches[arm]} != expected or len(batches[arm]) != len(expected):
             raise ValueError('complete uniquely numbered arms required')
     for text, arms in [('aquinas', ('a', 'b2')), ('astronomy', ('b',))]:
         for section in range(1, 13):
-            for component, numbers, need in [('qa', range(1, 67), 6), ('cn', range(67, 89), 2)]:
+            for component in ('qa', 'cn'):
+                numbers = component_numbers(section, component)
+                need = len(numbers)//11
                 pool = [n for n in numbers if all(record_id(arm, section, n) not in blocked[arm] for arm in arms)]
                 prefix = f'20261207|{text}|{section:02}|{component}|'
                 chosen = random.Random(prefix + 'holdout').sample(pool, min(need, len(pool)))
@@ -434,34 +452,28 @@ def fidelity_verdict(records, extras=(), pairs=None):
 def fidelity_numbers(text, section):
     if text not in ('aquinas', 'astronomy'):
         raise ValueError('text must be aquinas or astronomy; partners share the draw')
-    qa = sorted(range(1, 67), key=lambda n: (digest(f'amendment5-fidelity|{text}|{section:02}|{n}'), n))[:22]
-    return qa + list(range(67, 89))
+    qa = sorted(component_numbers(section, 'qa'), key=lambda n: (digest(f'amendment5-fidelity|{text}|{section:02}|{n}'), n))[:22]
+    return qa + list(component_numbers(section, 'cn'))
 
 
 def fidelity_pass(failures, total=22):
     return total > 0 and failures <= .05 * total
 
 
-def calibration_numbers(section):
-    if section == 8:
-        return list(range(1, 89))
-    if section in (7, 9):
-        return [n for start in range(1, 67, 6) for n in (start, start+1)] + list(range(67, 71))
-    raise ValueError('calibration uses sections 07, 08 and 09 only')
-
-
-def calibration_free(links, numbers):
+def calibration_free(links):
+    """Each calibration section needs twice as many free numbers as its draw takes."""
     blocked = {arm: {ident for pair in links[arm] for ident in pair} for arm in ARMS}
     free = {}
     for text, arms in [('aquinas', ('a', 'b2')), ('astronomy', ('b',))]:
-        for component, ns, floor in [('qa', range(1, 67), 12), ('cn', range(67, 89), 4)]:
-            pool = [n for n in ns if n in numbers and all(record_id(a, 8, n) not in blocked[a] for a in arms)]
-            free[text, component] = dict(numbers=pool, passes=len(pool) >= floor)
+        for section, component in itertools.product(CALIBRATION, ('qa', 'cn')):
+            numbers = component_numbers(section, component)
+            pool = [n for n in numbers if all(record_id(a, section, n) not in blocked[a] for a in arms)]
+            free[text, f'{section:02}', component] = dict(numbers=pool, passes=len(pool) >= len(numbers)//11*2)
     return free
 
 
 def calibration_link_sample(links):
-    pairs = {tuple(sorted(p)) for p in links if any('-08-' in ident for ident in p)}
+    pairs = {tuple(sorted(p)) for p in links}
     return sorted(pairs, key=lambda p: (digest('amendment5-links|' + '|'.join(p)), p))[:40]
 
 
@@ -473,28 +485,56 @@ def calibration_link_action(passes, run=6, different=0, read=0):
     return {6: (7, .55), 7: (8, .60), 8: 'STOP_FOR_AMENDMENT'}[run]
 
 
-def calibration_verdict(records, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False, extras=(), pairs=None):
-    """Records carry delivered form and attached reader verdict/notes. Count them here."""
+def idle_share(sentence_words, idle):
+    """idle: the reader's list of sentence numbers, starting at 1."""
+    if len(set(idle)) != len(idle) or any(type(i) is not int or not 1 <= i <= len(sentence_words) for i in idle):
+        raise ValueError('idle sentences must be different numbers of this answer')
+    return sum(sentence_words[i-1] for i in idle) / sum(sentence_words)
+
+
+def padded(share):
+    return share > .20
+
+
+def idle_reading_counts(controls):
+    """controls: (kind, padded) of the 8 filled and 8 cut answers. Can this reading be trusted?"""
+    found = {kind: [p for k, p in controls if k == kind] for kind in ('filled', 'cut')}
+    if any(len(v) != 8 for v in found.values()) or len(controls) != 16:
+        raise ValueError('8 filled and 8 cut controls required')
+    return sum(found['filled']) >= 7 and sum(found['cut']) <= 2
+
+
+def early_action(failed, padded_records, reading_counts):
+    if not reading_counts:
+        return 'CHANGE_IDLE_BRIEF_AND_READ_AGAIN_ONCE_OR_STOP'
+    return 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP' if max(failed, padded_records) > 4 else 'GO_ON'
+
+
+def calibration_verdict(records, padded_ids, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False, extras=(), pairs=None):
+    """Records carry delivered form and attached reader verdict/notes. Count them here.
+
+    padded_ids come from the idle-sentence reading of (a) and (b). (b2) follows (a) sentence by sentence.
+    """
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
     joined = join_fidelity([dict(r, arm=arm) for arm, rows in records.items() for r in rows], extras, pairs)
     records = {arm: [r for r in joined if r['arm'] == arm] for arm in records}
     report = {}
     for arm, rows in records.items():
-        if len(rows) != 140 or any(r.get('verdict') not in ('PASS', 'FAIL') or
+        if len(rows) != CALIBRATION_RECORDS or any(r.get('verdict') not in ('PASS', 'FAIL') or
                                   not isinstance(r.get('notes'), list) or
-                                  not set(r['notes']) <= {'PADDING', 'CIRCLE'} for r in rows):
-            raise ValueError('140 records with reader verdict and notes required per arm')
+                                  not set(r['notes']) <= {'CIRCLE'} for r in rows):
+            raise ValueError('143 records with reader verdict and notes required per arm')
         terms = [r for r in rows if r['form'] == 'TERM']
         circle = sum('CIRCLE' in r['notes'] for r in terms)
-        padding = sum('PADDING' in r['notes'] for r in rows)
+        padding = None if arm == 'b2' else sum(r['id'] in padded_ids for r in rows)
         report[arm] = dict(fidelity_failures=sum(r['verdict'] == 'FAIL' for r in rows),
-                           padding=padding, padding_share=padding/140, term_records=len(terms),
+                           padding=padding, padding_share=None if padding is None else padding/len(rows), term_records=len(terms),
                            circle_term=circle, circle_other=sum('CIRCLE' in r['notes'] for r in rows if r['form'] != 'TERM'),
                            circle_share=circle/len(terms) if terms else None,
                            circle_note='' if terms else 'No TERM record delivered; CIRCLE share not worked out.')
     failed = []
-    if astronomy_free_qa < 5 or astronomy_free_cn < 2:
+    if astronomy_free_qa < 3 or astronomy_free_cn < 1:
         failed.append(dict(check='astronomy_no_case', remedy='AMEND_CASE_CAP', arm='b'))
     if worked_disagreements > 2:
         failed.append(dict(check='worked', remedy='AMEND_BRIEF', arm='worked'))
@@ -537,9 +577,10 @@ def token_comparison(arms):
     return table, errors
 
 
-def token_targets(calibration_a):
+def token_targets(batch_a):
+    """Amendment 8: the targets of a (b) or (b2) batch are the means of the (a) batch of its section."""
     return {component: {k: statistics.mean(r[k] for r in rows) for k in ('scored', 'user')}
-            for component, rows in calibration_a.items()}
+            for component, rows in batch_a.items()}
 
 
 def target_feedback(rows, target):
@@ -553,11 +594,12 @@ def target_feedback(rows, target):
 
 
 def token_revision_batches(batches, targets, component, only_user=False):
+    """targets: section -> token_targets of its (a) batch. An (a) batch is its own target, so it is never revised here."""
     part = 'user' if only_user else 'scored'
     if any(b.get('component') not in ('qa', 'cn') for b in batches):
         raise ValueError('token batches need component metadata')
-    ranked = sorted((b for b in batches if b['component'] == component), key=lambda b: (-abs(statistics.mean(r[part] for r in b['rows']) -
-                    targets[component][part])/targets[component][part], ARMS.index(b['arm']), b['section']))
+    ranked = sorted((b for b in batches if b['component'] == component and b['arm'] != 'a'), key=lambda b: (-abs(statistics.mean(r[part] for r in b['rows']) -
+                    targets[b['section']][component][part])/targets[b['section']][component][part], ARMS.index(b['arm']), b['section']))
     return [(b['arm'], b['section']) for b in ranked[:2]]
 
 

@@ -2,6 +2,8 @@
 
 **Changed on 2026-12-08 by amendment 7:** Sonnet, not the Astra family, writes all training text, and three writer briefs were revised. The review record below is about the version before that.
 
+**Changed on 2026-12-08 by amendment 8:** shorter answers, batch sizes that follow the section, a written definition of padding with its own reader's brief, and calibration on sections 08 and 09 in full. Where this page gives other numbers (records, caps, connecting sections, lengths, and the calibration batch), amendment 8 holds.
+
 Date: 2026-12-07. Version: v0.24.151. Status: **EXPLORATORY; DRAFT until the freeze below.** It carries out step 3 of amendment 2. It approves no run, and no training text or test item is written under it before the freeze.
 
 ## Who gets what
@@ -19,7 +21,7 @@ Every writer is a fresh task. It gets one folder with the files listed here and 
 | Apply items | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_APPLY.md` | None |
 | Objection probe | Neon family | 1 | `AQUINAS_ITEM_OUTLINE_PROBE.md` | Packet |
 | Map from cases to principles (amendment 4) | Two families, working apart | 2 | `AQUINAS_CASE_MAP_BRIEF.md` | Packet, prose, their case entries, and sections 3 and 4 of amendment 4 |
-| Fidelity, audit, form, and overlap readers | Not the Claude family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
+| Fidelity, idle-sentence, audit, form, and overlap readers | Not the Claude family; they write nothing | As needed | `AQUINAS_READER_BRIEF_FIDELITY.md`, `_IDLE.md`, `_AUDIT.md`, `_FORM.md`, and `_OVERLAP.md` | Named in each brief |
 
 Each writer's folder also has a `check.py` for that kind of work, and a list of its files with their hashes is kept. In the folder the brief is called `BRIEF.md`, since the file names here would tell every writer that the study is about Aquinas. Where a brief mentions `TASK.txt`, a program writes it. The packet given to writers already has its bracketed notes removed and its sections labeled, so they need no manifest. The table of design 5.3 is built into the principle brief.
 

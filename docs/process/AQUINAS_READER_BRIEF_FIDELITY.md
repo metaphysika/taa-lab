@@ -23,7 +23,7 @@ An "On the contrary" paragraph cites an authority against the objections. It is 
 
 Judge what the source says, not whether it is true. Fresh wording is not a fault. Neither is leaving out a point that the record does not take up.
 
-Also note, without failing the record: PADDING, if the answer goes on after it has run out of things to say; and CIRCLE, if it explains a word only by that same word.
+Also note, without failing the record: CIRCLE, if it explains a word only by that same word.
 
 ## Part two: pairs
 
@@ -31,7 +31,7 @@ Each partner gets its own verdict in part one. Judge the plain partner against `
 
 ## Form
 
-`verdicts.jsonl`, one JSON object per record, in order, with both partners of a pair on lines of their own: `id`, `verdict` (`"PASS"` or `"FAIL"`), `codes`, `notes` (`"PADDING"`, `"CIRCLE"`, or neither, as a list), and `why` (one sentence that names the words at fault, or `""`).
+`verdicts.jsonl`, one JSON object per record, in order, with both partners of a pair on lines of their own: `id`, `verdict` (`"PASS"` or `"FAIL"`), `codes`, `notes` (`["CIRCLE"]` or `[]`), and `why` (one sentence that names the words at fault, or `""`).
 
 If the sample holds pairs, also `extras.jsonl`, one JSON object per pair, in order: `pair`, and `extra`, a list of `{"id": ..., "claim": ...}` that names the partner that has the claim, or `[]`.
 

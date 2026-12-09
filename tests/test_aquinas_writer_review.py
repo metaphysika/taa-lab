@@ -42,24 +42,24 @@ class WriterReview(unittest.TestCase):
         self.assertEqual(result.stderr,'')
         return result.returncode,result.stdout
 
-    def batch(self, source='packet', section=8, calibration=False, near=(6,.50)):
-        files=f.make_files('restatement',source=source,section=section,calibration=calibration,near=near,**self.kw)
+    def batch(self, source='packet', section=8, near=(6,.50)):
+        files=f.make_files('restatement',source=source,section=section,near=near,**self.kw)
         folder=self.root/f'{source}-{section}-{near[0]}'
         self.write_files(files,folder)
         cfg=json.loads(files['TASK.txt'])
         q=('amber stones rest beneath green leaves' if source=='packet' else 'Amber stones rest beneath green leaves')+str(section)
         rows=[]
         for n in cfg['numbers']:
-            cn=n>=67
+            cn=n>100
             own=f'{source}-{section:02}'
             others=[f'{source}-{i:02}' for i in range(1,13) if i!=section]
             qs=[dict(section=own,text=q)]
             if cn:
-                other=others[(n-67)%len(others)]
+                other=others[(n-101)%len(others)]
                 qs.append(dict(section=other,text=q.rstrip('0123456789')+str(int(other[-2:]))))
             answer=filler(f'answer{n}z',320 if cn else 240)+' '
             answer+=' '.join(cfg['labels'][a['section']]+' "'+a['text']+'"' for a in qs)
-            rows.append(dict(number=n,form='CN' if cn else c.FORMS[(n-1)//6],
+            rows.append(dict(number=n,form='CN' if cn else c.FORMS[(n-1)//cfg['per_form']],
                              question=filler(f'question{n}z',55 if cn else 35)+'?',answer=answer+'.',quotes=qs,told=[]))
         self.assertEqual(c.restatement(rows,folder),[])
         self.assertEqual(self.cli('restatement',rows,folder)[0],0)
@@ -69,10 +69,10 @@ class WriterReview(unittest.TestCase):
         src=c.sections(folder)
         return [r.accepted_record(row,'a',section,src,[],labels=list(cfg['labels'].values())) for row in rows]
 
-    def plain_batch(self,section=8,calibration=False):
-        rows,folder,cfg=self.batch(section=section,calibration=calibration)
+    def plain_batch(self,section=8):
+        rows,folder,cfg=self.batch(section=section)
         accepted=self.accepted(rows,folder,cfg,section)
-        files=f.make_files('plain',section=section,calibration=calibration,accepted=accepted,**self.kw)
+        files=f.make_files('plain',section=section,accepted=accepted,**self.kw)
         plain_folder=self.root/f'plain-{section}'
         self.write_files(files,plain_folder)
         plain=[]
@@ -89,27 +89,27 @@ class WriterReview(unittest.TestCase):
         return plain,plain_folder,accepted,files
 
     def test_03_plain_original_metadata_and_late_file_binding(self):
-        plain,folder,accepted,files=self.plain_batch(9,True)
+        plain,folder,accepted,files=self.plain_batch(9)
         with patch.object(z,'DATA',[]):
             manifest=z.create(**self.kw)
         path=self.root/'accepted.jsonl'
         path.write_bytes(f.dump(accepted))
         # Delivery folder only, without the test's local output file.
         (folder/'records.jsonl').unlink()
-        self.assertEqual(z.check_folder(manifest,'plain-09-calibration',folder,path),[])
+        self.assertEqual(z.check_folder(manifest,'plain-09-near-6',folder,path),[])
         for field,value in [('arm','b'),('section','07'),('id','a-07-qa-01'),('component','cn'),('number',True)]:
             bad=deepcopy(accepted)
             bad[0][field]=value
             with self.subTest(field=field),self.assertRaisesRegex(ValueError,'arm, section, id, component and all task numbers'):
-                f.make_files('plain',section=9,calibration=True,accepted=bad,**self.kw)
-        foreign=[dict(row,section='07',id=r.record_id('a',7,row['number'])) for row in accepted]
+                f.make_files('plain',section=9,accepted=bad,**self.kw)
+        foreign=[dict(row,section='07',id=r.record_id('a',7,row['number'])) for row in accepted]  # 07 and 09 have the same numbers
         with self.assertRaisesRegex(ValueError,'arm, section, id, component and all task numbers'):
-            f.make_files('plain',section=9,calibration=True,accepted=foreign,**self.kw)
+            f.make_files('plain',section=9,accepted=foreign,**self.kw)
         (folder/'records_a.jsonl').write_bytes(b'')
-        self.assertEqual(z.check_folder(manifest,'plain-09-calibration',folder,path),['records_a.jsonl'])
+        self.assertEqual(z.check_folder(manifest,'plain-09-near-6',folder,path),['records_a.jsonl'])
         (folder/'records_a.jsonl').write_bytes(files['records_a.jsonl'])
         with self.assertRaisesRegex(ValueError,'requires the accepted original file'):
-            z.check_folder(manifest,'plain-09-calibration',folder)
+            z.check_folder(manifest,'plain-09-near-6',folder)
         self.assertNotIn(b'labels',files['records_a.jsonl'])
 
     def test_04_worked_identical_twins_and_options_are_errors(self):
@@ -153,19 +153,19 @@ class WriterReview(unittest.TestCase):
         self.assertIn(shared,c.pieces(a)[-1])
 
     def test_06_leave_cap_missing_quote_exit_precedence_and_repair_limits(self):
-        rows,folder,cfg=self.batch(source='astronomy',section=7,calibration=True)
+        rows,folder,cfg=self.batch(source='astronomy',section=7)
         case=dict(id='astronomy-07-c01',section='astronomy-07',start=99999,end=100000,general=False,setting_words=['unused'])
         (folder/'cases.jsonl').write_bytes(f.dump([case]))
         bad=deepcopy(rows)
         for row in bad:
-            if row['number'] in (1,2,7): row['told']=[case['id']]
-        message='LEAVE records: qa uses 3 cases; cap is 2'
+            if row['number'] <= 8: row['told']=[case['id']]
+        message='LEAVE records: qa uses 8 cases; cap is 7'
         self.assertEqual(c.restatement(bad,folder),[message])
         self.assertEqual(self.cli('restatement',bad,folder),(3,message+'\n'))
         accepted=[r.accepted_record(row,'b',7,c.sections(folder),[case],labels=list(cfg['labels'].values())) for row in bad]
         plan=r.cap_repair_plan(accepted,cfg['caps'])
-        self.assertEqual(plan[0],dict(component='qa',action='REPLACE',ids=['b-07-qa-07']))
-        self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=1)[0]['ids'],r.repair_order(['b-07-qa-01','b-07-qa-02','b-07-qa-07'],1,2))
+        self.assertEqual(plan[0],dict(component='qa',action='REPLACE',ids=r.repair_order([f'b-07-qa-{n:02}' for n in range(1,9)],1,1)))
+        self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=1)[0]['ids'],r.repair_order([f'b-07-qa-{n:02}' for n in range(1,9)],1,2))
         self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=2)[0]['action'],'REWRITE_ONCE')
         self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=2,rewritten=True)[0]['action'],'STOP_FOR_AMENDMENT')
         for kwargs in (dict(repairs=3),dict(repairs=True),dict(rewritten=True)):
@@ -173,7 +173,7 @@ class WriterReview(unittest.TestCase):
         bad[0]['form']='BAD'
         self.assertEqual(self.cli('restatement',bad,folder),(1,message+'\nrecord 1: wrong question form\n'))
         plain,folder,accepted,_=self.plain_batch()
-        for index in (0,66):
+        for index in (0,33):
             bad=deepcopy(plain)
             bad[index]['quotes']=bad[index]['quotes'][1:]
             message=f'LEAVE record {bad[index]["number"]}: missing plain-partner quotation; builder replaces the pair'
@@ -199,17 +199,15 @@ class WriterReview(unittest.TestCase):
             self.assertEqual(c.restatement(rows,folder),[])
             self.assertEqual(self.cli('restatement',rows,folder)[0],0)
         jobs=z.jobs()
-        self.assertEqual(len(jobs),140)
+        self.assertEqual(len(jobs),131)
         for section in range(1,13):
             for run,ratio in ((6,.50),(7,.55),(8,.60)):
                 for prefix in ('plain','restatement-packet','restatement-astronomy'):
                     name=f'{prefix}-{section:02}-near-{run}'
                     files=f.make_files(**jobs[name],**self.kw)
                     self.assertEqual(json.loads(files['TASK.txt'])['near'],dict(run=run,ratio=ratio))
-        for section in (7,8,9):
-            self.assertEqual(json.loads(f.make_files(**jobs[f'restatement-astronomy-{section:02}-calibration'],**self.kw)['TASK.txt'])['near'],dict(run=6,ratio=.50))
-        with self.assertRaisesRegex(ValueError,'calibration limit'):
-            f.make_files('restatement',section=7,calibration=True,near=(7,.55),**self.kw)
+        with self.assertRaisesRegex(ValueError,'near-copy limit'):
+            f.make_files('restatement',section=7,near=(7,.50),**self.kw)
 
     def test_08_reader_adjudication_cannot_add_foreign_case(self):
         rows,folder,cfg=self.batch(section=1)
@@ -219,10 +217,10 @@ class WriterReview(unittest.TestCase):
             r.accepted_record(rows[0],'a',1,c.sections(folder),[case],labels=list(cfg['labels'].values()),reader_told=[case['id']])
 
     def test_09_pair_extras_fail_b2_once_in_calibration_and_real_batches(self):
-        records={arm:[dict(id=f'{arm}-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(140)] for arm in ('a','b2')}
-        pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(140)}
-        extras=[dict(pair=f'p{n}',extra=[]) for n in range(140)]
-        args=dict(records=records,worked_disagreements=0,astronomy_free_qa=5,astronomy_free_cn=2,extras=extras,pairs=pairs)
+        records={arm:[dict(id=f'{arm}-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(143)] for arm in ('a','b2')}
+        pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(143)}
+        extras=[dict(pair=f'p{n}',extra=[]) for n in range(143)]
+        args=dict(records=records,worked_disagreements=0,padded_ids=[],astronomy_free_qa=3,astronomy_free_cn=1,extras=extras,pairs=pairs)
         self.assertEqual(r.calibration_verdict(**args)['action'],'PASS_RECORDED_CHECKS')
         for n in range(8): extras[n]['extra']=[dict(id=f'a-{n}',claim='Artificial difference.'),dict(id=f'b2-{n}',claim='Another artificial difference.')]
         records['b2'][0]['verdict']='FAIL'
@@ -255,13 +253,12 @@ class WriterReview(unittest.TestCase):
         self.assertEqual([row['id'] for row in r.audit_records(rows,['w-01-29'])],['w-01-29'])
 
     def test_11_all_calibration_remedies_retain_their_arm(self):
-        rows=[dict(id=f'a-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(140)]
-        args=dict(records={'a':rows},worked_disagreements=0,astronomy_free_qa=5,astronomy_free_cn=2)
+        rows=[dict(id=f'a-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(143)]
+        args=dict(records={'a':rows},worked_disagreements=0,padded_ids=[],astronomy_free_qa=3,astronomy_free_cn=1)
         self.assertEqual(r.calibration_verdict(**args)['failed_checks'],[])
         for row in rows[:8]: row['verdict']='FAIL'
-        for row in rows[:15]: row['notes'].append('PADDING')
         for row in rows[:2]: row['notes'].append('CIRCLE')
-        result=r.calibration_verdict(**dict(args,worked_disagreements=3,astronomy_free_qa=4,astronomy_free_cn=1))
+        result=r.calibration_verdict(**dict(args,worked_disagreements=3,astronomy_free_qa=2,astronomy_free_cn=1,padded_ids=[row['id'] for row in rows[:15]]))
         self.assertEqual(result['failed_checks'],[
             dict(check='astronomy_no_case',remedy='AMEND_CASE_CAP',arm='b'),
             dict(check='worked',remedy='AMEND_BRIEF',arm='worked'),
@@ -274,7 +271,7 @@ class WriterReview(unittest.TestCase):
         bad[0]['question']=bad[0]['question'].replace('question1z0','intellect')
         message="record 1: PLEASE CHECK: WORDS: glossary term 'intellect'; use 'mind' if this is its glossary sense"
         self.assertEqual(c.plain(bad,folder),[message])
-        self.assertEqual(self.cli('plain',bad,folder),(0,message+'\nform passes: 88 records; reader checks still required\n'))
+        self.assertEqual(self.cli('plain',bad,folder),(0,message+'\nform passes: 44 records; reader checks still required\n'))
         glossary=dict(terms=[dict(aquinas='Violet',plain='purple')])
         self.assertEqual(c.glossary_flags(rows[0],glossary),[])
         self.assertEqual(c.glossary_flags(dict(rows[0],question='Violet?'),glossary),["PLEASE CHECK: WORDS: glossary term 'Violet'; use 'purple' if this is its glossary sense"])
@@ -334,7 +331,7 @@ class WriterReview(unittest.TestCase):
         self.assertNotIn(b'packet-',delivered)
         self.assertNotIn(b'partners',delivered)
         accepted=[dict(number=n,form='CLAIM',question='Synthetic.',answer='Synthetic.',quotes=[],told=[],case=[],
-                       arm='a',section='01',component='qa' if n<=66 else 'cn',id=r.record_id('a',1,n)) for n in range(1,89)]
+                       arm='a',section='01',component=r.component(n),id=r.record_id('a',1,n)) for n in r.record_numbers(1)]
         plain=f.make_files('plain',section=1,accepted=accepted,texts=texts,groups=groups,marks=marks)
         self.assertIn(b'packet-01-c01',plain['cases.jsonl'])
 
@@ -389,16 +386,19 @@ class WriterReview(unittest.TestCase):
         self.assertEqual(self.cli('apply',bad,folder),(0,message+'\nform passes: 60 records; reader checks still required\n'))
 
     def test_19_fidelity_seed_has_unpadded_number_and_pinned_full_sample(self):
-        self.assertEqual(r.fidelity_numbers('aquinas',8),[35, 59, 43, 16, 27, 32, 33, 2, 13, 1, 51, 9, 54, 30, 65, 12, 41, 29, 22, 34, 8, 48]+list(range(67,89)))
+        self.assertEqual(r.fidelity_numbers('aquinas',8),[16, 27, 32, 33, 2, 13, 1, 9, 30, 12, 29, 22, 8, 6, 25, 14, 26, 3, 19, 20, 10, 31]+list(range(101,112)))
 
     def test_20_token_repair_ranks_only_failing_component(self):
-        batches=[dict(arm='a',section=1,component='qa',rows=[dict(scored=120,user=30)]),
+        batches=[dict(arm='b2',section=1,component='qa',rows=[dict(scored=120,user=30)]),
                  dict(arm='b',section=2,component='qa',rows=[dict(scored=115,user=20)])]
-        targets=dict(qa=dict(scored=100,user=20),cn=dict(scored=100,user=20))
-        self.assertEqual(r.token_revision_batches(batches,targets,'qa'),[('a',1),('b',2)])
-        batches.append(dict(arm='a',section=3,component='cn',rows=[dict(scored=400,user=400)]))
-        self.assertEqual(r.token_revision_batches(batches,targets,'qa'),[('a',1),('b',2)])
-        self.assertEqual(r.token_revision_batches(batches,targets,'qa',only_user=True),[('a',1),('b',2)])
+        targets={s:dict(qa=dict(scored=100,user=20),cn=dict(scored=100,user=20)) for s in (1,2,3)}
+        self.assertEqual(r.token_revision_batches(batches,targets,'qa'),[('b2',1),('b',2)])
+        batches.append(dict(arm='b',section=3,component='cn',rows=[dict(scored=400,user=400)]))
+        batches.append(dict(arm='a',section=3,component='qa',rows=[dict(scored=400,user=400)]))  # never revised here
+        self.assertEqual(r.token_revision_batches(batches,targets,'qa'),[('b2',1),('b',2)])
+        self.assertEqual(r.token_revision_batches(batches,targets,'qa',only_user=True),[('b2',1),('b',2)])
+        targets[1]['qa']['scored']=119  # each batch is measured against its own section
+        self.assertEqual(r.token_revision_batches(batches,targets,'qa'),[('b',2),('b2',1)])
 
     def test_22_form_boolean_keys_and_explicit_visible_projection(self):
         self.assertTrue(r.form_fails(dict(form=True, guess='right'), 'held'))

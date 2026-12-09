@@ -8,16 +8,16 @@ from unittest import mock
 from exploratory.aquinas_concept import calibration as C
 from exploratory.aquinas_concept import writer_rules as R
 from exploratory.aquinas_concept.register import dump, flat, load
-from exploratory.aquinas_concept.writer_check import sections, task
+from exploratory.aquinas_concept.writer_check import FORMS, sections, task
 from exploratory.aquinas_concept.writer_folders import make_files
 from tests.test_aquinas_writer_fixtures import filler, worked_rows
 
 
 def batch(arm, section):
     rows = []
-    for n in R.calibration_numbers(section):
-        component = 'qa' if n <= 66 else 'cn'
-        form = 'CN' if n > 66 else 'CLAIM REASON STEP TERM DISTINCTION RIVAL LIMIT CONSEQUENCE CORRECTION NEWCOMER WHOLE'.split()[(n-1)//6]
+    for n in R.record_numbers(section):
+        component = R.component(n)
+        form = 'CN' if component == 'cn' else FORMS[(n-1)//(R.QA[section]//11)]
         rows.append(dict(id=R.record_id(arm, section, n), arm=arm, section=f'{section:02}', number=n, form=form, component=component,
                          question=filler(f'{arm}{section}q{n}z', 8), answer=filler(f'{arm}{section}a{n}z', 20), quotes=[], labels=[],
                          told=[], quoted=[], case=[], paired=False, counts=False))
@@ -59,8 +59,20 @@ class Calibration(unittest.TestCase):
             self.report()
         self.read()
 
-    def read(self, fail=()):
+    def idle(self, names, keys, padded=(), filled=8):
+        """Play a reader who marks every sentence of the named ids and of so many filled controls."""
+        for name, key in zip(names, keys):
+            rows = []
+            for r in load(self.work / name / 'records.jsonl'):
+                known = key[r['id']]
+                mark = known['id'] in padded or known['kind'] == 'filled' and filled > 0
+                filled -= known['kind'] == 'filled'
+                rows.append(dict(id=r['id'], idle=[dict(sentence=n, code='AGAIN') for n, _ in r['answer']] if mark else []))
+            C.put(self.work / name / 'idle.jsonl', dump(rows))
+
+    def read(self, fail=(), **idle):
         """Play a reader who passes everything but the named real ids."""
+        self.idle(C.IDLE_FOLDERS, [json.loads((self.work / 'keys' / f'{n}.json').read_bytes()) for n in C.IDLE_FOLDERS], **idle)
         for path in (self.work / 'keys').glob('g-*.json'):
             key = json.loads(path.read_bytes())
             sample = load(self.work / path.stem / 'sample.jsonl')
@@ -99,21 +111,52 @@ class Calibration(unittest.TestCase):
         result = self.report()
         self.assertEqual((result['failed'], result['worked_differs']), ([], []))
         self.assertFalse(result['passes'])  # the astronomy 08 judgment is still to be made by a reader
-        self.assertEqual(len(result['astronomy_08_without_cases']['qa']), 66)
+        self.assertEqual(len(result['astronomy_08_without_cases']['qa']), 33)
+        self.assertEqual(result['away_from_a'], {f'{arm}-{s}-{c}': {} for arm in ('b', 'b2') for s in ('08', '09') for c in ('qa', 'cn')})
         self.read(fail=[R.record_id('b', 8, n) for n in range(1, 9)])
         result = self.report()
         self.assertEqual([f['remedy'] for f in result['failed']], ['AMEND_BRIEF_AND_REPEAT_ARM_ONCE'])
         self.assertEqual(len(result['failures']), 8)
         self.assertEqual([f['remedy'] for f in self.report(repeated=['b'])['failed']], ['STOP_FOR_AMENDMENT'])
 
+    def test_idle_folders_mix_both_arms_and_hide_the_controls(self):
+        seen = []
+        for name in C.IDLE_FOLDERS:
+            key, rows = json.loads((self.work / 'keys' / f'{name}.json').read_bytes()), load(self.work / name / 'records.jsonl')
+            self.assertEqual({tuple(sorted(r)) for r in rows}, {('answer', 'id', 'question', 'section')})
+            self.assertEqual(sorted(str(v['kind']) for v in key.values() if v['kind']), ['cut']*2 + ['filled']*2)
+            self.assertEqual({r['section'][:-3] for r in rows}, {'packet', 'astronomy'})
+            for r in rows:
+                self.assertEqual([len(s.split()) for _, s in r['answer']], key[r['id']]['words'])
+                self.assertEqual([n for n, _ in r['answer']], list(range(1, len(r['answer']) + 1)))
+            seen += [v['id'] for v in key.values() if not v['kind']]
+        self.assertEqual(sorted(seen), sorted(r['id'] for arm in ('a', 'b') for r in C.accepted(self.work, arm)))
+
+    def test_sentences_keep_every_word(self):
+        text = 'In I-II q.96 a.6 he says: "one two." Then this? "Yes" it is. So it ends.'
+        self.assertEqual(C.answer_sentences(text), ['In I-II q.96 a.6 he says: "one two."', 'Then this?', '"Yes" it is.', 'So it ends.'])
+        for r in load(C.HERE / 'idle_controls_v1.jsonl'):
+            words = [len(s.split()) for s in C.answer_sentences(r['answer'])]
+            self.assertEqual((sum(words), len(r['added'])), (len(r['answer'].split()), 3 if r['kind'] == 'filled' else 0))
+            self.assertEqual(R.padded(R.idle_share(words, r['added'])), r['kind'] == 'filled')
+
+    def test_padding_comes_from_the_idle_reading_alone(self):
+        many = [R.record_id('b', 9, n) for n in range(1, 16)]
+        self.read(padded=many[:14], filled=7)
+        self.assertEqual(self.report()['failed'], [])
+        self.read(padded=many)
+        self.assertEqual([(f['check'], f['arm']) for f in self.report()['failed']], [('padding', 'b')])
+        self.read(padded=many, filled=6)  # this reader missed too much for its marks to mean anything
+        self.assertEqual([f['check'] for f in self.report()['failed']], ['idle_reading'])
+
     def test_claim_in_one_partner_fails_the_plain_one(self):
         self.read()
-        key = json.loads((self.work / 'keys' / 'g-aq-07.json').read_bytes())
-        row = load(self.work / 'g-aq-07' / 'extras.jsonl')[0]
+        key = json.loads((self.work / 'keys' / 'g-aq-08.json').read_bytes())
+        row = load(self.work / 'g-aq-08' / 'extras.jsonl')[0]
         first = key['pairs'][row['pair']][0]
-        self.change('g-aq-07/extras.jsonl', extra=[dict(id=first, claim='More.')])
+        self.change('g-aq-08/extras.jsonl', extra=[dict(id=first, claim='More.')])
         failed, = self.report()['failures']
-        self.assertTrue(failed['id'].startswith('b2-07-') and failed['pair_difference'])
+        self.assertTrue(failed['id'].startswith('b2-08-') and failed['pair_difference'])
 
     def test_near_copies_reach_the_result(self):
         for arm in ('a', 'b2'):
@@ -140,7 +183,7 @@ class Calibration(unittest.TestCase):
             self.report()
 
     def test_plain_records_must_come_from_these_originals(self):
-        path = self.work / 'accepted' / 'a-07.jsonl'
+        path = self.work / 'accepted' / 'a-09.jsonl'
         C.put(path, dump(dict(r, answer=r['answer'] + ' more') for r in load(path)))
         with self.assertRaisesRegex(ValueError, 'other \\(a\\) records'):
             self.readers()
@@ -150,12 +193,18 @@ class Calibration(unittest.TestCase):
     def test_early_reading(self):
         self.assertIsNone(C.early(self.work))
         sample = load(self.work / 'e-a08' / 'sample.jsonl')
-        self.assertEqual((len(sample), set(sample[0])), (88, {'id', 'section', 'question', 'answer', 'quotes'}))
-        for bad, action in ((7, 'GO_ON'), (8, 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP')):
+        self.assertEqual((len(sample), set(sample[0])), (44, {'id', 'section', 'question', 'answer', 'quotes'}))
+        key = json.loads((self.work / 'keys' / 'e-a08.json').read_bytes())['idle']
+        self.assertEqual(len(key), 44 + 16)
+        ids = [R.record_id('a', 8, n) for n in range(1, 6)]
+        stop = 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP'
+        for bad, padded, action in ((4, 4, 'GO_ON'), (5, 0, stop), (0, 5, stop)):
+            self.idle(['i-a08'], [key], padded=ids[:padded])
             C.put(self.work / 'e-a08' / 'verdicts.jsonl', dump(
                 dict(id=r['id'], verdict='FAIL' if i < bad else 'PASS', codes=['DROPS'] if i < bad else [], notes=[],
                      why='Drops it.' if i < bad else '') for i, r in enumerate(sample)))
-            self.assertEqual(C.early(self.work), dict(read=88, failed=bad, action=action))
+            self.assertEqual(C.early(self.work), dict(read=44, failed=bad, padded=padded, padded_ids=ids[:padded],
+                                                      idle_reading_counts=True, action=action))
         path = self.work / 'accepted' / 'a-08.jsonl'
         C.put(path, path.read_bytes() + b'\n')
         with self.assertRaisesRegex(ValueError, 'other records'):
@@ -173,16 +222,17 @@ class Calibration(unittest.TestCase):
 
     def test_bad_reader_files_are_refused(self):
         self.read()
-        for name, fields in [('g-as-07/verdicts.jsonl', dict(codes=['REVERSES'])), ('g-as-07/verdicts.jsonl', dict(verdict='FAIL')),
-                             ('g-as-07/verdicts.jsonl', dict(notes='PADDING')), ('g-aq-07/extras.jsonl', dict(extra='')),
-                             ('g-aq-07/extras.jsonl', dict(extra=[dict(id='r0', claim='x')])),
+        for name, fields in [('g-as-08/verdicts.jsonl', dict(codes=['REVERSES'])), ('g-as-08/verdicts.jsonl', dict(verdict='FAIL')),
+                             ('g-as-08/verdicts.jsonl', dict(notes=['PADDING'])), ('i-1/idle.jsonl', dict(idle=[dict(sentence=99, code='AGAIN')])),
+                             ('i-1/idle.jsonl', dict(idle=[dict(sentence=1, code='again')])), ('i-1/idle.jsonl', dict(idle=[1])), ('g-aq-08/extras.jsonl', dict(extra='')),
+                             ('g-aq-08/extras.jsonl', dict(extra=[dict(id='r0', claim='x')])),
                              ('h-w01/answers.jsonl', dict(answer='A')), ('h-w01/answers.jsonl', dict(answer=[])),
                              ('h-w01/answers.jsonl', dict(answer=['A', 'B', 'C'])),
-                             ('g-as-07/verdicts.jsonl', dict(verdict='FAIL', codes=['WORDS'], why='Old word.'))]:
+                             ('g-as-08/verdicts.jsonl', dict(verdict='FAIL', codes=['WORDS'], why='Old word.'))]:
             with self.subTest(name=name, fields=fields):
                 self.change(name, **fields)
                 self.refused()
-        for name in ('g-as-07/verdicts.jsonl', 'h-w01/answers.jsonl', 'g-aq-09/extras.jsonl'):
+        for name in ('g-as-08/verdicts.jsonl', 'h-w01/answers.jsonl', 'g-aq-09x/extras.jsonl'):
             rows = load(self.work / name)
             for changed in (rows[1:], rows + rows[:1], [[1]] + rows[1:]):
                 C.put(self.work / name, dump(changed))
@@ -190,25 +240,25 @@ class Calibration(unittest.TestCase):
 
     def test_records_may_not_change_after_reading(self):
         self.read()
-        path = self.work / 'accepted' / 'a-07.jsonl'
+        path = self.work / 'accepted' / 'a-09.jsonl'
         C.put(path, path.read_bytes() + b'\n')
         self.refused()
 
     def test_accept_waits_for_flags_and_caps(self):
-        """The real (b) folder for section 07, with the form check and the rows played by hand."""
-        folder = self.work / 'q07'
-        for name, data in make_files('restatement', source='astronomy', section=7, calibration=True).items():
+        """The real (b) folder for section 09, with the form check and the rows played by hand."""
+        folder = self.work / 'q09'
+        for name, data in make_files('restatement', source='astronomy', section=9).items():
             C.put(folder / name, data)
         cfg, source = task(folder), {k: flat(v) for k, v in sections(folder).items()}
-        cases = [c for c in load(folder / 'cases.jsonl') if c['section'] == 'astronomy-07' and not c['general']]
-        quote = ' '.join(source['astronomy-07'].split()[10:18])
+        cases = [c for c in load(folder / 'cases.jsonl') if c['section'] == 'astronomy-09' and not c['general']]
+        quote = ' '.join(source['astronomy-09'].split()[10:18])
         scene = ' '.join(cases[0]['setting_words'])
         rows = [dict(number=n, form='CLAIM', question=f'Question {n}?', answer=f'Answer {n} "{quote}" {scene if n == 1 else ""}',
-                     quotes=[dict(section='astronomy-07', text=quote)] * (1 if n <= 66 else 2), told=[]) for n in cfg['numbers'] if n <= 66]
+                     quotes=[dict(section='astronomy-09', text=quote)] * (1 if n <= 100 else 2), told=[]) for n in cfg['numbers'] if n <= 100]
         C.put(folder / 'records.jsonl', dump(rows))
-        out = self.work / 'accepted' / 'b-07.jsonl'
+        out = self.work / 'accepted' / 'b-09.jsonl'
         with mock.patch.object(C, 'form_check', return_value=(0, [])):
-            self.assertFalse(C.accept(self.work, 'b', 7))
+            self.assertFalse(C.accept(self.work, 'b', 9))
             self.assertFalse(out.exists())
             C.flags(self.work, 'b')
             chosen = load(self.work / 'f-b' / 'records.jsonl')
@@ -223,21 +273,21 @@ class Calibration(unittest.TestCase):
                     C.settle(self.work, 'b')
             C.put(self.work / 'f-b' / 'levels.jsonl', dump([dict(levels[0], level='E3')]))
             C.settle(self.work, 'b')
-            self.assertFalse(C.accept(self.work, 'b', 7))  # a new incident is banned
+            self.assertFalse(C.accept(self.work, 'b', 9))  # a new incident is banned
             self.assertFalse(out.exists())
             C.put(self.work / 'f-b' / 'levels.jsonl', dump([dict(levels[0], level='E1')]))
             C.settle(self.work, 'b')
-            self.assertTrue(C.accept(self.work, 'b', 7))
+            self.assertTrue(C.accept(self.work, 'b', 9))
             self.assertEqual(load(out)[0]['told'], [cases[0]['id']])
             rows[0]['answer'] = f'Another answer "{quote}"'  # new words: the old settlement no longer applies
             C.put(folder / 'records.jsonl', dump(rows))
-            self.assertTrue(C.accept(self.work, 'b', 7))
+            self.assertTrue(C.accept(self.work, 'b', 9))
             self.assertEqual(load(out)[0]['told'], [])
             C.put(folder / 'records.jsonl', dump(dict(r, told=[cases[0]['id']]) for r in rows))
-            self.assertFalse(C.accept(self.work, 'b', 7))  # over the cap
+            self.assertFalse(C.accept(self.work, 'b', 9))  # over the cap
             self.assertFalse(out.exists())
         with mock.patch.object(C, 'form_check', return_value=(1, ['record 1: bad'])), self.assertRaises(ValueError):
-            C.accept(self.work, 'b', 7)
+            C.accept(self.work, 'b', 9)
 
 
 if __name__ == '__main__':

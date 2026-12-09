@@ -9,17 +9,17 @@ from tests.test_aquinas_writer_fixtures import worked_rows
 
 
 class WriterRules(unittest.TestCase):
-    def test_ids_and_calibration_numbers(self):
-        self.assertEqual(r.record_id('b2', 8, 67), 'b2-08-cn-67')
+    def test_ids_and_batch_sizes(self):
+        self.assertEqual(r.record_id('b2', 8, 101), 'b2-08-cn-101')
+        self.assertEqual(r.record_id('a', 8, 7), 'a-08-qa-07')
         self.assertEqual(r.worked_id(16, 56), 'w-16-56')
-        for args in [('a', 0, 1), ('x', 1, 1), ('a', 1, 89), ('a', True, 1)]:
+        for args in [('a', 0, 1), ('x', 1, 1), ('a', 1, 56), ('a', 8, 100), ('a', 8, 112), ('a', True, 1)]:
             with self.assertRaises(ValueError):
                 r.record_id(*args)
-        self.assertEqual(len(r.calibration_numbers(8)), 88)
-        self.assertEqual(len(r.calibration_numbers(7)), 26)
-        self.assertEqual(r.calibration_numbers(9)[-4:], [67, 68, 69, 70])
-        with self.assertRaises(ValueError):
-            r.calibration_numbers(1)
+        self.assertEqual((sum(r.QA.values()), sum(r.CN.values())), (792, 264))
+        self.assertTrue(all(n % 11 == 0 for n in [*r.QA.values(), *r.CN.values()]))
+        self.assertEqual(r.CALIBRATION_RECORDS, 44 + 99)
+        self.assertEqual(r.record_numbers(8)[32:34], [33, 101])
 
     def test_places_quoted_told_paired_and_reader_override(self):
         q = 'amber stones rest beneath green leaves'
@@ -47,16 +47,16 @@ class WriterRules(unittest.TestCase):
         accepted = r.accepted_record(dict(row, number=1), 'a', 1, source, cases, labels=['source label'])
         self.assertEqual(accepted['id'], 'a-01-qa-01')
         self.assertEqual(accepted['labels'], ['source label'])
-        self.assertEqual(r.form_mix({'a': [dict(number=19, form='CLAIM')]})['a'],
-                         dict(requested={'TERM': 1}, delivered={'CLAIM': 1}))
+        self.assertEqual(r.form_mix({'a': [dict(number=19, section=s, form='CLAIM') for s in ('08', '09')]})['a'],
+                         dict(requested={'LIMIT': 1, 'STEP': 1}, delivered={'CLAIM': 2}))
         with self.assertRaises(ValueError):
             r.quotation_places(dict(row, answer=row['answer']*2), source)
 
     def test_caps_and_all_repair_endpoints(self):
-        self.assertEqual(r.case_cap('astronomy', 8, 'qa'), 61)
+        self.assertEqual(r.case_cap('astronomy', 8, 'qa'), 30)
         self.assertEqual(r.case_cap('astronomy', 6, 'cn'), 15)
         self.assertEqual(r.case_cap('packet', 9, 'cn'), 0)
-        self.assertEqual(r.case_cap('astronomy', 7, 'qa', short=True), 2)
+        self.assertEqual([r.case_cap('packet', s, 'qa') for s in (8, 9, 10)], [3, 7, 8])
         ids = ['a-01-qa-01', 'a-01-qa-02', 'a-01-qa-03']
         self.assertEqual(r.repair_order(ids, 2, 1), r.repair_order(ids[::-1], 2, 1))
         with self.assertRaises(ValueError):
@@ -78,16 +78,16 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(r.arm_links([row, dict(row, id='two')]), [('one', 'two')])
 
     def test_complete_draw_and_shortfall_are_paired_and_order_independent(self):
-        batches = {a: [dict(id=r.record_id(a, s, n), section=s, number=n) for s in range(1, 13) for n in range(1, 89)] for a in r.ARMS}
+        batches = {a: [dict(id=r.record_id(a, s, n), section=s, number=n) for s in r.QA for n in r.record_numbers(s)] for a in r.ARMS}
         links = {a: [] for a in r.ARMS}
         out = r.heldout_draw(batches, links)
         self.assertEqual([len(out['held'][a]) for a in r.ARMS], [96]*3)
-        expected = random.Random('20261207|aquinas|01|qa|holdout').sample(list(range(1, 67)), 6)
-        self.assertEqual(out['held']['a'][:6], [r.record_id('a', 1, n) for n in expected])
-        links['b2'] = [(r.record_id('b2', 1, n), 'b2-02-qa-01') for n in range(1, 66)]
+        expected = random.Random('20261207|aquinas|01|qa|holdout').sample(list(range(1, 56)), 5)
+        self.assertEqual(out['held']['a'][:5], [r.record_id('a', 1, n) for n in expected])
+        links['b2'] = [(r.record_id('b2', 1, n), 'b2-02-qa-01') for n in range(1, 55)]
         short = r.heldout_draw({a: rows[::-1] for a, rows in batches.items()}, links)
-        self.assertEqual(len(short['held']['a']), 91)
-        self.assertEqual(len(short['dropped']['a']), 5)
+        self.assertEqual(len(short['held']['a']), 92)
+        self.assertEqual(len(short['dropped']['a']), 4)
         self.assertEqual([i.replace('a-', 'b2-', 1) for i in short['held']['a']], short['held']['b2'])
         self.assertTrue(short['surprise_eligible'])
         with self.assertRaises(ValueError):
@@ -152,8 +152,8 @@ class WriterRules(unittest.TestCase):
         self.assertTrue(all(len(v['id']) == 11 for v in view))
         self.assertNotEqual(r.reader_name('form', 'a'), r.reader_name('fidelity', 'a'))
         sample = r.fidelity_numbers('aquinas', 8)
-        self.assertEqual(len(sample), 44)
-        self.assertEqual(sample[22:], list(range(67, 89)))
+        self.assertEqual(len(sample), 33)
+        self.assertEqual(sample[22:], list(range(101, 112)))
         self.assertTrue(r.fidelity_pass(1))
         self.assertFalse(r.fidelity_pass(2))
         with self.assertRaises(ValueError):
@@ -182,7 +182,7 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(r.target_feedback(counts['a']['qa'], targets['qa']), {})
         self.assertEqual(r.target_feedback(bad['b']['qa'], targets['qa'])['scored']['code'], 'TOO LONG')
         batches = [dict(arm=a, section=s, component='qa', rows=counts[a]['qa']) for a in r.ARMS for s in (2, 1)]
-        self.assertEqual(r.token_revision_batches(batches, targets, 'qa'), [('a', 1), ('a', 2)])
+        self.assertEqual(r.token_revision_batches(batches, {1: targets, 2: targets}, 'qa'), [('b', 1), ('b', 2)])
         self.assertEqual(r.token_stage_action(False, 'unwritten'), 'STOP_FOR_DATED_AMENDMENT_BEFORE_WRITING')
         self.assertEqual(r.token_stage_action(False, 'section', 2), 'STOP_FOR_AMENDMENT')
         self.assertTrue(r.calibration_token_totals(targets, {'qa': dict(records=720, scored=250000, user=70000)})['qa']['tell_owner'])
@@ -190,23 +190,26 @@ class WriterRules(unittest.TestCase):
 
     def test_calibration_thresholds(self):
         links = {a: [] for a in r.ARMS}
-        self.assertTrue(all(x['passes'] for x in r.calibration_free(links, range(1, 89)).values()))
+        self.assertTrue(all(x['passes'] for x in r.calibration_free(links).values()))
+        links['b'] = [(r.record_id('b', 8, n), r.record_id('b', 9, 1)) for n in range(1, 29)]
+        free = r.calibration_free(links)
+        self.assertEqual([k for k, v in free.items() if not v['passes']], [('astronomy', '08', 'qa')])
+        self.assertEqual(len(free['astronomy', '08', 'qa']['numbers']), 5)
         self.assertEqual(r.calibration_link_action(False, different=21, read=40), (7, .55))
         self.assertEqual(r.calibration_link_action(False, different=20, read=40), 'AMEND_BRIEF')
         self.assertEqual(r.calibration_link_action(False, run=7), (8, .60))
         self.assertEqual(r.calibration_link_action(False, run=8), 'STOP_FOR_AMENDMENT')
         rows = [dict(id=f'a-fixture-{i}', form='TERM' if i < 10 else 'CLAIM', verdict='FAIL' if i < 7 else 'PASS',
-                     notes=(['PADDING'] if i < 14 else []) + (['CIRCLE'] if i == 0 else [])) for i in range(140)]
-        args = dict(records=dict(a=rows), worked_disagreements=2, astronomy_free_qa=5, astronomy_free_cn=2)
+                     notes=['CIRCLE'] if i == 0 else []) for i in range(143)]
+        many = [row['id'] for row in rows[:15]]
+        args = dict(records=dict(a=rows), padded_ids=many[:14], worked_disagreements=2, astronomy_free_qa=3, astronomy_free_cn=1)
         self.assertEqual(r.calibration_verdict(**args)['action'], 'PASS_RECORDED_CHECKS')
-        self.assertEqual(r.calibration_verdict(**dict(args, astronomy_free_cn=1))['action'], 'AMEND_CASE_CAP')
+        self.assertEqual(r.calibration_verdict(**dict(args, astronomy_free_cn=0))['action'], 'AMEND_CASE_CAP')
         self.assertEqual(r.calibration_verdict(**dict(args, worked_disagreements=3))['action'], 'AMEND_BRIEF')
         rows[1]['notes'].append('CIRCLE')
         self.assertEqual(r.calibration_verdict(**args)['action'], 'AMEND_BRIEF')
         rows[1]['notes'].remove('CIRCLE')
-        rows[14]['notes'].append('PADDING')
-        self.assertEqual(r.calibration_verdict(**args)['action'], 'AMEND_BRIEF')
-        rows[14]['notes'].remove('PADDING')
+        self.assertEqual(r.calibration_verdict(**dict(args, padded_ids=many))['action'], 'AMEND_BRIEF')
         rows[7]['verdict'] = 'FAIL'
         self.assertEqual(r.calibration_verdict(**args)['action'], 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE')
         self.assertEqual(r.calibration_verdict(**args, repeated=True)['action'], 'STOP_FOR_AMENDMENT')
@@ -215,11 +218,25 @@ class WriterRules(unittest.TestCase):
         report = r.calibration_verdict(**args)
         self.assertEqual(report['action'], 'PASS_RECORDED_CHECKS')
         self.assertIsNone(report['arms']['a']['circle_share'])
-        self.assertEqual(report['arms']['a']['circle_other'], 140)
+        self.assertEqual(report['arms']['a']['circle_other'], 143)
         self.assertIn('not worked out', report['arms']['a']['circle_note'])
         pairs = [('a-08-qa-01', f'a-07-qa-{n:02}') for n in range(1, 45)]
         self.assertEqual(len(r.calibration_link_sample(pairs)), 40)
         self.assertEqual(r.calibration_link_sample(pairs), r.calibration_link_sample(pairs[::-1]))
+
+    def test_idle_sentences(self):
+        self.assertFalse(r.padded(r.idle_share([40, 40, 20], [3])))  # exactly 20% is not padded
+        self.assertTrue(r.padded(r.idle_share([40, 39, 21], [3])))
+        for bad in ([0], [4], [1, 1], [True], ['1']):
+            with self.assertRaises(ValueError):
+                r.idle_share([1, 1, 1], bad)
+        marks = lambda filled, cut: [('filled', i < filled) for i in range(8)] + [('cut', i < cut) for i in range(8)]
+        self.assertEqual([r.idle_reading_counts(marks(*m)) for m in ((7, 2), (6, 0), (8, 3))], [True, False, False])
+        with self.assertRaises(ValueError):
+            r.idle_reading_counts(marks(8, 0)[1:])
+        self.assertEqual([r.early_action(*a) for a in ((4, 4, True), (5, 0, True), (0, 5, True))],
+                         ['GO_ON'] + ['AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP']*2)
+        self.assertIn('READ_AGAIN', r.early_action(0, 0, False))
 
 
 if __name__ == '__main__':

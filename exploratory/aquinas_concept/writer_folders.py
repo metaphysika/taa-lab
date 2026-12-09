@@ -1,8 +1,7 @@
 """Build one isolated writer/mapper folder, outside the repository.
 
 python -m exploratory.aquinas_concept.writer_folders KIND OUTPUT [--source packet --section 8]
-Use --calibration for the short section batches; --accepted supplies accepted
-records for a plain partner. Hash lists sit beside folders, not inside them.
+--accepted supplies accepted records for a plain partner. Hash lists sit beside folders, not inside them.
 """
 import argparse
 import ast
@@ -14,7 +13,7 @@ import re
 from . import writer_check
 from .job_a_inputs import sources
 from .register import dump, flat, load
-from .writer_rules import calibration_numbers, case_cap, record_id
+from .writer_rules import CN, QA, case_cap, component, record_id, record_numbers
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -132,7 +131,7 @@ def plain_records(accepted, section, numbers):
     if writer_check.ordered(accepted, numbers) or any(
             r.get('arm') != 'a' or r.get('section') != f'{section:02}' or
             r.get('id') != record_id('a', section, r['number']) or
-            r.get('component') != ('qa' if r['number'] <= 66 else 'cn') or
+            r.get('component') != component(r['number']) or
             not isinstance(r.get('case'), list) for r in accepted):
         raise ValueError('accepted originals must match arm, section, id, component and all task numbers')
     permitted = 'number form question answer quotes told case'.split()
@@ -141,10 +140,23 @@ def plain_records(accepted, section, numbers):
     return dump({k: r[k] for k in permitted} for r in accepted)
 
 
-def make_files(kind, source='packet', section=None, setting=None, calibration=False,
+def most_connections(section):
+    """No other section may take more than 40% of the connecting records, rounded up."""
+    return (2*CN[section] + 4)//5
+
+
+def batch_words(section):
+    """The blanks of the restatement brief that depend on the size of the batch."""
+    each = QA[section]//11
+    ranges = {'{' + form + '}': f'{i*each+1} to {(i+1)*each}' for i, form in enumerate(writer_check.FORMS)}
+    return {**ranges, '{TOTAL}': str(QA[section] + CN[section]), '{QA}': str(QA[section]), '{CN}': str(CN[section]),
+            '{EACH}': str(each), '{CN_LAST}': str(100 + CN[section]), '{MOST}': str(most_connections(section))}
+
+
+def make_files(kind, source='packet', section=None, setting=None,
                accepted=None, texts=None, groups=None, marks=None, near=(6, .50)):
-    if tuple(near) not in ((6, .50), (7, .55), (8, .60)) or calibration and tuple(near) != (6, .50):
-        raise ValueError('unknown near-copy limit or relaxed calibration limit')
+    if tuple(near) not in ((6, .50), (7, .55), (8, .60)):
+        raise ValueError('unknown near-copy limit')
     if kind not in BRIEFS:
         raise ValueError('unknown writer kind')
     texts = sources()[0] if texts is None else texts
@@ -178,7 +190,8 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
         a = source == 'packet'
         for old, new in {'{AUTHOR}': 'Thomas Aquinas' if a else 'Cecil G. Dolmage',
                          '{AUTHOR_SHORT}': 'Aquinas' if a else 'Dolmage',
-                         '{ATTRIBUTION}': '"Aquinas, I-II q.18 a.4"' if a else '"Dolmage, section 6, The Earth"'}.items():
+                         '{ATTRIBUTION}': '"Aquinas, I-II q.18 a.4"' if a else '"Dolmage, section 6, The Earth"',
+                         **batch_words(section)}.items():
             brief = brief.replace(old.encode('utf-8'), new.encode('utf-8'))
     put('BRIEF.md', brief)  # the repo's file names would name Aquinas to every writer
     put('check.py', checker_bytes(kind))
@@ -194,11 +207,9 @@ def make_files(kind, source='packet', section=None, setting=None, calibration=Fa
             cfg['note'] = 'In each question, say whose view it is with the exact label of its section.'
             cfg['caps'] = {s: ({4: 7, 6: 6, 8: 9}.get(int(s[-2:]), 1) if source == 'astronomy' else 1) for s in titles}
         else:
-            numbers = calibration_numbers(section) if calibration else list(range(1, 89))
-            short = len(numbers) == 26
-            cfg.update(section=f'{source}-{section:02}', numbers=numbers, near=dict(run=near[0], ratio=near[1]),
-                       caps={c: case_cap(source, section, c, short) for c in ('qa', 'cn')},
-                       other_sections=4 if short else 5, max_connections=1 if short else 6)
+            cfg.update(section=f'{source}-{section:02}', numbers=record_numbers(section), per_form=QA[section]//11, near=dict(run=near[0], ratio=near[1]),
+                       caps={c: case_cap(source, section, c) for c in ('qa', 'cn')},
+                       other_sections=3, max_connections=most_connections(section))
             if kind == 'restatement' and source == 'packet':
                 cfg['note'] = "The 'On the contrary' paragraph cites an authority against the objections. It is not Aquinas's own statement. Do not quote it or give it as his view."
                 if section == 8:
@@ -246,13 +257,12 @@ def main():
     p.add_argument('--source', choices=('packet', 'astronomy', 'prose'), default='packet')
     p.add_argument('--section', type=int)
     p.add_argument('--setting', type=int)
-    p.add_argument('--calibration', action='store_true')
     p.add_argument('--accepted', type=Path)
     p.add_argument('--near-run', type=int, choices=(6, 7, 8), default=6)
     a = p.parse_args()
     try:
         build(a.kind, a.output, source=a.source, section=a.section, setting=a.setting,
-              calibration=a.calibration, near={6: (6, .50), 7: (7, .55), 8: (8, .60)}[a.near_run], accepted=load(a.accepted) if a.accepted else None)
+              near={6: (6, .50), 7: (7, .55), 8: (8, .60)}[a.near_run], accepted=load(a.accepted) if a.accepted else None)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
 
