@@ -18309,3 +18309,20 @@ This is a test of a draft. No record from it is used for anything else, its writ
 **Same day: (a) 08 under amendment 8, and its early reading.** A fresh `folder-writer` task (Sonnet) wrote 44 records in folder `restatement-packet-08-near-6` of `writer_freeze_v3.json` (hashes matched). Form passed on its first reply. Mean answers were 138 words (Q&A, 120 to 162) and 224 (connecting, 207 to 253). The checker flagged 15 records, all for common words such as "authority". A Neon reader put all 15 at E2, so none is a use of a case, and the cap was met (3 Q&A uses, no connecting). Accepted: `a-08.jsonl`, SHA-256 `d49c8859…8cd9`.
 
 Early reading (amendment 8, section 6), by two fresh Neon tasks: **1 of 44 failed for fidelity** (a-08-qa-09, MISREADS: it moves the need for public authority from the one who pronounces judgment to the one who compels submission). **0 of 44 padded.** The reader's controls: 8 of 8 filled, and 0 of 8 cut, came out as padded, so the reading counts. Action: GO ON. The forecasts were 80% and 60%. Writers are not told, and no record changes because of it.
+
+**2026-12-09: full calibration reading under amendment 8. Four checks fail.** Accepted batches (SHA-256): a-08 `d49c8859…8cd9`, a-09 `98d54326…d479`, b-08 `07171ea0…dd7f`, b-09 `2a08124d…01e4`, b2-08 `4ba76658…6f3`, b2-09 `525722fb…016eff`, worked setting w01 `54321a52…a121`. Every reader was a fresh Neon task on a copy of its folder, and each said it opened nothing outside it. The report (`calibration report`, SHA-256 `7973e1dc…0b40c41`) gives:
+
+| Check | (a) | (b) | (b2) | Limit |
+| --- | --- | --- | --- | --- |
+| Fidelity failures, of 143 | 8 | 13 | 22 | at most 7 |
+| Padded, of 143 | 0 | 0 | not read | at most 14 |
+| CIRCLE, of 10 TERM | 0 | 0 | 0 (1 on another form) | at most 1 |
+| Near-copy free numbers | all pass | all pass | (with (a)) | 6/2 and 14/4 |
+
+- All four idle-sentence readers passed their own controls at the first try.
+- Worked setting: **19 of 56 answers differ from the key or name two options** (limit 2). All 19 are in half one ("whose call is it?"). Half two has none. In targets the reader often chose `do` when the one asking was senior (a supervisor), and in twins it often chose `decline` when the one asking was listed to do the work herself. The brief joins two things a reader can pull apart: being listed for a piece of work, and having charge of it.
+- (b2): 8 failures repeat (a)'s own failures in their partners (as the plain-words brief requires). 13 come from places where the matched plain prose leaves out what the packet has: "Hence a gloss says" (q.64 a.7 reply 5, six records), "as stated above (A[5])" (q.60 a.6, four records), and one packet sentence given as two (three records). One (b2-08-cn-111, WORDS) is the writer's own. The (b2) 09 writer had flagged the six gloss records before any reading.
+- (a) and (b): about half of the failures are remarks about the text itself, not its claims (order of sentences, "this is why", "the last four words", the reach of "the story goes" or "so far as we know"). The rest drop a limit or a hedge ("about", "perhaps"), or reverse or shift a step.
+- Projected scored tokens: Q&A 125,234 and connecting 65,033 (planning 119,000 and 63,000; within 10%, so not a matter for the owner). The reader's check of astronomy 08 records without cases was not done; (b) is repeated anyway.
+
+**By the rules** (amendment 5, section 9; amendment 8, section 6): the restatement brief is amended alike for (a) and (b), and each of (a), (b), and (b2) is repeated once. The worked brief is amended. A second failure stops work for an amendment. Against the forecast: idle readers passed (65%); (a) all 143 failed (50% to pass); (b) failed (45%); (b2) failed (35%); near-copy limit stayed (45%); worked failed (80% to pass); not everything passed (12%). All records are discarded, and their writers are not used again.
