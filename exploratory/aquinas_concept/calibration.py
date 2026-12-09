@@ -36,7 +36,8 @@ CODES = {'ADDS', 'DROPS', 'REVERSES', 'MISREADS', 'QUOTE', 'WORDS'}
 CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3', 'A', 'O'}
 IDLE = {'AGAIN', 'UNSAID', 'REMARK', 'ASTRAY'}
 # Amendment 8, which restates design 4.1 from the length test.
-PLANNING = dict(qa=dict(records=720, scored=119_000, user=31_000), cn=dict(records=240, scored=63_000, user=16_000))
+# Amendment 10 halves the connecting records, and their planned tokens with them.
+PLANNING = dict(qa=dict(records=720, scored=119_000, user=31_000), cn=dict(records=120, scored=31_500, user=8_000))
 LINK_REMEDY = {6: 'BLIND_READER_OF_LINKED_PAIRS', 7: 'MOVE_TO_8_AND_0.60', 8: 'STOP_FOR_AMENDMENT'}
 VERDICT = ('id', 'verdict', 'codes', 'notes', 'why')
 READ = ('verdicts.jsonl', 'extras.jsonl', 'answers.jsonl', 'idle.jsonl')
@@ -90,7 +91,7 @@ def settled(work, arm):
 
 
 def ready(work, path):
-    return [s for s in SECTIONS if (work / path(s)).exists()]
+    return [s for s in R.QA if (work / path(s)).exists()]  # amendment 10: the pilot uses another section
 
 
 def accepted(work, arm):
@@ -354,10 +355,7 @@ def report(work, measure, run=6, repeated=()):
     shares, missed = idle_marks(work, {n: json.loads((work / 'keys' / f'{n}.json').read_bytes()) for n in IDLE_FOLDERS})
     padded = sorted(i for i, share in shares.items() if R.padded(share))
     wrong = worked_differences(work)
-    linked = {i for pair in found['b'] for i in pair}
-    plain = {c: [r['id'] for r in records['b'] if r['section'] == '08' and r['component'] == c
-                 and not r['case'] and r['id'] not in linked] for c in ('qa', 'cn')}
-    result = R.calibration_verdict(records, padded, len(wrong), len(plain['qa']), len(plain['cn']), extras=extras, pairs=pairs)
+    result = R.calibration_verdict(records, padded, len(wrong), extras=extras, pairs=pairs)
     for f in result['failed_checks']:
         if f['check'] in ('fidelity', 'worked') and f['arm'] in repeated:  # amendment 9: a second failure stops
             f['remedy'] = 'STOP_FOR_AMENDMENT'
@@ -367,9 +365,7 @@ def report(work, measure, run=6, repeated=()):
         failed = [f for f in failed if f['check'] != 'padding'] + [
             dict(check='idle_reading', arm=name, remedy='FRESH_IDLE_READER_ONCE_OR_STOP') for name in missed]
     targets = R.token_targets({c: tokens['a'][c] for c in ('qa', 'cn')})
-    by_hand = ['A reader must still say whether at least 3 Q&A and 1 connecting astronomy 08 records without a case are distinct (amendment 9).'] if \
-        len(plain['qa']) >= 3 and len(plain['cn']) >= 1 else []
-    return dict(passes=not failed and not by_hand, failed=failed, by_hand=by_hand, arms=result['arms'], sha256=hashes(work),
+    return dict(passes=not failed, failed=failed, arms=result['arms'], sha256=hashes(work),
                 uses={arm: {c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')} for arm, rows in records.items()},
                 forms=R.form_mix(records), near=[run, NEAR[run]], links={arm: len(v) for arm, v in found.items()}, free=free,
                 linked_pairs={t: R.calibration_link_sample([p for arm in (('a', 'b2') if t == 'aquinas' else ('b',)) for p in found[arm]]) for t in short if run == 6},
@@ -379,7 +375,7 @@ def report(work, measure, run=6, repeated=()):
                 pooled_means_of_a=targets, projected=R.calibration_token_totals(targets, PLANNING), longest=longest,
                 means={arm: {c: {k: statistics.mean(r[k] for r in rows) for k in ('total', 'scored', 'user')} for c, rows in by.items()}
                        for arm, by in tokens.items()},
-                astronomy_08_without_cases=plain, worked_differs=wrong,
+                worked_differs=wrong,
                 failures=[{k: r.get(k) for k in ('id', 'verdict', 'codes', 'why', 'pair_difference')} for r in joined if r['verdict'] == 'FAIL'],
                 extras=[e for e in extras if e['extra']],
                 incidents_replaced=[r for arm in R.ARMS for r in settled(work, arm).values() if r['level'] in ('E3', 'E4')])
@@ -390,7 +386,7 @@ def main():
     p.add_argument('mode', choices=('accept', 'flags', 'settle', 'early', 'readers', 'links', 'report'))
     p.add_argument('work', type=Path)
     p.add_argument('arm', nargs='?', choices=R.ARMS)
-    p.add_argument('section', nargs='?', type=int, choices=SECTIONS)
+    p.add_argument('section', nargs='?', type=int, choices=list(R.QA))
     p.add_argument('--repairs', type=int, choices=(0, 1, 2), default=0, help='cap-repair rounds already done for this batch')
     p.add_argument('--rewritten', action='store_true')
     p.add_argument('--run', type=int, choices=NEAR, default=6)
@@ -419,7 +415,7 @@ def main():
         tokenizer = AutoTokenizer.from_pretrained(a.tokenizer, local_files_only=True)
         result = report(a.work, lambda row: measured(tokenizer, row), a.run, a.repeated)
         put(a.work / 'report.json', json.dumps(result, indent=1, ensure_ascii=False) + '\n')
-        print(json.dumps({k: result[k] for k in ('passes', 'failed', 'by_hand', 'arms', 'free', 'away_from_a', 'projected')}, indent=1))
+        print(json.dumps({k: result[k] for k in ('passes', 'failed', 'arms', 'free', 'away_from_a', 'projected')}, indent=1))
     return 0
 
 

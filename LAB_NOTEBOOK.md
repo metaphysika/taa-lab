@@ -18342,3 +18342,42 @@ Written before any record of the repeat exists. Nothing is running, and no model
 **The repeat.** Fresh Sonnet `folder-writer` tasks and fresh Neon readers, in `C:/t/cal4`, in the order of amendment 8. (a) 08 is read early: more than 4 of 44 failing or padded stops work for an amendment. In the full reading, a fidelity failure in any arm or a worked failure stops work for an amendment. The other checks keep the remedies of amendments 5 and 8. The astronomy 08 reader judgment, missed last time, is made by its own fresh reader with a fixed question.
 
 **Forecast** (amendment 9, section 7): (a) 08 early readings pass 80%; idle readers pass their controls 70%; (a) passes 60%; (b) 45%; (b2) 40%; near-copy limit stays 50%; worked passes 55%; at least 3 Q&A and 1 connecting astronomy 08 records distinct 70%; all checks pass 10%.
+
+## 2026-12-09: Aquinas calibration, round 2 under amendment 9: failed again (v0.24.155, offline, $0)
+
+Fresh Sonnet `folder-writer` tasks wrote (a), (b), (b2), and the worked setting in `C:/t/cal4`. Fresh Neon readers read them, some on Antigravity and, after its quota ran out, the rest on Cursor, each on a fresh copy of its folder. All files stay in `C:/t/cal4`, outside the repository, and `report.json` there is the result.
+
+| Check | Result | Limit | Forecast to pass |
+| --- | ---: | ---: | ---: |
+| (a) 08 early readings: fidelity / padded, of 44 | passed | 4 / 4 | 80% |
+| Idle readers pass their controls | passed | | 70% |
+| (a) fidelity, of 143 | 9 | 7 | 60% |
+| (b) fidelity, of 143 | 10 | 7 | 45% |
+| (b2) fidelity, of 143 | 13 | 7 | 40% |
+| Padding (a) / (b), of 143 | 8 / 15 | 14 | (in the rows above) |
+| Near-copies, six words and 0.50 | passed | | 50% |
+| Worked setting, answers that differ, of 56 | 0 | 2 | 55% |
+| Astronomy 08: distinct records without a case (Q&A / connecting) | 0 of 3 / 2 of 2 | 3 / 1 | 70% |
+| All checks | failed | | 10% |
+
+- **Where the failures are.** Connecting records fail far more than Q&A: (a) 6 of 33 against 3 of 110, (b) 4 of 33 against 6 of 110. Most connecting failures state a link that the two passages do not support. 6 of the 15 padded (b) records are connecting ones.
+- **(b2).** 9 of its 13 failures copy (a)'s failures with a code in common, as its brief requires. The other 4 are one pattern: the packet's "Hence a gloss says…" is "So…" in the plain prose, and the partner wrote that the reading is "supported" or "confirmed" by it.
+- **Hedges.** About three (b) failures describe a hedge or read one too strongly, a side effect of amendment 9's hedge rule.
+- **Astronomy 08.** All three Q&A records without a case quote the section's one sentence outside its examples, so none is distinct.
+- Tokens: longest record 435 (limit 768); projected scored Q&A 121,032 and connecting 63,942 (planning 119,000 and 63,000).
+
+**By the rules** (amendment 9, section 5): a second fidelity failure stops work for an amendment. All records are discarded, and their writers and readers are not used again.
+
+## 2026-12-09: Aquinas amendment 10, fewer and tighter connecting records, a second reader, and a pilot (v0.24.156, offline, $0)
+
+Written before any record of the pilot or round 3 exists. Nothing is running, and no training or test run is approved. Details are in `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_10.md`. Chris chose each change after seeing round 2 and a Fable review of the options.
+
+- **Connecting records halved and tightened.** 11 per section in every arm: 132 written per arm, 120 trained (was 264 and 240). A link only where the text gives one, in the author's own word for it; never "agree," "confirm," or "support" unless the text says so. Any other section may be used, as often as needed. Astronomy connecting case caps are halved.
+- **Q&A rules.** Keep a hedge, never describe it. Keep the author's "so" or "therefore," never "supported by." A claim sheet in `plan.txt` lists each claim, its sentence, its link word, and its limits, and the last read-through checks against it. The plain-words brief keeps "so" as "so."
+- **Astronomy 08** may use its cases in every record. The distinctness check is removed.
+- **Scoring, chosen after round 2's result was seen, and disclosed as such.** A failure counts only if a second, blind reader also fails it. That reader gets the failed records mixed with as many passed ones, under new names. A (b2) failure that copies its (a) original's, with a code in common, is reported but not counted. Under that rule round 2's (b2) had 4 failures of its own. Limits at 132 records: 6 failures, 13 padded.
+- **Pilot first.** Section 05, (a) and (b), 66 records each, in `C:/t/pilot10`. It passes with at most 2 confirmed failures and 6 padded per arm. It is not a calibration attempt, and its records are never used as training text. If it fails, the plan goes back to Chris.
+- **Round 3, only what failed,** in `C:/t/cal5`. (a) and (b) 08 and 09 are written again and read, with only (b) read for padding. Only if both pass are the (b2) partners written and read. The worked setting (0 of 56) and (a)'s padding (8 of 143) are carried from round 2. The new (a) records' padding is not measured, and this is disclosed. Any failure stops work, and the plan goes back to Chris. Readers are split between Antigravity and Cursor.
+- **Freeze.** `writer_freeze_v5.json` replaces v4, which is kept.
+
+**Forecast** (amendment 10, section 9): pilot passes 45%; round 3 (a) passes 65%; (b) fidelity 55%; (b) padding 65%; (b2) own faults 70%; second readers confirm at most two thirds of first failures 50%; near-copies and tokens pass 85%; round 3 passes in full 30%.

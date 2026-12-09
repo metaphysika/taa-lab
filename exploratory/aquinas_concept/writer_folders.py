@@ -141,8 +141,8 @@ def plain_records(accepted, section, numbers):
 
 
 def most_connections(section):
-    """No other section may take more than 40% of the connecting records, rounded up."""
-    return (2*CN[section] + 4)//5
+    """Amendment 10: any other section may take all the connecting records."""
+    return CN[section]
 
 
 def batch_words(section):
@@ -209,7 +209,7 @@ def make_files(kind, source='packet', section=None, setting=None,
         else:
             cfg.update(section=f'{source}-{section:02}', numbers=record_numbers(section), per_form=QA[section]//11, near=dict(run=near[0], ratio=near[1]),
                        caps={c: case_cap(source, section, c) for c in ('qa', 'cn')},
-                       other_sections=3, max_connections=most_connections(section))
+                       other_sections=1, max_connections=most_connections(section))
             if kind == 'restatement' and source == 'packet':
                 cfg['note'] = "The 'On the contrary' paragraph cites an authority against the objections. It is not Aquinas's own statement. Do not quote it or give it as his view."
                 if section == 8:

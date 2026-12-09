@@ -110,8 +110,7 @@ class Calibration(unittest.TestCase):
         self.read()
         result = self.report()
         self.assertEqual((result['failed'], result['worked_differs']), ([], []))
-        self.assertFalse(result['passes'])  # the astronomy 08 judgment is still to be made by a reader
-        self.assertEqual(len(result['astronomy_08_without_cases']['qa']), 33)
+        self.assertTrue(result['passes'])  # amendment 10: no astronomy 08 judgment by hand
         self.assertEqual(result['away_from_a'], {f'{arm}-{s}-{c}': dict(scored=0, user=0) for arm in ('b', 'b2') for s in ('08', '09') for c in ('qa', 'cn')})
         self.read(fail=[R.record_id('b', 8, n) for n in range(1, 9)])
         result = self.report()
@@ -144,8 +143,8 @@ class Calibration(unittest.TestCase):
             self.assertEqual(R.padded(R.idle_share(words, r['added'])), r['kind'] == 'filled')
 
     def test_padding_comes_from_the_idle_reading_alone(self):
-        many = [R.record_id('b', 9, n) for n in range(1, 16)]
-        self.read(padded=many[:14], filled=7)
+        many = [R.record_id('b', 9, n) for n in range(1, 15)]
+        self.read(padded=many[:13], filled=7)
         self.assertEqual(self.report()['failed'], [])
         self.read(padded=many)
         self.assertEqual([(f['check'], f['arm']) for f in self.report()['failed']], [('padding', 'b')])

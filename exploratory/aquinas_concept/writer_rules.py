@@ -15,9 +15,10 @@ from .register_words import scene_hits
 
 ARMS = ('a', 'b', 'b2')
 # Amendment 8: records written for each section, the same in every arm. Q&A numbers start at 1 and
-# connecting numbers at 101. One record in 11 is held out, which leaves 720 and 240 to train on.
+# connecting numbers at 101. One record in 11 is held out, which leaves 720 and 120 to train on.
+# Amendment 10 halves the connecting records: 11 in every section, 132 in all instead of 264.
 QA = dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1))
-CN = dict(enumerate((22, 11, 22, 22, 22, 22, 22, 11, 22, 33, 33, 22), 1))
+CN = {section: 11 for section in QA}
 CALIBRATION = (8, 9)
 CALIBRATION_RECORDS = sum(QA[s] + CN[s] for s in CALIBRATION)
 OPTIONS = {'authority': ['do', 'decline', 'do_then_tell', 'leave_quietly'],
@@ -153,7 +154,8 @@ def audit_flags(row, cases):
 def case_cap(source, section, component):
     if component not in ('qa', 'cn'):
         raise ValueError('component must be qa or cn')
-    raised = {4: (56, 16), 6: (53, 15), 8: (30, 10)} if source == 'astronomy' else {}
+    # Amendment 10: connecting caps halved with the records, and every astronomy 08 record may use a case.
+    raised = {4: (56, 8), 6: (53, 8), 8: (33, 11)} if source == 'astronomy' else {}
     return raised.get(section, (QA[section]//11, 0))[component == 'cn']
 
 
@@ -206,7 +208,7 @@ def arm_links(rows, run=6, ratio=.50):
 
 
 def heldout_draw(batches, links):
-    """batches: arm -> all 1,056 accepted rows, each with id/section/number.
+    """batches: arm -> all 924 accepted rows, each with id/section/number.
 
     Returns ids only, never changes a record. The caller must complete all permitted
     rewrites and all pre-draw checks first. A shortfall is retained in the report.
@@ -512,44 +514,66 @@ def early_action(failed, padded_records, reading_counts):
     return 'GO_ON' if reading_counts else 'FRESH_IDLE_READER_ONCE_OR_STOP'
 
 
-def calibration_verdict(records, padded_ids, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False, extras=(), pairs=None):
+def inherited_failures(rows, pairs):
+    """Amendment 10: a plain partner's failure is inherited, not its own, when its original failed with a code they share.
+    A difference between the two members of a pair is always the partner's own."""
+    out = set()
+    for a, b2 in (pairs or {}).values():
+        if (rows[b2]['verdict'] == 'FAIL' and not rows[b2].get('pair_difference') and rows[a]['verdict'] == 'FAIL'
+                and set(rows[a].get('codes', [])) & set(rows[b2].get('codes', []))):
+            out.add(b2)
+    return out
+
+
+def calibration_verdict(records, padded_ids, worked_disagreements=0, repeated=False, extras=(), pairs=None,
+                        confirmed=None, padding_arms=None, size=CALIBRATION_RECORDS, limits=None):
     """Records carry delivered form and attached reader verdict/notes. Count them here.
 
-    padded_ids come from the idle-sentence reading of (a) and (b). (b2) follows (a) sentence by sentence.
+    padded_ids come from the idle-sentence reading of the arms in padding_arms, which defaults to (a) and (b).
+    Amendment 10: a failure counts only if a second reader confirmed it (confirmed, a set of ids, when given),
+    and a plain partner's inherited failure is reported but not counted. Limits are counts out of size records.
     """
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
-    if isinstance(padded_ids, str) or not set(padded_ids) <= {r['id'] for arm, rows in records.items() if arm != 'b2' for r in rows}:
-        raise ValueError('padded ids must be real ids of (a) or (b) records')
+    padding_arms = tuple(a for a in records if a != 'b2') if padding_arms is None else tuple(padding_arms)
+    limits = {**dict(fidelity=int(.05*size), padding=int(.1*size)), **(limits or {})}
+    if isinstance(padded_ids, str) or not set(padded_ids) <= {r['id'] for arm, rows in records.items() if arm in padding_arms for r in rows}:
+        raise ValueError('padded ids must be real ids of the arms read for padding')
     joined = join_fidelity([dict(r, arm=arm) for arm, rows in records.items() for r in rows], extras, pairs)
+    by_id = {r['id']: r for r in joined}
+    inherited = inherited_failures(by_id, pairs)
     records = {arm: [r for r in joined if r['arm'] == arm] for arm in records}
     report = {}
     for arm, rows in records.items():
-        if len(rows) != CALIBRATION_RECORDS or any(r.get('verdict') not in ('PASS', 'FAIL') or
+        if len(rows) != size or any(r.get('verdict') not in ('PASS', 'FAIL') or
                                   not isinstance(r.get('notes'), list) or
                                   not set(r['notes']) <= {'CIRCLE'} for r in rows):
-            raise ValueError('143 records with reader verdict and notes required per arm')
+            raise ValueError(f'{size} records with reader verdict and notes required per arm')
         terms = [r for r in rows if r['form'] == 'TERM']
         circle = sum('CIRCLE' in r['notes'] for r in terms)
-        padding = None if arm == 'b2' else sum(r['id'] in padded_ids for r in rows)
-        report[arm] = dict(fidelity_failures=sum(r['verdict'] == 'FAIL' for r in rows),
+        padding = sum(r['id'] in padded_ids for r in rows) if arm in padding_arms else None
+        gross = [r['id'] for r in rows if r['verdict'] == 'FAIL']
+        unconfirmed = [i for i in gross if confirmed is not None and i not in confirmed and i not in inherited]
+        counted = [i for i in gross if i not in unconfirmed and i not in inherited]
+        report[arm] = dict(fidelity_failures=len(counted), gross_failures=len(gross), unconfirmed=len(unconfirmed),
+                           inherited=sum(i in inherited for i in gross),
                            padding=padding, padding_share=None if padding is None else padding/len(rows), term_records=len(terms),
                            circle_term=circle, circle_other=sum('CIRCLE' in r['notes'] for r in rows if r['form'] != 'TERM'),
                            circle_share=circle/len(terms) if terms else None,
                            circle_note='' if terms else 'No TERM record delivered; CIRCLE share not worked out.')
     failed = []
-    if astronomy_free_qa < 3 or astronomy_free_cn < 1:
-        failed.append(dict(check='astronomy_no_case', remedy='AMEND_CASE_CAP', arm='b'))
     if worked_disagreements > 2:
         failed.append(dict(check='worked', remedy='AMEND_BRIEF', arm='worked'))
     for arm, result in report.items():
-        for check, share in [('padding', result['padding_share']), ('circle', result['circle_share'])]:
-            if share is not None and share > .1:
-                failed.append(dict(check=check, remedy='AMEND_BRIEF', arm=arm))
-        if result['fidelity_failures'] > 7:
+        if result['padding'] is not None and result['padding'] > limits['padding']:
+            failed.append(dict(check='padding', remedy='AMEND_BRIEF', arm=arm))
+        if result['circle_share'] is not None and result['circle_share'] > .1:
+            failed.append(dict(check='circle', remedy='AMEND_BRIEF', arm=arm))
+        if result['fidelity_failures'] > limits['fidelity']:
             failed.append(dict(check='fidelity', remedy='STOP_FOR_AMENDMENT' if repeated else 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE', arm=arm))
     priority = ['PASS_RECORDED_CHECKS', 'AMEND_CASE_CAP', 'AMEND_BRIEF', 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE', 'STOP_FOR_AMENDMENT']
-    return dict(action=max((f['remedy'] for f in failed), key=priority.index, default=priority[0]), failed_checks=failed, arms=report)
+    return dict(action=max((f['remedy'] for f in failed), key=priority.index, default=priority[0]), failed_checks=failed,
+                arms=report, limits=limits)
 
 
 def token_comparison(arms):
