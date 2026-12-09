@@ -223,6 +223,15 @@ class Calibration(unittest.TestCase):
         self.change('h-w01/answers.jsonl', answer=sorted({first, 'A', 'B'})[:2] if first in 'AB' else [first, 'A'])
         self.assertEqual(len(self.report()['worked_differs']), 1)
 
+    def test_worked_failure_after_a_repeat_stops(self):  # amendment 9
+        self.read()
+        rows = load(self.work / 'h-w01' / 'answers.jsonl')
+        for r in rows[:3]:
+            r['answer'] = ['A' if r['answer'] != ['A'] else 'B']
+        C.put(self.work / 'h-w01' / 'answers.jsonl', dump(rows))
+        self.assertEqual([f['remedy'] for f in self.report()['failed']], ['AMEND_BRIEF'])
+        self.assertEqual([f['remedy'] for f in self.report(repeated=['worked'])['failed']], ['STOP_FOR_AMENDMENT'])
+
     def test_bad_reader_files_are_refused(self):
         self.read()
         for name, fields in [('g-as-08/verdicts.jsonl', dict(codes=['REVERSES'])), ('g-as-08/verdicts.jsonl', dict(verdict='FAIL')),

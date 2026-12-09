@@ -8,7 +8,7 @@ python -m exploratory.aquinas_concept.calibration MODE WORK [ARM] [SECTION] [opt
   early                the early readings of (a) 08: folders e-a08 (fidelity) and i-a08 (idle sentences), or their counts once read
   readers              fidelity folders g-*, idle-sentence folders i-1 to i-4, and h-w01, the worked records with no key and no reason
   links                near-copy counts (--run 6, 7, or 8)
-  report               every row of the table, with --tokenizer FOLDER; --repeated ARM after a repeat
+  report               every row of the table, with --tokenizer FOLDER; --repeated ARM (or worked) after a repeat
 
 WORK holds the writers' folders: p08 and p09 for (a), q for (b), r for (b2), and w01.
 Keys to the readers' names stay in WORK/keys, outside every reader's folder. Anything
@@ -359,7 +359,7 @@ def report(work, measure, run=6, repeated=()):
                  and not r['case'] and r['id'] not in linked] for c in ('qa', 'cn')}
     result = R.calibration_verdict(records, padded, len(wrong), len(plain['qa']), len(plain['cn']), extras=extras, pairs=pairs)
     for f in result['failed_checks']:
-        if f['check'] == 'fidelity' and f['arm'] in repeated:
+        if f['check'] in ('fidelity', 'worked') and f['arm'] in repeated:  # amendment 9: a second failure stops
             f['remedy'] = 'STOP_FOR_AMENDMENT'
     short = sorted({k.split('/')[0] for k, v in free.items() if not v['passes']})
     failed = result['failed_checks'] + [dict(check='near_copies', arm=t, remedy=LINK_REMEDY[run]) for t in short]
@@ -367,7 +367,7 @@ def report(work, measure, run=6, repeated=()):
         failed = [f for f in failed if f['check'] != 'padding'] + [
             dict(check='idle_reading', arm=name, remedy='FRESH_IDLE_READER_ONCE_OR_STOP') for name in missed]
     targets = R.token_targets({c: tokens['a'][c] for c in ('qa', 'cn')})
-    by_hand = ['A reader must still say whether the astronomy 08 records without a case each say something different.'] if \
+    by_hand = ['A reader must still say whether at least 3 Q&A and 1 connecting astronomy 08 records without a case are distinct (amendment 9).'] if \
         len(plain['qa']) >= 3 and len(plain['cn']) >= 1 else []
     return dict(passes=not failed and not by_hand, failed=failed, by_hand=by_hand, arms=result['arms'], sha256=hashes(work),
                 uses={arm: {c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')} for arm, rows in records.items()},
@@ -394,7 +394,7 @@ def main():
     p.add_argument('--repairs', type=int, choices=(0, 1, 2), default=0, help='cap-repair rounds already done for this batch')
     p.add_argument('--rewritten', action='store_true')
     p.add_argument('--run', type=int, choices=NEAR, default=6)
-    p.add_argument('--repeated', action='append', choices=R.ARMS, default=[])
+    p.add_argument('--repeated', action='append', choices=(*R.ARMS, 'worked'), default=[])
     p.add_argument('--tokenizer', type=Path)
     a = p.parse_args()
     if a.mode in ('accept', 'flags', 'settle') and a.arm is None or a.mode == 'accept' and a.section is None or a.mode == 'report' and a.tokenizer is None:

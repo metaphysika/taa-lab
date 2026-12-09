@@ -18326,3 +18326,19 @@ Early reading (amendment 8, section 6), by two fresh Neon tasks: **1 of 44 faile
 - Projected scored tokens: Q&A 125,234 and connecting 65,033 (planning 119,000 and 63,000; within 10%, so not a matter for the owner). The reader's check of astronomy 08 records without cases was not done; (b) is repeated anyway.
 
 **By the rules** (amendment 5, section 9; amendment 8, section 6): the restatement brief is amended alike for (a) and (b), and each of (a), (b), and (b2) is repeated once. The worked brief is amended. A second failure stops work for an amendment. Against the forecast: idle readers passed (65%); (a) all 143 failed (50% to pass); (b) failed (45%); (b2) failed (35%); near-copy limit stayed (45%); worked failed (80% to pass); not everything passed (12%). All records are discarded, and their writers are not used again.
+
+## 2026-12-09: Aquinas amendment 9, the briefs after the calibration that failed (v0.24.155, offline, $0)
+
+Written before any record of the repeat exists. Nothing is running, and no model run is approved.
+
+**What changes.** Details and reasons are in `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_9.md`.
+
+- **Restatement brief, alike for (a) and (b).** A new rule: say what the text claims, never where or in what order it says it or how its sentences are built, and give "this is why" only where the author does. Every hedge ("about," "so far as we know," "the story goes") keeps its exact reach, and no quotation is cut before its limit.
+- **Plain-words brief.** The matched plain prose stays as it is (it is locked for Job A and the open-book work). Where the plain text leaves out a citation or a reference back, the partner follows the plain text. An audit of all 12 sections found 70 citations and references back in the packet and 2 in the prose, and 360 sentences against 497, so this is the prose's usual practice, not a few slips. A partner sentence with nothing to match keeps the finished record's claim, is listed as UNMATCHED for diagnosis only, and is read and counted like any other pair. The fidelity reader's pair check now expects these omissions. Chris was told this plan and did not object.
+- **Worked brief, half one.** The record keeps apart who has charge of the work (assigns it), who usually does it, and who asks. The twin's asker is the one who assigns it. Where a target asker's title sounds general, the record names that person's own charge.
+- **Calibration program.** A worked failure after the repeat now stops for an amendment, as a fidelity failure already did.
+- **Freeze.** `writer_freeze_v4.json` replaces v3, which is kept. Only the briefs of the restatement, plain-words, and worked folders change.
+
+**The repeat.** Fresh Sonnet `folder-writer` tasks and fresh Neon readers, in `C:/t/cal4`, in the order of amendment 8. (a) 08 is read early: more than 4 of 44 failing or padded stops work for an amendment. In the full reading, a fidelity failure in any arm or a worked failure stops work for an amendment. The other checks keep the remedies of amendments 5 and 8. The astronomy 08 reader judgment, missed last time, is made by its own fresh reader with a fixed question.
+
+**Forecast** (amendment 9, section 7): (a) 08 early readings pass 80%; idle readers pass their controls 70%; (a) passes 60%; (b) 45%; (b2) 40%; near-copy limit stays 50%; worked passes 55%; at least 3 Q&A and 1 connecting astronomy 08 records distinct 70%; all checks pass 10%.
