@@ -217,24 +217,36 @@ class WriterReview(unittest.TestCase):
             r.accepted_record(rows[0],'a',1,c.sections(folder),[case],labels=list(cfg['labels'].values()),reader_told=[case['id']])
 
     def test_09_pair_extras_fail_b2_once_in_calibration_and_real_batches(self):
-        records={arm:[dict(id=f'{arm}-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(143)] for arm in ('a','b2')}
-        pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(143)}
-        extras=[dict(pair=f'p{n}',extra=[]) for n in range(143)]
-        args=dict(records=records,worked_disagreements=0,padded_ids=[],astronomy_free_qa=3,astronomy_free_cn=1,extras=extras,pairs=pairs)
+        records={arm:[dict(id=f'{arm}-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(132)] for arm in ('a','b2')}
+        pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(132)}
+        extras=[dict(pair=f'p{n}',extra=[]) for n in range(132)]
+        args=dict(records=records,worked_disagreements=0,padded_ids=[],extras=extras,pairs=pairs)
         self.assertEqual(r.calibration_verdict(**args)['action'],'PASS_RECORDED_CHECKS')
-        for n in range(8): extras[n]['extra']=[dict(id=f'a-{n}',claim='Artificial difference.'),dict(id=f'b2-{n}',claim='Another artificial difference.')]
+        for n in range(7): extras[n]['extra']=[dict(id=f'a-{n}',claim='Artificial difference.'),dict(id=f'b2-{n}',claim='Another artificial difference.')]
         records['b2'][0]['verdict']='FAIL'
         result=r.calibration_verdict(**args)
         with self.assertRaisesRegex(ValueError,'pair mapping and extras'):
             r.calibration_verdict(**{k:v for k,v in args.items() if k not in ('extras','pairs')})
         self.assertEqual(result['arms']['a']['fidelity_failures'],0)
-        self.assertEqual(result['arms']['b2']['fidelity_failures'],8)
+        self.assertEqual(result['arms']['b2']['fidelity_failures'],7)
         self.assertIn(dict(check='fidelity',remedy='AMEND_BRIEF_AND_REPEAT_ARM_ONCE',arm='b2'),result['failed_checks'])
         real=[dict(row,arm=arm,section='08',component='qa') for arm,rows in records.items() for row in rows[:22]]
         real_pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(22)}
         result=r.fidelity_verdict(real,extras[:22],real_pairs)
-        self.assertEqual(result['b2','08','qa'],dict(failures=8,total=22,passes=False))
+        self.assertEqual(result['b2','08','qa'],dict(failures=7,total=22,passes=False))
         self.assertEqual(result['a','08','qa'],dict(failures=0,total=22,passes=True))
+
+    def test_09b_plain_partner_inherited_failures_are_reported_not_counted(self):
+        records={arm:[dict(id=f'{arm}-{n}',form='CLAIM',verdict='PASS',notes=[],codes=[]) for n in range(132)] for arm in ('a','b2')}
+        pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(132)}
+        extras=[dict(pair=f'p{n}',extra=[]) for n in range(132)]
+        for n in range(9):
+            records['a'][n].update(verdict='FAIL',codes=['ADDS'])
+            records['b2'][n].update(verdict='FAIL',codes=['ADDS'] if n<6 else ['DROPS'])
+        extras[20]['extra']=[dict(id='b2-20',claim='Only the partner says this.')]
+        result=r.calibration_verdict(records=records,padded_ids=[],extras=extras,pairs=pairs)
+        self.assertEqual(result['arms']['b2'],dict(result['arms']['b2'],gross_failures=10,inherited=6,fidelity_failures=4))
+        self.assertNotIn('b2',[f['arm'] for f in result['failed_checks']])
 
     def test_10_worked_visible_audit_and_sampled_twins(self):
         rows=worked_rows()
@@ -253,14 +265,13 @@ class WriterReview(unittest.TestCase):
         self.assertEqual([row['id'] for row in r.audit_records(rows,['w-01-29'])],['w-01-29'])
 
     def test_11_all_calibration_remedies_retain_their_arm(self):
-        rows=[dict(id=f'a-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(143)]
-        args=dict(records={'a':rows},worked_disagreements=0,padded_ids=[],astronomy_free_qa=3,astronomy_free_cn=1)
+        rows=[dict(id=f'a-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(132)]
+        args=dict(records={'a':rows},worked_disagreements=0,padded_ids=[])
         self.assertEqual(r.calibration_verdict(**args)['failed_checks'],[])
-        for row in rows[:8]: row['verdict']='FAIL'
+        for row in rows[:7]: row['verdict']='FAIL'
         for row in rows[:2]: row['notes'].append('CIRCLE')
-        result=r.calibration_verdict(**dict(args,worked_disagreements=3,astronomy_free_qa=2,astronomy_free_cn=1,padded_ids=[row['id'] for row in rows[:15]]))
+        result=r.calibration_verdict(**dict(args,worked_disagreements=3,padded_ids=[row['id'] for row in rows[:14]]))
         self.assertEqual(result['failed_checks'],[
-            dict(check='astronomy_no_case',remedy='AMEND_CASE_CAP',arm='b'),
             dict(check='worked',remedy='AMEND_BRIEF',arm='worked'),
             dict(check='padding',remedy='AMEND_BRIEF',arm='a'),dict(check='circle',remedy='AMEND_BRIEF',arm='a'),
             dict(check='fidelity',remedy='AMEND_BRIEF_AND_REPEAT_ARM_ONCE',arm='a')])

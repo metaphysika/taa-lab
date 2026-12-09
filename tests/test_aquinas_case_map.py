@@ -37,13 +37,13 @@ class CaseMap(unittest.TestCase):
         self.assertEqual(sum(r['general'] for r in load(m.HERE / 'general_v1.jsonl')), 15)
 
     def test_frozen_package_is_unchanged(self):
-        third, manifest = (json.loads((m.HERE / f'writer_freeze_v{n}.json').read_bytes()) for n in (3, 4))
-        self.assertEqual((len(manifest['files']), len(manifest['folders'])), (35, 131))
+        fourth, manifest = (json.loads((m.HERE / f'writer_freeze_v{n}.json').read_bytes()) for n in (4, 5))
+        self.assertEqual((len(manifest['files']), len(manifest['folders'])), (36, 131))
         self.assertEqual(writer_freeze.differences(manifest, writer_freeze.create()), [])
-        # Amendment 9 changes only the briefs of the restatement, plain-words, and worked folders.
+        # Amendment 10 changes the briefs and tasks of the restatement and plain-words folders, and nothing else.
         for name, files in manifest['folders'].items():
-            changed = [f for f in sorted(files) if files[f] != third['folders'][name][f]]
-            self.assertEqual(changed, ['BRIEF.md'] if name.startswith(('restatement-', 'plain-', 'worked-')) else [], name)
+            changed = [f for f in sorted(files) if files[f] != fourth['folders'][name][f]]
+            self.assertEqual(changed, ['BRIEF.md', 'TASK.txt'] if name.startswith(('restatement-', 'plain-')) else [], name)
 
 if __name__ == '__main__':
     unittest.main()
