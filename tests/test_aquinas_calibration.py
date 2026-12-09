@@ -135,7 +135,8 @@ class Calibration(unittest.TestCase):
     def test_sentences_keep_every_word(self):
         text = 'In I-II q.96 a.6 he says: "one two." Then this? "Yes" it is. So it ends.'
         self.assertEqual(C.answer_sentences(text), ['In I-II q.96 a.6 he says: "one two."', 'Then this?', '"Yes" it is.', 'So it ends.'])
-        for parts in (['He says that Dr. Stukeley saw it.', 'St. Augustine and Dr. W.E. Wilson did not.'], ['He quotes "One is bright."', '"Two is dark."']):
+        for parts in (['He says that Dr. Stukeley saw it.', 'St. Augustine and Dr. W.E. Wilson did not.'], ['He quotes "One is bright."', '"Two is dark."'],
+                      ['It was in the reign of James I.', 'Later work followed.'], ['Augustine says (De Lib. Arb. i, 5) that it is so.', 'So it ends.']):
             self.assertEqual(C.answer_sentences(' '.join(parts)), parts)
         for r in load(C.HERE / 'idle_controls_v1.jsonl'):
             words = [len(s.split()) for s in C.answer_sentences(r['answer'])]
