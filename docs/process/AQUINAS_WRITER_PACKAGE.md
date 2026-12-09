@@ -31,7 +31,7 @@ Each writer's folder also has a `check.py` for that kind of work, and a list of 
 
 ## One brief for (a) and (b)
 
-A program fills three blanks and changes nothing else:
+A program fills three blanks that differ between (a) and (b). It also fills in the size of the section's batch, which is the same for both (amendment 8). It changes nothing else:
 
 | Blank | (a) | (b) |
 | --- | --- | --- |

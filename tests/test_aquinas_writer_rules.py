@@ -210,6 +210,9 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(r.calibration_verdict(**args)['action'], 'AMEND_BRIEF')
         rows[1]['notes'].remove('CIRCLE')
         self.assertEqual(r.calibration_verdict(**dict(args, padded_ids=many))['action'], 'AMEND_BRIEF')
+        for unknown in (['r0123456789'], 'a'):
+            with self.assertRaises(ValueError):
+                r.calibration_verdict(**dict(args, padded_ids=unknown))
         rows[7]['verdict'] = 'FAIL'
         self.assertEqual(r.calibration_verdict(**args)['action'], 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE')
         self.assertEqual(r.calibration_verdict(**args, repeated=True)['action'], 'STOP_FOR_AMENDMENT')
@@ -227,6 +230,9 @@ class WriterRules(unittest.TestCase):
     def test_idle_sentences(self):
         self.assertFalse(r.padded(r.idle_share([40, 40, 20], [3])))  # exactly 20% is not padded
         self.assertTrue(r.padded(r.idle_share([40, 39, 21], [3])))
+        for empty in ([], [0], [True]):
+            with self.assertRaises(ValueError):
+                r.idle_share(empty, [])
         for bad in ([0], [4], [1, 1], [True], ['1']):
             with self.assertRaises(ValueError):
                 r.idle_share([1, 1, 1], bad)
@@ -234,9 +240,12 @@ class WriterRules(unittest.TestCase):
         self.assertEqual([r.idle_reading_counts(marks(*m)) for m in ((7, 2), (6, 0), (8, 3))], [True, False, False])
         with self.assertRaises(ValueError):
             r.idle_reading_counts(marks(8, 0)[1:])
+        with self.assertRaises(ValueError):
+            r.idle_reading_counts([(kind, int(p)) for kind, p in marks(8, 0)])
         self.assertEqual([r.early_action(*a) for a in ((4, 4, True), (5, 0, True), (0, 5, True))],
                          ['GO_ON'] + ['AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP']*2)
-        self.assertIn('READ_AGAIN', r.early_action(0, 0, False))
+        self.assertEqual(r.early_action(0, 9, False), 'FRESH_IDLE_READER_ONCE_OR_STOP')
+        self.assertEqual(r.early_action(5, 0, False), 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP')
 
 
 if __name__ == '__main__':

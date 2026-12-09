@@ -1,10 +1,10 @@
 # Aquinas trained study, amendment 8: shorter answers, and more of them where the text is richer
 
-Date: 2026-12-08. Version: v0.24.154. Status: **EXPLORATORY; approves no run.** Chris accepted the smaller amount of training text on 2026-12-08, with records moved from short articles to long ones. It changes design 4.1, amendment 2 (step 5 of the held-out draw), amendment 4 (section 1, the caps), amendment 5 (sections 1, 3, 4, 9, and 10), amendment 7 (section 4), two writer briefs, and one reader's brief. What is not named here stands. No training text that will be used exists yet, and no test item does.
+Date: 2026-12-08. Version: v0.24.154. Status: **EXPLORATORY; approves no run.** Chris accepted the smaller amount of training text on 2026-12-08, with records moved from short articles to long ones. It changes design 4.1 and 7.4 (what is read), the batch sizes and the held-out draw in amendment 2, the caps and the astronomy 08 minimum in amendment 4 (section 1), amendment 5 (sections 1, 3, 4, 9, and 10), amendment 7 (section 4), two writer briefs, and one reader's brief. What is not named here stands. No training text that will be used exists yet, and no test item does.
 
 ## 1. Why
 
-- **Padding.** Sonnet's first (a) 08 batch, 88 records on an article with 274 words that may be quoted, was true to its source (5 of 88 failed the early reading), but its reader marked 44 of 88 as padded. A second reader found that the answers needed about 147 of 237 words (Q&A) and 244 of 339 (connecting).
+- **Padding.** Sonnet's first (a) 08 batch, 88 records on an article with about 275 words that may be quoted, was true to its source (5 of 88 failed the early reading), but its reader marked 44 of 88 as padded. A second reader found that the answers needed about 147 of 237 words (Q&A) and 244 of 339 (connecting).
 - **The length test.** With lower floors and rules against filler, two fresh writers made 32 records each for sections 08 and 10. Padded: 5 of 32 and 1 of 32. Fidelity failures: 0 and 2. Its rules were written down first, and the figures are in `LAB_NOTEBOOK.md` (2026-12-08).
 - **What it did not test.** It asked for 32 records in each section. The batches below have fewer words of source for each record than either test batch had. So the calibration batch now writes its sections in full.
 
@@ -21,7 +21,7 @@ The same in (a), (b), and (b2):
 | **All 12** | **792** | **264** | **720** | **240** |
 
 - **Totals do not change:** 1,056 written, 96 held out, and 960 trained on, in each arm. So the 2,200 records and the number of steps stay as they were.
-- **The sizes** are Neon's. They follow the words of each article that may be quoted, in sets of 11, with no section over 88 Q&A records. In the packet that leaves 4.3 to 6.3 such words for each record (88 records everywhere would leave 2.8 to 8.6). Section 09 is still the tightest once cases are set aside, at 2.5 words.
+- **The sizes** are Neon's. They follow the words of each article that may be quoted, in sets of 11, with no section over 88 Q&A records. In the packet that leaves 4.3 to 6.3 such words for each record (88 records everywhere would leave 2.8 to 8.7). Section 09 is still the tightest once cases are set aside, at 2.5 words.
 - **Astronomy** uses the same table. Each of its sections was cut to the length of the packet article with its number.
 - **What this moves.** Some articles are now taught more than others. The largest gains are II-II q.104 a.5 (obedience) and II-II q.110 a.3 (lying), from 80 trained records to 110. The largest losses are I-II q.19 a.4 and II-II q.60 a.6, from 80 to 40. (a) and (b2) change alike. This is printed beside every result that is split by unit.
 
@@ -58,17 +58,17 @@ This is about half of what was planned, and Chris accepted it. The text set lose
 Amendment 5 gave every batch one target for all sections, so a thin section would have had to be padded to the mean. That is replaced:
 
 - **An (a) batch has no target.** It is written and accepted first.
-- **Its own means are the targets of the (b) and (b2) batches of the same section:** for Q&A and for connecting, mean scored tokens and mean user tokens, each within 3%. If one is off, its writer is told only which part is TOO LONG or TOO SHORT, with the share, and this sentence: "Lengthen only with a reason, a step, or a limit that the source gives, and shorten only by taking out what an answer can spare." For (b2), a partner still follows its original sentence by sentence, so only its wording may change. Two rounds are allowed, as before.
+- **Its own means are the targets of the (b) and (b2) batches of the same section:** for Q&A and for connecting, mean scored tokens and mean user tokens, each within 3%. If one is off, its writer is told only which part is TOO LONG or TOO SHORT, with the share, and one sentence more. For (b): "Lengthen only with a reason, a step, or a limit that the source gives, and shorten only by taking out what an answer can spare." For (b2): "Change only the wording: keep the same sentences and the same claims." Two rounds are allowed, as before.
 - **On the complete arms** the limits of 8.1 stand. If one fails, only (b) and (b2) batches are ranked, each by its distance from the (a) batch of its section, and the first two are revised once, as before.
-- The calibration batch no longer fixes a target. Its report shows how far its (b) and (b2) batches lie from (a). This decides nothing.
+- The calibration batch no longer fixes a target. Its report shows how far each (b) and (b2) batch lies from its (a) batch. This decides nothing.
 
 ## 5. Padding has a definition
 
 The old note ("goes on after it has run out of things to say") was unsteady between readers. It is taken out of the fidelity brief. In its place, a fresh reader uses `AQUINAS_READER_BRIEF_IDLE.md` and lists the idle sentences of each answer, by four written kinds. **A record is padded if its idle sentences hold more than 20% of its words.**
 
-- **Controls.** Every such reading has the 16 answers of `idle_controls_v1.jsonl` mixed in, unmarked: 8 cut to what they need, and 8 with three idle sentences added. They are the ones of the length test, made from the discarded (a) 08 batch, and no corpus may hold them. The reading counts only if at least 7 of the 8 filled ones, and at most 2 of the 8 cut ones, come out as padded. If not, the reader's brief is changed, and fresh readers do it again, once. If that fails too, work stops for an amendment.
-- **(a) and (b) are read, mixed together.** (b2) is not: it follows (a) sentence by sentence, so it is padded where (a) is.
-- **A limit.** The controls are all about one article of Aquinas. They do not show how well a reader judges astronomy.
+- **Controls.** Every reader gets all 16 answers of `idle_controls_v1.jsonl`, mixed in and unmarked: 8 cut to what they need, and 8 with three idle sentences added. They are the ones of the length test, made from the discarded (a) 08 batch, and no corpus may hold them. A reader's marks count only if at least 7 of the 8 filled ones, and at most 2 of the 8 cut ones, come out as padded in that reader's hands. If not, a fresh reader gets the same folder, once. If that reader misses too, work stops for an amendment.
+- **(a) and (b) are read, mixed together,** by four readers in the full reading, with the records of each arm, section, and component spread evenly. (b2) is not: it follows (a) sentence by sentence, so it is padded where (a) is.
+- **Limits.** The controls are all about one article of Aquinas. They do not show how well a reader judges astronomy. And readers may still differ: in the length test all 6 padded records came from one reader's half, and none from the other's, though each caught nearly all the filler in its controls.
 
 ## 6. Calibration starts again
 
@@ -100,7 +100,7 @@ Then come (a) 09, (b) 08 and 09, the worked setting, and the (b2) partners last.
 | --- | ---: |
 | (a) 08: at most 4 of 44 fail for fidelity | 80% |
 | (a) 08: at most 4 of 44 are padded | 60% |
-| Every idle-sentence reading counts by its controls | 75% |
+| Every idle-sentence reader passes the controls at the first try | 65% |
 | (a), all 143: at most 7 fail, and at most 14 are padded | 50% |
 | (b), all 143: the same | 45% |
 | (b2), all 143: at most 7 fail | 35% |
@@ -109,3 +109,7 @@ Then come (a) 09, (b) 08 and 09, the worked setting, and the (b2) partners last.
 | All checks pass and nothing is amended | 12% |
 
 The forecasts of amendment 7 for the batch that was stopped: form passed (forecast 80%), and 5 of 88 failed the early reading, within its limit of 7 (forecast 50%). The rest were not reached.
+
+## Review record
+
+**Neon's review at `630268e8`: NOT READY; every number reproduced.** Six blocking points, all accepted. The controls were shared out among four readers and pooled, so one reader who marked everything could pass. The sentence splitter broke at "Dr." and "St." A failed control check could hide a fidelity failure in the early reading. One message would have told (b2) writers to add or take out claims. Some functions took malformed input. And the report left out distances under 3%. The small points were taken too. One remedy differs from the first draft and from Neon's: a reader who misses the controls is replaced by a fresh one with the same brief, since both readers of the length test passed them with nearly this brief.

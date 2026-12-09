@@ -188,20 +188,21 @@ def good_verdict(r):
 
 
 def answer_sentences(text):
-    """The answer cut into sentences, with every word kept."""
-    return [x for x in re.split(r'(?<=[.?!])\s+(?=[A-Z"])|(?<=[.?!]")\s+(?=[A-Z])', text) if x]
+    """The answer cut into sentences, with every word kept. Titles and initials do not end one."""
+    title = ''.join(rf'(?<!\b{t}\.)' for t in ('Mr', 'Mrs', 'Dr', 'St', 'Prof', '[A-Z]'))
+    return [x for x in re.split(rf'(?<=[.?!]){title}\s+(?=[A-Z"])|(?<=[.?!]")\s+(?=[A-Z"])', text) if x]
 
 
 def idle_folders(records, names, source):
-    """Reader folders and private keys. Records and the 16 controls are spread evenly, and look alike."""
+    """Reader folders and private keys. Records are spread evenly. Every reader also gets all 16 controls, which look alike."""
     kind = {'a': 'packet-', 'b': 'astronomy-'}
     rows = [dict(id=r['id'], group=f"{r['arm']}-{r['section']}-{r['component']}", section=kind[r['arm']] + r['section'],
                  question=r['question'], answer=r['answer']) for r in records]
-    rows += [dict(r, group='control-' + r['kind']) for r in load(HERE / 'idle_controls_v1.jsonl')]
+    controls = load(HERE / 'idle_controls_v1.jsonl')
     rows.sort(key=lambda r: (r['group'], R.digest('amendment8-idle|' + r['id'])))
     result = {}
     for i, name in enumerate(names):
-        mine = rows[i::len(names)]
+        mine = rows[i::len(names)] + controls
         view, ids = R.reader_view('idle', mine, lambda r: dict(section=r['section'], question=r['question'],
             answer=[[n, s] for n, s in enumerate(answer_sentences(r['answer']), 1)]))
         by_id = {r['id']: r for r in mine}
@@ -212,9 +213,10 @@ def idle_folders(records, names, source):
 
 
 def idle_marks(work, keys):
-    """keys: folder name -> its key. Returns the share of idle words by record, and whether the reading counts."""
-    shares, controls = {}, []
+    """keys: folder name -> its key. Returns the share of idle words by record, and the folders whose reader missed the controls."""
+    shares, missed = {}, []
     for name, key in keys.items():
+        controls = []
         for r in rows_for(work / name / 'idle.jsonl', key, ('id', 'idle')):
             need(isinstance(r['idle'], list) and all(isinstance(x, dict) and set(x) == {'sentence', 'code'} and
                  isinstance(x['code'], str) and x['code'] in IDLE for x in r['idle']), f'{name}: malformed row {r["id"]}')
@@ -223,11 +225,13 @@ def idle_marks(work, keys):
                 controls.append((known['kind'], R.padded(share)))
             else:
                 shares[known['id']] = share
-    return shares, R.idle_reading_counts(controls)
+        if not R.idle_reading_counts(controls):
+            missed.append(name)
+    return shares, missed
 
 
 def early(work):
-    """Amendment 8, section 5. It can stop the work, but it never passes anything."""
+    """Amendment 8, section 6. It can stop the work, but it never passes anything."""
     out, data = work / 'e-a08', (work / 'accepted' / 'a-08.jsonl').read_bytes()
     keyfile = work / 'keys' / 'e-a08.json'
     if not (out / 'verdicts.jsonl').exists() and not (work / 'i-a08' / 'idle.jsonl').exists():
@@ -245,10 +249,10 @@ def early(work):
     rows = rows_for(out / 'verdicts.jsonl', key['ids'], VERDICT)
     need(all(good_verdict(r) and 'WORDS' not in r['codes'] for r in rows), 'e-a08: malformed or contradictory verdict')
     failed = sum(r['verdict'] == 'FAIL' for r in rows)
-    shares, counts = idle_marks(work, {'i-a08': key['idle']})
+    shares, missed = idle_marks(work, {'i-a08': key['idle']})
     padded = sorted(i for i, share in shares.items() if R.padded(share))
-    return dict(read=len(rows), failed=failed, padded=len(padded), padded_ids=padded, idle_reading_counts=counts,
-                action=R.early_action(failed, len(padded), counts))
+    return dict(read=len(rows), failed=failed, padded=len(padded), padded_ids=padded, idle_reading_counts=not missed,
+                action=R.early_action(failed, len(padded), not missed))
 
 
 def readers(work):
@@ -347,7 +351,7 @@ def report(work, measure, run=6, repeated=()):
     need(longest <= 768, 'a record is over 768 tokens')
     records, extras, pairs = verdicts(work)
     joined = R.join_fidelity([r for rows in records.values() for r in rows], extras, pairs)
-    shares, counts = idle_marks(work, {n: json.loads((work / 'keys' / f'{n}.json').read_bytes()) for n in IDLE_FOLDERS})
+    shares, missed = idle_marks(work, {n: json.loads((work / 'keys' / f'{n}.json').read_bytes()) for n in IDLE_FOLDERS})
     padded = sorted(i for i, share in shares.items() if R.padded(share))
     wrong = worked_differences(work)
     linked = {i for pair in found['b'] for i in pair}
@@ -359,9 +363,9 @@ def report(work, measure, run=6, repeated=()):
             f['remedy'] = 'STOP_FOR_AMENDMENT'
     short = sorted({k.split('/')[0] for k, v in free.items() if not v['passes']})
     failed = result['failed_checks'] + [dict(check='near_copies', arm=t, remedy=LINK_REMEDY[run]) for t in short]
-    if not counts:  # the padding shares mean nothing yet
+    if missed:  # the padding shares mean nothing yet
         failed = [f for f in failed if f['check'] != 'padding'] + [
-            dict(check='idle_reading', arm='a and b', remedy='CHANGE_IDLE_BRIEF_AND_READ_AGAIN_ONCE_OR_STOP')]
+            dict(check='idle_reading', arm=name, remedy='FRESH_IDLE_READER_ONCE_OR_STOP') for name in missed]
     targets = R.token_targets({c: tokens['a'][c] for c in ('qa', 'cn')})
     by_hand = ['A reader must still say whether the astronomy 08 records without a case each say something different.'] if \
         len(plain['qa']) >= 3 and len(plain['cn']) >= 1 else []
@@ -369,10 +373,10 @@ def report(work, measure, run=6, repeated=()):
                 uses={arm: {c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')} for arm, rows in records.items()},
                 forms=R.form_mix(records), near=[run, NEAR[run]], links={arm: len(v) for arm, v in found.items()}, free=free,
                 linked_pairs={t: R.calibration_link_sample([p for arm in (('a', 'b2') if t == 'aquinas' else ('b',)) for p in found[arm]]) for t in short if run == 6},
-                padded=padded, idle_reading_counts=counts,
-                away_from_a={f'{arm}-{s}-{c}': R.target_feedback(by_section[arm][s][c], R.token_targets(by_section['a'][s])[c])
+                padded=padded, idle_readers_who_missed_the_controls=missed,
+                away_from_a={f'{arm}-{s}-{c}': R.target_shares(by_section[arm][s][c], R.token_targets(by_section['a'][s])[c])
                              for arm in ('b', 'b2') for s in by_section[arm] for c in ('qa', 'cn')},
-                targets=targets, projected=R.calibration_token_totals(targets, PLANNING), longest=longest,
+                pooled_means_of_a=targets, projected=R.calibration_token_totals(targets, PLANNING), longest=longest,
                 means={arm: {c: {k: statistics.mean(r[k] for r in rows) for k in ('total', 'scored', 'user')} for c, rows in by.items()}
                        for arm, by in tokens.items()},
                 astronomy_08_without_cases=plain, worked_differs=wrong,
@@ -400,7 +404,7 @@ def main():
     if a.mode in ('flags', 'settle'):
         globals()[a.mode](a.work, a.arm)
     elif a.mode == 'early':
-        print(json.dumps(early(a.work) or 'folder e-a08 is ready for its reader'))
+        print(json.dumps(early(a.work) or 'folders e-a08 and i-a08 are ready for their readers'))
     elif a.mode == 'readers':
         readers(a.work)
     elif a.mode == 'links':

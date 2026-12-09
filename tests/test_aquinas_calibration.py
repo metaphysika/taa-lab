@@ -59,14 +59,14 @@ class Calibration(unittest.TestCase):
             self.report()
         self.read()
 
-    def idle(self, names, keys, padded=(), filled=8):
-        """Play a reader who marks every sentence of the named ids and of so many filled controls."""
+    def idle(self, names, keys, padded=(), filled=8, last=8):
+        """Play readers who mark every sentence of the named ids and of so many filled controls (`last`: the last reader)."""
         for name, key in zip(names, keys):
-            rows = []
+            rows, left = [], last if name == names[-1] else filled
             for r in load(self.work / name / 'records.jsonl'):
                 known = key[r['id']]
-                mark = known['id'] in padded or known['kind'] == 'filled' and filled > 0
-                filled -= known['kind'] == 'filled'
+                mark = known['id'] in padded or known['kind'] == 'filled' and left > 0
+                left -= known['kind'] == 'filled'
                 rows.append(dict(id=r['id'], idle=[dict(sentence=n, code='AGAIN') for n, _ in r['answer']] if mark else []))
             C.put(self.work / name / 'idle.jsonl', dump(rows))
 
@@ -112,7 +112,7 @@ class Calibration(unittest.TestCase):
         self.assertEqual((result['failed'], result['worked_differs']), ([], []))
         self.assertFalse(result['passes'])  # the astronomy 08 judgment is still to be made by a reader
         self.assertEqual(len(result['astronomy_08_without_cases']['qa']), 33)
-        self.assertEqual(result['away_from_a'], {f'{arm}-{s}-{c}': {} for arm in ('b', 'b2') for s in ('08', '09') for c in ('qa', 'cn')})
+        self.assertEqual(result['away_from_a'], {f'{arm}-{s}-{c}': dict(scored=0, user=0) for arm in ('b', 'b2') for s in ('08', '09') for c in ('qa', 'cn')})
         self.read(fail=[R.record_id('b', 8, n) for n in range(1, 9)])
         result = self.report()
         self.assertEqual([f['remedy'] for f in result['failed']], ['AMEND_BRIEF_AND_REPEAT_ARM_ONCE'])
@@ -124,7 +124,7 @@ class Calibration(unittest.TestCase):
         for name in C.IDLE_FOLDERS:
             key, rows = json.loads((self.work / 'keys' / f'{name}.json').read_bytes()), load(self.work / name / 'records.jsonl')
             self.assertEqual({tuple(sorted(r)) for r in rows}, {('answer', 'id', 'question', 'section')})
-            self.assertEqual(sorted(str(v['kind']) for v in key.values() if v['kind']), ['cut']*2 + ['filled']*2)
+            self.assertEqual(sorted(str(v['kind']) for v in key.values() if v['kind']), ['cut']*8 + ['filled']*8)
             self.assertEqual({r['section'][:-3] for r in rows}, {'packet', 'astronomy'})
             for r in rows:
                 self.assertEqual([len(s.split()) for _, s in r['answer']], key[r['id']]['words'])
@@ -135,6 +135,8 @@ class Calibration(unittest.TestCase):
     def test_sentences_keep_every_word(self):
         text = 'In I-II q.96 a.6 he says: "one two." Then this? "Yes" it is. So it ends.'
         self.assertEqual(C.answer_sentences(text), ['In I-II q.96 a.6 he says: "one two."', 'Then this?', '"Yes" it is.', 'So it ends.'])
+        for parts in (['He says that Dr. Stukeley saw it.', 'St. Augustine and Dr. W.E. Wilson did not.'], ['He quotes "One is bright."', '"Two is dark."']):
+            self.assertEqual(C.answer_sentences(' '.join(parts)), parts)
         for r in load(C.HERE / 'idle_controls_v1.jsonl'):
             words = [len(s.split()) for s in C.answer_sentences(r['answer'])]
             self.assertEqual((sum(words), len(r['added'])), (len(r['answer'].split()), 3 if r['kind'] == 'filled' else 0))
@@ -146,8 +148,8 @@ class Calibration(unittest.TestCase):
         self.assertEqual(self.report()['failed'], [])
         self.read(padded=many)
         self.assertEqual([(f['check'], f['arm']) for f in self.report()['failed']], [('padding', 'b')])
-        self.read(padded=many, filled=6)  # this reader missed too much for its marks to mean anything
-        self.assertEqual([f['check'] for f in self.report()['failed']], ['idle_reading'])
+        self.read(padded=many, last=6)  # one reader missed too much, and the three others do not make up for it
+        self.assertEqual([(f['check'], f['arm']) for f in self.report()['failed']], [('idle_reading', 'i-4')])
 
     def test_claim_in_one_partner_fails_the_plain_one(self):
         self.read()

@@ -487,6 +487,8 @@ def calibration_link_action(passes, run=6, different=0, read=0):
 
 def idle_share(sentence_words, idle):
     """idle: the reader's list of sentence numbers, starting at 1."""
+    if not sentence_words or any(type(w) is not int or w < 1 for w in sentence_words):
+        raise ValueError('word counts of at least one sentence required')
     if len(set(idle)) != len(idle) or any(type(i) is not int or not 1 <= i <= len(sentence_words) for i in idle):
         raise ValueError('idle sentences must be different numbers of this answer')
     return sum(sentence_words[i-1] for i in idle) / sum(sentence_words)
@@ -497,17 +499,17 @@ def padded(share):
 
 
 def idle_reading_counts(controls):
-    """controls: (kind, padded) of the 8 filled and 8 cut answers. Can this reading be trusted?"""
+    """controls: one reader's (kind, padded) for the 8 filled and 8 cut answers. Can this reading be trusted?"""
     found = {kind: [p for k, p in controls if k == kind] for kind in ('filled', 'cut')}
-    if any(len(v) != 8 for v in found.values()) or len(controls) != 16:
+    if any(len(v) != 8 for v in found.values()) or len(controls) != 16 or any(type(p) is not bool for _, p in controls):
         raise ValueError('8 filled and 8 cut controls required')
     return sum(found['filled']) >= 7 and sum(found['cut']) <= 2
 
 
 def early_action(failed, padded_records, reading_counts):
-    if not reading_counts:
-        return 'CHANGE_IDLE_BRIEF_AND_READ_AGAIN_ONCE_OR_STOP'
-    return 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP' if max(failed, padded_records) > 4 else 'GO_ON'
+    if failed > 4 or reading_counts and padded_records > 4:
+        return 'AMEND_BRIEF_AND_REPEAT_ARM_ONCE_OR_STOP'
+    return 'GO_ON' if reading_counts else 'FRESH_IDLE_READER_ONCE_OR_STOP'
 
 
 def calibration_verdict(records, padded_ids, worked_disagreements, astronomy_free_qa, astronomy_free_cn, repeated=False, extras=(), pairs=None):
@@ -517,6 +519,8 @@ def calibration_verdict(records, padded_ids, worked_disagreements, astronomy_fre
     """
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
+    if isinstance(padded_ids, str) or not set(padded_ids) <= {r['id'] for arm, rows in records.items() if arm != 'b2' for r in rows}:
+        raise ValueError('padded ids must be real ids of (a) or (b) records')
     joined = join_fidelity([dict(r, arm=arm) for arm, rows in records.items() for r in rows], extras, pairs)
     records = {arm: [r for r in joined if r['arm'] == arm] for arm in records}
     report = {}
@@ -583,11 +587,14 @@ def token_targets(batch_a):
             for component, rows in batch_a.items()}
 
 
+def target_shares(rows, target):
+    """How far each mean lies above (+) or below (-) its target, as a share of it."""
+    return {part: (statistics.mean(r[part] for r in rows)-target[part])/target[part] for part in ('scored', 'user')}
+
+
 def target_feedback(rows, target):
     output = {}
-    for part in ('scored', 'user'):
-        mean = statistics.mean(r[part] for r in rows)
-        share = (mean-target[part])/target[part]
+    for part, share in target_shares(rows, target).items():
         if abs(share) > .03 + 1e-12:
             output[part] = dict(code='TOO LONG' if share > 0 else 'TOO SHORT', share=abs(share))
     return output
