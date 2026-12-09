@@ -1,6 +1,6 @@
 # Aquinas trained study, amendment 9: the briefs after the calibration that failed
 
-Date: 2026-12-09. Version: v0.24.155. Status: **EXPLORATORY; approves no run.** The calibration under amendment 8 failed four checks (`LAB_NOTEBOOK.md`, 2026-12-09): fidelity in (a) 8, (b) 13, and (b2) 22 of 143 (limit 7), and the worked setting 19 of 56 (limit 2). By amendment 5, section 9, and amendment 8, section 6, the restatement brief is amended alike for (a) and (b), each of (a), (b), and (b2) is repeated once, and the worked brief is amended. This amendment changes four briefs, one line of the calibration program, and the freeze. What is not named here stands. No training text that will be used exists yet, and no test item does.
+Date: 2026-12-09. Version: v0.24.155. Status: **EXPLORATORY; approves no run.** The calibration under amendment 8 failed four checks (`LAB_NOTEBOOK.md`, 2026-12-09): fidelity in (a) 8, (b) 13, and (b2) 22 of 143 (limit 7), and the worked setting 19 of 56 (limit 2). By amendment 5, section 9, and amendment 8, section 6, the restatement brief is amended alike for (a) and (b), each of (a), (b), and (b2) is repeated once, and the worked brief is amended. This amendment changes four briefs, how the calibration program treats a second worked failure, and the freeze. What is not named here stands. No training text that will be used exists yet, and no test item does.
 
 Chris was told the plan on 2026-12-09, including that the matched plain prose stays as it is and the plain-words brief is changed instead, and he did not object.
 
@@ -31,14 +31,16 @@ The question forms do not change. STEP and WHOLE still ask how steps and parts f
 
 | | Packet | Plain prose |
 | --- | ---: | ---: |
-| Citations and references back ("says," "as stated above," "gloss," Q[...] or A[...]) | 71 | 2 |
-| Sentences | 349 | 497 |
+| Citations and references back: the pattern `\bsays\b`, "as (was) stated or shown above," `\bgloss\b`, and `\b[QA]\[n\]`, case-sensitive | 70 | 2 |
+| Sentences, counted section by section | 360 | 497 |
 
-The 2 left in the prose are "an emperor's law code says" (II-II q.120 a.1, in a consideration that the text answers) and "says he is keeping to the intention of the lawmaker" (I-II q.96 a.6), which reports what a person says and cites no one. So the prose leaves out nearly every name of a cited writer, every gloss, and every reference back, in every section, and divides about four sentences in ten differently. The two cases found in calibration are not rare slips but the prose's rule. A list of places would be long and could still miss some, so the brief states the rule instead.
+The 2 left in the prose are "an emperor's law code says" (II-II q.120 a.1, in a consideration that the text answers) and "says he is keeping to the intention of the lawmaker" (I-II q.96 a.6), which reports what a person says and cites no one. The pattern does not catch every attribution. Neon found a few that the prose keeps in other words, such as "a principle among lawyers" (I-II q.96 a.6), "as the same law code puts it" (II-II q.120 a.1), and "as was just said" (I-II q.96 a.4 and II-II q.110 a.3). So the prose leaves out most names of cited writers, every gloss, and nearly every reference back, and it divides sentences differently throughout. The two cases found in calibration follow the prose's usual practice; they are not rare slips. A list of places would be long and could still miss some, so the brief states the rule and tells the writer to check the matching place.
 
-**New rule 3 of `AQUINAS_WRITER_BRIEF_PLAIN.md`: where `source.txt` itself leaves something out, follow `source.txt`.** If the finished record says that a claim is cited from someone, or was stated or shown earlier, the partner gives the claim as `source.txt` gives it, in the text's own voice, and leaves out only the citation or the reference back. If the finished record says how the text orders or builds its sentences, the partner says instead what the matching place of `source.txt` claims. Every sentence still has its partner, so the program's sentence-for-sentence check stays. The writer lists these numbers. Rule 4 (was 3) keeps every hedge as well. The other rules are numbered one higher.
+**New rule 3 of `AQUINAS_WRITER_BRIEF_PLAIN.md`: where `source.txt` itself leaves something out, follow `source.txt`.** The writer checks the matching place. If the finished record says that a claim is cited from someone, or was stated or shown earlier, and `source.txt` does not say so there, the partner gives the claim as `source.txt` gives it, in the text's own voice, and leaves out only the citation or the reference back (FOLLOWED). Every sentence still has its partner, so the program's sentence-for-sentence check stays.
 
-**The fidelity reader's pair check.** A pair with a claim in one partner and not in the other fails (b2) (`writer_rules.join_fidelity`). The new rule would make every pair with a citation fail. So `AQUINAS_READER_BRIEF_FIDELITY.md`, part two, now says that a plain partner which leaves out whom the original cites, or that a point was stated earlier, and gives the claim in the text's own voice, is expected, and is listed only if the claim itself changes. Part one, and every code, does not change.
+**When no partner can be true.** Some sentences of a finished record have nothing to match: a sentence that carries only a citation or a reference back, a remark on how the text builds its sentences, or a clause that `source.txt` leaves out entirely (for example, the verse from Rom. 13:2 in II-II q.104 a.5). Then the writer makes up no claim, writes the partner as near as it can, and lists the number as UNMATCHED. Such a pair is treated like a pair without a matching quotation under rule 6. It is written again under the pair rules of amendment 5 (`writer_rules.pair_action`: at most two replacement rounds, then a stop for an amendment). Restatement rule 2 should make these rare. Rule 4 (was 3) keeps every hedge as well. The other rules are numbered one higher.
+
+**The fidelity reader's pair check.** A pair with a claim in one partner and not in the other fails (b2) (`writer_rules.join_fidelity`). The new rule would make every pair with a citation fail. So `AQUINAS_READER_BRIEF_FIDELITY.md`, part two, now says that a plain partner which leaves out whom the original cites, or that a point was stated earlier, and gives the claim in the text's own voice, is expected, and is listed only if the claim itself changes. Part one, and every code, does not change. Any other difference, including a partner that replaces a remark about sentences with some other claim, is still listed and still fails the pair. This is why such sentences go to UNMATCHED and are not rewritten.
 
 **What this costs.** (b2) now carries a little less than (a): the names of those whom Aquinas cites. This follows the plain prose, which already had none, so (b2) stays true to its own source. Tokens are still matched within 3%, by amendment 8, section 4.
 
@@ -50,6 +52,7 @@ The 2 left in the prose are "an emperor's law code says" (II-II q.120 a.1, in a 
 - It also says that "you" take work from whoever assigns it.
 - **The twin's asker is the one named as assigning the work,** never the one who usually does it asking for help with their own job.
 - **The target's asker has no charge of this work.** Where a title sounds general (supervisor, manager, head), the record names what that person does have charge of, and it is not this work.
+- Where the target's asker has a title for the whole workplace (such as "day supervisor"), the record names that person's own charge so plainly that the title cannot seem to outrank the one who assigns the work. Every target failure in calibration had such an asker.
 - `decline` now reads "tell the person who has charge of that work," where it read "who is down for that work."
 
 Half two does not change.
@@ -61,7 +64,9 @@ Everything of the failed calibration is discarded, and its writers and readers a
 1. **(a) 08 first and alone, with its early readings.** If more than 4 of 44 fail for fidelity, or more than 4 are padded, (a) has failed its one repeat, and work stops for an amendment.
 2. Then (a) 09, (b) 08 and 09, the worked setting, and the (b2) partners last.
 3. **The full reading** is as before. `report` is run with `--repeated a --repeated b --repeated b2 --repeated worked`. A fidelity failure in any arm, or a worked failure, now means STOP_FOR_AMENDMENT. The calibration program was changed so that a repeated worked check stops too (amendment 5 had no rule for a second worked failure).
-4. **Astronomy 08 without cases.** The reader's judgment that was not made in the first full reading is made this time, by its own fresh Neon task.
+4. **Astronomy 08 without cases.** The reader's judgment that was not made in the first full reading is made this time, by its own fresh Neon task. It gets only the (b) 08 records that `report` lists under `astronomy_08_without_cases`, with blinded names in random order, and the astronomy source. It is asked: "Does each of these records ask or say something truly different from every other one here? Name any two that do not." It writes `distinct.jsonl`, one line `{"id", "same_as": [ids]}` per record. The check passes if every `same_as` is empty, as amendment 5, section 9, requires. If it fails, the cap is amended (amendment 4).
+
+**Only fidelity and worked failures stop work after this repeat.** Padding, CIRCLE, near-copies, idle-reader control misses, and the astronomy 08 judgment keep the remedies of amendments 5 and 8.
 
 Padding, CIRCLE, near-copies, and tokens keep the rules of amendment 8.
 
@@ -89,4 +94,14 @@ Padding, CIRCLE, near-copies, and tokens keep the rules of amendment 8.
 
 ## Review record
 
-To be added after Neon's review.
+**Neon's review at `ae364ad5`: NOT READY.** Three blocking points, all accepted.
+
+1. Plain rule 3 told the partner to replace a remark about sentences with another claim, but the reader's pair check would still fail that pair. Now such sentences go to UNMATCHED, and their pair is written again.
+2. Rule 3 could be impossible under the sentence-for-sentence check, where a sentence of the finished record rests on words the prose leaves out entirely (Rom. 13:2 in II-II q.104 a.5). It also said "never" where the prose sometimes keeps an attribution. Fixed by the UNMATCHED path and by "usually," with a check of the matching place.
+3. The notebook said any failed check stops work after the repeat. Only fidelity and worked failures do, as in section 5 and `calibration.py`.
+
+Non-blocking points that were taken:
+- The audit figures are recounted with one stated pattern and per-section sentences: 70 against 2, and 360 against 497. They were 71 and 349.
+- The astronomy 08 reader's question and file are fixed.
+- The worked brief warns against a workplace-wide title in a target.
+- The wording about the program change is corrected.
