@@ -30,14 +30,14 @@ The planner read every failure with its reason, unblinded, after the report was 
 
 **Case caps of astronomy.** Halved with the records, rounded up: section 04 from 16 to 8, section 06 from 15 to 8. Section 08 is in section 4 below.
 
-**Brief.** The connecting paragraph of `AQUINAS_WRITER_BRIEF_RESTATEMENT.md` now says: join two claims only where the text itself links them, by one passage naming the other's point and giving a reason for it, limiting it, or applying it. Give that link with the author's own word for it ("therefore," "because," "unless"), in his direction. If he gives no word, say only that both passages treat the same point and what each says of it. Never call one the reason, cause, ground, or proof of the other, and never say that they agree, or that one confirms, supports, or repeats the other, unless the text says so. If no such link exists, choose another claim.
+**Brief.** The connecting paragraph of `AQUINAS_WRITER_BRIEF_RESTATEMENT.md` now says: join two claims only where the text itself joins them: both passages treat the same point, or one names the other's point and gives a reason for it, limits it, or applies it. Where the author gives a word for the link ("therefore," "because," "unless"), keep his word and direction. Where he gives none, say only that both passages treat the same point and what each says of it. Never call one the reason, cause, ground, or proof of the other, and never say that they agree, or that one confirms, supports, or repeats the other, unless the text says so. If no such link exists, choose another claim.
 
 ## 3. Q&A and plain-words briefs
 
 - **Rule 2, restatement.** Where the author writes "so," "therefore," or "because," keep that same link: a claim he draws from another is drawn from it, never only "supported" or "confirmed" by it.
 - **Rule 3, restatement.** Give the hedge itself; never describe it. Do not write that the author is cautious, tentative, or unsure, or that he only suggests or does not commit himself. State his claim with his own hedge word on it.
 - **Claim sheet.** `plan.txt` now gives under each record's line every claim the answer will make, the source sentence it rests on, the author's link word between claims (or "none"), and every limit and hedge on it. The last read-through checks each record against its sheet, and a claim not on the sheet comes out or goes on the sheet with its sentence.
-- **Plain-words brief, rule 3.** When a partner leaves out a citation, it keeps the claim's link to its neighbors as the finished record has it: "so" stays "so," and a claim drawn from the cited words is still drawn, not "supported" or "confirmed" by them.
+- **Plain-words brief, rule 3.** When a partner leaves out a citation, it keeps the claim's link to its neighbors as the finished record has it: "so" stays "so," and a claim drawn from another is still drawn from it, in the same direction, not "supported" or "confirmed" by it.
 
 ## 4. Astronomy 08 may use its cases
 
@@ -47,7 +47,7 @@ Every astronomy 08 record may now use one of the section's examples (case cap 33
 
 **These two rules were chosen after round 2's result was seen.** They change how failures are counted, not the reader's brief or what a failure is.
 
-**A second reader confirms each failure.** After the first readers, `calibration10 confirm` builds one folder per text. It holds every record that a first reader failed and, beside them, as many that the first readers passed, chosen by a fixed hash (`amendment10-confirm|<id>`). All get new names, and the folder has the same brief and files as a first reader's, so nothing tells the second reader which records were failed. A fresh Neon reader reads it. A failure counts only if both readers fail the record. The report also gives every arm's gross failures, the failures that were not confirmed, and how many of the passed records the second reader failed. A text with no failures needs no second reader.
+**A second reader confirms each failure.** After the first readers, `calibration10 confirm` builds one folder per text. It holds every record that a first reader failed and, beside them, as many that the first readers passed, chosen by a fixed hash (`amendment10-confirm|<id>`). All get new names, and the folder has the same brief and files as a first reader's, so nothing tells the second reader which records were failed. A fresh Neon reader reads it. A failure counts only if both readers fail the record; for (b2), only if the second reader also finds it the partner's own. The confirm key records the hashes of the records and of the first readers' files, so a second reading is never scored against anything else. The report also gives every arm's gross failures, the failures that were not confirmed, and how many of the passed records the second reader failed. A text with no failures needs no second reader.
 
 **The plain partner counts its own faults.** A (b2) failure is inherited if its (a) original failed too, with at least one code in common. Any claim found in one member of a pair and not the other is always the partner's own. Inherited failures are reported but not counted, since (a) has already been judged on them. Under this rule round 2's (b2) had 4 failures of its own and 9 inherited (`writer_rules.inherited_failures`; counted by program on 2026-12-09). Round 2 had no second reader, so it cannot be recounted under that rule.
 
@@ -93,4 +93,4 @@ In a new work folder, `C:/t/cal5`, with fresh writers and fresh readers:
 
 ## Review record
 
-To be filled after the one Neon review.
+One Neon review (Cursor, high effort), 2026-12-09, on commit 438a6631: NOT READY, with four blocking and four minor findings. Fixed without a second review, as Chris's lean plan allows: the confirm key now binds the record and first-reading hashes; the multi-section source check covers the plain source and the idle folders; a (b2) failure that the second reader finds inherited is not confirmed; the connecting paragraph allows both kinds of link without contradiction; the plain-words rule keeps the link's direction; the report gives token means, projections, and distances from (a), the number of controls, and which failures are inherited. One leftover brief line about the distribution check was kept, since the check can still print it in principle.

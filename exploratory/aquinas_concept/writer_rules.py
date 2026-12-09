@@ -208,7 +208,7 @@ def arm_links(rows, run=6, ratio=.50):
 
 
 def heldout_draw(batches, links):
-    """batches: arm -> all 1,056 accepted rows, each with id/section/number.
+    """batches: arm -> all 924 accepted rows, each with id/section/number.
 
     Returns ids only, never changes a record. The caller must complete all permitted
     rewrites and all pre-draw checks first. A shortfall is retained in the report.

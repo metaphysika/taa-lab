@@ -70,12 +70,17 @@ class Staged(unittest.TestCase):
         self.verdicts('c-pilot-aq', bad[:2] + key['chosen']['controls'][:1])
         result = T.report(self.work, 'pilot', measure)
         self.assertEqual((result['action'], result['arms']['a']['fidelity_failures'], result['arms']['a']['unconfirmed']), ('GO_TO_ROUND_3', 2, 1))
-        self.assertEqual((result['arms']['b']['padding'], result['second_reader_failed_controls']), (6, {'a': 1}))
+        self.assertEqual((result['arms']['b']['padding'], result['second_reader_failed_controls']), (6, {'a': dict(failed=1, total=3)}))
         self.verdicts('c-pilot-aq', bad)
         self.assertEqual(T.report(self.work, 'pilot', measure)['action'], 'STOP_AND_ASK_CHRIS')
         self.idle(padded=[R.record_id('b', 5, n) for n in range(1, 8)])
         self.verdicts('c-pilot-aq', bad[:2])
         self.assertEqual([(f['check'], f['arm']) for f in T.report(self.work, 'pilot', measure)['failed']], [('padding', 'b')])
+        # A first reading read again, even with the same verdicts, never meets the old second reading.
+        path = self.work / 'g-aq-05' / 'verdicts.jsonl'
+        C.put(path, path.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'another first reading'):
+            T.report(self.work, 'pilot', measure)
 
     def test_first_stage_reads_a_alone_and_only_b_for_padding(self):
         self.make('first')
@@ -112,14 +117,16 @@ class Staged(unittest.TestCase):
         key = json.loads((self.work / 'keys' / 'c-plain-pl.json').read_bytes())
         self.assertEqual(key['chosen']['failed'], b2[6:])
         self.assertEqual(len(key['ids']), 12)  # three own failures, three controls, and their originals
-        self.verdicts('c-plain-pl', b2[6:8])
+        self.verdicts('c-plain-pl', b2[6:8] + [i.replace('b2-', 'a-', 1) for i in b2[7:8]], {i: 'DROPS' for i in a + b2})
         carried = dict(sha256='x', report=dict(worked_differs=[], arms=dict(a=dict(padding=8))))
         with self.assertRaisesRegex(ValueError, 'round 2 report'):
             T.report(self.work, 'plain', measure)
         result = T.report(self.work, 'plain', measure, carried)
         self.assertEqual({k: result['arms']['b2'][k] for k in ('gross_failures', 'inherited', 'unconfirmed', 'fidelity_failures')},
-                         dict(gross_failures=9, inherited=6, unconfirmed=1, fidelity_failures=2))
+                         dict(gross_failures=9, inherited=6, unconfirmed=2, fidelity_failures=1))  # the second reader found one inherited
         self.assertEqual((result['action'], list(result['arms']), result['carried']['padding_a']), ('PASS', ['b2'], 8))
+        self.assertEqual(sum(f['inherited'] for f in result['failures']), 6)
+        self.assertIn('b2-qa', result['away_from_a'])
 
 
 if __name__ == '__main__':

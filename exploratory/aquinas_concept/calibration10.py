@@ -3,7 +3,7 @@
 python -m exploratory.aquinas_concept.calibration10 MODE WORK STAGE [--carried REPORT] [--tokenizer FOLDER]
 
   readers   fidelity folders g-*, and idle-sentence folders i-1 and i-2 for the arms read for padding
-  confirm   folder c-STAGE-aq or c-STAGE-as for each text: every record a first reader failed,
+  confirm   folder c-STAGE-aq, c-STAGE-as, or c-STAGE-pl for each arm: every record a first reader failed,
             mixed with as many that it passed, under new names
   report    the counts and the verdict of the stage (needs --tokenizer; plain also needs --carried)
 
@@ -19,10 +19,11 @@ original shares, with a code in common, is reported but not counted. Nothing is 
 import argparse
 import json
 import math
+import statistics
 from pathlib import Path
 
 from . import writer_rules as R
-from .calibration import (FOLDER, NEAR, READ, VERDICT, good_verdict, idle_folders, idle_marks, need, put, rows_for, visible)
+from .calibration import (FOLDER, NEAR, PLANNING, READ, VERDICT, good_verdict, idle_folders, idle_marks, need, put, rows_for, visible)
 from .openbook_inputs import sha
 from .register import dump, load
 from .writer_folders import DOCS, HERE, lf
@@ -81,6 +82,18 @@ def inputs(work, stage):
             for arm in arms for s in STAGES[stage]['sections']}
 
 
+def same_source(work, letter, sections):
+    """Every source.txt holds all 12 sections, so a folder for several sections needs only one copy."""
+    data = {(work / f'{letter}{s:02}' / 'source.txt').read_bytes() for s in sections}
+    need(len(data) == 1, f'the {letter} folders of one text have different sources')
+
+
+def first_files(work, stage):
+    """Hashes of the first readers' files, so that a second reading is never scored against another first reading."""
+    return {f'{name}/{f}': sha((work / name / f).read_bytes()) for name in names(stage) for f in ('verdicts.jsonl', 'extras.jsonl')
+            if (work / name / f).exists()}
+
+
 def write(work, folders, keys):
     # Names do not depend on the words, so an old reading must never meet new records.
     for name, files in folders.items():
@@ -106,6 +119,8 @@ def readers(work, stage):
         group = ('a', 'b2') if arm == 'b2' else (arm,)
         folders[name], keys[name] = files_for(work, arm, s, [by[g][s, n] for n in numbers for g in group], 'fidelity')
     if cfg['idle']:
+        for arm in cfg['idle']:
+            same_source(work, FOLDER[arm], cfg['sections'])
         source = b''.join((work / f'{FOLDER[arm]}{cfg["sections"][0]:02}' / 'source.txt').read_bytes() for arm in cfg['idle'])
         for name, (files, key) in idle_folders([r for arm in cfg['idle'] for r in by[arm].values()], IDLE_FOLDERS, source).items():
             folders[name], keys[name] = files, key
@@ -165,12 +180,11 @@ def confirm(work, stage):
         if arm == 'b2':
             rows = [by[R.record_id('a', int(r['section']), r['number'])] for r in rows] + rows
         sections = sorted({int(r['section']) for r in rows})
+        for letter in (('p', 'r') if arm == 'b2' else (FOLDER[arm],)):
+            same_source(work, letter, sections)
         files, key = files_for(work, arm, sections[0], rows, f'confirm-{stage}')
-        if len(sections) > 1:  # every source.txt holds all 12 sections; the folder needs only one copy
-            need(all((work / f'{FOLDER[arm if arm != "b2" else "a"]}{s:02}' / 'source.txt').read_bytes() == files['source.txt']
-                     for s in sections), 'sections of one text have different sources')
         name = f'c-{stage}-{KIND[arm]}'
-        folders[name], keys[name] = files, dict(key, chosen=chosen)
+        folders[name], keys[name] = files, dict(key, chosen=chosen, inputs=inputs(work, stage), first=first_files(work, stage))
     write(work, folders, keys)
     print(json.dumps({name: len(k['ids']) for name, k in keys.items()}) if keys else 'no failures to confirm')
 
@@ -185,17 +199,22 @@ def confirmed(work, stage):
             continue
         need(keyfile.exists(), f'{name} has not been made; run confirm first')
         key = json.loads(keyfile.read_bytes())
-        need(key['chosen'] == to_confirm(work, stage)[arm], f'{name} was made from another first reading')
-        rows, _, _ = reading(work, [name])
-        out |= {i for i in key['chosen']['failed'] if rows[i]['verdict'] == 'FAIL'}
-        controls_failed[arm] = sum(rows[i]['verdict'] == 'FAIL' for i in key['chosen']['controls'])
+        need(key['chosen'] == to_confirm(work, stage)[arm] and key['inputs'] == inputs(work, stage) and
+             key['first'] == first_files(work, stage), f'{name} was made from other records or another first reading')
+        rows, _, pairs = reading(work, [name])
+        inherited = R.inherited_failures(rows, pairs)  # a fault the second reader also finds in the original is not the partner's
+        failed = {i for i in rows if rows[i]['verdict'] == 'FAIL' and i not in inherited}
+        out |= failed & set(key['chosen']['failed'])
+        controls_failed[arm] = dict(failed=len(failed & set(key['chosen']['controls'])), total=len(key['chosen']['controls']))
     return out, controls_failed
 
 
 def report(work, stage, measure, carried=None, run=6):
     cfg = STAGES[stage]
+    need((work / 'keys' / f'read-{stage}.json').exists(), f'no readers were made for {stage}')
     need(json.loads((work / 'keys' / f'read-{stage}.json').read_bytes()) == inputs(work, stage), 'records changed after the readers got them')
     rows, extras, pairs = first_reading(work, stage)
+    inherited = R.inherited_failures(rows, pairs)
     agreed, controls_failed = confirmed(work, stage)
     records = {arm: [dict(r, **{k: rows[r['id']][k] for k in ('verdict', 'codes', 'notes', 'why')})
                      for r in accepted(work, arm, cfg['sections'])] for arm in cfg['arms']}
@@ -226,15 +245,25 @@ def report(work, stage, measure, carried=None, run=6):
         free = {'/'.join(k): dict(free=len(v['numbers']), passes=v['passes']) for k, v in R.calibration_free(found).items() if k[0] == text}
         if not all(v['passes'] for v in free.values()):
             failed.append(dict(check='near_copies', arm=text, remedy='STOP_FOR_AMENDMENT'))
-    tokens = {arm: [measure(dict(user=r['question'], assistant=r['answer'])) for r in rs] for arm, rs in records.items()}
-    longest = max(t['total'] for ts in tokens.values() for t in ts)
+    tokens = {arm: {c: [measure(dict(user=r['question'], assistant=r['answer'])) for r in rs if r['component'] == c] for c in ('qa', 'cn')}
+              for arm, rs in records.items()}
+    longest = max(t['total'] for by in tokens.values() for ts in by.values() for t in ts)
+    means = {arm: {c: {k: statistics.mean(t[k] for t in ts) for k in ('total', 'scored', 'user')} for c, ts in by.items()}
+             for arm, by in tokens.items()}
+    sizes = {}
+    if 'a' in tokens:
+        targets = R.token_targets(tokens['a'])
+        sizes = dict(pooled_means_of_a=targets, projected=R.calibration_token_totals(targets, PLANNING),
+                     away_from_a={f'{arm}-{c}': R.target_shares(tokens[arm][c], targets[c]) for arm in tokens if arm != 'a' for c in ('qa', 'cn')})
     if longest > 768:
         failed.append(dict(check='tokens', arm='any', remedy='STOP_FOR_AMENDMENT'))
     counted = cfg['arms']
     out = dict(stage=stage, passes=not failed, failed=failed, limits=result['limits'], size=size,
                arms={a: result['arms'][a] for a in counted}, padded=padded, idle_readers_who_missed_the_controls=missed,
-               second_reader_failed_controls=controls_failed, links=links, free=free, longest=longest, sha256=inputs(work, stage),
-               failures=[{k: r.get(k) for k in ('id', 'verdict', 'codes', 'why', 'pair_difference')} | dict(confirmed=r['id'] in agreed)
+               second_reader_failed_controls=controls_failed, links=links, free=free, longest=longest, means=means, **sizes,
+               sha256=inputs(work, stage),
+               failures=[{k: r.get(k) for k in ('id', 'verdict', 'codes', 'why', 'pair_difference')} |
+                         dict(confirmed=r['id'] in agreed, inherited=r['id'] in inherited)
                          for i, r in sorted(rows.items()) if r['verdict'] == 'FAIL' and r['arm'] in counted])
     if stage == 'plain':
         out['carried'] = dict(note=CARRIED, sha256=carried['sha256'], worked_differs=worked,
