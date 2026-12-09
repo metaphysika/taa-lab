@@ -189,7 +189,7 @@ def good_verdict(r):
 
 def answer_sentences(text):
     """The answer cut into sentences, with every word kept. Titles and initials do not end one."""
-    title = ''.join(rf'(?<!\b{t}\.)' for t in ('Mr', 'Mrs', 'Dr', 'St', 'Prof', '[A-Z]'))
+    title = ''.join(rf'(?<!\b{t}\.)' for t in ('Mr', 'Mrs', 'Dr', 'St', 'Prof', 'cf', 'Div', 'Lib', 'Verb', '[A-HJ-Z]'))
     return [x for x in re.split(rf'(?<=[.?!]){title}\s+(?=[A-Z"])|(?<=[.?!]")\s+(?=[A-Z"])', text) if x]
 
 
