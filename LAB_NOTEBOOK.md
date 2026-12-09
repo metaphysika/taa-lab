@@ -18284,3 +18284,22 @@ Written before any record of the new batch exists. Amendment 7 was merged as `4f
 - Another Neon task reads all 64 with the frozen fidelity brief. If more than 5 fail, the brief is revised before any amendment.
 
 This is a test of a draft. No record from it is used for anything else, its writers are not used again, and it does not stand in for any calibration check.
+
+**Same day: result of the length test.** Both writers returned 32 records that pass the draft form check (SHA-256 of `records.jsonl`: section 08 `bd90355b…938c`, section 10 `b26b26c8…b5c1`).
+
+| | Section 08 | Section 10 | Rule |
+| --- | --- | --- | --- |
+| Mean Q&A answer, words | 131 | 144 | under 150 in either: the owner decides |
+| Mean connecting answer, words | 210 | 225 | none |
+| Padded records | 5 of 32 | 1 of 32 | at most 4 of 32 |
+| Fidelity failures | 0 of 32 | 2 of 32 (10-50 and 10-75, both MISREADS) | at most 5 of 64 |
+
+- **The padding reading counts.** 7 of the 8 filled controls and none of the 8 cut ones came out as padded. The controls were drawn by hash from the 44 of the diagnostic reading, 12 Q&A (with at least 110 needed words) and 4 connecting, after the test records were written and before any was read. The added sentences held 23% to 30% of their answers, so a reader who missed one could miss the record.
+- **The readers differ.** All 6 padded test records came from the first reader's half. The second marked idle sentences in its half, but never more than 20% of an answer.
+- **What the idle sentences are.** Nearly all are AGAIN, and many come at the end of an answer. In connecting records they often give the two claims over again ("In the first … In the second"). None is UNSAID or REMARK.
+- **The old PADDING note is unsteady.** The fidelity reader used it on 13 of 64. Only 3 of those are among the 6 padded by the new rule.
+- **Sonnet again wrote near the floor** (120 and 200 words), and not in the stated usual range.
+
+**By the rules:** only section 08 is over, so Neon's plan is taken up. Both means are under 150, so the owner decides before anything else is written. At these lengths, with means for the other sections placed on a line between 08 and 10 by the words that may be quoted, the 960 trained Q&A and connecting records hold about 180,000 scored tokens, with or without Neon's plan. The planning figure was 360,000, and the old (a) 08 lengths would give about 292,000.
+
+**A limit of this evidence.** Neon's plan asks for 44 records in section 08. The test had 32 there and was already one over, so moving records does not by itself show that section 08 will pass.
