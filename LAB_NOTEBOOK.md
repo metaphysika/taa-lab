@@ -18341,4 +18341,4 @@ Written before any record of the repeat exists. Nothing is running, and no model
 
 **The repeat.** Fresh Sonnet `folder-writer` tasks and fresh Neon readers, in `C:/t/cal4`, in the order of amendment 8. (a) 08 is read early: more than 4 of 44 failing or padded stops work for an amendment. In the full reading, a fidelity failure in any arm or a worked failure stops work for an amendment. The other checks keep the remedies of amendments 5 and 8. The astronomy 08 reader judgment, missed last time, is made by its own fresh reader with a fixed question.
 
-**Forecast** (amendment 9, section 7): (a) 08 early readings pass 80%; idle readers pass their controls 70%; (a) passes 60%; (b) 45%; (b2) 40%; near-copy limit stays 50%; worked passes 55%; astronomy 08 records all differ 70%; all checks pass 10%.
+**Forecast** (amendment 9, section 7): (a) 08 early readings pass 80%; idle readers pass their controls 70%; (a) passes 60%; (b) 45%; (b2) 40%; near-copy limit stays 50%; worked passes 55%; at least 3 Q&A and 1 connecting astronomy 08 records distinct 70%; all checks pass 10%.

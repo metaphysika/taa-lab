@@ -85,7 +85,7 @@ Padding, CIRCLE, near-copies, and tokens keep the rules of amendment 8.
 | (b2), all 143: at most 7 fail | 40% |
 | Near-copy limit stays at six words and 0.50 | 50% |
 | At most 2 of 56 worked answers differ from the key or name two options | 55% |
-| Astronomy 08: each record without a case says something different | 70% |
+| Astronomy 08: at least 3 Q&A and 1 connecting record without a case are distinct | 70% |
 | All checks pass | 10% |
 
 **Why lower than amendment 8 for worked.** Amendment 8 gave 80% and the result was 19 of 56. The new half one is a new design that no reader has seen.
@@ -113,3 +113,5 @@ Non-blocking points that were taken:
 3. "Every `same_as` empty" was stricter than amendment 5 and 8 (at least 3 Q&A and 1 connecting).
 
 Remedy: UNMATCHED is now a list for diagnosis only. Nothing is replaced, and an unmatched partner keeps its claim and is read and counted, so no program change is needed and (a) gets no screening. Restatement rule 2 now also requires that a sentence naming whom the author cites also gives the claim he cites. The astronomy 08 pass rule follows amendment 8, and its blinding is seeded. Also taken: the reader's brief says "usually leaves them out," and "as was just said" is placed in I-II q.91 a.2.
+
+**Neon's second recheck at `e029d8a0`: READY.** No blocking points. Its non-blocking points: the forecast row and the program's reminder said "each" or "all" for astronomy 08. The forecast row now states the rule (its chance is unchanged). The distinctness rule counts both members of a like pair out, which is cautious, and it is kept. The `x01` names are kept.

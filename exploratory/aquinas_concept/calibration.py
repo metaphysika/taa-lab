@@ -367,7 +367,7 @@ def report(work, measure, run=6, repeated=()):
         failed = [f for f in failed if f['check'] != 'padding'] + [
             dict(check='idle_reading', arm=name, remedy='FRESH_IDLE_READER_ONCE_OR_STOP') for name in missed]
     targets = R.token_targets({c: tokens['a'][c] for c in ('qa', 'cn')})
-    by_hand = ['A reader must still say whether the astronomy 08 records without a case each say something different.'] if \
+    by_hand = ['A reader must still say whether at least 3 Q&A and 1 connecting astronomy 08 records without a case are distinct (amendment 9).'] if \
         len(plain['qa']) >= 3 and len(plain['cn']) >= 1 else []
     return dict(passes=not failed and not by_hand, failed=failed, by_hand=by_hand, arms=result['arms'], sha256=hashes(work),
                 uses={arm: {c: R.use_counts([r for r in rows if r['component'] == c]) for c in ('qa', 'cn')} for arm, rows in records.items()},
