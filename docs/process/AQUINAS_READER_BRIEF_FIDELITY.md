@@ -27,7 +27,7 @@ Also note, without failing the record: CIRCLE, if it explains a word only by tha
 
 ## Part two: pairs
 
-Each partner gets its own verdict in part one. Judge the plain partner against `source_plain.txt` and the other against `source.txt`. Then read the two side by side, and list any claim found in one and not in the other. Differences of wording, of quotation, and in naming the author are expected.
+Each partner gets its own verdict in part one. Judge the plain partner against `source_plain.txt` and the other against `source.txt`. Then read the two side by side, and list any claim found in one and not in the other. Differences of wording, of quotation, and in naming the author are expected. So are these, since the plain retelling has none of them: the plain partner leaves out whom the original cites (a writer, a gloss, a law book) or that a point was stated earlier, and gives the claim in the text's own voice. List such a difference only if the claim itself changes.
 
 ## Form
 
