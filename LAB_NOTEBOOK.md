@@ -18517,3 +18517,15 @@ Step 7 of amendment 11 and design 8.1. No model was trained or tested, no reader
 **Next.** Chris decides whether the gaps are kept and printed (recommended; it would be amendment 12), and whether work on Job B's items may start.
 
 **Fable's opinion, asked for by Chris the same day, after the result.** Keep the text; keep a 3% limit for (a) and (b) on scored tokens without labels (met, 0.04%); leave labels out of the surprise check; set a rule for a second or third pass over the Q&A before Freeze 0; go on with Job B, scorer first. It also corrected two overstatements in the result page: amendment 6 is not a precedent for relaxing Q&A, and the pilots cannot show that the amount of text is enough to change acts. The planner accepts all of it and proposes two passes. Chris has not decided yet.
+
+## 2026-12-10: Aquinas amendment 12, and Job B's scorer, program, and item writers (v0.24.161, offline, $0)
+
+**Owner decision.** Chris answered "yes to all, two passes" (2026-12-10), after the token counts and Fable's opinion. Amendment 12 writes it down: the text stays as it is; the 3% limit for (a) and (b) applies to scored tokens without citation labels (0.04%); (b2)'s gaps are printed; each Q&A record is trained on twice in every text arm (395 steps instead of 275); citation labels are left out of the surprise check; and Job B may be prepared. **These rules were chosen after the counts were seen.** No model has been tested or trained on this text, and no test item had been read.
+
+**Built.** `job_b_score.py` (questions, reading of replies, and scoring), `job_b_inputs.py` (token lists), and `job_b_run.py`, `job_b_backend.py`, and `job_b_stage.py` (the Kaggle job, with a rehearsal). Amendment 2 asked for tests on made-up models before any approval: always one letter, always the first or last option, always the earlier or later of two likely options, guessing, and one that changes only from invalid to valid replies. None passes the recall check, and no change from one habit to another does.
+
+**Item writers.** Five fresh Gemini 4 Neon tasks (high) got the frozen folders in `C:/t/jb-items`: three for recall, one for apply, one for the probe. That is 5 Gemini jobs, as counted in the plan.
+
+**Forecast for Job B** (amendment 12, written before any item was read): recall usable as an entry check 55%; the base model knows more of the Aquinas questions than of the astronomy ones 65%; at most 5% invalid replies in each text 90%; at least 70% of apply items right 75%; all five sets pass form and overlap within 2 replacement rounds 75%.
+
+**Next.** Check the items (form on Claude Sonnet, overlap by program and then Claude Sonnet), fix the inputs, one review, and the run note. Job B itself is not approved.
