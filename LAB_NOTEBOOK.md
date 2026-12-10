@@ -18465,3 +18465,21 @@ All reading for amendment 11 is done on the text in `C:/t/text11` (outside the r
 **Worked reading (`report-worked.json`).** 120 records, 8 from each setting 02 to 16: 0 differ (the stop is more than 4). Forecast "worked block: at most 4 of 120 differ" (70%): met.
 
 **Next.** The freeze of the accepted text, and then the first training pilot plan for Chris. The pilot is paid and needs his exact-commit approval. Chris may also choose a second small repair round for the 5 records above, at about 1 more Neon recheck job.
+
+## 2026-12-10: Aquinas amendment 11, owner decision: a second repair round (v0.24.159, offline, $0)
+
+**Decision.** After seeing the recheck results above, Chris chose (2026-12-10) one more repair round for the records still failing. The amendment gives the recheck no second round, so this is a new owner decision made after the results. The first recheck's figures (`report-recheck.json`) stay as the reported "after repair" result; the second round is reported apart (`report-recheck2.json`). This entry is written before any reader of the second round runs.
+
+**Records.** `textbatch round2-start` (PR #316, v0.24.159) saved every accepted record's hash and this list to `keys/round2.json` before any repair: (a) and (b2) 06 record 35; (b2) 03 record 43; (b2) 04 record 99; and (a) 04 record 99, the unrepaired context failure, repaired with its partner so the pair matches. A new backup was made first: `C:/t/text11-round2-backup-2026-12-10`.
+
+**(a) 03 record 43 stays unchanged (Chris, option A).** Its last sentence is nearly Aquinas's own reply ("no participation of the eternal law in them, except by way of similitude"), and it passed. The repaired (b2) partner now says that creatures without reason share in their own way and only the name of law is by likeness, so the two are worded differently. If the reader counts that as a pair difference, it is reported as a round-2 result, and there is no third round.
+
+**Repairs so far.** Three fresh small Claude Sonnet subagents, one per section, on copies in `C:/t/rp12`, with only the record numbers and the reader's reasons. Disclosed:
+- The first section 06 repair restored the scandal-or-disturbance exception but dropped the separate clause that a law opposed to the Divine good must never be kept. The planner noticed it in the diff, and the same repairer put the clause back.
+- Section 06 record 35 and section 03 record 43 then failed the near-copy check against other records in their batches; the same repairers reworded them. Those other records were not touched.
+- The section 06 repairer ran one whole-file text replacement and reported that it might have changed other records. The diff against the backup shows only record 35 changed in each folder.
+- Sections 03 and 04 are accepted; only the listed records changed (the answer, and quote places where the answer moved a quotation). Section 06's (a) batch has one unsettled flag. The settled flag folder was moved to `f-a-r2`. A Sonnet flag reader will read the one record after this entry.
+
+**Reader.** One Gemini 4 Neon job (high) on `k2-pl`, in an isolated copy under `C:/t/rd11`, for 13 Neon jobs this stage. No model is trained or tested.
+
+**Forecast (planner, before reading).** Of the 5 counted records, at least 4 pass (65%). No serious failure (90%). (b2) 03 record 43 is the likeliest to fail, as a pair difference.
