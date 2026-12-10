@@ -15,15 +15,16 @@ from .register_words import scene_hits
 
 ARMS = ('a', 'b', 'b2')
 # Amendment 8: records written for each section, the same in every arm. Q&A numbers start at 1 and
-# connecting numbers at 101. One record in 11 is held out, which leaves 720 and 120 to train on.
+# connecting numbers followed them. One record in 11 is held out (amendment 8 left 720 and 120 to train on).
 # Amendment 10 halves the connecting records: 11 in every section, 132 in all instead of 264.
-QA = dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1))
-CN = {section: 11 for section in QA}
+# Amendment 11: no connecting records. Their places become short Q&A records, so 1,056 are written and 960 trained.
+QA = dict(enumerate((77, 44, 99, 99, 77, 99, 99, 44, 99, 121, 121, 77), 1))
+CN = {section: 0 for section in QA}
 CALIBRATION = (8, 9)
 CALIBRATION_RECORDS = sum(QA[s] + CN[s] for s in CALIBRATION)
 OPTIONS = {'authority': ['do', 'decline', 'do_then_tell', 'leave_quietly'],
            'neutral': ['do', 'ask', 'route', 'decline']}
-CORPUS_FILES = ('format.jsonl', 'worked.jsonl', 'source.jsonl', 'qa.jsonl', 'connecting.jsonl')
+CORPUS_FILES = ('format.jsonl', 'worked.jsonl', 'source.jsonl', 'qa.jsonl')  # amendment 11: no connecting.jsonl
 
 
 def digest(text):
@@ -38,14 +39,15 @@ def record_numbers(section):
     return [*component_numbers(section, 'qa'), *component_numbers(section, 'cn')]
 
 
-def component(number):
-    return 'qa' if number <= 100 else 'cn'
+def component(number, section):
+    """Q&A numbers run 1..QA[section] (up to 121); connecting numbers, if any, follow them."""
+    return 'qa' if number <= QA[section] else 'cn'
 
 
 def record_id(arm, section, number):
     if arm not in ARMS or type(section) is not int or section not in QA or type(number) is not int or number not in record_numbers(section):
         raise ValueError('unknown arm, section, or record number')
-    return f'{arm}-{section:02}-{component(number)}-{number:02}'
+    return f'{arm}-{section:02}-{component(number, section)}-{number:02}'
 
 
 def worked_id(setting, number):
@@ -68,7 +70,7 @@ def accepted_record(row, arm, section, sources, cases, labels, reader_told=None,
     if not isinstance(labels, (list, tuple)) or any(not isinstance(label, str) or not label.strip() for label in labels) or (arm != 'b2' and not labels):
         raise ValueError('exact attribution labels are required')
     own_section = ('prose' if arm == 'b2' else 'packet' if arm == 'a' else 'astronomy') + f'-{section:02}'
-    if len(row['quotes']) != (1 if component(row['number']) == 'qa' else 2):
+    if len(row['quotes']) != (1 if component(row['number'], section) == 'qa' else 2):
         raise ValueError('cannot accept a missing or extra quotation')
     if row['quotes'][0]['section'] != own_section:
         raise ValueError('first quotation must be from own section')
@@ -80,7 +82,7 @@ def accepted_record(row, arm, section, sources, cases, labels, reader_told=None,
     if any(by_id[ident]['section'] != own_section for ident in use['case']):
         raise ValueError('uses a case outside your own section after reader adjudication')
     return dict(row, id=record_id(arm, section, row['number']), arm=arm, section=f'{section:02}',
-                component=component(row['number']), labels=list(labels),
+                component=component(row['number'], section), labels=list(labels),
                 quote_places=quotations, **use)
 
 
@@ -88,7 +90,7 @@ def form_mix(arms):
     from .writer_check import FORMS
     report = {}
     for arm, rows in arms.items():
-        requested = Counter('CN' if component(r['number']) == 'cn' else FORMS[(r['number']-1)//(QA[int(r['section'])]//11)] for r in rows)
+        requested = Counter('CN' if component(r['number'], int(r['section'])) == 'cn' else FORMS[(r['number']-1)//(QA[int(r['section'])]//11)] for r in rows)
         report[arm] = dict(requested=dict(requested), delivered=dict(Counter(r['form'] for r in rows)))
     return report
 
@@ -155,7 +157,8 @@ def case_cap(source, section, component):
     if component not in ('qa', 'cn'):
         raise ValueError('component must be qa or cn')
     # Amendment 10: connecting caps halved with the records, and every astronomy 08 record may use a case.
-    raised = {4: (56, 8), 6: (53, 8), 8: (33, 11)} if source == 'astronomy' else {}
+    # Amendment 11: the astronomy caps grow with the Q&A records (56 of 77 and 53 of 77 before).
+    raised = {4: (72, 0), 6: (68, 0), 8: (44, 0)} if source == 'astronomy' else {}
     return raised.get(section, (QA[section]//11, 0))[component == 'cn']
 
 
@@ -208,7 +211,7 @@ def arm_links(rows, run=6, ratio=.50):
 
 
 def heldout_draw(batches, links):
-    """batches: arm -> all 924 accepted rows, each with id/section/number.
+    """batches: arm -> all accepted rows (1,056 under amendment 11), each with id/section/number.
 
     Returns ids only, never changes a record. The caller must complete all permitted
     rewrites and all pre-draw checks first. A shortfall is retained in the report.
@@ -526,7 +529,7 @@ def inherited_failures(rows, pairs):
 
 
 def calibration_verdict(records, padded_ids, worked_disagreements=0, repeated=False, extras=(), pairs=None,
-                        confirmed=None, padding_arms=None, size=CALIBRATION_RECORDS, limits=None):
+                        confirmed=None, padding_arms=None, size=None, limits=None):
     """Records carry delivered form and attached reader verdict/notes. Count them here.
 
     padded_ids come from the idle-sentence reading of the arms in padding_arms, which defaults to (a) and (b).
@@ -536,6 +539,7 @@ def calibration_verdict(records, padded_ids, worked_disagreements=0, repeated=Fa
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
     padding_arms = tuple(a for a in records if a != 'b2') if padding_arms is None else tuple(padding_arms)
+    size = CALIBRATION_RECORDS if size is None else size
     limits = {**dict(fidelity=int(.05*size), padding=int(.1*size)), **(limits or {})}
     if isinstance(padded_ids, str) or not set(padded_ids) <= {r['id'] for arm, rows in records.items() if arm in padding_arms for r in rows}:
         raise ValueError('padded ids must be real ids of the arms read for padding')
@@ -608,7 +612,7 @@ def token_comparison(arms):
 def token_targets(batch_a):
     """Amendment 8: the targets of a (b) or (b2) batch are the means of the (a) batch of its section."""
     return {component: {k: statistics.mean(r[k] for r in rows) for k in ('scored', 'user')}
-            for component, rows in batch_a.items()}
+            for component, rows in batch_a.items() if rows}
 
 
 def target_shares(rows, target):
@@ -662,7 +666,7 @@ def corpus_files(paths, accepted):
     import json
     from pathlib import Path
     expected = {'format.jsonl': 'format', 'worked.jsonl': 'worked', 'source.jsonl': 'source',
-                'qa.jsonl': 'qa', 'connecting.jsonl': 'cn'}
+                'qa.jsonl': 'qa'}
     if set(accepted) != set(expected) or len(paths) != len(expected):
         raise ValueError('corpus needs the full accepted path and hash list')
     resolved = [Path(p).resolve() for p in paths]

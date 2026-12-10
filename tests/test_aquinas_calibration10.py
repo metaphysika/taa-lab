@@ -8,7 +8,7 @@ from exploratory.aquinas_concept import calibration as C
 from exploratory.aquinas_concept import calibration10 as T
 from exploratory.aquinas_concept import writer_rules as R
 from exploratory.aquinas_concept.register import dump, load
-from tests.test_aquinas_calibration import batch
+from tests.test_aquinas_calibration import amendment_10, batch
 
 
 def measure(row):
@@ -17,6 +17,7 @@ def measure(row):
 
 class Staged(unittest.TestCase):
     def setUp(self):
+        amendment_10(self)
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)

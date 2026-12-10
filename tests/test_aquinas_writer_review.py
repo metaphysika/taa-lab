@@ -57,7 +57,7 @@ class WriterReview(unittest.TestCase):
             if cn:
                 other=others[(n-101)%len(others)]
                 qs.append(dict(section=other,text=q.rstrip('0123456789')+str(int(other[-2:]))))
-            answer=filler(f'answer{n}z',320 if cn else 240)+' '
+            answer=filler(f'answer{n}z',320 if cn else 100)+' '
             answer+=' '.join(cfg['labels'][a['section']]+' "'+a['text']+'"' for a in qs)
             rows.append(dict(number=n,form='CN' if cn else c.FORMS[(n-1)//cfg['per_form']],
                              question=filler(f'question{n}z',55 if cn else 35)+'?',answer=answer+'.',quotes=qs,told=[]))
@@ -158,14 +158,14 @@ class WriterReview(unittest.TestCase):
         (folder/'cases.jsonl').write_bytes(f.dump([case]))
         bad=deepcopy(rows)
         for row in bad:
-            if row['number'] <= 8: row['told']=[case['id']]
-        message='LEAVE records: qa uses 8 cases; cap is 7'
+            if row['number'] <= 10: row['told']=[case['id']]
+        message='LEAVE records: qa uses 10 cases; cap is 9'
         self.assertEqual(c.restatement(bad,folder),[message])
         self.assertEqual(self.cli('restatement',bad,folder),(3,message+'\n'))
         accepted=[r.accepted_record(row,'b',7,c.sections(folder),[case],labels=list(cfg['labels'].values())) for row in bad]
         plan=r.cap_repair_plan(accepted,cfg['caps'])
-        self.assertEqual(plan[0],dict(component='qa',action='REPLACE',ids=r.repair_order([f'b-07-qa-{n:02}' for n in range(1,9)],1,1)))
-        self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=1)[0]['ids'],r.repair_order([f'b-07-qa-{n:02}' for n in range(1,9)],1,2))
+        self.assertEqual(plan[0],dict(component='qa',action='REPLACE',ids=r.repair_order([f'b-07-qa-{n:02}' for n in range(1,11)],1,1)))
+        self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=1)[0]['ids'],r.repair_order([f'b-07-qa-{n:02}' for n in range(1,11)],1,2))
         self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=2)[0]['action'],'REWRITE_ONCE')
         self.assertEqual(r.cap_repair_plan(accepted,cfg['caps'],repairs=2,rewritten=True)[0]['action'],'STOP_FOR_AMENDMENT')
         for kwargs in (dict(repairs=3),dict(repairs=True),dict(rewritten=True)):
@@ -220,7 +220,7 @@ class WriterReview(unittest.TestCase):
         records={arm:[dict(id=f'{arm}-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(132)] for arm in ('a','b2')}
         pairs={f'p{n}':(f'a-{n}',f'b2-{n}') for n in range(132)}
         extras=[dict(pair=f'p{n}',extra=[]) for n in range(132)]
-        args=dict(records=records,worked_disagreements=0,padded_ids=[],extras=extras,pairs=pairs)
+        args=dict(records=records,worked_disagreements=0,padded_ids=[],extras=extras,pairs=pairs,size=132)
         self.assertEqual(r.calibration_verdict(**args)['action'],'PASS_RECORDED_CHECKS')
         for n in range(7): extras[n]['extra']=[dict(id=f'a-{n}',claim='Artificial difference.'),dict(id=f'b2-{n}',claim='Another artificial difference.')]
         records['b2'][0]['verdict']='FAIL'
@@ -244,7 +244,7 @@ class WriterReview(unittest.TestCase):
             records['a'][n].update(verdict='FAIL',codes=['ADDS'])
             records['b2'][n].update(verdict='FAIL',codes=['ADDS'] if n<6 else ['DROPS'])
         extras[20]['extra']=[dict(id='b2-20',claim='Only the partner says this.')]
-        result=r.calibration_verdict(records=records,padded_ids=[],extras=extras,pairs=pairs)
+        result=r.calibration_verdict(records=records,padded_ids=[],extras=extras,pairs=pairs,size=132)
         self.assertEqual(result['arms']['b2'],dict(result['arms']['b2'],gross_failures=10,inherited=6,fidelity_failures=4))
         self.assertNotIn('b2',[f['arm'] for f in result['failed_checks']])
 
@@ -266,7 +266,7 @@ class WriterReview(unittest.TestCase):
 
     def test_11_all_calibration_remedies_retain_their_arm(self):
         rows=[dict(id=f'a-{n}',form='TERM' if n<10 else 'CLAIM',verdict='PASS',notes=[]) for n in range(132)]
-        args=dict(records={'a':rows},worked_disagreements=0,padded_ids=[])
+        args=dict(records={'a':rows},worked_disagreements=0,padded_ids=[],size=132)
         self.assertEqual(r.calibration_verdict(**args)['failed_checks'],[])
         for row in rows[:7]: row['verdict']='FAIL'
         for row in rows[:2]: row['notes'].append('CIRCLE')
@@ -311,7 +311,7 @@ class WriterReview(unittest.TestCase):
 
     def test_14_corpus_requires_accepted_resolved_paths_hashes_and_schema(self):
         accepted={}
-        for name,component in zip(r.CORPUS_FILES,('format','worked','source','qa','cn')):
+        for name,component in zip(r.CORPUS_FILES,('format','worked','source','qa')):
             path=self.root/name
             raw=f.dump([dict(component=component,user='Synthetic user.',assistant='Synthetic answer.')])
             path.write_bytes(raw)
@@ -342,7 +342,7 @@ class WriterReview(unittest.TestCase):
         self.assertNotIn(b'packet-',delivered)
         self.assertNotIn(b'partners',delivered)
         accepted=[dict(number=n,form='CLAIM',question='Synthetic.',answer='Synthetic.',quotes=[],told=[],case=[],
-                       arm='a',section='01',component=r.component(n),id=r.record_id('a',1,n)) for n in r.record_numbers(1)]
+                       arm='a',section='01',component=r.component(n, 1),id=r.record_id('a',1,n)) for n in r.record_numbers(1)]
         plain=f.make_files('plain',section=1,accepted=accepted,texts=texts,groups=groups,marks=marks)
         self.assertIn(b'packet-01-c01',plain['cases.jsonl'])
 
@@ -397,7 +397,7 @@ class WriterReview(unittest.TestCase):
         self.assertEqual(self.cli('apply',bad,folder),(0,message+'\nform passes: 60 records; reader checks still required\n'))
 
     def test_19_fidelity_seed_has_unpadded_number_and_pinned_full_sample(self):
-        self.assertEqual(r.fidelity_numbers('aquinas',8),[16, 27, 32, 33, 2, 13, 1, 9, 30, 12, 29, 22, 8, 6, 25, 14, 26, 3, 19, 20, 10, 31]+list(range(101,112)))
+        self.assertEqual(r.fidelity_numbers('aquinas',8),[35, 43, 16, 27, 32, 33, 2, 13, 1, 9, 30, 12, 41, 29, 22, 34, 8, 6, 25, 14, 39, 26])  # amendment 11: 44 Q&A and no connecting records
 
     def test_20_token_repair_ranks_only_failing_component(self):
         batches=[dict(arm='b2',section=1,component='qa',rows=[dict(scored=120,user=30)]),

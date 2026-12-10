@@ -16,7 +16,7 @@ from tests.test_aquinas_writer_fixtures import filler, worked_rows
 def batch(arm, section):
     rows = []
     for n in R.record_numbers(section):
-        component = R.component(n)
+        component = R.component(n, section)
         form = 'CN' if component == 'cn' else FORMS[(n-1)//(R.QA[section]//11)]
         rows.append(dict(id=R.record_id(arm, section, n), arm=arm, section=f'{section:02}', number=n, form=form, component=component,
                          question=filler(f'{arm}{section}q{n}z', 8), answer=filler(f'{arm}{section}a{n}z', 20), quotes=[], labels=[],
@@ -24,8 +24,25 @@ def batch(arm, section):
     return rows
 
 
+AMENDMENT_10 = dict(QA=dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1)), CN={s: 11 for s in range(1, 13)})
+
+
+def amendment_10(case):
+    """The calibration programs belong to amendments 8 to 10, so their tests keep amendment 10's counts (amendment 11 has none)."""
+    from exploratory.aquinas_concept import writer_folders
+    for module in (R, writer_folders):
+        for name, value in AMENDMENT_10.items():
+            patch = mock.patch.object(module, name, value)
+            patch.start()
+            case.addCleanup(patch.stop)
+    patch = mock.patch.object(R, 'CALIBRATION_RECORDS', 132)
+    patch.start()
+    case.addCleanup(patch.stop)
+
+
 class Calibration(unittest.TestCase):
     def setUp(self):
+        amendment_10(self)
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)

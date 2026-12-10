@@ -36,7 +36,7 @@ def jobs():
     result.update({f'worked-{n:02}': dict(kind='worked', setting=n) for n in range(1, 17)})
     for n in range(1, 13):  # the calibration batch uses the near-6 folders of its sections
         blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[], arm='a',
-                      id=record_id('a', n, i), section=f'{n:02}', component=component(i)) for i in record_numbers(n)]
+                      id=record_id('a', n, i), section=f'{n:02}', component=component(i, n)) for i in record_numbers(n)]
         for near in ((6, .50), (7, .55), (8, .60)):
             end = f'{n:02}-near-{near[0]}'
             for s in ('packet', 'astronomy'):
@@ -47,9 +47,9 @@ def jobs():
 
 def create(**inputs):
     docs = [*BRIEFS.values(), *READERS, 'AQUINAS_WRITER_PACKAGE.md',
-            *(f'AQUINAS_TRAINED_STUDY_AMENDMENT_{n}.md' for n in (4, 5, 7, 8, 9, 10))]
+            *(f'AQUINAS_TRAINED_STUDY_AMENDMENT_{n}.md' for n in (4, 5, 7, 8, 9, 10, 11))]
     paths = [DOCS / name for name in docs] + [HERE / name for name in PROGRAMS + DATA]
-    return dict(version=5, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
+    return dict(version=6, files={p.relative_to(ROOT).as_posix(): sha(lf(p)) for p in paths},
                 folders={name: {f: sha(data) for f, data in make_files(**job, **inputs).items() if f != LATER}
                          for name, job in jobs().items()})
 

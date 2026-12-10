@@ -18401,3 +18401,25 @@ Fresh Sonnet `folder-writer` tasks wrote section 05, (a) and (b), 66 records eac
 **Against the forecast** (amendment 10, section 9): the pilot was given 45% to pass. It failed. The second readers confirmed all nine failures, against the 50% given that they would confirm at most two thirds.
 
 **By the rules** (amendment 10, section 6): work stops, and the plan goes back to Chris. Round 3 does not start.
+
+## 2026-12-09: Aquinas amendment 11, short one-claim answers and one sampled reading (v0.24.157, offline, $0)
+
+Written before any record under it exists. Nothing is running, and no training or test run is approved. Details are in `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_11.md`.
+
+**Why.** After the pilot failed, Chris asked a fresh Fable task whether the work was on a wrong path. Fable found two problems:
+- **The shape of the text was wrong, not the study.** The record counts came from a token budget, and thin sections could not fill it. Section 05 has about 17 claims, for 55 answers of at least 120 words.
+- **The 5% gate sat at the writers' usual error rate** (8, 9, and 3 per 143 or 66 in (a)), so passing was close to a coin flip.
+
+Chris chose Fable's option A. He also said that two days of reader rounds used his whole week's GPT and Gemini quota.
+
+**What changes.**
+- **Short answers.** There are no connecting records, and 1,056 short Q&A records per arm (960 trained). Each answer teaches one claim, in 40 to 150 words, with no length to reach. The claim sheet comes first.
+- **One reading.** All 12 sections are written once. The (b2) partners are written before any reading, and one fidelity reading covers a sample of 22 records per section and arm: 9 reader jobs.
+- **Repair, not a gate.** Failed records are repaired by their writers and read again. Work stops only if serious failures (REVERSES or ADDS) of an arm's own exceed 2% of its sample.
+- **Worked block.** Settings 02 to 16, with 8 sampled records each read by one reader. More than 4 of 120 differing stops work.
+- **Dropped:** calibration rounds, padding readers, second readers, and connecting records.
+- **Dose and readers.** Scored tokens fall to roughly 110,000 per arm. Reader jobs from here are about 14, or about 11 on Gemini.
+- **Disclosed.** These rules were chosen after results were seen. Unread records keep their errors, and the sample's failure rate before repair estimates the rate among them.
+- **Freeze.** `writer_freeze_v6.json` replaces v5, which is kept.
+
+**Forecast** (amendment 11, section 5): no arm stops for serious failures 75%; (a) before repair at most 13 of 264 50%; (b) 45%; worked at most 4 of 120 differ 70%; all 36 text batches written without a problem needing Chris 70%; first training pilot within 7 days 50%.

@@ -52,8 +52,8 @@ class WriterFoldersMap(unittest.TestCase):
                 expected = expected.replace(old.encode(), new.encode())
             self.assertEqual(files['BRIEF.md'], expected)
             self.assertNotIn(b'{', files['BRIEF.md'].replace(b'{"section": ..., "text": ...}', b''))
-            for line in (b'with 44 records: 33 question-and-answer records, then 11 connecting', b'| 1 to 3 | CLAIM |',
-                         b'| 31 to 33 | WHOLE |', b'records 101 to 111.**', b'You may use any other section, and the same one more than once.'):
+            for line in (b'with 44 question-and-answer records.', b'| 1 to 4 | CLAIM |',
+                         b'| 41 to 44 | WHOLE |', b'| Answer | 40 to 150 |', b'One claim to an answer.'):
                 self.assertIn(line, files['BRIEF.md'])
             self.assertEqual(set(files), {'BRIEF.md', 'source.txt', 'cases.jsonl', 'TASK.txt', 'check.py'})
             cases = [json.loads(line) for line in files['cases.jsonl'].splitlines()]
@@ -64,10 +64,10 @@ class WriterFoldersMap(unittest.TestCase):
                 self.assertNotIn(b'packet-', b''.join(files.values()))
                 self.assertNotIn(b'Aquinas', b''.join(files.values()))
             task = json.loads(files['TASK.txt'])
-            self.assertEqual(task['caps'], dict(qa=3, cn=0) if source == 'packet' else dict(qa=33, cn=11))
+            self.assertEqual(task['caps'], dict(qa=4, cn=0) if source == 'packet' else dict(qa=44, cn=0))
 
     def test_batch_size_follows_the_section(self):
-        for section, records, caps, most in ((1, 66, 5, 11), (8, 44, 3, 11), (10, 99, 8, 11)):
+        for section, records, caps, most in ((1, 77, 7, 0), (8, 44, 4, 0), (10, 121, 11, 0)):
             cfg = json.loads(f.make_files('restatement', section=section, **self.kw)['TASK.txt'])
             self.assertEqual((len(cfg['numbers']), cfg['caps'], cfg['per_form']), (records, dict(qa=caps, cn=0), caps))
             self.assertEqual((cfg['other_sections'], cfg['max_connections']), (1, most))
@@ -89,7 +89,7 @@ class WriterFoldersMap(unittest.TestCase):
 
     def test_plain_folder_drops_private_metadata_and_exposes_only_permitted_fields(self):
         accepted = [dict(number=n, form='CLAIM' if n <= 100 else 'CN', question='Synthetic?', answer='Unwritten.',
-                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component=component(n)) for n in record_numbers(1)]
+                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component=component(n, 1)) for n in record_numbers(1)]
         files = f.make_files('plain', section=1, accepted=accepted, **self.kw)
         self.assertNotIn(b'DO NOT SHIP', b''.join(files.values()))
         self.assertNotIn(b'secret-name', b''.join(files.values()))
