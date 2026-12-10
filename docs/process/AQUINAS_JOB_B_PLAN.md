@@ -23,12 +23,15 @@ Before anything is trained, the untrained Gemma model answers the same questions
 
 ## Steps
 
-1. **Settle the matching question** (amendment 12), so that the held-out draw is final.
+Order changed after Fable's opinion (2026-12-10).
+
+1. **Build the scorer and its made-up-model tests,** and fix the exact prompts and reply forms. The same forms will be used after training.
 2. **Write the items.** Five fresh Neon writers, as amendment 2 says: three for recall, one for the "was it right?" items, one for the statements.
 3. **Check the items.** A program compares them with the training text. A fresh reader settles what it flags, and another looks for questions whose form gives the answer away. A failed item is replaced, never a training record.
-4. **Build the scorer and the runner,** with the made-up-model tests, and rehearse the whole job offline.
-5. **One independent review** of the program, the prompts, and the run note. The forecast is written first.
-6. **Chris approves the exact commit.** Then one free Kaggle run, with the internet off.
+4. **Settle amendment 12** (matching, passes over the text, and leaving citation labels out of the surprise check). The held-out draw is final then. Steps 1 and 2 need not wait for it.
+5. **Build the runner** and rehearse the whole job offline. It saves surprise for every token, so that labels can be left out without another run.
+6. **One independent review** of the program, the prompts, and the run note. The forecast is written first.
+7. **Chris approves the exact commit.** Then one free Kaggle run, with the internet off.
 
 The job asks for 1,440 recall replies (360 questions in four orders), 60 and 74 short replies, and surprise on 288 records. About 1 to 2 hours on one T4 *(guess)*. Cost: $0.
 

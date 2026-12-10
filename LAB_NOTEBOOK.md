@@ -18515,3 +18515,5 @@ Step 7 of amendment 11 and design 8.1. No model was trained or tested, no reader
 **Job B.** What it still needs is in `docs/process/AQUINAS_JOB_B_PLAN.md`: five sets of items, the scorer and its tests, the Kaggle program, and a run note. Nothing is approved.
 
 **Next.** Chris decides whether the gaps are kept and printed (recommended; it would be amendment 12), and whether work on Job B's items may start.
+
+**Fable's opinion, asked for by Chris the same day, after the result.** Keep the text; keep a 3% limit for (a) and (b) on scored tokens without labels (met, 0.04%); leave labels out of the surprise check; set a rule for a second or third pass over the Q&A before Freeze 0; go on with Job B, scorer first. It also corrected two overstatements in the result page: amendment 6 is not a precedent for relaxing Q&A, and the pilots cannot show that the amount of text is enough to change acts. The planner accepts all of it and proposes two passes. Chris has not decided yet.
