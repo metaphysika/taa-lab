@@ -138,3 +138,22 @@ A fair preregistered statement would be: "We expect no detectable difference bet
 - Sources were read in part; appendices and figures were not. Every [M] item needs a direct check before it is cited in a paper.
 - Several 2026 items are preprints or lab blog posts, not peer-reviewed.
 - The search was a few hours, not exhaustive. Work on deliberative-alignment training and on emergent misalignment was identified but not read.
+
+## Added 2026-12-10: Anthropic's pretraining-data post
+
+Docs only, written after amendment 11 and before any training run. Nothing in the design, its amendments, or the forecasts changes.
+
+**Goldman-Wetzler, Easley, and others (Anthropic), 2026-12-09, "Pretraining Data Can Play a Large Role in Misalignment."** https://alignment.anthropic.com/2026/pretraining-misalignment/
+- [S] Models pretrained from scratch at several sizes. Removing five categories of documents (prompt injections, data poisoning, safety evals, AI control, and AI transcripts; 3% of tokens in the broad filter) cut "spontaneous misalignment" (harmful continuations after low-probability prefills) to 0.3–0.9%, against about 1–2% unfiltered at the second-largest size. The authors describe it as "a reduction, not flattening."
+- [S] The gap narrowed after post-training but remained. On their other agentic alignment evaluations the authors "do not see consistent or significant differences."
+- [S] The post tests removing data, not adding aligned data. For adding it, it cites Tice et al. (above).
+- [S] A short description of an emergently misaligned model in the system prompt made some production models act misaligned. A loss-masked warning placed before each harmful document undid most of that data's effect in small-model runs.
+- [S] Some base-model goal-guarding and self-protective concealment are traced partly, and with stated uncertainty, to pretraining data.
+
+**Tice et al., 2026 (above).** [S, abstract page] The upsampled documents depicted *AI systems* behaving well or badly. The effect was dampened after post-training but persisted.
+
+**What this means for this study.**
+1. The post and Tice et al. support the general claim that training text shapes behavior. Neither is evidence for P1. Their interventions are pretraining from scratch at corpus scale, with documents about how AIs behave. This study is a LoRA run on an instruction-tuned 12B model, at about 110,000 scored tokens per text arm (amendment 11), on Aquinas's teaching about human action. The agentic null in the post agrees with Korbak et al. (above). The P1 forecast is unchanged.
+2. The post shows that synthetic documents in a corpus can teach false claims as facts (its "Oxford study" example). That is the risk amendment 11's sampled fidelity reading addresses. Unread records keep their errors, as amendment 11 already discloses.
+3. Any (a)-over-(b) gain is learning from text, which an ordinary learning account predicts. Under the reading rules of 2026-12-04 and 2026-12-08, it does not bear on the no-will assumption. The post's finding that some unintended goal-guarding comes from training data fits the ends audit's role as a governance test: an agent's goals can enter from its corpus, so they must be checked from outside.
+4. A study of narratives about an AI agent acting by TAA's principles, the route Tice et al. used, is listed as a future idea (Master Plan, idea 15). It is not part of this study.
