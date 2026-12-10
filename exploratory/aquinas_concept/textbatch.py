@@ -140,7 +140,11 @@ def recheck(work):
     need(set(now) == set(first['records']), 'the accepted record list changed')
     changed = {i for i in now if now[i] != first['records'][i]}
     need(not changed - set(first['repair']), 'records changed that were not listed for repair: ' + ', '.join(sorted(changed - set(first['repair']))))
-    unrepaired = {f['id'] for f in first['failures']} - changed
+    # A record failed only for a pair difference (no code of its own) may stay as it is when its partner was repaired;
+    # it is still read again with the pair.
+    pair_only = {f['id'] for f in first['failures'] if not f['codes'] and f['pair_difference']
+                 and f['id'].replace('b2-', 'a-', 1) in changed}
+    unrepaired = {f['id'] for f in first['failures']} - changed - pair_only
     need(not unrepaired, 'failed records were not repaired: ' + ', '.join(sorted(unrepaired)))
     chosen = {}
     for i in first['repair']:
