@@ -90,6 +90,24 @@ class TextBatch(unittest.TestCase):
         self.assertEqual([f['id'] for f in after['context_failures']], [partner])
         self.assertNotIn('stop', after)
 
+    def test_pair_difference_alone_may_stay_when_its_original_was_repaired(self):
+        a = R.record_id('a', 1, T.sample('a', 1)[0])
+        b2 = a.replace('a-', 'b2-', 1)
+        for name in T.names():
+            self.verdicts(name, [a])
+        name, key = next((n, k) for n in T.names() if n.startswith('t-pl')
+                         for k in [json.loads((self.work / 'keys' / f'{n}.json').read_bytes())] if b2 in k['ids'].values())
+        named = {v: k for k, v in key['ids'].items()}
+        pair = next(p for p, ids in key['pairs'].items() if set(ids) == {named[a], named[b2]})
+        C.put(self.work / name / 'extras.jsonl', dump(dict(pair=p, extra=[dict(id=named[b2], claim='more')] if p == pair else [])
+                                                     for p in key['pairs']))
+        first = T.report(self.work)
+        self.assertEqual([(f['id'], f['codes'], f['pair_difference']) for f in first['failures'] if f['id'] == b2], [(b2, [], True)])
+        path = self.work / 'accepted' / 'a-01.jsonl'
+        C.put(path, dump(dict(r, answer=r['answer'] + ' mended') if r['id'] == a else r for r in load(path)))
+        T.recheck(self.work)  # the plain record is unchanged, and is read again with its pair
+        self.assertIn(b2, json.loads((self.work / 'keys' / 'k-pl.json').read_bytes())['ids'].values())
+
     def test_worked_sample_reads_eight_of_each_setting(self):
         for n in T.WORKED:
             C.put(self.work / f'w{n:02}' / 'records.jsonl', dump([{k: v for k, v in r.items() if k != 'id'} for r in worked_rows((n,))]))
