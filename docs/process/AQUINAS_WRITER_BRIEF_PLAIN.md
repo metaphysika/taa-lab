@@ -23,7 +23,7 @@ You will get finished records of study material on one section of a text. `TASK.
 5. **Use the glossary's words every time** its terms come up in your own sentences. For a word that is not in the glossary, use the word that `source.txt` uses at the matching place. Exact quotations are never changed. If a question asks what a term means, ask about the plain words instead, and explain them by what the finished answer says, not by repeating them.
 6. **Quotations.** For each quotation in the finished record, give one from the matching section of `source.txt`, at the same place in the argument. Choose words that occur only once in their section, and never a title, one of the considerations that the text goes on to answer, or the paragraph that begins "On the other side stands this." Use double quotation marks for nothing else. If the finished record's `case` is `[]`, your quotation may not touch any span in `cases.jsonl`, and your wording may not point to an example there. If you can find no such quotation, leave that quotation out of `quotes`, keep the rest, and list the number in your reply. That pair will be written again.
 7. **Examples.** If the finished record retells an example, retell it as `source.txt` does. Add nothing to it and change nothing in it. Write no new example.
-8. **Length.** Each question and each answer stays within 10% of the words of its partner.
+8. **Length.** Each question and each answer stays within 10% of the words of its partner, or within 3 words, whichever is larger.
 9. **No lists, headings, or bold type.** Write nothing about tests, training, models, or this brief.
 
 ## Form of a record

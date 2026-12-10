@@ -36,7 +36,7 @@ def jobs():
     result.update({f'worked-{n:02}': dict(kind='worked', setting=n) for n in range(1, 17)})
     for n in range(1, 13):  # the calibration batch uses the near-6 folders of its sections
         blank = [dict(number=i, form='', question='', answer='', quotes=[], told=[], case=[], arm='a',
-                      id=record_id('a', n, i), section=f'{n:02}', component=component(i)) for i in record_numbers(n)]
+                      id=record_id('a', n, i), section=f'{n:02}', component=component(i, n)) for i in record_numbers(n)]
         for near in ((6, .50), (7, .55), (8, .60)):
             end = f'{n:02}-near-{near[0]}'
             for s in ('packet', 'astronomy'):

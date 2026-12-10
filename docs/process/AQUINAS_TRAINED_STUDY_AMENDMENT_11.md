@@ -54,4 +54,15 @@ Date: 2026-12-09. Version: v0.24.157. Status: **EXPLORATORY; approves no trainin
 
 ## Review record
 
-To be filled after one review.
+One review, by a Claude Sonnet task on 2026-12-09 (Claude, to save the GPT and Gemini quota). It found the change NOT READY, with one blocking fault and nine smaller ones. All ten were fixed before any writer started; no text had been written, so no result was seen.
+
+1. **Blocking.** Sections 10 and 11 have 121 Q&A records, but any number above 100 was still taken as a connecting record, so records 101 to 121 would have been checked and named as connecting records in all three arms. Fixed: the kind of record now depends on the section's own count, the checker uses the section's form count, and a test covers record 101.
+2. The recheck report no longer carries a stop. Only the first reading can stop the batch.
+3. The recheck report refuses to run when no recheck folder was made.
+4. The first report keeps a hash of every accepted record. A recheck refuses to start if a failed record was not changed, or if a record not listed for repair was changed.
+5. When only a plain-words record is repaired, its unchanged original is read beside it for context. That original is now reported apart and not counted.
+6. A plain-words record whose original failed with a shared code still counts toward the stop if it adds a serious fault the original lacks.
+7. The WHOLE question now reads "How do two parts of the section fit together?", to match "a WHOLE answer may join two".
+8. A plain-words partner may differ in length by 10% or 3 words, whichever is larger, in both the brief and the checker, since short answers made 10% less than one word.
+9. The worked reading runs the form check on every setting w02 to w16 before it samples.
+10. The training file list no longer names connecting.jsonl, and two old count comments were corrected.

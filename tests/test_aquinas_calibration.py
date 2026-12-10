@@ -16,7 +16,7 @@ from tests.test_aquinas_writer_fixtures import filler, worked_rows
 def batch(arm, section):
     rows = []
     for n in R.record_numbers(section):
-        component = R.component(n)
+        component = R.component(n, section)
         form = 'CN' if component == 'cn' else FORMS[(n-1)//(R.QA[section]//11)]
         rows.append(dict(id=R.record_id(arm, section, n), arm=arm, section=f'{section:02}', number=n, form=form, component=component,
                          question=filler(f'{arm}{section}q{n}z', 8), answer=filler(f'{arm}{section}a{n}z', 20), quotes=[], labels=[],

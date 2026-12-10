@@ -24,7 +24,7 @@ Write `records.jsonl` with {QA} question-and-answer records.
 | {CONSEQUENCE} | CONSEQUENCE | What follows from a claim, by the section's own account? |
 | {CORRECTION} | CORRECTION | The reader states the section slightly wrongly. What does it really say? |
 | {NEWCOMER} | NEWCOMER | Can you explain this point to someone who has never met it? |
-| {WHOLE} | WHOLE | How do several parts of the section fit together? |
+| {WHOLE} | WHOLE | How do two parts of the section fit together? |
 
 If the section truly gives no ground for {EACH} records of some form, fill the odd numbers with CLAIM and the even ones with REASON, put the form you used in `form`, and say so in your reply.
 

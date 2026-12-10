@@ -18,6 +18,11 @@ class WriterRules(unittest.TestCase):
         self.assertEqual((sum(r.QA.values()), sum(r.CN.values())), (1056, 0))  # amendment 11
         self.assertTrue(all(n % 11 == 0 for n in [*r.QA.values(), *r.CN.values()]))
         self.assertEqual(r.CALIBRATION_RECORDS, 44 + 99)
+        # Sections 10 and 11 have 121 Q&A records; numbers above 100 are still Q&A, never connecting.
+        self.assertEqual([r.record_id(a, 10, 101) for a in ('a', 'b', 'b2')], ['a-10-qa-101', 'b-10-qa-101', 'b2-10-qa-101'])
+        self.assertEqual(r.component(121, 11), 'qa')
+        cfg = dict(numbers=list(r.record_numbers(10)), per_form=r.QA[10]//11)
+        self.assertFalse(101 > 11*cfg['per_form'])
         self.assertEqual(r.record_numbers(8)[-1], 44)
 
     def test_places_quoted_told_paired_and_reader_override(self):

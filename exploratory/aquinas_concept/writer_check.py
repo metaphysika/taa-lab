@@ -244,7 +244,7 @@ def restatement(rows, folder, plain=False):
         if type(n) is not int or n not in numbers or not all(string(row[k]) for k in ('form', 'question', 'answer')):
             errors.append(prefix + 'invalid number or text')
             continue
-        cn = n > 100
+        cn = n > 11*cfg['per_form']  # Q&A records may number past 100 (sections 10 and 11 have 121)
         expected = 'CN' if cn else FORMS[(n-1)//cfg['per_form']]
         fallback = 'CLAIM' if n % 2 else 'REASON'
         if row['form'] not in ({'CN'} if cn else {expected, fallback}):
@@ -305,8 +305,8 @@ def restatement(rows, folder, plain=False):
             for k in ('question', 'answer'):
                 if missing and k == 'answer':
                     continue
-                if abs(count(row[k])-count(original[k])) > .1 * count(original[k]):
-                    found.append(k + ' differs in length by more than 10%')
+                if abs(count(row[k])-count(original[k])) > max(.1 * count(original[k]), 3):  # short answers get 3 words
+                    found.append(k + ' differs in length by more than 10% or 3 words')
                 if len(sentences(row[k])) != len(sentences(original[k])):
                     found.append(k + ' must match sentence for sentence')
             if not missing and [q.get('section') for q in qs] != [q['section'].replace('packet-', 'prose-') for q in original['quotes']]:

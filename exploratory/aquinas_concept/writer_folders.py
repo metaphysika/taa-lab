@@ -131,7 +131,7 @@ def plain_records(accepted, section, numbers):
     if writer_check.ordered(accepted, numbers) or any(
             r.get('arm') != 'a' or r.get('section') != f'{section:02}' or
             r.get('id') != record_id('a', section, r['number']) or
-            r.get('component') != component(r['number']) or
+            r.get('component') != component(r['number'], section) or
             not isinstance(r.get('case'), list) for r in accepted):
         raise ValueError('accepted originals must match arm, section, id, component and all task numbers')
     permitted = 'number form question answer quotes told case'.split()

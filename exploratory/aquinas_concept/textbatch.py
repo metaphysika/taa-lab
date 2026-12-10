@@ -17,6 +17,7 @@ import argparse
 import json
 from pathlib import Path
 
+from . import writer_check as C
 from . import writer_rules as R
 from .calibration import FOLDER, QUESTION, need, put, rows_for, text_list
 from .calibration10 import files_for, reading, same_source, write
@@ -59,6 +60,12 @@ def inputs(work):
             for arm in R.ARMS for s in SECTIONS}
 
 
+def record_hashes(work):
+    """Every accepted record's hash, so a recheck can tell which records the writers changed."""
+    return {r['id']: R.digest(json.dumps(r, sort_keys=True, ensure_ascii=False))
+            for arm in R.ARMS for s in SECTIONS for r in accepted(work, arm, s).values()}
+
+
 def folder_rows(work, arm, sections, chosen=None):
     rows = []
     for s in sections:
@@ -88,7 +95,15 @@ def readers(work):
     print(json.dumps({name: len(k['ids']) for name, k in keys.items()}))
 
 
-def counts(rows, pairs, arms):
+def serious_own(row, rows, inherited):
+    """Serious codes that are the record's own. An inherited plain failure still owns any serious code its original lacks."""
+    codes = set(row['codes']) & SERIOUS
+    if row['id'] in inherited:
+        codes -= set(rows[row['id'].replace('b2-', 'a-', 1)]['codes'])
+    return codes
+
+
+def counts(rows, pairs, arms, stop=True):
     """Per arm: records read, failures, failures of its own, and serious failures of its own."""
     inherited = R.inherited_failures(rows, pairs)
     out = {}
@@ -96,9 +111,10 @@ def counts(rows, pairs, arms):
         mine = [r for r in rows.values() if r['arm'] == arm]
         failed = [r for r in mine if r['verdict'] == 'FAIL']
         own = [r for r in failed if r['id'] not in inherited]
-        serious = [r for r in own if set(r['codes']) & SERIOUS]
-        out[arm] = dict(read=len(mine), failed=len(failed), own=len(own), inherited=len(failed) - len(own), serious=len(serious),
-                        stop=len(serious) > SERIOUS_LIMIT * len(mine))
+        serious = [r for r in failed if serious_own(r, rows, inherited)]
+        out[arm] = dict(read=len(mine), failed=len(failed), own=len(own), inherited=len(failed) - len(own), serious=len(serious))
+        if stop:
+            out[arm]['stop'] = len(serious) > SERIOUS_LIMIT * len(mine)
     return out, inherited
 
 
@@ -111,7 +127,7 @@ def report(work):
                 for i, r in sorted(rows.items()) if r['verdict'] == 'FAIL']
     # A failed (a) record is repaired with its partner; an inherited (b2) failure goes with it.
     repair = sorted({f['id'] for f in failures} | {f['id'].replace('a-', 'b2-', 1) for f in failures if f['id'].startswith('a-')})
-    out = dict(arms=arms, stop=any(a['stop'] for a in arms.values()), failures=failures, repair=repair, sha256=inputs(work),
+    out = dict(arms=arms, stop=any(a['stop'] for a in arms.values()), failures=failures, repair=repair, sha256=inputs(work), records=record_hashes(work),
                extras=[e for e in extras if e['extra']])
     put(work / 'report-texts.json', json.dumps(out, indent=1, ensure_ascii=False) + '\n')
     return out
@@ -120,6 +136,12 @@ def report(work):
 def recheck(work):
     """After the writers repair and `calibration accept` takes the batches in again."""
     first = json.loads((work / 'report-texts.json').read_bytes())
+    now = record_hashes(work)
+    need(set(now) == set(first['records']), 'the accepted record list changed')
+    changed = {i for i in now if now[i] != first['records'][i]}
+    need(not changed - set(first['repair']), 'records changed that were not listed for repair: ' + ', '.join(sorted(changed - set(first['repair']))))
+    unrepaired = {f['id'] for f in first['failures']} - changed
+    need(not unrepaired, 'failed records were not repaired: ' + ', '.join(sorted(unrepaired)))
     chosen = {}
     for i in first['repair']:
         arm, section, _, number = i.split('-')
@@ -131,19 +153,34 @@ def recheck(work):
         check_sources(work, arm, sections)
         name = f'k-{"pl" if arm == "b2" else "as"}'
         files, key = files_for(work, arm, sections[0], folder_rows(work, arm, sections, picked), 'recheck')
-        folders[name], keys[name] = files, dict(key, inputs=inputs(work))
+        folders[name], keys[name] = files, dict(key, inputs=inputs(work), repair=first['repair'])
     write(work, folders, keys)
     print(json.dumps({name: len(k['ids']) for name, k in keys.items()}))
 
 
 def recheck_report(work):
     names_ = [n for n in ('k-pl', 'k-as') if (work / 'keys' / f'{n}.json').exists()]
+    need(names_, 'no recheck folders were made')
+    repaired = set()
     for n in names_:
-        need(json.loads((work / 'keys' / f'{n}.json').read_bytes())['inputs'] == inputs(work), f'{n}: records changed after it was made')
+        key = json.loads((work / 'keys' / f'{n}.json').read_bytes())
+        need(key['inputs'] == inputs(work), f'{n}: records changed after it was made')
+        repaired |= set(key['repair'])
     rows, _, pairs = reading(work, names_)
-    arms, inherited = counts(rows, pairs, sorted({r['arm'] for r in rows.values()}))
+    # An (a) record reread only beside its repaired (b2) partner is context; it is reported apart and not counted.
+    context = {i: r for i, r in rows.items() if i not in repaired}
+    counted = {i: r for i, r in rows.items() if i in repaired}
+    arms, inherited = counts(rows, pairs, sorted({r['arm'] for r in counted.values()}), stop=False)
+    for arm in arms:
+        mine = [r for r in counted.values() if r['arm'] == arm]
+        failed = [r for r in mine if r['verdict'] == 'FAIL']
+        arms[arm].update(read=len(mine), failed=len(failed), own=len([r for r in failed if r['id'] not in inherited]))
+        arms[arm].update(inherited=arms[arm]['failed'] - arms[arm]['own'],
+                         serious=len([r for r in failed if serious_own(r, rows, inherited)]))
     out = dict(arms=arms, failures=[dict(id=i, codes=r['codes'], why=r['why'], inherited=i in inherited)
-                                    for i, r in sorted(rows.items()) if r['verdict'] == 'FAIL'], sha256=inputs(work))
+                                    for i, r in sorted(counted.items()) if r['verdict'] == 'FAIL'],
+               context_failures=[dict(id=i, codes=r['codes'], why=r['why']) for i, r in sorted(context.items()) if r['verdict'] == 'FAIL'],
+               sha256=inputs(work))
     put(work / 'report-recheck.json', json.dumps(out, indent=1, ensure_ascii=False) + '\n')
     return out
 
@@ -151,7 +188,11 @@ def recheck_report(work):
 def worked_rows(work):
     rows = []
     for n in WORKED:
-        setting = [dict(r, id=R.worked_id(n, r['number'])) for r in load(work / f'w{n:02}' / 'records.jsonl')]
+        folder = work / f'w{n:02}'
+        raw = load(folder / 'records.jsonl')
+        errors = C.worked(raw, folder)
+        need(not errors, f'w{n:02} fails its form check: ' + '; '.join(errors[:5]))
+        setting = [dict(r, id=R.worked_id(n, r['number'])) for r in raw]
         rows += sorted(setting, key=lambda r: (R.digest('amendment11-worked|' + r['id']), r['id']))[:WORKED_SAMPLE]
     return rows
 

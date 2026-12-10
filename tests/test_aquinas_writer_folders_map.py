@@ -89,7 +89,7 @@ class WriterFoldersMap(unittest.TestCase):
 
     def test_plain_folder_drops_private_metadata_and_exposes_only_permitted_fields(self):
         accepted = [dict(number=n, form='CLAIM' if n <= 100 else 'CN', question='Synthetic?', answer='Unwritten.',
-                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component=component(n)) for n in record_numbers(1)]
+                         quotes=[], told=[], case=[], private='DO NOT SHIP', arm='a', id=record_id('a',1,n), section='01', component=component(n, 1)) for n in record_numbers(1)]
         files = f.make_files('plain', section=1, accepted=accepted, **self.kw)
         self.assertNotIn(b'DO NOT SHIP', b''.join(files.values()))
         self.assertNotIn(b'secret-name', b''.join(files.values()))

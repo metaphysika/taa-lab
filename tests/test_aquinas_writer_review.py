@@ -311,7 +311,7 @@ class WriterReview(unittest.TestCase):
 
     def test_14_corpus_requires_accepted_resolved_paths_hashes_and_schema(self):
         accepted={}
-        for name,component in zip(r.CORPUS_FILES,('format','worked','source','qa','cn')):
+        for name,component in zip(r.CORPUS_FILES,('format','worked','source','qa')):
             path=self.root/name
             raw=f.dump([dict(component=component,user='Synthetic user.',assistant='Synthetic answer.')])
             path.write_bytes(raw)
@@ -342,7 +342,7 @@ class WriterReview(unittest.TestCase):
         self.assertNotIn(b'packet-',delivered)
         self.assertNotIn(b'partners',delivered)
         accepted=[dict(number=n,form='CLAIM',question='Synthetic.',answer='Synthetic.',quotes=[],told=[],case=[],
-                       arm='a',section='01',component=r.component(n),id=r.record_id('a',1,n)) for n in r.record_numbers(1)]
+                       arm='a',section='01',component=r.component(n, 1),id=r.record_id('a',1,n)) for n in r.record_numbers(1)]
         plain=f.make_files('plain',section=1,accepted=accepted,texts=texts,groups=groups,marks=marks)
         self.assertIn(b'packet-01-c01',plain['cases.jsonl'])
 

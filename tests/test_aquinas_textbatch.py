@@ -53,19 +53,42 @@ class TextBatch(unittest.TestCase):
         self.assertEqual((result['arms']['b']['serious'], result['arms']['b']['stop'], result['stop']), (6, True, True))
         self.assertEqual(result['repair'], sorted(a + [i.replace('a-', 'b2-', 1) for i in a] + b))
         # The writers repair; the batches are taken in again, and only the repaired records are read again.
-        for arm, s in (('a', 1), ('b2', 1), ('b', 2)):
-            path = self.work / 'accepted' / f'{arm}-{s:02}.jsonl'
-            C.put(path, dump(dict(r, answer=r['answer'] + ' mended') for r in load(path)))
-        C.put(self.work / 'keys' / 'pair-01.json', json.dumps(C.pair_hashes(self.work, 1)))
+        def mend(ids):
+            for arm, s in (('a', 1), ('b2', 1), ('b', 2)):
+                path = self.work / 'accepted' / f'{arm}-{s:02}.jsonl'
+                C.put(path, dump(dict(r, answer=r['answer'] + ' mended') if r['id'] in ids else r for r in load(path)))
+            C.put(self.work / 'keys' / 'pair-01.json', json.dumps(C.pair_hashes(self.work, 1)))
+        with self.assertRaisesRegex(ValueError, 'no recheck folders'):
+            T.recheck_report(self.work)
+        mend(set(result['repair']) - {b[0]})
         with self.assertRaisesRegex(ValueError, 'changed after'):
             T.report(self.work)
+        with self.assertRaisesRegex(ValueError, 'not repaired: ' + b[0]):
+            T.recheck(self.work)
+        mend({b[0], R.record_id('a', 1, T.sample('a', 1)[5])})
+        with self.assertRaisesRegex(ValueError, 'not listed for repair'):
+            T.recheck(self.work)
+
+    def test_recheck_counts_only_repairs_and_reports_partners_apart(self):
+        a = R.record_id('a', 1, T.sample('a', 1)[0])
+        plain = R.record_id('b2', 1, T.sample('a', 1)[1])
+        for name in T.names():
+            # The plain record inherits DROPS but adds a serious fault its original lacks.
+            self.verdicts(name, [a, a.replace('a-', 'b2-', 1), plain], {a.replace('a-', 'b2-', 1): 'DROPS', plain: 'ADDS'})
+        first = T.report(self.work)
+        self.assertEqual((first['arms']['b2']['serious'], first['arms']['b2']['inherited']), (1, 1))
+        for arm in ('a', 'b2'):
+            path = self.work / 'accepted' / f'{arm}-01.jsonl'
+            C.put(path, dump(dict(r, answer=r['answer'] + ' mended') if r['id'] in first['repair'] else r for r in load(path)))
+        C.put(self.work / 'keys' / 'pair-01.json', json.dumps(C.pair_hashes(self.work, 1)))
         T.recheck(self.work)
-        self.assertEqual(len(json.loads((self.work / 'keys' / 'k-pl.json').read_bytes())['ids']), 6)
-        self.assertEqual(len(json.loads((self.work / 'keys' / 'k-as.json').read_bytes())['ids']), 6)
-        self.verdicts('k-pl', a[:1])
-        self.verdicts('k-as', [])
+        partner = plain.replace('b2-', 'a-', 1)
+        self.verdicts('k-pl', [partner])
         after = T.recheck_report(self.work)
-        self.assertEqual((after['arms']['a']['failed'], after['arms']['b']['failed']), (1, 0))
+        self.assertEqual(after['arms']['a'], dict(read=1, failed=0, own=0, inherited=0, serious=0))
+        self.assertEqual(after['arms']['b2']['read'], 2)
+        self.assertEqual([f['id'] for f in after['context_failures']], [partner])
+        self.assertNotIn('stop', after)
 
     def test_worked_sample_reads_eight_of_each_setting(self):
         for n in T.WORKED:
