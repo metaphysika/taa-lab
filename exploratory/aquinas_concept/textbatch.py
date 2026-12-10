@@ -7,6 +7,9 @@ python -m exploratory.aquinas_concept.textbatch MODE WORK
   report         the failure counts, the serious ones, and the records to repair (report-texts.json)
   recheck        folders k-pl and k-as: only the repaired records, read again by a fresh reader
   recheck-report the failure counts after repair (report-recheck.json)
+  round2-start   owner decision 2026-12-10: list the records still failing after the recheck (keys/round2.json)
+  recheck2       folders k2-pl and k2-as: the second round's repaired records, read again
+  recheck2-report the counts after the second repair, reported apart (report-recheck2.json)
   worked         folder h-worked: 8 sampled records of every worked setting w02 to w16, no key and no reason
   worked-report  the worked answers that differ from the key (report-worked.json)
 
@@ -31,6 +34,7 @@ PER_READER = 100
 WORKED = range(2, 17)
 WORKED_SAMPLE = 8
 WORKED_LIMIT = 4  # of 120, the rate of amendment 5's 2 of 56
+ROUND2 = 'round2.json'
 
 
 def text(arm):
@@ -133,21 +137,23 @@ def report(work):
     return out
 
 
-def recheck(work):
-    """After the writers repair and `calibration accept` takes the batches in again."""
-    first = json.loads((work / 'report-texts.json').read_bytes())
+def check_repairs(work, baseline, failures, repair):
+    """Only the listed records changed, and every failed one changed (or may stay as a pair difference alone)."""
     now = record_hashes(work)
-    need(set(now) == set(first['records']), 'the accepted record list changed')
-    changed = {i for i in now if now[i] != first['records'][i]}
-    need(not changed - set(first['repair']), 'records changed that were not listed for repair: ' + ', '.join(sorted(changed - set(first['repair']))))
+    need(set(now) == set(baseline), 'the accepted record list changed')
+    changed = {i for i in now if now[i] != baseline[i]}
+    need(not changed - set(repair), 'records changed that were not listed for repair: ' + ', '.join(sorted(changed - set(repair))))
     # A record failed only for a pair difference (no code of its own) may stay as it is when its partner was repaired;
     # it is still read again with the pair.
-    pair_only = {f['id'] for f in first['failures'] if not f['codes'] and f['pair_difference']
+    pair_only = {f['id'] for f in failures if not f['codes'] and f.get('pair_difference')
                  and f['id'].replace('b2-', 'a-', 1) in changed}
-    unrepaired = {f['id'] for f in first['failures']} - changed - pair_only
+    unrepaired = {f['id'] for f in failures} - changed - pair_only
     need(not unrepaired, 'failed records were not repaired: ' + ', '.join(sorted(unrepaired)))
+
+
+def recheck_folders(work, repair, prefix):
     chosen = {}
-    for i in first['repair']:
+    for i in repair:
         arm, section, _, number = i.split('-')
         arm = 'b2' if arm in ('a', 'b2') else 'b'
         chosen.setdefault(arm, set()).add((int(section), int(number)))
@@ -155,15 +161,46 @@ def recheck(work):
     for arm, picked in chosen.items():
         sections = sorted({s for s, _ in picked})
         check_sources(work, arm, sections)
-        name = f'k-{"pl" if arm == "b2" else "as"}'
+        name = f'{prefix}-{"pl" if arm == "b2" else "as"}'
+        need(not (work / 'keys' / f'{name}.json').exists(), f'{name} already exists; it is kept as made')
         files, key = files_for(work, arm, sections[0], folder_rows(work, arm, sections, picked), 'recheck')
-        folders[name], keys[name] = files, dict(key, inputs=inputs(work), repair=first['repair'])
+        folders[name], keys[name] = files, dict(key, inputs=inputs(work), repair=repair)
     write(work, folders, keys)
     print(json.dumps({name: len(k['ids']) for name, k in keys.items()}))
 
 
-def recheck_report(work):
-    names_ = [n for n in ('k-pl', 'k-as') if (work / 'keys' / f'{n}.json').exists()]
+def recheck(work):
+    """After the writers repair and `calibration accept` takes the batches in again."""
+    first = json.loads((work / 'report-texts.json').read_bytes())
+    check_repairs(work, first['records'], first['failures'], first['repair'])
+    recheck_folders(work, first['repair'], 'k')
+
+
+def round2_start(work):
+    """Owner decision of 2026-12-10, after the recheck: one more repair round for the records still failing,
+    with the (a) partner of a failed context record. Run once, before any of them is repaired."""
+    need((work / 'report-recheck.json').exists(), 'no recheck report')
+    need(not (work / 'keys' / ROUND2).exists(), 'round 2 was already started')
+    after = json.loads((work / 'report-recheck.json').read_bytes())
+    need(after['sha256'] == inputs(work), 'records changed after the recheck')
+    failures = [dict(id=f['id'], codes=f['codes'], pair_difference=bool(f.get('pair_difference')))
+                for f in after['failures'] + after['context_failures']]
+    failed = {f['id'] for f in failures}
+    repair = sorted(failed | {i.replace('a-', 'b2-', 1) for i in failed if i.startswith('a-')})
+    put(work / 'keys' / ROUND2, json.dumps(dict(records=record_hashes(work), failures=failures, repair=repair), indent=1) + '\n')
+    return dict(repair=repair)
+
+
+def recheck2(work):
+    """After the second repair round is taken in again: folders k2-pl and k2-as; the round-1 k folders stay."""
+    need((work / 'keys' / ROUND2).exists(), 'round 2 was not started')
+    start = json.loads((work / 'keys' / ROUND2).read_bytes())
+    check_repairs(work, start['records'], start['failures'], start['repair'])
+    recheck_folders(work, start['repair'], 'k2')
+
+
+def recheck_report(work, prefix='k', report_name='report-recheck.json'):
+    names_ = [n for n in (f'{prefix}-pl', f'{prefix}-as') if (work / 'keys' / f'{n}.json').exists()]
     need(names_, 'no recheck folders were made')
     repaired = set()
     for n in names_:
@@ -181,12 +218,17 @@ def recheck_report(work):
         arms[arm].update(read=len(mine), failed=len(failed), own=len([r for r in failed if r['id'] not in inherited]))
         arms[arm].update(inherited=arms[arm]['failed'] - arms[arm]['own'],
                          serious=len([r for r in failed if serious_own(r, rows, inherited)]))
-    out = dict(arms=arms, failures=[dict(id=i, codes=r['codes'], why=r['why'], inherited=i in inherited)
+    out = dict(arms=arms, failures=[dict(id=i, codes=r['codes'], why=r['why'], inherited=i in inherited,
+                                         pair_difference=bool(r.get('pair_difference')))
                                     for i, r in sorted(counted.items()) if r['verdict'] == 'FAIL'],
                context_failures=[dict(id=i, codes=r['codes'], why=r['why']) for i, r in sorted(context.items()) if r['verdict'] == 'FAIL'],
                sha256=inputs(work))
-    put(work / 'report-recheck.json', json.dumps(out, indent=1, ensure_ascii=False) + '\n')
+    put(work / report_name, json.dumps(out, indent=1, ensure_ascii=False) + '\n')
     return out
+
+
+def recheck2_report(work):
+    return recheck_report(work, 'k2', 'report-recheck2.json')
 
 
 def worked_rows(work):
@@ -227,11 +269,12 @@ def worked_report(work):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('mode', choices=('readers', 'report', 'recheck', 'recheck-report', 'worked', 'worked-report'))
+    p.add_argument('mode', choices=('readers', 'report', 'recheck', 'recheck-report', 'round2-start', 'recheck2', 'recheck2-report', 'worked', 'worked-report'))
     p.add_argument('work', type=Path)
     a = p.parse_args()
     result = dict(readers=readers, report=report, recheck=recheck, worked=worked)
-    result.update({'recheck-report': recheck_report, 'worked-report': worked_report})
+    result.update({'recheck-report': recheck_report, 'worked-report': worked_report, 'round2-start': round2_start,
+                   'recheck2': recheck2, 'recheck2-report': recheck2_report})
     out = result[a.mode](a.work)
     if isinstance(out, dict):
         print(json.dumps({k: v for k, v in out.items() if k in ('arms', 'stop', 'repair', 'read', 'differ', 'passes')}, indent=1))
