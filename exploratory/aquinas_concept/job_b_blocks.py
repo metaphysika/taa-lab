@@ -53,6 +53,18 @@ def build(blocks, source):
     return None
 
 
+def turn(rows, blocks, apart):
+    """apart: {question: the question whose answer it must not offer}, for a wrong answer that a reading showed to be defensible.
+
+    Only that block is turned, to the first turning that fits, so every other item stays as it was read.
+    """
+    for number, other in apart.items():
+        first = (number - 1) // 5 * 5
+        cycle = next(p for p in permutations(range(5)) if all(p[i] != i for i in range(5)) and p[number - 1 - first] == other - 1 - first)
+        rows = rows[:first] + rows_of(blocks[first:first + 5], cycle) + rows[first + 5:]
+    return rows
+
+
 def check(blocks, folder):
     """(problems, items). The finished items must also pass the first outline's checker."""
     cfg = C.task(folder)
@@ -80,6 +92,9 @@ def check(blocks, folder):
     rows = build(blocks, cfg['source'])
     if rows is None:
         return ['records: answer lengths cannot be balanced; vary the lengths within the blocks'], None
+    pins = Path(folder) / 'apart.json'
+    if pins.exists():
+        rows = turn(rows, blocks, {int(k): v for k, v in json.loads(pins.read_text(encoding='utf-8')).items()})
     return C.recall(rows, folder), rows
 
 

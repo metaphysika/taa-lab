@@ -13,7 +13,7 @@ One Kaggle job, launched once. The rules are in amendment 2 ("Rules for Job B, f
 - Model: `google/gemma-3/transformers/gemma-3-12b-it/1`, untrained, 4-bit, one T4, internet off, greedy, at most 256 new tokens. The item is the user turn, with no system text.
 - 1,574 replies: 360 recall questions in four orders (1,440), 60 "did the worker do right?" items, and 74 statements.
 - Surprise on the 288 held-out study records, 96 for each text. It is saved for every token.
-- The model is given only the committed token lists: `exploratory/aquinas_concept/job_b_inputs_v1.json`, SHA-256 `INPUTS_SHA256`. All of it is public.
+- The model is given only the committed token lists: `exploratory/aquinas_concept/job_b_inputs_v1.json`, SHA-256 `f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c`. All of it is public.
 - The program saves raw replies and raw surprise only. Scoring is done afterward, offline, by `job_b_inputs score`.
 
 ## What is decided
@@ -43,6 +43,7 @@ One Kaggle job, launched once. The rules are in amendment 2 ("Rules for Job B, f
 ## How far a result goes
 
 - A recall question can be right because the model knows Aquinas or the sky, because the answer fits the question by sense, or by luck. The score does not separate these.
+- A small Claude model answers 80% to 87% of the recall questions without the text. So even a usable recall check leaves little room at the top.
 - The items were written by Gemini 4 Neon and read by Claude. No human has checked them all.
 - The numbers hold for this model in this 4-bit form, with these prompts.
 
@@ -57,6 +58,8 @@ One Kaggle job, launched once. The rules are in amendment 2 ("Rules for Job B, f
 | All five sets of items pass form and overlap with at most 2 replacement rounds | 75% |
 
 The last one has already failed: amendment 13 rewrote four of the five sets.
+
+**A second forecast, made after the items were read and before any run:** recall can be an entry check, 40%. A small Claude model that had no text got 100, 96, and 104 of 120 right in one order (packet, prose, astronomy). Gemma must be right in all four orders, and may know less, so this does not settle it.
 
 ## Time
 

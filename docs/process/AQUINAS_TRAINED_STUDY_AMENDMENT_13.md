@@ -27,7 +27,8 @@ Replacing items one by one, with only a number and a code, would ask the same ou
 - **What it does not stop.** A question may still fit one answer better than the others to someone who knows the subject. The program bars answers that repeat more of their own question's words than the others do. The rest shows up in the base model's score, whose limit stands: at most 72 of 120 known.
 - The form of the finished items, the four orders, the scoring, and the first outline's other checks stand. The question types become five of what the text holds and five of its reasons in each section.
 - **A reading without the text.** Added after the first new set (the packet) was written and read, and before the other two were. A fresh Claude Haiku, which is not the model under test, answers every question with no text. On the packet it got 95 of 120 (30 by luck), so many answers could still be matched to their questions by sense. The outline now has a pairing test (rule 5). In each set, a block in which this reader gets all five right is written again, once, under the code PAIRING. After that the reading is printed and fails nothing. Gemma is not used for this, and the limit on what it may know does not change.
-- **A failed item** takes its whole block with it. A block may be replaced twice.
+- **What the rewriting did.** It did not make the questions harder to match. In one order each, the reader got 95, then 100 on the packet; 88, then 96 on the prose; and 102, then 104 on the astronomy text. The second number is printed as the result.
+- **A failed item** takes its whole block with it. A block may be replaced twice. If only one of the wrong answers is at fault, the block may instead be turned, so that the question leaves that answer out; then the block is read again. This was added when prose question 64 failed after the last rewrite, and was used once.
 
 ## 3. Statements, version 2
 
@@ -43,4 +44,4 @@ No rule asked a fresh reader to answer the finished questions from the text. Now
 
 ## 6. Who writes
 
-The writers are Neon tasks, as before. Antigravity's Gemini quota ran out on 2026-12-10, so they may run through Cursor, at medium effort. The second drafts raise the number of Gemini jobs from the 5 to 8 first counted to about 9 or 10.
+The writers are Neon tasks, as before. Antigravity's Gemini quota ran out on 2026-12-10, so they may run through Cursor, at medium effort. The second drafts raise the number of Gemini jobs from the 5 to 8 first counted to 12.

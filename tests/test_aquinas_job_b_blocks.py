@@ -29,6 +29,14 @@ class Blocks(unittest.TestCase):
         self.assertTrue(all(24 <= ranks[k] <= 36 for k in range(4)))
         self.assertEqual(rows, B.build(made(), 'packet'))
 
+    def test_a_turned_block_leaves_out_the_named_answer_and_nothing_else_moves(self):
+        blocks = made()
+        before = B.build(blocks, 'packet')
+        after = B.turn(before, blocks, {64: 62})
+        self.assertNotIn(blocks[61]['answer'], after[63]['wrong'])
+        self.assertEqual(before[:60] + before[65:], after[:60] + after[65:])
+        self.assertEqual(set(Counter(w for r in after[60:65] for w in r['wrong']).values()), {3})
+
     def test_stems_leave_out_the_label_and_common_words(self):
         self.assertEqual(B.stems('In Dolmage, section 7, The Moon, why does lunar dust scatter?', 'Dolmage, section 7, The Moon'), {'lunar', 'dust', 'scatt'})
 
