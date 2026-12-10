@@ -18381,3 +18381,23 @@ Written before any record of the pilot or round 3 exists. Nothing is running, an
 - **Freeze.** `writer_freeze_v5.json` replaces v4, which is kept.
 
 **Forecast** (amendment 10, section 9): pilot passes 45%; round 3 (a) passes 65%; (b) fidelity 55%; (b) padding 65%; (b2) own faults 70%; second readers confirm at most two thirds of first failures 50%; near-copies and tokens pass 85%; round 3 passes in full 30%.
+
+## 2026-12-09: Aquinas amendment 10 pilot, section 05: failed; work stops for Chris (v0.24.156, offline, $0)
+
+Fresh Sonnet `folder-writer` tasks wrote section 05, (a) and (b), 66 records each (55 Q&A and 11 connecting), in `C:/t/pilot10`. The (a) writer said it had skipped part of the final read-through, and was sent back to finish it; it changed seven records. A fresh Neon audit reader settled all 62 flagged (b) records as E0. Fresh Neon readers on Antigravity and Cursor read fidelity and idle sentences, and two fresh Neon second readers rechecked every failure among as many passed records. All files and `report-pilot.json` stay in `C:/t/pilot10`, outside the repository. These records are never used as training text.
+
+| Check | (a) | (b) | Pilot limit | Calibration rate for comparison |
+| --- | ---: | ---: | ---: | ---: |
+| Fidelity, confirmed by the second reader, of 66 | 3 | 6 | 2 | 5% (3.3) |
+| Fidelity, first reader | 3 | 6 | | |
+| Padded, of 66 | 26 | 28 | 6 | 10% (6.6) |
+| CIRCLE among TERM records | 1 of 5 | 0 of 5 | | 10% |
+
+- **The second reader confirmed all nine failures.** It also failed 1 of the 6 passed (b) records it was given, and 0 of the 3 passed (a) records.
+- **(a)'s three failures are one misreading,** repeated in three records ("the goodness of the cause to which the action is compared"). (b)'s six are dropped qualifications, a hedge turned into a fact ("seems to halt" into a pause), and misplaced limits.
+- **Padding is about 40% in both arms,** six times the pilot limit, and four times the calibration's. Both writers said the section is thin: about 16 or 17 claims for 55 Q&A records, so the records restate the same claims. The (a) writer said it added restatements to bring edited answers back over the 120-word floor.
+- Idle readers passed their controls. Longest record 355 tokens.
+
+**Against the forecast** (amendment 10, section 9): the pilot was given 45% to pass. It failed. The second readers confirmed all nine failures, against the 50% given that they would confirm at most two thirds.
+
+**By the rules** (amendment 10, section 6): work stops, and the plan goes back to Chris. Round 3 does not start.
