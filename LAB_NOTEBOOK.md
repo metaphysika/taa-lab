@@ -18483,3 +18483,15 @@ All reading for amendment 11 is done on the text in `C:/t/text11` (outside the r
 **Reader.** One Gemini 4 Neon job (high) on `k2-pl`, in an isolated copy under `C:/t/rd11`, for 13 Neon jobs this stage. No model is trained or tested.
 
 **Forecast (planner, before reading).** Of the 5 counted records, at least 4 pass (65%). No serious failure (90%). (b2) 03 record 43 is the likeliest to fail, as a pair difference.
+
+## 2026-12-10: Aquinas amendment 11, second repair round: results (v0.24.159, offline, $0)
+
+Reported apart from the first recheck, whose figures stand as the "after repair" result. Decision and forecast: the previous entry. No model was trained or tested.
+
+**Repairs.** All five listed records were repaired and taken in again, and the accepted text differs from the round-2 backup in exactly those five. One more change after the previous entry, disclosed: the section 06 record 35 repair that restored both exceptions (scandal or disturbance, and laws against the Divine good) retells three listed source cases (packet-06-c04 to c06; a Sonnet flag reader put it at E1). That took (a) 06 over its cap of 9 case-using answers, and the program proposed replacing (a) 06 record 68, which is not on the round-2 list. Rather than widen the round, the same repairer narrowed record 35 and its partner: the law "is just from its form; whether it binds in conscience also depends on other things the article treats, namely its end and its lawgiver." It names no exception and no case. The batch is accepted at 4 told of 9.
+
+**Reading (`report-recheck2.json`).** One Gemini 4 Neon job (high) on `k2-pl` (3 pairs), the 13th Neon job this stage. Counted: (a) 0 of 2 failed; (b2) 1 of 3 failed, 0 serious. The one failure is (b2) 03 record 43, a pair difference only, with no fault code of its own. Its (a) partner keeps Aquinas's "only by way of similitude is there any participation" wording (Chris's option A), and the repaired plain record says that creatures without reason share in their own way and that only the name of law is by likeness. No context failures.
+
+**Forecast check.** "At least 4 of 5 pass" (65%): met. "No serious failure" (90%): met. "(b2) 03 record 43 the likeliest failure, as a pair difference": it was. As decided, there is no third round; the pair difference stands as reported.
+
+**Next.** The freeze of the accepted text, and the first training pilot plan for Chris (paid; exact-commit approval).
