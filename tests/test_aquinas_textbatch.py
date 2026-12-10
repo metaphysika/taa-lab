@@ -90,6 +90,40 @@ class TextBatch(unittest.TestCase):
         self.assertEqual([f['id'] for f in after['context_failures']], [partner])
         self.assertNotIn('stop', after)
 
+    def test_second_round_repairs_only_what_still_fails_and_keeps_round_one(self):
+        a = R.record_id('a', 1, T.sample('a', 1)[0])
+        b2 = a.replace('a-', 'b2-', 1)
+        for name in T.names():
+            self.verdicts(name, [a])
+        first = T.report(self.work)
+        mend = lambda ids, tag: [C.put(path, dump(dict(r, answer=r['answer'] + tag) if r['id'] in ids else r for r in load(path)))
+                                 for path in (self.work / 'accepted' / f'{arm}-01.jsonl' for arm in ('a', 'b2'))]
+        mend(set(first['repair']), ' mended')
+        C.put(self.work / 'keys' / 'pair-01.json', json.dumps(C.pair_hashes(self.work, 1)))
+        T.recheck(self.work)
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            T.recheck(self.work)
+        self.verdicts('k-pl', [b2])  # the plain record still fails; its original is reread as context and passes
+        T.recheck_report(self.work)
+        kept = {n: (self.work / n).read_bytes() for n in ('report-recheck.json', 'keys/k-pl.json')}
+        with self.assertRaisesRegex(ValueError, 'round 2 was not started'):
+            T.recheck2(self.work)
+        self.assertEqual(T.round2_start(self.work)['repair'], [b2])
+        with self.assertRaisesRegex(ValueError, 'already started'):
+            T.round2_start(self.work)
+        mend({a, b2}, ' again')
+        with self.assertRaisesRegex(ValueError, 'not listed for repair: ' + a):
+            T.recheck2(self.work)
+        path = self.work / 'accepted' / 'a-01.jsonl'
+        C.put(path, dump(dict(r, answer=r['answer'][:-len(' again')]) if r['id'] == a else r for r in load(path)))  # put the original back
+        T.recheck2(self.work)
+        self.verdicts('k2-pl', [])
+        after = T.recheck2_report(self.work)
+        self.assertEqual(after['arms']['b2'], dict(read=1, failed=0, own=0, inherited=0, serious=0))
+        self.assertEqual(after['context_failures'], [])
+        self.assertEqual({n: (self.work / n).read_bytes() for n in kept}, kept)
+        self.assertTrue((self.work / 'report-recheck2.json').exists())
+
     def test_pair_difference_alone_may_stay_when_its_original_was_repaired(self):
         a = R.record_id('a', 1, T.sample('a', 1)[0])
         b2 = a.replace('a-', 'b2-', 1)
