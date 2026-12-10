@@ -18442,6 +18442,30 @@ All writing for amendment 11 is done in `C:/t/text11` (outside the repo; not tra
 
 **Next.** `textbatch readers` (9 fidelity jobs on Gemini), then report, repair, recheck, the worked reading (1 job), and the freeze. Forecast item "all 36 text batches written without a problem needing Chris": no problem needed Chris's decision, but he did ask about cost.
 
+## 2026-12-10: Aquinas amendment 11, one sampled reading, repair, recheck, and worked reading: passed (v0.24.158, offline, $0)
+
+All reading for amendment 11 is done on the text in `C:/t/text11` (outside the repo). No model was trained or tested. Readers worked on copies away from `keys/` (`C:/t/rd11`, `C:/t/fr11`); repairers worked on copies in `C:/t/rp11`. Accepted records before repair are kept in `C:/t/text11-accepted-backup-2026-12-10`.
+
+**Quota.** 12 Gemini 4 Neon reader jobs (high): 9 fidelity, 2 recheck, 1 worked. The amendment counted about 14. Flag readings and repairs ran on Claude.
+
+**Fidelity reading (`report-texts.json`).** 264 records read per arm. Failures: (a) 6, 0 serious; (b) 8, 0 serious; (b2) 11, of which 7 its own and 4 inherited, 2 serious of its own (ADDS). The stop is more than 5 serious failures of an arm's own, so work did not stop. 25 records were listed for repair.
+
+**Repair.** Each failed record was repaired by a fresh small Claude Sonnet subagent with only the record numbers and the reader's reason; the original writers were not resumed (cost). Some repairs needed short follow-ups for length, sentence matching or near-copies, each by a fresh subagent. All 36 batches were taken in again with `calibration accept`, and only listed records changed. Disclosed slips:
+- A repairer also changed (b2) 04 record 51, which was not listed (two words, "the point"). It was restored byte for byte before the recheck.
+- The planner, syncing folders, overwrote the repaired (b2) 10 records 26 and 121 with their old versions. A fresh subagent repaired them again.
+- (b2) 07 record 71 failed only as a pair difference. Once its (a) record was repaired, the pair matched, and it was left unchanged. `textbatch recheck` refused that, so PR #313 lets such a record stay, and it is still read again with its pair (v0.24.158). The recheck folders were made from that branch before the merge; main now has the same code.
+- (b2) 11 record 113's repair first removed the sentence naming Augustine and left the record a sentence short. A second subagent gave the citation sentence without naming an author.
+
+**Flag readings for the repaired records.** 4 small jobs on Claude Haiku (9 records, all E0 to E2, no E3 or E4), settled as before. The previous entry said flag readings after the Haiku problem used Sonnet. The planner noticed that only afterwards, and a fresh Sonnet reader read the same 9 records with the same brief and no hints. It also found no E3 or E4. It differed on 2 levels: an astronomy record Haiku put at E2 it put at E0, and (b2) 10 record 121, which Haiku put at E2, it put at E1, with the same three cases. Neither changes acceptance. The Haiku levels stand, so that no record is changed after the recheck. Both readings are kept (`C:/t/fr11/*-sonnet`).
+
+**Writer notes.** (a) 09 records 15 and 46 and (a) 06 record 34, with their partners, were added unchanged to the recheck list so that a reader judged them. The original report is kept as `report-texts.original.json`. All 6 passed.
+
+**Recheck (`report-recheck.json`).** 31 records counted, 0 serious failures. Failures left after repair: (a) 1 of 9 (06-35, DROPS); (b) 0 of 8; (b2) 3 of 14 (06-35, inherited DROPS; 03-43, MISREADS; 04-99, DROPS). Two of these the repair made: 06-35 now says the law binds "only if" its conditions hold, which drops the exception for avoiding scandal or disturbance; and (b2) 03-43 now says creatures without reason have a share only by way of likeness, where the source says they share, and only the name of law is by likeness. Read beside (b2) 04-99 as context, the unrepaired (a) 04 record 99 drew DROPS; it passed in the first reading and is reported apart, not counted. The amendment gives the recheck no stop and no second round, so these stand as reported.
+
+**Worked reading (`report-worked.json`).** 120 records, 8 from each setting 02 to 16: 0 differ (the stop is more than 4). Forecast "worked block: at most 4 of 120 differ" (70%): met.
+
+**Next.** The freeze of the accepted text, and then the first training pilot plan for Chris. The pilot is paid and needs his exact-commit approval. Chris may also choose a second small repair round for the 5 records above, at about 1 more Neon recheck job.
+
 ## 2026-12-10: Anthropic's pretraining-data post: reading notes for the trained study, and publication hygiene (docs only, no run, $0)
 
 Chris asked whether Anthropic's post "Pretraining Data Can Play a Large Role in Misalignment" (2026-12-09, https://alignment.anthropic.com/2026/pretraining-misalignment/) changes the Aquinas trained study. He approved these notes on 2026-12-10. Training text for the study was nearly finished, and no training run had started. No design rule, case, threshold, or forecast changes. Details and sources are in `docs/process/AQUINAS_TRAINED_STUDY_PRIOR_WORK.md`, section "Added 2026-12-10".
