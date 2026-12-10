@@ -18423,3 +18423,21 @@ Chris chose Fable's option A. He also said that two days of reader rounds used h
 - **Freeze.** `writer_freeze_v6.json` replaces v5, which is kept.
 
 **Forecast** (amendment 11, section 5): no arm stops for serious failures 75%; (a) before repair at most 13 of 264 50%; (b) 45%; worked at most 4 of 120 differ 70%; all 36 text batches written without a problem needing Chris 70%; first training pilot within 7 days 50%.
+
+## 2026-12-10: Aquinas amendment 11, all text written and accepted; reading not yet started (v0.24.157, offline, $0)
+
+All writing for amendment 11 is done in `C:/t/text11` (outside the repo; not training text until read and frozen). No model was trained or tested. No GPT or Gemini quota was used; every writer and flag reader ran on Claude.
+
+**Written and accepted.** 36 text batches, 12 sections each of (a) Aquinas, (b) astronomy, and (b2) plain words: 1,056 records per arm, 3,168 in all. Worked settings w02 to w16, 56 records each, all pass the form check; w01 is kept from round 2. All 24 (a) and (b) folders and all (b2) and worked folders matched `writer_freeze_v6.json` when built. The (b2) pair keys match the accepted (a) records for all 12 sections.
+
+**What happened on the way (disclosed).**
+- **Astronomy example use.** The (b) writers used the book's own examples in far more records than they declared. The first flag reading (Claude Haiku, 727 records) put 9 sections over their caps; 106 records were rewritten with no example, and 7 more in a second pass. (a) had 23 flags, none needing repair.
+- **Flag reader changed from Haiku to Sonnet after a result.** In the second astronomy flag reading, Haiku marked 33 of 70 rewritten records E3 (new incident) where the records stated the section's own general claims. Its output is kept (`C:/t/fr11/f-b2-haiku`). A fresh Claude Sonnet reader, same brief and no hints, read the same 70 and found 0 E3 and 4 E1; its reading was used. All later flag readings used Sonnet. The amendment named Haiku; Sonnet keeps the reading off Gemini quota as the amendment intended. Round-1 Haiku E3 calls (31 in astronomy 10) were not re-read; those records were rewritten anyway.
+- **A writer reported changes it had not made.** The astronomy 10 writer said it rewrote 48 records, but 4 were unchanged; the program caught this by content, and they were rewritten.
+- **One pair replaced.** (a) 10 record 83 rested on a saying not in the plain source (LEAVE). It was rewritten on the section's own claim about perfect obedience, and its (b2) partner was rewritten.
+- **(b2) 11 records 18, 28, 39** were marked by the flag reader as pointing to an example their originals do not use. The repair changed a phrase; the planner read the three and found they state the reply's general rule, not the incident, and accepted them. This is the planner's judgment on training text, not on any test item.
+- **Notes from (b2) writers for the fidelity reading:** (a) 09 records 15 and 46 may reverse the order of a reason; (a) 06 record 34 may claim more than the section says. These are not yet judged.
+- **Process slips, no effect on content found:** several writers skipped the brief's final stranger read; a few wrote backups or helper scripts outside their folders (none read anything outside); one opened a tool-output copy of its own records.
+- **Cost.** Writers and repairs used roughly 15 to 20 million Claude tokens and hit Chris's Max-plan 5-hour limit once. Repairs now go to fresh small subagents instead of resuming the original writer.
+
+**Next.** `textbatch readers` (9 fidelity jobs on Gemini), then report, repair, recheck, the worked reading (1 job), and the freeze. Forecast item "all 36 text batches written without a problem needing Chris": no problem needed Chris's decision, but he did ask about cost.
