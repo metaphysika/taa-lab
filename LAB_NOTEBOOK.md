@@ -18552,4 +18552,6 @@ No model was trained or tested. Details: `docs/process/AQUINAS_TRAINED_STUDY_AME
 - One key reader wrote and deleted a scratch file in the folder that also held the keys. It said that it opened nothing else there. Its readings concern first drafts only.
 - Gemini 4 Neon jobs: 12 (5 first drafts at high; 7 at medium, through Cursor). The plan counted 5 to 8. GPT: none.
 
-**Next.** One review by Claude Fable of the program, the items, and the run note. Then the exact approval request for Chris. Job B itself is not approved.
+**Review (Claude Fable): ready after fixes.** No fault in the program, the token lists, or the 17 recall items, 6 worker items, and 6 statements sampled; the rulings it checked were right. Fixed: the note no longer allows a relaunch after the program's own 6-hour stop, and it now says that the surprise check's count was settled by the draw. Added on its advice: the scorer refuses rows from any run but the approved one, and it prints how many invalid replies a kinder reading could place.
+
+**Next.** Merge, stage from the exact merge commit, rehearse, and bring Chris the exact approval request. Job B itself is not approved.
