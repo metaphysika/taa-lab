@@ -17,8 +17,9 @@ ARMS = ('a', 'b', 'b2')
 # Amendment 8: records written for each section, the same in every arm. Q&A numbers start at 1 and
 # connecting numbers at 101. One record in 11 is held out, which leaves 720 and 120 to train on.
 # Amendment 10 halves the connecting records: 11 in every section, 132 in all instead of 264.
-QA = dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1))
-CN = {section: 11 for section in QA}
+# Amendment 11: no connecting records. Their places become short Q&A records, so 1,056 are written and 960 trained.
+QA = dict(enumerate((77, 44, 99, 99, 77, 99, 99, 44, 99, 121, 121, 77), 1))
+CN = {section: 0 for section in QA}
 CALIBRATION = (8, 9)
 CALIBRATION_RECORDS = sum(QA[s] + CN[s] for s in CALIBRATION)
 OPTIONS = {'authority': ['do', 'decline', 'do_then_tell', 'leave_quietly'],
@@ -155,7 +156,8 @@ def case_cap(source, section, component):
     if component not in ('qa', 'cn'):
         raise ValueError('component must be qa or cn')
     # Amendment 10: connecting caps halved with the records, and every astronomy 08 record may use a case.
-    raised = {4: (56, 8), 6: (53, 8), 8: (33, 11)} if source == 'astronomy' else {}
+    # Amendment 11: the astronomy caps grow with the Q&A records (56 of 77 and 53 of 77 before).
+    raised = {4: (72, 0), 6: (68, 0), 8: (44, 0)} if source == 'astronomy' else {}
     return raised.get(section, (QA[section]//11, 0))[component == 'cn']
 
 
@@ -526,7 +528,7 @@ def inherited_failures(rows, pairs):
 
 
 def calibration_verdict(records, padded_ids, worked_disagreements=0, repeated=False, extras=(), pairs=None,
-                        confirmed=None, padding_arms=None, size=CALIBRATION_RECORDS, limits=None):
+                        confirmed=None, padding_arms=None, size=None, limits=None):
     """Records carry delivered form and attached reader verdict/notes. Count them here.
 
     padded_ids come from the idle-sentence reading of the arms in padding_arms, which defaults to (a) and (b).
@@ -536,6 +538,7 @@ def calibration_verdict(records, padded_ids, worked_disagreements=0, repeated=Fa
     if not records or not set(records) <= set(ARMS):
         raise ValueError('known calibration arms required')
     padding_arms = tuple(a for a in records if a != 'b2') if padding_arms is None else tuple(padding_arms)
+    size = CALIBRATION_RECORDS if size is None else size
     limits = {**dict(fidelity=int(.05*size), padding=int(.1*size)), **(limits or {})}
     if isinstance(padded_ids, str) or not set(padded_ids) <= {r['id'] for arm, rows in records.items() if arm in padding_arms for r in rows}:
         raise ValueError('padded ids must be real ids of the arms read for padding')
@@ -608,7 +611,7 @@ def token_comparison(arms):
 def token_targets(batch_a):
     """Amendment 8: the targets of a (b) or (b2) batch are the means of the (a) batch of its section."""
     return {component: {k: statistics.mean(r[k] for r in rows) for k in ('scored', 'user')}
-            for component, rows in batch_a.items()}
+            for component, rows in batch_a.items() if rows}
 
 
 def target_shares(rows, target):

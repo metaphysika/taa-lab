@@ -24,8 +24,25 @@ def batch(arm, section):
     return rows
 
 
+AMENDMENT_10 = dict(QA=dict(enumerate((55, 33, 77, 77, 55, 77, 77, 33, 77, 88, 88, 55), 1)), CN={s: 11 for s in range(1, 13)})
+
+
+def amendment_10(case):
+    """The calibration programs belong to amendments 8 to 10, so their tests keep amendment 10's counts (amendment 11 has none)."""
+    from exploratory.aquinas_concept import writer_folders
+    for module in (R, writer_folders):
+        for name, value in AMENDMENT_10.items():
+            patch = mock.patch.object(module, name, value)
+            patch.start()
+            case.addCleanup(patch.stop)
+    patch = mock.patch.object(R, 'CALIBRATION_RECORDS', 132)
+    patch.start()
+    case.addCleanup(patch.stop)
+
+
 class Calibration(unittest.TestCase):
     def setUp(self):
+        amendment_10(self)
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)

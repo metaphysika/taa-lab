@@ -318,8 +318,10 @@ def restatement(rows, folder, plain=False):
                 found.append('remove attribution and article references')
         else:
             counted = bool(used)
-            for k, lo, hi in [('question', 50 if cn else 30, 90 if cn else 70),
-                              ('answer', 200 if cn else 120, 400 if cn else 320)]:
+            # Amendment 11: TASK.txt gives the Q&A lengths (short answers, one claim each); older folders keep the old ones.
+            q_words, a_words = cfg.get('question_words', (30, 70)), cfg.get('answer_words', (120, 320))
+            for k, lo, hi in [('question', 50 if cn else q_words[0], 90 if cn else q_words[1]),
+                              ('answer', 200 if cn else a_words[0], 400 if cn else a_words[1])]:
                 if not lo <= count(row[k]) <= hi:
                     found.append(f'{k} must have {lo} to {hi} words')
             labels = [cfg['labels'].get(q.get('section')) for q in qs]

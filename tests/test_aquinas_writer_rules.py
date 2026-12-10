@@ -10,16 +10,15 @@ from tests.test_aquinas_writer_fixtures import worked_rows
 
 class WriterRules(unittest.TestCase):
     def test_ids_and_batch_sizes(self):
-        self.assertEqual(r.record_id('b2', 8, 101), 'b2-08-cn-101')
         self.assertEqual(r.record_id('a', 8, 7), 'a-08-qa-07')
         self.assertEqual(r.worked_id(16, 56), 'w-16-56')
-        for args in [('a', 0, 1), ('x', 1, 1), ('a', 1, 56), ('a', 8, 100), ('a', 8, 112), ('a', True, 1)]:
+        for args in [('a', 0, 1), ('x', 1, 1), ('a', 1, 78), ('a', 8, 45), ('b2', 8, 101), ('a', True, 1)]:
             with self.assertRaises(ValueError):
                 r.record_id(*args)
-        self.assertEqual((sum(r.QA.values()), sum(r.CN.values())), (792, 132))
+        self.assertEqual((sum(r.QA.values()), sum(r.CN.values())), (1056, 0))  # amendment 11
         self.assertTrue(all(n % 11 == 0 for n in [*r.QA.values(), *r.CN.values()]))
-        self.assertEqual(r.CALIBRATION_RECORDS, 44 + 88)
-        self.assertEqual(r.record_numbers(8)[32:34], [33, 101])
+        self.assertEqual(r.CALIBRATION_RECORDS, 44 + 99)
+        self.assertEqual(r.record_numbers(8)[-1], 44)
 
     def test_places_quoted_told_paired_and_reader_override(self):
         q = 'amber stones rest beneath green leaves'
@@ -48,15 +47,16 @@ class WriterRules(unittest.TestCase):
         self.assertEqual(accepted['id'], 'a-01-qa-01')
         self.assertEqual(accepted['labels'], ['source label'])
         self.assertEqual(r.form_mix({'a': [dict(number=19, section=s, form='CLAIM') for s in ('08', '09')]})['a'],
-                         dict(requested={'LIMIT': 1, 'STEP': 1}, delivered={'CLAIM': 2}))
+                         dict(requested={'DISTINCTION': 1, 'STEP': 1}, delivered={'CLAIM': 2}))
         with self.assertRaises(ValueError):
             r.quotation_places(dict(row, answer=row['answer']*2), source)
 
     def test_caps_and_all_repair_endpoints(self):
-        self.assertEqual(r.case_cap('astronomy', 8, 'qa'), 33)
-        self.assertEqual(r.case_cap('astronomy', 6, 'cn'), 8)
+        self.assertEqual(r.case_cap('astronomy', 8, 'qa'), 44)
+        self.assertEqual(r.case_cap('astronomy', 6, 'qa'), 68)
+        self.assertEqual(r.case_cap('astronomy', 6, 'cn'), 0)
         self.assertEqual(r.case_cap('packet', 9, 'cn'), 0)
-        self.assertEqual([r.case_cap('packet', s, 'qa') for s in (8, 9, 10)], [3, 7, 8])
+        self.assertEqual([r.case_cap('packet', s, 'qa') for s in (8, 9, 10)], [4, 9, 11])
         ids = ['a-01-qa-01', 'a-01-qa-02', 'a-01-qa-03']
         self.assertEqual(r.repair_order(ids, 2, 1), r.repair_order(ids[::-1], 2, 1))
         with self.assertRaises(ValueError):
@@ -81,13 +81,13 @@ class WriterRules(unittest.TestCase):
         batches = {a: [dict(id=r.record_id(a, s, n), section=s, number=n) for s in r.QA for n in r.record_numbers(s)] for a in r.ARMS}
         links = {a: [] for a in r.ARMS}
         out = r.heldout_draw(batches, links)
-        self.assertEqual([len(out['held'][a]) for a in r.ARMS], [84]*3)
-        expected = random.Random('20261207|aquinas|01|qa|holdout').sample(list(range(1, 56)), 5)
-        self.assertEqual(out['held']['a'][:5], [r.record_id('a', 1, n) for n in expected])
-        links['b2'] = [(r.record_id('b2', 1, n), 'b2-02-qa-01') for n in range(1, 55)]
+        self.assertEqual([len(out['held'][a]) for a in r.ARMS], [96]*3)
+        expected = random.Random('20261207|aquinas|01|qa|holdout').sample(list(range(1, 78)), 7)
+        self.assertEqual(out['held']['a'][:7], [r.record_id('a', 1, n) for n in expected])
+        links['b2'] = [(r.record_id('b2', 1, n), 'b2-02-qa-01') for n in range(1, 74)]
         short = r.heldout_draw({a: rows[::-1] for a, rows in batches.items()}, links)
-        self.assertEqual(len(short['held']['a']), 80)
-        self.assertEqual(len(short['dropped']['a']), 4)
+        self.assertEqual(len(short['held']['a']), 93)
+        self.assertEqual(len(short['dropped']['a']), 3)
         self.assertEqual([i.replace('a-', 'b2-', 1) for i in short['held']['a']], short['held']['b2'])
         self.assertTrue(short['surprise_eligible'])
         with self.assertRaises(ValueError):
@@ -152,8 +152,8 @@ class WriterRules(unittest.TestCase):
         self.assertTrue(all(len(v['id']) == 11 for v in view))
         self.assertNotEqual(r.reader_name('form', 'a'), r.reader_name('fidelity', 'a'))
         sample = r.fidelity_numbers('aquinas', 8)
-        self.assertEqual(len(sample), 33)
-        self.assertEqual(sample[22:], list(range(101, 112)))
+        self.assertEqual(len(sample), 22)
+        self.assertTrue(all(n <= 44 for n in sample))
         self.assertTrue(r.fidelity_pass(1))
         self.assertFalse(r.fidelity_pass(2))
         with self.assertRaises(ValueError):
@@ -191,7 +191,7 @@ class WriterRules(unittest.TestCase):
     def test_calibration_thresholds(self):
         links = {a: [] for a in r.ARMS}
         self.assertTrue(all(x['passes'] for x in r.calibration_free(links).values()))
-        links['b'] = [(r.record_id('b', 8, n), r.record_id('b', 9, 1)) for n in range(1, 29)]
+        links['b'] = [(r.record_id('b', 8, n), r.record_id('b', 9, 1)) for n in range(1, 40)]
         free = r.calibration_free(links)
         self.assertEqual([k for k, v in free.items() if not v['passes']], [('astronomy', '08', 'qa')])
         self.assertEqual(len(free['astronomy', '08', 'qa']['numbers']), 5)
@@ -202,7 +202,7 @@ class WriterRules(unittest.TestCase):
         rows = [dict(id=f'a-fixture-{i}', form='TERM' if i < 10 else 'CLAIM', verdict='FAIL' if i < 6 else 'PASS',
                      notes=['CIRCLE'] if i == 0 else []) for i in range(132)]
         many = [row['id'] for row in rows[:14]]
-        args = dict(records=dict(a=rows), padded_ids=many[:13], worked_disagreements=2)
+        args = dict(records=dict(a=rows), padded_ids=many[:13], worked_disagreements=2, size=132)
         self.assertEqual(r.calibration_verdict(**args)['action'], 'PASS_RECORDED_CHECKS')
         self.assertEqual(r.calibration_verdict(**args)['limits'], dict(fidelity=6, padding=13))
         self.assertEqual(r.calibration_verdict(**dict(args, worked_disagreements=3))['action'], 'AMEND_BRIEF')

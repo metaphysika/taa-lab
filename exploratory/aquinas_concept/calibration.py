@@ -36,8 +36,8 @@ CODES = {'ADDS', 'DROPS', 'REVERSES', 'MISREADS', 'QUOTE', 'WORDS'}
 CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3', 'A', 'O'}
 IDLE = {'AGAIN', 'UNSAID', 'REMARK', 'ASTRAY'}
 # Amendment 8, which restates design 4.1 from the length test.
-# Amendment 10 halves the connecting records, and their planned tokens with them.
-PLANNING = dict(qa=dict(records=720, scored=119_000, user=31_000), cn=dict(records=120, scored=31_500, user=8_000))
+# Amendment 11: 960 short Q&A records trained per arm and no connecting records. The figures are guesses.
+PLANNING = dict(qa=dict(records=960, scored=110_000, user=29_000))
 LINK_REMEDY = {6: 'BLIND_READER_OF_LINKED_PAIRS', 7: 'MOVE_TO_8_AND_0.60', 8: 'STOP_FOR_AMENDMENT'}
 VERDICT = ('id', 'verdict', 'codes', 'notes', 'why')
 READ = ('verdicts.jsonl', 'extras.jsonl', 'answers.jsonl', 'idle.jsonl')

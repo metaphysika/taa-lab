@@ -209,7 +209,8 @@ def make_files(kind, source='packet', section=None, setting=None,
         else:
             cfg.update(section=f'{source}-{section:02}', numbers=record_numbers(section), per_form=QA[section]//11, near=dict(run=near[0], ratio=near[1]),
                        caps={c: case_cap(source, section, c) for c in ('qa', 'cn')},
-                       other_sections=1, max_connections=most_connections(section))
+                       other_sections=1, max_connections=most_connections(section),
+                       question_words=[12, 60], answer_words=[40, 150])  # amendment 11
             if kind == 'restatement' and source == 'packet':
                 cfg['note'] = "The 'On the contrary' paragraph cites an authority against the objections. It is not Aquinas's own statement. Do not quote it or give it as his view."
                 if section == 8:
