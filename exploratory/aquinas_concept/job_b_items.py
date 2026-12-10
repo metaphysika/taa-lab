@@ -1,4 +1,6 @@
-"""Check Job B's draft items for form and overlap (amendment 5, section 7, and amendment 12, section 4). Offline.
+"""Check Job B's draft items for form and overlap (amendment 5, section 7; amendment 12, section 4; amendment 13). Offline.
+
+Recall items get no form reading, since blocks that share their answers settle it, and a statement's is only printed.
 
 python -m exploratory.aquinas_concept.job_b_items folders ITEMS OUT --work WORK --worked01 FOLDER [--only NAME:3,17 ...]
 python -m exploratory.aquinas_concept.job_b_items settle ITEMS OUT
@@ -103,7 +105,7 @@ def folders(items, out, work, worked01, only=(), jobs=5):
         with ProcessPoolExecutor(jobs) as pool:
             results = list(pool.map(matches, todo))
     found = [f for result in results for f in result]
-    made = {f'form-{n}': form_folder(n, sets[n], numbers[n]) for n, *_ in todo}
+    made = {f'form-{n}': form_folder(n, sets[n], numbers[n]) for n, *_ in todo if kind_of(n) != 'recall'}
     if found:
         made['overlap'] = overlap_folder(found, restatements + block)
     hashes = {n: sha((items / n / 'items.jsonl').read_bytes()) for n in I.NAMES}
@@ -118,23 +120,27 @@ def folders(items, out, work, worked01, only=(), jobs=5):
 def settle(items, out):
     need(json.loads((out / 'keys' / 'inputs.json').read_bytes()) == {n: sha((items / n / 'items.jsonl').read_bytes()) for n in I.NAMES},
          'an item file changed after the readers got it')
-    fails = []
+    fails, guesses = [], {}
     for folder in sorted(p for p in out.iterdir() if p.is_dir() and p.name != 'keys'):
         key = json.loads((out / 'keys' / f'{folder.name}.json').read_bytes())
         form = folder.name != 'overlap'
         rows = load(folder / ('marks.jsonl' if form else 'verdicts.jsonl'))
         need(sorted(r['id'] for r in rows) == sorted(key), f'{folder.name}: every line of the view needs one answer')
+        right = 0
         for r in rows:
             k = key[r['id']]
             if form:
                 need(type(r['form']) is bool and r['guess'] in ('A', 'B', 'C', 'D', 'right', 'wrong', None), f'{folder.name}: malformed mark')
-                failed, code = R.form_fails(r, k['answer']), 'FORM'
+                right += R.form_fails(dict(r, form=True), k['answer'])
+                failed, code = k['name'] != 'probe' and R.form_fails(r, k['answer']), 'FORM'
             else:
                 need(r['verdict'] in ('PASS', 'FAIL'), 'overlap: malformed verdict')
                 failed, code = r['verdict'] == 'FAIL', 'OVERLAP'
             if failed:
                 fails.append(dict(name=k['name'], number=k['number'], code=code, why=r['why'] if form else r['shared']))
-    report = dict(fails=sorted(fails, key=lambda f: (f['name'], f['number'])),
+        if form:
+            guesses[folder.name] = dict(items=len(rows), marked=sum(r['form'] for r in rows), guessed_right=right)
+    report = dict(form_readings=guesses, fails=sorted(fails, key=lambda f: (f['name'], f['number'])),
                   replace={n: {code: sorted({f['number'] for f in fails if (f['name'], f['code']) == (n, code)}) for code in ('FORM', 'OVERLAP')} for n in I.NAMES})
     put(out / 'report.json', json.dumps(report, indent=1, ensure_ascii=False) + '\n')
     return report

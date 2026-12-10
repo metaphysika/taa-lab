@@ -47,25 +47,22 @@ class Items(unittest.TestCase):
                 C.put(folder / 'marks.jsonl', dump(dict(id=i, form=form(k), guess=guess(k), why='x') for i, k in rows))
 
     def test_sizes_matches_and_what_readers_see(self):
-        self.assertEqual(self.folders(), {'form-recall-packet': 120, 'form-recall-prose': 120, 'form-recall-astronomy': 120,
-                                          'form-apply': 60, 'form-probe': 74, 'overlap': 5})
+        self.assertEqual(self.folders(), {'form-apply': 60, 'form-probe': 74, 'overlap': 5})
         key = json.loads((self.out / 'keys/overlap.json').read_bytes())
         self.assertEqual(sorted((k['name'], k['number'], k['ids']) for k in key.values()), sorted(
             [(f'recall-{s}', 5, ['b2-08-qa-01']) for s in ('packet', 'prose', 'astronomy')] + [('apply', n, ['w-02-01']) for n in (7, 8)]))
-        seen = {p.name: p.read_text(encoding='utf-8') for p in (self.out / 'form-recall-packet').iterdir()}
+        seen = {p.name: p.read_text(encoding='utf-8') for p in (self.out / 'form-probe').iterdir()}
         self.assertEqual(set(seen), {'BRIEF.md', 'view.jsonl'})
-        for hidden in ('q1z', '"right"', '"number"', 'recall-packet'):
+        for hidden in ('"held"', '"rejected"', '"number"'):
             self.assertNotIn(hidden, seen['view.jsonl'])
         self.assertEqual({len(load(self.out / f'form-{n}/view.jsonl')[0]) for n in ('apply', 'probe')}, {3})
 
     def test_settle(self):
         self.folders()
-        self.answer(self.out, form=lambda k: k['number'] == 9, guess=lambda k: 'A' if k['name'].startswith('recall') else 'right',
+        self.answer(self.out, form=lambda k: k['number'] == 9, guess=lambda k: 'right',
                     verdict=lambda k: 'FAIL' if k['name'] == 'apply' else 'PASS')
         out = T.settle(self.items, self.out)['replace']
-        first = {n: R.item_presentation('recall', self.sets[n], n[7:])[32]['right'] for n in self.sets if n.startswith('recall')}
-        self.assertEqual({n: out[n]['FORM'] for n in first}, {n: [9] if letter == 'A' else [] for n, letter in first.items()})
-        self.assertEqual((out['apply'], out['probe']), (dict(FORM=[9], OVERLAP=[7, 8]), dict(FORM=[9], OVERLAP=[])))
+        self.assertEqual((out['apply'], out['probe']), (dict(FORM=[9], OVERLAP=[7, 8]), dict(FORM=[], OVERLAP=[])))  # a statement's form is only printed
         C.put(self.items / 'probe/items.jsonl', dump(self.sets['probe'][:-1]))
         with self.assertRaisesRegex(ValueError, 'changed after'):
             T.settle(self.items, self.out)
@@ -79,7 +76,7 @@ class Items(unittest.TestCase):
             T.settle(self.items, self.out)
 
     def test_only_replaced_items_are_read_again(self):
-        self.assertEqual(self.folders(['apply:8', 'recall-prose:5,6']), {'form-recall-prose': 2, 'form-apply': 2, 'overlap': 3})
+        self.assertEqual(self.folders(['apply:8', 'recall-prose:5,6']), {'form-apply': 2, 'overlap': 3})
 
 
 if __name__ == '__main__':
