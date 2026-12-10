@@ -18495,3 +18495,23 @@ Reported apart from the first recheck, whose figures stand as the "after repair"
 **Forecast check.** "At least 4 of 5 pass" (65%): met. "No serious failure" (90%): met. "(b2) 03 record 43 the likeliest failure, as a pair difference": it was. As decided, there is no third round; the pair difference stands as reported.
 
 **Next.** The freeze of the accepted text, and the first training pilot plan for Chris (paid; exact-commit approval).
+
+## 2026-12-10: Aquinas matching table: the token limits are not met; stops for Chris (v0.24.160, offline, $0)
+
+Step 7 of amendment 11 and design 8.1. No model was trained or tested, no reader or writer was used, and no accepted record was changed. Details: `docs/process/AQUINAS_MATCHING_TABLE_RESULT_2026-12-10.md`. Output: `results/2026-12-10 v0.24.160 aquinas-matching-table/report.json`.
+
+**Result.** Scored Q&A tokens to train on: (a) 63,805, (b) 61,530, (b2) 53,980.
+- **(a) and (b) are 3.7% apart in scored Q&A tokens (limit 3%).** They pass on total tokens (1.0%), on the length cuts (2.2%), and over the whole arm (1.9%).
+- **(b2) fails every Q&A limit** against both: 18.2% and 14.0% in scored tokens. It also fails the whole-arm limit on scored tokens (8.7% and 6.7%).
+- **The cause is the citation labels.** Without them, (a) and (b) are 0.04% apart. (b2) has none by design, so design 4.3 and design 8.1 cannot both hold for short answers.
+- Everything else passes: longest record 678 tokens, letters and actions of the worked block, case caps, and a full draw of 96 held-out records per arm.
+
+**Missed step, disclosed.** Amendment 8's check of each (b) and (b2) batch against its (a) section, within 3%, was left out of amendment 11's list of steps. It was not run before the text was accepted and read. All 24 batches miss at least one of its limits. This is the planner's mistake.
+
+**RIVAL EXPLANATION FOR A NULL RESULT: too little text.** The Q&A is 49% to 58% of the 110,000 scored tokens guessed in amendment 11, and 15% to 18% of the 360,000 in design 4.1. This line goes with any result.
+
+**Disclosure about the second repair round.** The two earlier entries of 2026-12-10 say, or leave the impression, that the repairers got only the record numbers and the reader's reasons. That is true of the first prompts only. In the follow-ups the planner said what to fix. For section 06 record 35 the planner supplied the model wording ("just from its form ... whether it binds in conscience also depends on ... its end and its author"), and the repairer wrote the final text close to it. The independent Neon reader did not know this and passed the record.
+
+**Job B.** What it still needs is in `docs/process/AQUINAS_JOB_B_PLAN.md`: five sets of items, the scorer and its tests, the Kaggle program, and a run note. Nothing is approved.
+
+**Next.** Chris decides whether the gaps are kept and printed (recommended; it would be amendment 12), and whether work on Job B's items may start.
