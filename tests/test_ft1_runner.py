@@ -1,7 +1,9 @@
 """Scripted Trainer API fixtures only; no model optimization or GPU execution."""
 import contextlib
+import importlib.util
 import json
 import math
+import os
 import sys
 import tempfile
 import types
@@ -67,6 +69,8 @@ class Trainer:
 
 class RunnerTests(unittest.TestCase):
     def run_fixture(self,qualification,interrupt=False,skip_first=False,fail_reload=False,manifest_bad=False,hash_mismatch=False):
+        if not importlib.util.find_spec('torch') and not os.environ.get('TAA_REQUIRE_TORCH'):
+            self.skipTest('needs torch; the full suite runs it in a step of its own')
         import torch
         module=types.ModuleType('transformers')
         fixture_trainer=type('ConfiguredFixtureTrainer',(Trainer,),dict(skip_first=skip_first))
