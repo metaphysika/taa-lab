@@ -69,7 +69,7 @@ class Backend:
         torch, tokenizer, model, memory = load_model(self.mounted)
         if adapter is not None:
             model = with_adapter(model, adapter, self.path)
-        surprise, _ = inference(torch, model, {})
+        surprise, _ = inference(torch, model, dict(start_token=tokenizer.bos_token_id))
         try:
             work(lambda ids, cap: replier(torch, tokenizer, model, cap)(ids), surprise)
             self.retain(dict(event='evaluation_memory', adapter=adapter is not None, **memory()))

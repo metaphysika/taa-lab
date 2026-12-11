@@ -28,6 +28,11 @@ DATA = (FREEZE, ITEMS, INPUTS, NOTE, HERE + 'agentic.schema.json')
 
 SCRIPTED = '''import json
 from exploratory.aquinas_concept import pilot_backend, pilot_run
+# What the real backend loads late must load from the staged files alone.
+from exploratory.ft1 import kaggle, training
+from exploratory.good_habit import data_v2, real_runner
+from exploratory.k2_kaggle import core, ft0b
+from exploratory.aquinas_concept import trained_trainer
 
 class Scripted:
     """No model: fixed replies, and an empty adapter file."""
