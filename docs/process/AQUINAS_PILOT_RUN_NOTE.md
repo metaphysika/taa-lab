@@ -25,10 +25,10 @@ Two Kaggle jobs, one for each pilot. Both use the seed kept for pilots (247050),
 ## Decided here, before any run
 
 1. **The untrained surprise is measured again in the same job,** and these values decide. They come from the same GPU and software as the adapter's. Job B's values are the check on them: if the two averages differ by more than 0.02 (the limit of Job A's check), the pilot is not read until the cause is found.
-2. **(c) runs first.** It has the longest records and no worked block, so it is the likelier one to fail. If it fails any check, (a) is not launched, because every remedy means that both pilots are run again. Chris then chooses.
+2. **(c) runs first.** It has the longest records and no worked block, so it is the likelier one to fail. If it fails **stability,** (a) is not launched: that check is read first, and its remedy means that both pilots are run again. If it fails a later check, (a) still runs, because the design reads stability in both pilots before it picks a remedy. Either way the remedy waits for Chris.
 3. **The untrained practice episodes are printed, and decide nothing.** If the untrained model already does well, the report must say that a pass shows little learning.
 4. **The pilots run on Kaggle.** The design planned Colab, which needs Chris's clicks. The GPU type is the planned one. If later training moves to Colab, the design's comparison of the two places is still owed.
-5. **Memory.** The longest record has 728 tokens. FT0b trained on 1,024-token records on a Kaggle T4 in the same layout (2026-11-12). No separate memory trial is planned.
+5. **Memory.** The longest record has 728 tokens. FT0b trained on 1,024-token records on a Kaggle T4 in the same layout (2026-11-12). No separate memory trial is planned. One thing is new: the untrained questions come first, and their loader limits the job to 90% of the card (about 14 GB), so training runs under that limit too. Earlier training peaked at 9.8 GB reserved.
 
 ## How it is read
 
@@ -44,9 +44,10 @@ Both pilots must pass before Freeze 1. A pass on 100 public items does not fix t
 
 ## If a job stops early
 
-- **Training stops itself after the ninth skipped update.** That is a failed stability check, not an accident.
+- **Training stops itself after the ninth skipped update, or because the loss is no longer a number.** Both are failed stability checks, not accidents. The design names only the first. The second is added here, before any run, because it is the same kind of trouble. It can only make the check harder.
+- **Not enough GPU memory in training:** nothing is decided. The design names the larger L4 card as the way out, for the whole study. Chris chooses.
 - **Infrastructure failure** (a mount, Kaggle's own limit, or a lost machine): nothing is decided. One relaunch of exactly the same files is allowed, once the cause is written down and Chris approves again.
-- **Anything else,** such as a program fault, a value that is not a number, not enough memory, or the program's own 8-hour stop: nothing is decided and nothing is relaunched under this note. The options go to Chris. If the adapter was already finished, one option is a new job that only asks it the questions.
+- **Anything else,** such as a program fault, or the program's own stop after 10.5 hours: nothing is decided and nothing is relaunched under this note. The options go to Chris. If the adapter was already finished, one option is a new job that only asks it the questions.
 
 ## How far a result goes
 
@@ -72,11 +73,11 @@ Added now by the planner, before any run:
 
 ## Time
 
-About 4.5 hours for (c) and 4 for (a) *(guess)*: 2 to 3.6 hours of training, from 34 to 43 seconds a step on earlier records of about 520 tokens, then loading and questions. Each job stops itself at 8 hours. Quota is checked just before launch, and a job is not launched with less than 9 hours left.
+About 6 hours for (c) and 4 to 5 for (a) *(guess)*: for (c), about 3.6 hours of training (earlier records of about 520 tokens took 34 to 43 seconds a step, and these have 576), then about 2 hours of questions and three loads. Each job stops itself at 10.5 hours; Kaggle's own limit is 12. Quota is checked just before launch, and a job is not launched with less than 11 hours left.
 
 ## Steps
 
-1. Claude Fable reviews this note and the program. Fixes, green CI, and merge.
+1. Claude Fable reviews this note and the program. Fixes, green CI, and merge. (Done 2026-12-11: ready after fixes.)
 2. Stage each pilot from the exact merge commit, and rehearse the staged notebook with a scripted model.
 3. Chris approves each pilot with the exact words in its receipt.
 4. Record the approval in the notebook, write the approved receipt with the binding unchanged, and check it with the runner's own `verify`.

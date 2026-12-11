@@ -18635,8 +18635,12 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 
 **Built, and nothing was run.** `pilot_run.py` trains and asks one pilot, `pilot_backend.py` holds the model calls, `pilot_score.py` reads the saved replies offline by the frozen pass lines, and `pilot_stage.py` stages one pilot and rehearses it with a scripted model. No file that Freeze 0 binds was changed. The rules and the forecasts are in `docs/process/AQUINAS_PILOT_RUN_NOTE.md`, written before any training.
 
-**Decided before any run:** the untrained surprise is measured again in the same job, with Job B's values as the check (limit 0.02); (c) runs first, and (a) is not launched if (c) fails a check; and both run on free Kaggle T4s, where the design had planned Colab.
+**Decided before any run:** the untrained surprise is measured again in the same job, with Job B's values as the check (limit 0.02); (c) runs first, and (a) is not launched if (c) fails stability; and both run on free Kaggle T4s, where the design had planned Colab.
 
 **Found while building.** The shared model preparation refuses any seed that is not on an older study's list, so it would have refused the pilot seed after the job had started. The runner hands it the seed, and changes nothing else. A test on a tiny random Gemma also caught a missing start token in the surprise call.
 
-**Next.** A Claude Fable review, the merge, staging from the merge commit, and then Chris's separate approval of each pilot. No training is approved.
+**Review (Claude Fable): ready after fixes.** It found no fault that would give a wrong pass or fail, and it recounted both corpora, the order, and Job B's numbers through the new scorer. Changed on its advice, before any run: the job's own time limit is 10.5 hours instead of 8, because (c) may need about 6; a loss that is not a number now reads as a failed stability check; (a) still runs if (c) fails only a later check, since the design reads stability in both pilots first (the first draft would have skipped it); skips are counted from the training log; and an early stop prints its message. Not taken: stopping the job if memory is still in use before the trained model is loaded. It is logged instead, since a stop there would waste a finished adapter that might still load.
+
+**Not shown yet.** No test here uses a GPU. Asking the untrained model first and then training in one process is new; earlier jobs trained first.
+
+**Next.** The merge, staging from the merge commit, and then Chris's separate approval of each pilot. No training is approved.

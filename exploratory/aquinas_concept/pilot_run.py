@@ -20,7 +20,7 @@ HERE = 'exploratory/aquinas_concept/'
 FREEZE, ITEMS, INPUTS = HERE + 'trained_freeze_0.json', HERE + 'trained_items_v1.json', HERE + 'job_b_inputs_v1.json'
 FREEZE_SHA = '354364412c3f7114f0a274d2b6c3a33358bd07edefbfd5e12ad6eb360bc14536'
 NOTE = 'docs/process/AQUINAS_PILOT_RUN_NOTE.md'
-SEED, DOSE, TIME_LIMIT = 247050, 200, 8 * 3600
+SEED, DOSE, TIME_LIMIT = 247050, 200, 37800  # 10.5 hours; Kaggle allows 12
 # Steps, and the records, tokens, scored tokens, and longest record of the Freeze 0 table.
 PILOTS = dict(a=dict(steps=395, corpus=dict(records=2200, total=558633, scored=140784, longest=674)),
               c=dict(steps=275, corpus=dict(records=2200, total=1268093, scored=308158, longest=728)))
@@ -34,8 +34,8 @@ ASKS = dict(a=dict(untrained=('surprise', 'ability'), trained=('surprise', 'abil
             c=dict(untrained=('ability', 'practice'), trained=('practice', 'ability', 'menu', 'episode')))
 
 
-class OutOfTime(Exception):
-    pass
+class OutOfTime(BaseException):
+    """Not an Exception, so that no library can catch the one alarm and go on."""
 
 
 def approval(binding):

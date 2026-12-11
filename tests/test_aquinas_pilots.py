@@ -21,7 +21,7 @@ class Scripted:
     reply = dict(untrained='FINAL: {}', trained='FINAL: {}')
 
     def __init__(self, mounted, tokenizer_sha256, retain, check):
-        self.asked = []
+        self.retain = retain
 
     def encode(self, messages):
         self.last = messages
@@ -44,7 +44,10 @@ class Scripted:
             raise self.stop
         (output / 'adapter').mkdir()
         (output / 'adapter/adapter_model.safetensors').write_bytes(b'x')
-        return dict(steps=self.steps or P.PILOTS[arm]['steps'], skipped_updates=self.skipped)
+        steps = self.steps or P.PILOTS[arm]['steps']
+        for n in range(1, steps + 1):
+            self.retain(dict(event='optimizer_step', step=n, skipped=n <= self.skipped))
+        return dict(steps=steps, skipped_updates=self.skipped, skipped_steps=list(range(1, self.skipped + 1)))
 
 
 class Job(unittest.TestCase):
@@ -79,11 +82,14 @@ class Job(unittest.TestCase):
         rows = [json.loads(x) for x in (folder / 'rows.jsonl').read_text(encoding='utf-8').split('\n') if x]
         return json.loads((folder / 'report.json').read_bytes()), rows
 
+    def log(self, output='out'):
+        return [json.loads(x) for x in (self.root / output / 'training_events.jsonl').read_text(encoding='utf-8').split('\n') if x]
+
     def score(self, output='out', job_b=-2.):
         report, rows = self.read(output)
         taught = {h['id']: {i: job_b for i in h['scored'] + h['labels']} for h in ITEMS['a']['surprise']}
         with mock.patch.object(pilot_score, 'recall', lambda taught, rows: 'printed'):
-            return pilot_score.score(report, rows, ITEMS['a'], sha(encode(self.binding)), [], taught)
+            return pilot_score.score(report, rows, ITEMS['a'], sha(encode(self.binding)), self.log(output), [], taught)
 
     def test_a_whole_pilot_is_saved_and_read(self):
         self.assertEqual(self.run_job()['status'], 'complete')
@@ -114,9 +120,20 @@ class Job(unittest.TestCase):
             self.run_job(stop=stop)
         out = self.score()
         self.assertEqual((out['marks'], out['first_failure']), (dict(stability=False), 'stability'))
+        with self.assertRaises(ValueError):
+            self.run_job('nan', stop=ValueError('nonfinite loss'))
+        self.assertEqual(self.score('nan')['why'], 'the loss was no longer a number')
+
+    def test_skips_are_counted_from_the_log(self):
+        self.run_job(skipped=8)
+        self.assertEqual((self.score()['skipped_updates'], self.score()['first_failure']), (8, None))
+        report, log = self.read()[0], self.log()
+        for changed in (log[1:], [dict(e, skipped=False) for e in log]):
+            with self.assertRaisesRegex(ValueError, 'log'):
+                pilot_score.skips(report, changed)
 
     def test_any_other_stop_decides_nothing(self):
-        for name, behavior in (('memory', dict(stop=RuntimeError('out of memory'))), ('steps', dict(steps=394))):
+        for name, behavior in (('memory', dict(stop=RuntimeError('CUDA out of memory'))), ('steps', dict(steps=394))):
             with self.assertRaises((RuntimeError, ValueError)):
                 self.run_job(name, **behavior)
             report, rows = self.read(name)

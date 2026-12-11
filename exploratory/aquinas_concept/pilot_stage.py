@@ -37,7 +37,7 @@ from exploratory.aquinas_concept import trained_trainer
 class Scripted:
     """No model: fixed replies, and an empty adapter file."""
     def __init__(self, mounted, tokenizer_sha256, retain, check):
-        self.kind = pilot_run_kind
+        self.kind, self.retain = pilot_run_kind, retain
     def encode(self, messages):
         return [2, len(messages)]
     def measure(self, rows):
@@ -48,7 +48,10 @@ class Scripted:
     def train(self, rows, arm, seed, output, dose):
         (output / 'adapter').mkdir()
         (output / 'adapter/adapter_model.safetensors').write_bytes(b'scripted')
-        return dict(steps=pilot_run.PILOTS[arm]['steps'], skipped_updates=0)
+        steps = pilot_run.PILOTS[arm]['steps']
+        for n in range(steps):
+            self.retain(dict(event='optimizer_step', step=n + 1, skipped=False))
+        return dict(steps=steps, skipped_updates=0, skipped_steps=[])
 
 pilot_backend.Backend = Scripted
 '''
@@ -120,6 +123,7 @@ def stage(output, kind, corpora, commit, owner):
     for part, ref in datasets.items():
         put(f'{slug}-{part}/dataset-metadata.json', encode(dict(id=ref, title=ref.split('/')[1], licenses=[dict(name='other')], isPrivate=True)))
     code = NOTEBOOK.replace('binding = BINDING', f'binding = {binding!r}').replace('OUTPUT_SLUG', slug).replace('openbook_run import run', 'pilot_run import run')
+    code = code.replace('reason=reason)', 'reason=reason, message=str(exc)[:500])')  # public items and no sealed text
     put(f'{slug}/pilot.ipynb', encode(dict(nbformat=4, nbformat_minor=5, metadata=dict(kernelspec=dict(display_name='Python 3', name='python3', language='python')),
         cells=[dict(id='aquinas-pilot', cell_type='code', metadata={}, execution_count=None, outputs=[], source=code.splitlines(keepends=True))])))
     put(f'{slug}/kernel-metadata.json', encode(dict(id=f'{owner}/{slug}', title=slug, code_file='pilot.ipynb', language='python', kernel_type='notebook',

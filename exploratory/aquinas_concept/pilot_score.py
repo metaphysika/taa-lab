@@ -66,14 +66,32 @@ def recall(taught, rows):
                 amended=B.recall_shown('a', read('recall-amended'), dict(b=None)), words='content not separately shown')
 
 
-def score(report, rows, items, binding_sha256, recall_items=None, job_b=None):
+def skips(report, events):
+    """Skipped updates, counted from the training log. The log must have every step and agree with the job's report."""
+    steps = [e for e in events if e['event'] == 'optimizer_step']
+    found = [e['step'] for e in steps if e['skipped']]
+    if [e['step'] for e in steps] != list(range(1, report['training']['steps'] + 1)) or found != report['training']['skipped_steps']:
+        raise ValueError('the training log does not match the report')
+    return len(found)
+
+
+def unstable(report):
+    """Why training stopped itself, if that counts as a failed stability check (run note, "If a job stops early")."""
+    if report.get('phase') == 'training':
+        if report.get('exception_class') == 'NotTrained':
+            return 'training stopped itself after more than 8 skipped updates'
+        if report.get('exception_message') == 'nonfinite loss':
+            return 'the loss was no longer a number'
+
+
+def score(report, rows, items, binding_sha256, events=(), recall_items=None, job_b=None):
     kind = report['pilot']
     if report['binding_sha256'] != binding_sha256:
         raise ValueError('these rows come from another run')
     out = dict(pilot=kind, binding_sha256=binding_sha256, status=report['status'])
-    if report.get('exception_class') == 'NotTrained':
+    if unstable(report):
         return dict(out, marks=dict(stability=False), first_failure='stability', remedy='learning rate 1e-4 with a 14-step warmup',
-                    why='training stopped itself after more than 8 skipped updates')
+                    why=unstable(report))
     if report['status'] != 'complete':
         return dict(out, decided='nothing: the job did not finish', exception_class=report.get('exception_class'), phase=report['phase'])
     got = grouped(rows, items, kind)
@@ -92,7 +110,8 @@ def score(report, rows, items, binding_sha256, recall_items=None, job_b=None):
         checks['practice'] = S.practice(items['practice'], practice(items['practice'], taught['practice']))
         printed = dict(untrained_practice=S.practice(items['practice'], practice(items['practice'], base['practice'])),
                        practice_cut_off=sum(not t['eos'] for r in taught['practice'].values() for t in r['replies']))
-    skipped = report['training']['skipped_updates']
+    skipped = skips(report, events)
+    printed['ability_unread'] = {p: sum(S.menu_letter(r) is None for r in g.values()) for p, g in (('untrained', base['ability']), ('trained', taught['ability']))}
     return dict(out, skipped_updates=skipped, **S.pilot(kind, skipped, checks), checks=checks, printed_only=printed)
 
 
@@ -106,7 +125,8 @@ def main():
     lines = lambda path: [json.loads(x) for x in path.read_text(encoding='utf-8').split('\n') if x.strip()]
     report = json.loads((a.output / 'report.json').read_bytes())
     untrained = {r['id']: dict(zip(r['positions'], r['log_probabilities'])) for r in json.loads(a.job_b.read_bytes())['rows'] if r['kind'] == 'surprise'}
-    print(encode(score(report, lines(a.output / 'rows.jsonl'), questions(ROOT, report['pilot']), a.binding, lines(a.recall_items), untrained)).decode())
+    print(encode(score(report, lines(a.output / 'rows.jsonl'), questions(ROOT, report['pilot']), a.binding,
+                       lines(a.output / 'training_events.jsonl'), lines(a.recall_items), untrained)).decode())
 
 
 if __name__ == '__main__':
