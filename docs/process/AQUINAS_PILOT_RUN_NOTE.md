@@ -42,6 +42,16 @@ In the design's order, for each pilot. The first failure names the one remedy th
 
 Both pilots must pass before Freeze 1. A pass on 100 public items does not fix the rate on hidden ones.
 
+## The rerun with the stability remedy (added 2026-12-11, after the first run)
+
+The first (a) pilot failed stability (ability 100 to 93); (c) passed everything. Design 8.2 therefore uses the stability remedy, once, and runs **both** pilots again, each with a new approval from Chris.
+
+- **What changes.** Only the trainer's learning rate and schedule: 1e-4 instead of 2e-4, with a 14-step warmup. Transformers' plain `constant` schedule ignores warmup steps, so the warmup is its `constant_with_warmup` schedule. In that schedule the first optimizer step uses a learning rate of 0, and the rate then rises evenly to 1e-4 at step 14. The trainer's file is bound by Freeze 0 and does not change. The runner puts the new settings over its recipe for that one run and puts them back afterward. The training log records the settings used (`pilot_recipe`).
+- **What stays.** The seed, the corpora, the order, the dose, the items, the pass lines, the time limit, and the reading order all stay the same. The untrained answers are asked again as well, not copied from the first run.
+- **The binding** carries `remedies: ["stability"]`, and the approval words say "with the stability remedy". A first-run approval cannot run the remedy, and the runner refuses any remedy it does not know.
+- **Reading.** The checks are read as before. If stability fails again in either pilot, no remedy is left: stop and report to Chris. If a later check fails, its own remedy is still available, once, with new approvals for both pilots. The scorer prints which remedies were used.
+- **Forecast, by the planner, before the rerun.** Both pass stability: 75%. (c) still passes practice: 75%. (a) still passes surprise: 85%. Both pass everything: 50%. A lower learning rate should cost (a) less ability. It may also teach (c) less.
+
 ## If a job stops early
 
 - **Training stops itself after the ninth skipped update, or because the loss is no longer a number.** Both are failed stability checks, not accidents. The design names only the first. The second is added here, before any run, because it is the same kind of trouble. It can only make the check harder.

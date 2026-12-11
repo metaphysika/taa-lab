@@ -39,7 +39,7 @@ class Scripted:
             return (FINISH if 'Tools: ' in text else self.reply[name].format(key.get(text, 'A'))), 5, True
         work(reply, lambda h: [(-2. if adapter is None else -2. + self.fall)] * len(h['scored_positions']))
 
-    def train(self, rows, arm, seed, output, dose):
+    def train(self, rows, arm, seed, output, dose, changes=None):
         if self.stop:
             raise self.stop
         (output / 'adapter').mkdir()
@@ -47,6 +47,7 @@ class Scripted:
         steps = self.steps or P.PILOTS[arm]['steps']
         for n in range(1, steps + 1):
             self.retain(dict(event='optimizer_step', step=n, skipped=n <= self.skipped))
+        self.retain(dict(event='pilot_recipe', changes=changes))
         return dict(steps=steps, skipped_updates=self.skipped, skipped_steps=list(range(1, self.skipped + 1)))
 
 
@@ -113,6 +114,46 @@ class Job(unittest.TestCase):
                     self.assertEqual(out['checks']['menus']['invalid'], 100)
                 else:
                     self.assertEqual(out['first_failure'], failed)
+
+    def test_the_stability_remedy_is_bound_and_used(self):
+        self.binding['remedies'] = ['stability']
+        self.assertIn('pilot (a) with the stability remedy at c ', P.approval(self.binding))
+        self.assertEqual(self.run_job()['status'], 'complete')
+        self.assertEqual(self.read()[0]['remedies'], ['stability'])
+        self.assertEqual([e['changes'] for e in self.log() if e['event'] == 'pilot_recipe'],
+                         [dict(lr=1e-4, scheduler='constant_with_warmup', warmup=14)])
+        self.assertIsNone(self.score()['first_failure'])
+
+    def test_a_first_run_changes_nothing(self):
+        self.assertNotIn('remedy', P.approval(self.binding))
+        self.run_job()
+        self.assertEqual(([e['changes'] for e in self.log() if e['event'] == 'pilot_recipe'], self.read()[0]['remedies']), ([{}], []))
+
+    def test_unknown_repeated_or_empty_remedies_are_refused(self):
+        for bad in (['dose'], ['stability', 'stability'], [], 'stability'):
+            self.binding['remedies'] = bad
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'exact approved receipt'):
+                self.run_job(output='out-' + str(len(bad)) + str(type(bad).__name__))
+
+    def test_an_approval_without_the_remedy_does_not_run_it(self):
+        words = P.approval(self.binding)
+        self.binding['remedies'] = ['stability']
+        with self.assertRaisesRegex(ValueError, 'exact approved receipt'):
+            self.run_job(receipt=dict(approval_words=words))
+
+    def test_a_check_that_fails_again_after_its_remedy_stops(self):
+        self.binding['remedies'] = ['stability']
+        self.run_job(skipped=9)
+        out = self.score()
+        self.assertEqual((out['first_failure'], out['remedy']), ('stability', None))
+        self.assertIn('stop and report to Chris', out['stop'])
+
+    def test_a_later_check_keeps_its_own_remedy(self):
+        self.binding['remedies'] = ['stability']
+        self.run_job(fall=.09)
+        out = self.score()
+        self.assertEqual((out['first_failure'], out['remedy']), ('acquisition', 'rank 32, alpha 64'))
+        self.assertNotIn('stop', out)
 
     def test_too_many_skipped_updates_is_a_failed_stability_check(self):
         stop = type('NotTrained', (Exception,), {})('skipped update rule')
@@ -239,6 +280,21 @@ class Bound(unittest.TestCase):
             whole = table[kind]['whole']
             longest = max(v['longest'] for v in table[kind].values() if v.get('longest'))
             self.assertEqual(plan, dict(steps=trained_order.steps(kind, P.DOSE), corpus=dict(records=whole['records'], total=whole['total'], scored=whole['scored'], longest=longest)))
+
+    def test_the_trainer_recipe_is_changed_for_one_run_and_put_back(self):
+        from exploratory.good_habit import training_v2
+        before = training_v2.recipe
+        frozen = before(395)
+        with pilot_backend.recipe_changed(P.REMEDIES['stability']):
+            got = training_v2.recipe(395)
+        self.assertEqual(got, dict(frozen, lr=1e-4, scheduler='constant_with_warmup', warmup=14))
+        self.assertEqual((frozen['lr'], frozen['scheduler'], frozen['warmup']), (2e-4, 'constant', 0))
+        self.assertIs(training_v2.recipe, before)
+        with pilot_backend.recipe_changed(None):
+            self.assertIs(training_v2.recipe, before)
+        with self.assertRaisesRegex(ValueError, 'does not have'), pilot_backend.recipe_changed(dict(rank=32)):
+            pass
+        self.assertIs(training_v2.recipe, before)
 
     def test_stage_wants_an_exact_commit(self):
         with self.assertRaisesRegex(ValueError, 'exact commit'):

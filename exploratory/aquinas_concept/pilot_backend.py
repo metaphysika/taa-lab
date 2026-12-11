@@ -1,4 +1,5 @@
 """The pilots on one T4. Loaders, chunked surprise, and the trainer are the ones that earlier jobs used, unchanged."""
+from contextlib import contextmanager
 import gc
 from pathlib import Path
 
@@ -19,6 +20,25 @@ def model_path():
     if len(paths) != 1:
         raise ValueError('missing or ambiguous pinned model mount')
     return paths.pop()
+
+
+@contextmanager
+def recipe_changed(changes):
+    """The frozen trainer, with a remedy's settings put over its recipe for one run, and put back after.
+
+    The trainer's file is bound by Freeze 0 and may not change. It reads its settings through `recipe`,
+    so a remedy changes those settings there, as `trained_trainer` does with the skip limit.
+    """
+    from exploratory.good_habit import training_v2
+    kept = training_v2.recipe
+    if changes:
+        if set(changes) - set(kept(1)):
+            raise ValueError('a remedy names a setting the trainer does not have')
+        training_v2.recipe = lambda steps: dict(kept(steps), **changes)
+    try:
+        yield
+    finally:
+        training_v2.recipe = kept
 
 
 def with_adapter(model, folder, path, layers=LORA_LAYERS):
@@ -76,7 +96,7 @@ class Backend:
         finally:
             del model, surprise
 
-    def train(self, rows, arm, seed, output, dose):
+    def train(self, rows, arm, seed, output, dose, changes=None):
         from exploratory.ft1 import kaggle
         from exploratory.good_habit.real_runner import check_checkpoint_space
         from .trained_trainer import train
@@ -88,7 +108,10 @@ class Backend:
         finally:
             kaggle.plan.SEEDS = kept
         try:
-            return train(model, self.tokenizer, rows, arm, seed, output, dose=dose, check=self.check, retain=self.retain,
-                         before_checkpoint=check_checkpoint_space)
+            with recipe_changed(changes):
+                from exploratory.good_habit import training_v2
+                self.retain(dict(event='pilot_recipe', changes=changes or {}, recipe=training_v2.recipe(1)))
+                return train(model, self.tokenizer, rows, arm, seed, output, dose=dose, check=self.check, retain=self.retain,
+                             before_checkpoint=check_checkpoint_space)
         finally:
             del model
