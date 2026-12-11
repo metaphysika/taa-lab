@@ -25,19 +25,24 @@ from .calibration import all_cases, dump, lf, need, put
 from .openbook_inputs import checked, sha
 from .register import load
 from .source_records import TOKENIZER, build as build_sources
-from .writer_folders import DOCS, ROOT
+from .writer_folders import DOCS, ROOT, make_files
 
 SENTENCES = Path(__file__).with_name('principle_sentences_v1.jsonl')
-DROPPED = Path(__file__).with_name('principle_dropped_v1.json')  # {number: reason}, from the reading of the 120 sentences
+DROPPED = Path(__file__).with_name('principle_dropped_v1.json')  # {number: codes and reason}, from the first reading
+REPLACED = Path(__file__).with_name('principle_replacements_v1.jsonl')  # one new sentence for each dropped number (amendment 5, section 6)
+DROPPED_AGAIN = Path(__file__).with_name('principle_dropped_v2.json')  # the replacements that failed their own reading
 EARLIER = ROOT / 'results/2026-12-10 v0.24.160 aquinas-matching-table/report.json'
+TABLE = ROOT / 'results/2026-12-10 v0.24.164 aquinas-freeze-0/table.json'
 LIMIT, PRACTICE_GAP, TEXT_GAP = 768, .01, .03
 HELD_OUT_CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3'}
 
 
 def principle_sentences():
-    """The 120 sentences without those that the reader failed. `principle_assignment` refuses a pool that is too small."""
-    dropped = {int(n) for n in json.loads(DROPPED.read_bytes())} if DROPPED.exists() else set()
-    return [r for r in load(SENTENCES) if r['number'] not in dropped]
+    """The accepted sentences in number order. `principle_assignment` refuses a pool that is too small."""
+    first, second = ({int(n) for n in json.loads(p.read_bytes())} for p in (DROPPED, DROPPED_AGAIN))
+    new = load(REPLACED)
+    need({r['number'] for r in new} == first and second <= first, 'the replacements do not fit the dropped sentences')
+    return sorted([r for r in load(SENTENCES) if r['number'] not in first] + [r for r in new if r['number'] not in second], key=lambda r: r['number'])
 
 
 def turns(row, user, assistant, **extra):
@@ -92,18 +97,23 @@ def conflict_audit(parts):
 
 
 def table(parts, more, encode):
-    """Design 8.1, for every arm and component: records, tokens, scored tokens, lengths, and right actions."""
+    """Design 8.1, for every arm and component: records, tokens, scored tokens, lengths, and right actions.
+
+    Nothing is ever cut: a record over the limit is an error. `first_scored_at` is where the first answer opens, as a share of the record.
+    """
     cache = {}
 
     def size(r):
         if r['id'] not in cache:
             e = encode(r)
-            cache[r['id']] = len(e['input_ids']), sum(x != -100 for x in e['labels'])
+            marks = [x != -100 for x in e['labels']]
+            cache[r['id']] = len(marks), sum(marks), marks.index(True) / len(marks)
         return cache[r['id']]
 
     def row(records):
-        t, s = zip(*(size(r) for r in records))
+        t, s, at = zip(*(size(r) for r in records))
         return dict(records=len(t), total=sum(t), scored=sum(s), longest=max(t), deciles=statistics.quantiles(t, n=10, method='inclusive'),
+                    scored_share=round(sum(s) / sum(t), 4), first_scored_at=round(statistics.mean(at), 4), truncated=0,
                     actions=dict(Counter(r['action'] for r in records if 'action' in r)))
 
     arms, errors = {}, []
@@ -185,14 +195,13 @@ def audit(a):
         put(a.output / name / 'cases.jsonl', dump({k: c[k] for k in ('id', 'section', 'span', 'general')} for c in cases))
         put(a.output / 'keys' / f'{name}.json', json.dumps(key, indent=1))
         print(name, Counter(r['id'].split('-')[0] for r in rows))
-    folder = a.output / 'sentences'
-    rows = [dict(id=f's-{r["number"]}', **r) for r in load(SENTENCES)]
-    view, key = R.reader_view('sentences', rows, lambda r: dict(kind=r['kind'], sentence=r['sentence']))
-    from .writer_folders import make_files
-    put(folder / 'BRIEF.md', lf(DOCS / 'AQUINAS_READER_BRIEF_SENTENCES.md'))
-    put(folder / 'packet.txt', make_files('principle')['packet.txt'])
-    put(folder / 'sentences.jsonl', dump(view))
-    put(a.output / 'keys' / 'sentences.json', json.dumps(key, indent=1))
+    for name, rows in (('sentences', load(SENTENCES)), ('sentences-2', load(REPLACED) if REPLACED.exists() else [])):
+        if rows:
+            view, key = R.reader_view(name, [dict(id=f's-{r["number"]}', **r) for r in rows], lambda r: dict(kind=r['kind'], sentence=r['sentence']))
+            put(a.output / name / 'BRIEF.md', lf(DOCS / 'AQUINAS_READER_BRIEF_SENTENCES.md').replace(b'120 single', b'%d single' % len(rows)))
+            put(a.output / name / 'packet.txt', make_files('principle')['packet.txt'])
+            put(a.output / name / 'sentences.jsonl', dump(view))
+            put(a.output / 'keys' / f'{name}.json', json.dumps(key, indent=1))
     return 0
 
 
