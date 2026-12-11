@@ -18696,3 +18696,13 @@ Chris said "Go ahead with stability fix" after reading both first-run results. T
 - **Slip.** PR #326 (first-run evidence) was merged with two checks still running, against the green-CI rule. It changes only evidence and the notebook. The two checks were watched to the end.
 
 **Next.** Review, merge, stage both pilots from the merge commit, and then Chris's exact approval of each. No run is approved.
+
+## 2026-12-11: Both Aquinas pilot reruns approved by Chris (stability remedy, v0.24.166, $0)
+
+Chris sent both exact approval lines in one message in the planner thread (recorded 2026-12-11 23:28 UTC, before any upload):
+
+> Approve Aquinas pilot (a) with the stability remedy at bc2288b551ddf6cb6efe77ffc0daaaeea6fef9a5 corpus 87b6d0666bac282965070d6049a672cd32d9b5c7b03359a5c1cafafdcf9d7911 binding bb13f30a32054359dfc0b3fb517cb8f0fcc07c91af4174f56870fafb7baadd68
+
+> Approve Aquinas pilot (c) with the stability remedy at bc2288b551ddf6cb6efe77ffc0daaaeea6fef9a5 corpus 2a9f99374d1cd0e9c953109136a4b3adf9e92711bdeb024d0bc58fb0219abe1f binding a1d9c496bd8adc38e1ba9cf2aa68487834d3b7077d0862d00ddfcf5116b6ac77
+
+Each covers one free Kaggle launch, with its training text in a private dataset, and nothing else. The two start side by side after the free hours reset at 00:00 UTC. The rules and forecasts are those of the run note's rerun section, unchanged.
