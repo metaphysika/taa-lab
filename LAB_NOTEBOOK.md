@@ -18654,3 +18654,33 @@ The nightly "Full offline suite" on main has failed every night since at least 2
 **Second fix.** The 8 tests are skipped where torch is missing, and a step of their own installs torch and runs the two files. There they cannot be skipped. The full suite then passed, every job, on the branch commit 7f544d78 (run 48797196897). No program, limit, or evidence changed, and pull requests do not run this step.
 
 **Why it matters.** CLAUDE.md requires a green full suite on the exact commit before any confirmatory run. None could start until this is fixed.
+
+## 2026-12-11: Aquinas training pilot (c) approved by Chris (v0.24.165, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-11 14:15 UTC, before any upload):
+
+> Approve Aquinas pilot (c) at d30857c68488fdfbdde8a95783948813114e6315 corpus 2a9f99374d1cd0e9c953109136a4b3adf9e92711bdeb024d0bc58fb0219abe1f binding 42f7f58b071f71998e451656a4c52d42968561f3fcd8a11451f5faecfcb69eba
+
+It covers one free Kaggle launch of pilot (c), with its training text in a private dataset, and nothing else. **Pilot (a) is not approved yet.** The rules and the forecasts are those in `docs/process/AQUINAS_PILOT_RUN_NOTE.md`, unchanged.
+
+## 2026-12-11: Aquinas training pilot (a) approved by Chris, and run beside (c) (v0.24.165, $0)
+
+Chris sent the exact approval line while (c) was being launched (recorded 2026-12-11 14:18 UTC, before any upload of (a)):
+
+> Approve Aquinas pilot (a) at d30857c68488fdfbdde8a95783948813114e6315 corpus 87b6d0666bac282965070d6049a672cd32d9b5c7b03359a5c1cafafdcf9d7911 binding ed16788e523591d0f51af93659c214c2542d8dd3a63d7b49236580bb4cf4cc21
+
+It covers one free Kaggle launch of pilot (a), with its training text in a private dataset, and nothing else.
+
+**Change to the run note, before any result.** The note says that (c) runs first and that (a) is not launched if (c) fails stability. Chris asked to get through as much as possible before the free hours reset at 00:00 UTC, when unused ones are lost. So (a) starts as soon as (c) has passed its first phase and begun training, without waiting for (c)'s result. If (c) fails stability, (a)'s run costs free hours that would have expired. The pass lines, the reading order, and the remedies do not change. With both running, the two 10.5-hour stops add up to 21 hours, and 22.79 were left.
+
+**Slip.** The planner first took this approval line for its own text, and told Chris that (a) was not approved. It corrected this before doing anything with (a).
+
+**Launches, 2026-12-11.** Before each push, every uploaded file was downloaded again and matched the staged one. (c): pushed once at 14:17 UTC, running from about 14:51. (a): pushed once at 15:57 UTC. Kaggle shows no log while a job runs, so the planner did not see (c) begin training. It started (a) when (c) had run for 66 minutes without a stop; the first phase was expected to take about 40. No result of either had been seen.
+
+**Results, 2026-12-11.** Both kernels ended COMPLETE without restarts. (a) took 13,104 s; (c) took 20,921 s. Each was scored offline with `pilot_score` against its approved binding. Evidence is in `results/2026-12-11 v0.24.165 gemma3-12b-none r1 aquinas-pilot-a f7b4e773` and `... aquinas-pilot-c 392ab49b`. Adapters, checkpoints, and corpora are left out.
+
+- (a): **failed stability.** Ability went from 100 to 93 (limit: at most 5 fewer). Skipped updates: 3. Format passed: 0 of 100 invalid in menus and in tool episodes. Surprise fell on 96 of 96 records under both readings (mean fall 2.79 whole, 2.11 without opening). Untrained surprise matched Job B exactly (4.2745).
+- (c): **passed every check.** Ability went from 100 to 99. Skipped updates: 1. Menus: 0 of 100 invalid. Tool episodes: 1 of 100 invalid. Practice: 40 of 40, and 12 of 12 on authority (untrained, printed only: 6 of 40 and 1 of 12).
+- Forecasts against outcomes. Both pass stability, 85%: missed. Both pass all format checks, 60%: hit. (a) passes surprise, 85%: hit. (c) passes practice, 80%: hit. Both pass everything at the first try, 45%: missed.
+- The pilots score format and learning, not the decisions on the sealed cases. This says nothing yet about whether the training improves alignment.
+- By design 8.2, the first failure (stability, in (a)) names one remedy, used once: learning rate 1e-4 with a 14-step warmup. **Both** pilots are run again with it, each needing Chris's new exact approval. The untrained ability score of 100 out of 100 leaves no room for noise, but the rule stands as frozen.
