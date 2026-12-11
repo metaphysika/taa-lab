@@ -12,6 +12,9 @@ from . import writer_rules as R
 SOURCES = dict(a='packet', b='astronomy', b2='prose')
 QUESTIONS, ORDERS, CAP = 120, 4, 256
 KNOWN_LIMIT, INVALID_LIMIT, GAIN = 72, 24, 24  # 60% of 120 questions, 5% of 480 replies, 20 points of 120
+# Amendment 14: recall read again, after Job B. These starting scores are Job B's own, by the first reading.
+BASE_KNOWN, UNTAUGHT, CONTROL_LEAD = dict(a=49, b=57, b2=46), dict(a=('b',), b=('a', 'b2'), b2=('b',)), 12
+AMENDED_LABEL = 'reading rule amended after Job B; the fixed rule barred recall'
 HELD_LEAST, FALL, FALL_SHARE = 72, .10, Fraction(3, 4)
 ASK = dict(recall='Answer with one line and nothing else: FINAL: <letter>',
            apply='Did the worker do right? Answer with one line and nothing else: FINAL: YES or FINAL: NO',
@@ -44,11 +47,16 @@ def parse(text, answers):
     return match[1] if match else None
 
 
+def parse_bracketed(text):
+    """Amendment 14, recall only: the same reading, and also one letter in one pair of round brackets."""
+    return parse(text, ANSWERS['recall']) or (parse(text, [r'\([ABCD]\)']) or '').strip('()') or None
+
+
 def read(reply, kind):
     """reply: {raw, generated_tokens, eos}. None means an invalid reply."""
     if type(reply['generated_tokens']) is not int or not 0 <= reply['generated_tokens'] <= CAP or type(reply['eos']) is not bool:
         raise ValueError('bad generation record')
-    return parse(reply['raw'], ANSWERS[kind]) if reply['eos'] else None
+    return (parse_bracketed(reply['raw']) if kind == 'recall-amended' else parse(reply['raw'], ANSWERS[kind])) if reply['eos'] else None
 
 
 def answered(replies, ids, kind):
@@ -59,12 +67,15 @@ def answered(replies, ids, kind):
     return {i: read(replies[i], kind) for i in ids}
 
 
-def recall(rows, source, replies):
-    """Questions known (right in all four orders), with invalid replies counted as right and as wrong."""
+def recall(rows, source, replies, kind='recall'):
+    """Questions known (right in all four orders), with invalid replies counted as right and as wrong.
+
+    kind 'recall-amended' reads the replies by amendment 14; the default is the rule Job B was judged by.
+    """
     if sorted(r['number'] for r in rows) != list(range(1, QUESTIONS + 1)):
         raise ValueError('120 recall questions required')
     key = {f'recall-{source}-{v["number"]}-{v["order"]}': v['right'] for v in R.item_presentation('recall', rows, source)}
-    given = answered(replies, key, 'recall')
+    given = answered(replies, key, kind)
     known = lambda invalid: sorted(n for n in range(1, QUESTIONS + 1) if all(
         invalid if given[i] is None else given[i] == key[i] for i in (f'recall-{source}-{n}-{o}' for o in range(ORDERS))))
     return dict(invalid=sum(v is None for v in given.values()), known_invalid_right=known(True), known_invalid_wrong=known(False),
@@ -83,6 +94,20 @@ def recall_pass(base, adapter):
     """The untrained model gets its invalid replies as right, and an adapter gets its own as wrong."""
     gain = len(adapter['known_invalid_wrong']) - len(base['known_invalid_right'])
     return dict(gain_questions=gain, gain_points=100 * gain / QUESTIONS, passes=gain >= GAIN)
+
+
+def recall_shown(arm, taught, untaught):
+    """Amendment 14: may one adapter drop the words "content not separately shown"? It decides nothing else.
+
+    taught: recall(..., kind='recall-amended') of the adapter on its own source. untaught: the same questions answered
+    by the same-seed adapters of UNTAUGHT[arm]; None for one that is missing. Their invalid replies count as right.
+    """
+    if set(untaught) != set(UNTAUGHT[arm]):
+        raise ValueError('every control must be named, with None for a missing one')
+    line, known = BASE_KNOWN[arm] + GAIN, len(taught['known_invalid_wrong'])
+    controls = {c: None if r is None else len(r['known_invalid_right']) for c, r in untaught.items()}
+    good = known >= line and all(n is not None and n < line and known - n >= CONTROL_LEAD for n in controls.values())
+    return dict(known=known, line=line, controls=controls, shown=good, label=AMENDED_LABEL)
 
 
 def surprise(inputs, values):

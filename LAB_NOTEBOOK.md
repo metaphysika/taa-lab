@@ -18579,3 +18579,15 @@ It covers one free Kaggle launch on public texts and nothing else. The forecasts
 **Review (Claude Fable): ready after fixes.** Every number confirmed by its own count. Fixed: the note on first tokens, and the open option is spelled out, with a control.
 
 **Open.** Whether to read `(B)` as `B` from now on is Chris's decision. It would be a change made after the result. Details: `docs/process/AQUINAS_JOB_B_RESULT_2026-12-10.md`. Evidence: `results/2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727/`.
+
+## 2026-12-10: Aquinas amendment 14: recall replies in parentheses are read, after Job B (v0.24.163, offline, $0)
+
+**Owner decision.** Asked to keep the rule (option 1) or amend it narrowly (option 2), Chris answered "2". Amendment 14 writes it down. **It was chosen after Job B's result was seen, and before any training.** Job B's official result stands: the fixed rule barred recall.
+
+**The rule.** For recall only, `FINAL: (B)` is read as `B`, for every model. Starting scores stay at 49 (packet), 57 (astronomy), and 46 (prose), so the pass lines are 73, 81, and 70 questions. Recall can only remove the words "content not separately shown"; surprise stays the entry check. Adapters taught another text must fall short of the line and at least 12 questions behind. Every use is labeled "reading rule amended after Job B; the fixed rule barred recall."
+
+**Filled in by the planner, after Chris's choice,** where the option was silent: which adapters are the controls (amendment 2's comparison arms, same seed), that a control's invalid replies count as right, that a missing control means no pass, and how a whole arm gets the label. Each makes a pass harder.
+
+**Built.** `job_b_score.recall_shown` and the amended reading, with tests. The scorer's default reading is unchanged and still reproduces Job B's official summary.
+
+**Next.** The remaining parts of Freeze 0. No training, pilot, or paid run is approved.
