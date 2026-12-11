@@ -1,0 +1,34 @@
+import json,collections,statistics as st,sys
+from pathlib import Path
+from tokenizers import Tokenizer
+root=Path('C:/t/aq-lookup')
+D=root/'results/2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727'
+raw=json.loads((D/'raw.json').read_bytes()); inp=json.loads((root/'exploratory/aquinas_concept/job_b_inputs_v1.json').read_bytes())
+T=Tokenizer.from_file('C:/Users/lahn0/T3/gemma3-12b-kaggle-copy/tokenizer.json')
+H={h['id']:h for h in inp['held']}; S={r['id']:r for r in raw['rows'] if r['kind']=='surprise'}
+for arm in 'a','b','b2':
+    pos=collections.defaultdict(list);n=[];allv=[];lab=[];recs=[]
+    for i,h in H.items():
+        if h['arm']!=arm: continue
+        v=dict(zip(S[i]['positions'],S[i]['log_probabilities'])); ps=sorted(v)
+        for p in h['scored']:
+            k=p-ps[0]; pos[min(k//5,9)].append(-v[p]); allv.append(-v[p])
+        lab+=[-v[p] for p in h['labels']]; n.append(len(h['scored'])); recs.append(st.mean(-v[p] for p in h['scored']))
+    print(arm,'records',len(n),'median scored tokens',st.median(n),'token mean',round(st.mean(allv),2),'median',round(st.median(allv),2),'record min/max',round(min(recs),2),round(max(recs),2),'share p>0.5',round(sum(x<.693 for x in allv)/len(allv),2),'>10:',round(sum(x>10 for x in allv)/len(allv),2),'labels',len(lab),round(st.mean(lab),2) if lab else None)
+    print('  by place (5s)',{k*5:round(st.mean(x),2) for k,x in sorted(pos.items())})
+for i in [x for x in H if x.startswith('b2')][:1]+[x for x in H if x.startswith('a-')][:2]+[x for x in H if x.startswith('b-')][:1]:
+    h=H[i];v=dict(zip(S[i]['positions'],S[i]['log_probabilities']));a=min(v)
+    print(i,repr(T.decode(h['tokens'][:a-1],skip_special_tokens=False)))
+    print('  ',[(T.id_to_token(h["tokens"][p]),round(-v[p],1)) for p in sorted(v)], 'tokens[p]->',T.id_to_token(h['tokens'][a]))
+print('=====')
+sm=json.loads((D/'summary.json').read_bytes())
+for arm in 'a','b','b2':
+    f1=[];f5=[];rest=[];tot=[];err=0
+    for i,h in H.items():
+        if h['arm']!=arm: continue
+        v=dict(zip(S[i]['positions'],S[i]['log_probabilities'])); p0=min(v); n=len(h['scored'])
+        m=-sum(v[p] for p in h['scored'])/n; err=max(err,abs(m-sm['surprise_records'][arm][i]['without_labels']))
+        tot.append(m); f1.append(-v[p0]/n if p0 in h['scored'] else 0); f5.append(sum(-v[p] for p in h['scored'] if p<p0+5)/n)
+        rest.append(st.mean(-v[p] for p in h['scored'] if p>=p0+5))
+    toks=collections.Counter(T.id_to_token(h['tokens'][min(S[i]['positions'])]) for i,h in H.items() if h['arm']==arm).most_common(5)
+    print(arm,'mean',round(st.mean(tot),3),'err vs summary',err,'first-token part',round(st.mean(f1),2),'first-five part',round(st.mean(f5),2),'mean of the rest',round(st.mean(rest),2),'first token mean',round(st.mean(-S[i]['log_probabilities'][0] for i in H if H[i]['arm']==arm),1),toks)

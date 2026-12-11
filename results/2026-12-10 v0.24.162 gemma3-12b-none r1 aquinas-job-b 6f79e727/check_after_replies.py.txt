@@ -1,0 +1,23 @@
+import json,collections,re,statistics as st,sys
+sys.path.insert(0,'C:/t/aq-lookup')
+from pathlib import Path
+from exploratory.aquinas_concept import job_b_score as B, writer_rules as R
+from exploratory.aquinas_concept.job_b_inputs import read_items
+root=Path('C:/t/aq-lookup/results')
+D=root/'2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727'
+raw=json.loads((D/'raw.json').read_bytes()); items=read_items(root/'2026-12-10 v0.24.162 aquinas-job-b-items/items')
+rep={r['id']:r for r in raw['rows'] if r['kind']=='reply'}
+print('caps',sum(not r['eos'] for r in rep.values()),'tokens',collections.Counter(r['generated_tokens'] for r in rep.values()).most_common(8))
+print('forms',collections.Counter(re.sub(r'\b[ABCD]\b','X',r['raw']) if i.startswith('recall') else r['raw'] for i,r in rep.items()).most_common(25))
+for s in ('packet','prose','astronomy'):
+    rows=R.item_presentation('recall',items['recall'][s],s)
+    g={};inv=collections.Counter();pos=collections.Counter()
+    ok=collections.defaultdict(list);strict=collections.defaultdict(list)
+    for v in rows:
+        r=rep[f'recall-{s}-{v["number"]}-{v["order"]}']
+        x=B.read(r,'recall'); m=re.search(r'FINAL\W*([ABCD])\W*$',r['raw'].strip().splitlines()[-1],re.I); y=m and m[1].upper()
+        ok[v['number']].append(y==v['right']); strict[v['number']].append(x==v['right'])
+        pos[(y,)]+=1
+        if x is None: inv[(v['order'],y,'right' if y==v['right'] else 'wrong')]+=1
+    print(s,'loose right',sum(map(sum,ok.values())),'loose known',sum(all(o) for o in ok.values()),'strict known',sum(all(o) for o in strict.values()),'right count hist',sorted(collections.Counter(map(sum,ok.values())).items()),dict(pos))
+    print('  invalid by letter',collections.Counter(k[1] for k in inv.elements()),'r/w',collections.Counter(k[2] for k in inv.elements()),'order',collections.Counter(k[0] for k in inv.elements()))

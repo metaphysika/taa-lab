@@ -1,0 +1,53 @@
+{
+  "approval_words": "Approve Aquinas Job B at 6f79e7276127025df076c4022d4e7d61b2c96d38 inputs f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c binding 4c4401cb645234bc7a86ea50c9b521af423e46ee01880ceb7ecd60543bac9b9b",
+  "approved": true,
+  "binding": {
+    "adapter": null,
+    "commit": "6f79e7276127025df076c4022d4e7d61b2c96d38",
+    "inputs_sha256": "f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c",
+    "job": "job-b",
+    "model": "google/gemma-3/transformers/gemma-3-12b-it/1",
+    "receipt_dataset": "metaphysika/aquinas-job-b-692208f336b3-receipt",
+    "settings": {
+      "attention": "sdpa",
+      "compute_dtype": "float16",
+      "do_sample": false,
+      "double_quant": true,
+      "log_probability_dtype": "float32",
+      "max_new_tokens": 256,
+      "memory_fraction": 0.9,
+      "num_beams": 1,
+      "prefill_chunk_size": 256,
+      "quantization": "nf4",
+      "surprise_chunk": 32,
+      "time_limit_seconds": 21600,
+      "use_cache": true
+    },
+    "source_dataset": "metaphysika/aquinas-job-b-692208f336b3-source",
+    "source_sha256": {
+      "docs/process/AQUINAS_JOB_B_RUN_NOTE.md": "6720bd55ecc4fa02199ca5dc04afba4d3ec6d296b1010f6a92609b9b3a164a08",
+      "exploratory/aquinas_concept/agentic_backend.py": "38b93ae917aa0de86c97ce53c6f107868a75ad1ff1b5bf2cb70ee0cccc70538b",
+      "exploratory/aquinas_concept/job_a_backend.py": "f05ef9f3c9a1f478ac2b3d37e3cb93e1b8b23a759828e79785c40032f5d10866",
+      "exploratory/aquinas_concept/job_a_inputs.py": "2af4747ee4e6c822a3376a9b7de7f2ade5a9ff9a700db395b81fd67f52d47bc9",
+      "exploratory/aquinas_concept/job_a_run.py": "e56a612832e419eb7e7b277f5c6d6da77e989bc8d63cd38405866a1fbeaa9a6c",
+      "exploratory/aquinas_concept/job_a_score.py": "a1e55a7891b48011fa73a0d756304354c14719ac5e81d1d50a5b1dcd5e53e509",
+      "exploratory/aquinas_concept/job_b_backend.py": "26ac05c47c6fc5bdb105d499cac9494497537d87814691ddf54e19816aff3c75",
+      "exploratory/aquinas_concept/job_b_inputs_v1.json": "f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c",
+      "exploratory/aquinas_concept/job_b_run.py": "dfc83dc6cf4838ee3d819c3f404f72d1093ef08ac7076e470e22945796237bb9",
+      "exploratory/aquinas_concept/manual_excerpts.py": "fdd914f45b504389e09092dbc2635518c1c464caa994e7bbe5edaa6e5ca380ba",
+      "exploratory/aquinas_concept/openbook_cases.py": "42da4ef049dffb054f6e95c4c9012b5a903e3bdccaf39a36f343393412a02389",
+      "exploratory/aquinas_concept/openbook_inputs.py": "5cd8c4f859d1e22434873f8145231b21d0e577702c96eef7bb0a66c3d19e0fc3",
+      "exploratory/aquinas_concept/openbook_run.py": "73d7619d6ac8405bb9501b93c031fb8095940e881eeb5758128c8f5225fec537",
+      "exploratory/aquinas_concept/openbook_score.py": "f7ef084089fdad7c4b78233583e41f015907dc6cc35a7d32aa8646a99e970d67"
+    },
+    "stack": {
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "peft": "0.21.2",
+      "torch": "2.11.0",
+      "transformers": "5.20.2"
+    },
+    "wheel_sha256": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283",
+    "wheels": "metaphysika/k2-wheels"
+  }
+}

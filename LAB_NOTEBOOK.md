@@ -18555,3 +18555,27 @@ No model was trained or tested. Details: `docs/process/AQUINAS_TRAINED_STUDY_AME
 **Review (Claude Fable): ready after fixes.** No fault in the program, the token lists, or the 17 recall items, 6 worker items, and 6 statements sampled; the rulings it checked were right. Fixed: the note no longer allows a relaunch after the program's own 6-hour stop, and it now says that the surprise check's count was settled by the draw. Added on its advice: the scorer refuses rows from any run but the approved one, and it prints how many invalid replies a kinder reading could place.
 
 **Next.** Merge, stage from the exact merge commit, rehearse, and bring Chris the exact approval request. Job B itself is not approved.
+
+## 2026-12-10: Aquinas Job B approved by Chris (v0.24.162, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-11 02:41 UTC, before any upload):
+
+> Approve Aquinas Job B at 6f79e7276127025df076c4022d4e7d61b2c96d38 inputs f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c binding 4c4401cb645234bc7a86ea50c9b521af423e46ee01880ceb7ecd60543bac9b9b
+
+It covers one free Kaggle launch on public texts and nothing else. The forecasts are those in the run note, unchanged: recall usable as an entry check, 55% before the items were read and 40% after.
+
+## 2026-12-10: Aquinas Job B: recall cannot be an entry check, because of parentheses; surprise alone remains (v0.24.162, $0)
+
+**Result.** The job finished on its first launch, all 1,862 rows in 29 minutes. Recall fails in all three texts, on invalid replies only: 65 (packet), 30 (prose), and 25 (astronomy) of 480, against a limit of 24. Questions known, with invalid replies counted as right: 49, 46, and 57 of 120, against a limit of 72. By the fixed rule, surprise is the only entry check, with the label "surprise only; content not separately shown."
+
+**Cause.** All 120 invalid replies are a letter in parentheses, such as `FINAL: (B)`. The run note had named that form as invalid. Read kindly, no reply is invalid and the model knows 42, 43, and 54. That decides nothing.
+
+**Forecasts.** Failed: recall usable (55%, then 40%), more Aquinas questions known than astronomy ones (65%), and at most 5% invalid in each text (90%). Occurred: at least 70% of worker items right (75%; 47 of 60).
+
+**Starting points.** Surprise without labels: packet 4.274, astronomy 4.070, and prose 5.050. Statements, 36 clean pairs: agrees with 32 held and 11 rejected.
+
+**Looked at after the result.** The surprise values are about twice Job A's. No fault was found. Learning how the answers open could be enough to pass the surprise check, so its bar is low.
+
+**Review (Claude Fable): ready after fixes.** Every number confirmed by its own count. Fixed: the note on first tokens, and the open option is spelled out, with a control.
+
+**Open.** Whether to read `(B)` as `B` from now on is Chris's decision. It would be a change made after the result. Details: `docs/process/AQUINAS_JOB_B_RESULT_2026-12-10.md`. Evidence: `results/2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727/`.
