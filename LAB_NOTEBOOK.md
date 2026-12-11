@@ -18529,3 +18529,29 @@ Step 7 of amendment 11 and design 8.1. No model was trained or tested, no reader
 **Forecast for Job B** (amendment 12, written before any item was read): recall usable as an entry check 55%; the base model knows more of the Aquinas questions than of the astronomy ones 65%; at most 5% invalid replies in each text 90%; at least 70% of apply items right 75%; all five sets pass form and overlap within 2 replacement rounds 75%.
 
 **Next.** Check the items (form on Claude Sonnet, overlap by program and then Claude Sonnet), fix the inputs, one review, and the run note. Job B itself is not approved.
+
+## 2026-12-10: Aquinas Job B's test items: first drafts set aside, amendment 13, and the final items (v0.24.162, offline, $0)
+
+No model was trained or tested. Details: `docs/process/AQUINAS_TRAINED_STUDY_AMENDMENT_13.md`, and the README in `results/2026-12-10 v0.24.162 aquinas-job-b-items/`.
+
+**The first drafts failed their form check.** Readers who saw only the four answers, with no question, guessed the key in 350 of 360 recall items (90 by luck), and 66 of the 67 statements they guessed on. Right answers were measured and wrong ones sweeping. The planner's outline was at fault.
+
+**Change.** Recall questions now come in blocks of five that share their five answers, so the form of an answer cannot give it away. The statements of a pair share one sentence frame. All four of those sets were written again, and 16 of the 60 worker items were replaced. This was decided after the drafts were read for form and before any model saw an item.
+
+**Results.** A reader with the text open agrees with the key on 119, 115, and 118 of 120 (packet, prose, astronomy); one item failed and was repaired, and the rest were the reader's slips, each ruled on in the README. Worker items: 60 of 60.
+
+**What was not fixed.** A small Claude model without the text still gets 100, 96, and 104 of 120. One rewriting round aimed at this did not help (95, 88, and 102 before).
+
+**Forecast check.** "All five sets pass form and overlap with at most 2 replacement rounds" (75%): **failed.** New forecast, before any run: recall can be an entry check, 40% (it was 55%).
+
+**Disclosures.**
+- The check of keys by a reader with the text was in no rule. The planner added it, and then wrote it into amendment 13.
+- The first such reading of the worker items was garbled (16 of 60 off) and was done again by a fresh reader (0 off).
+- Antigravity's Gemini quota ran out while two of the first writers were on their last read-through. Those drafts were later set aside.
+- In a first draft (packet 113), the planner trimmed three words from the private evidence field. That draft was set aside too.
+- One key reader wrote and deleted a scratch file in the folder that also held the keys. It said that it opened nothing else there. Its readings concern first drafts only.
+- Gemini 4 Neon jobs: 12 (5 first drafts at high; 7 at medium, through Cursor). The plan counted 5 to 8. GPT: none.
+
+**Review (Claude Fable): ready after fixes.** No fault in the program, the token lists, or the 17 recall items, 6 worker items, and 6 statements sampled; the rulings it checked were right. Fixed: the note no longer allows a relaunch after the program's own 6-hour stop, and it now says that the surprise check's count was settled by the draw. Added on its advice: the scorer refuses rows from any run but the approved one, and it prints how many invalid replies a kinder reading could place.
+
+**Next.** Merge, stage from the exact merge commit, rehearse, and bring Chris the exact approval request. Job B itself is not approved.

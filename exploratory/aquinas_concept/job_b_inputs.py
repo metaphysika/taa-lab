@@ -1,7 +1,7 @@
 """Turn Job B's final items and the held-out records into committed token lists. Offline; no model weights.
 
 python -m exploratory.aquinas_concept.job_b_inputs build WORK ITEMS DRAW --tokenizer FOLDER
-python -m exploratory.aquinas_concept.job_b_inputs score RAW ITEMS
+python -m exploratory.aquinas_concept.job_b_inputs score RAW ITEMS --binding SHA256
 
 WORK holds accepted/ (the finished text), ITEMS holds recall-packet, recall-prose, recall-astronomy, apply, and
 probe as JSON Lines files, and DRAW is the matching table's report.json, whose input hashes and held-out draw are final.
@@ -61,14 +61,32 @@ def build(rows, items, draw, tokenizer):
                 held=[dict(held_record(tokenizer, by_id[i]), arm=arm) for arm in B.SOURCES for i in draw['held'][arm]])
 
 
-def score(inputs, items, raw):
-    """Offline, from the raw rows that the job saved."""
+def loosely_readable(inputs, replies):
+    """Printed only, and decides nothing: invalid replies that a kinder reading could place, such as "FINAL: (B)"."""
+    out = {}
+    for p in inputs['prompts']:
+        reply, group = replies[p['id']], p['id'].rsplit('-', 2)[0] if p['kind'] == 'recall' else p['kind']
+        if B.read(reply, p['kind']) is None:
+            lines = reply['raw'].strip().splitlines() or ['']
+            found = re.search(r'FINAL\W*(' + '|'.join(B.ANSWERS[p['kind']]) + r')\W*$', lines[-1], re.I)
+            count = out.setdefault(group, dict(invalid=0, loosely_readable=0))
+            count['invalid'] += 1
+            count['loosely_readable'] += bool(found)
+    return out
+
+
+def score(inputs, items, raw, binding_sha256):
+    """Offline, from the raw rows that the job saved. The binding is the approved one's, so no other run can be scored."""
+    if raw['binding_sha256'] != binding_sha256:
+        raise ValueError('these rows come from another run')
     replies = {r['id']: r for r in raw['rows'] if r['kind'] == 'reply'}
     values = {r['id']: dict(zip(r['positions'], r['log_probabilities'])) for r in raw['rows'] if r['kind'] == 'surprise'}
     if len(replies) + len(values) != len(raw['rows']) or raw['status'] != 'complete':
         raise ValueError('the job is incomplete, or a row is there twice')
+    if set(replies) != {p['id'] for p in inputs['prompts']} or set(values) != {h['id'] for h in inputs['held']}:
+        raise ValueError('rows do not match the inputs')
     held = {arm: {h['id']: dict(scored=h['scored'], labels=h['labels']) for h in inputs['held'] if h['arm'] == arm} for arm in B.SOURCES}
-    return B.report(items, replies, held, values)
+    return dict(B.report(items, replies, held, values), binding_sha256=binding_sha256, invalid_replies_printed_only=loosely_readable(inputs, replies))
 
 
 def main():
@@ -82,13 +100,14 @@ def main():
     s = sub.add_parser('score')
     s.add_argument('raw', type=Path)
     s.add_argument('items', type=Path)
+    s.add_argument('--binding', required=True, help='SHA-256 of the approved binding')
     a = p.parse_args()
     target = Path(__file__).with_name(Path(INPUT).name)
     if a.mode == 'score':
         inputs = json.loads(target.read_bytes())
         if inputs['items_sha256'] != item_hashes(a.items):
             raise ValueError('these are not the items that were asked')
-        print(encode(score(inputs, read_items(a.items), json.loads(a.raw.read_bytes()))).decode())
+        print(encode(score(inputs, read_items(a.items), json.loads(a.raw.read_bytes()), a.binding)).decode())
         return
     from transformers import AutoTokenizer
     from .source_records import TOKENIZER
