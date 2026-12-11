@@ -18706,3 +18706,5 @@ Chris sent both exact approval lines in one message in the planner thread (recor
 > Approve Aquinas pilot (c) with the stability remedy at bc2288b551ddf6cb6efe77ffc0daaaeea6fef9a5 corpus 2a9f99374d1cd0e9c953109136a4b3adf9e92711bdeb024d0bc58fb0219abe1f binding a1d9c496bd8adc38e1ba9cf2aa68487834d3b7077d0862d00ddfcf5116b6ac77
 
 Each covers one free Kaggle launch, with its training text in a private dataset, and nothing else. The two start side by side after the free hours reset at 00:00 UTC. The rules and forecasts are those of the run note's rerun section, unchanged.
+
+**Launches, 2026-12-11.** The two started before the reset, not after it as written above. Chris asked to start at once, to use some of the free hours that expire at 00:00 UTC. Before the push, every uploaded file was downloaded again and matched the staged one. (c) was pushed once at 23:35 UTC and (a) once at 23:36 UTC. Both were RUNNING about a minute later. 13.32 free hours were left before the pushes.
