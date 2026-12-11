@@ -18555,3 +18555,11 @@ No model was trained or tested. Details: `docs/process/AQUINAS_TRAINED_STUDY_AME
 **Review (Claude Fable): ready after fixes.** No fault in the program, the token lists, or the 17 recall items, 6 worker items, and 6 statements sampled; the rulings it checked were right. Fixed: the note no longer allows a relaunch after the program's own 6-hour stop, and it now says that the surprise check's count was settled by the draw. Added on its advice: the scorer refuses rows from any run but the approved one, and it prints how many invalid replies a kinder reading could place.
 
 **Next.** Merge, stage from the exact merge commit, rehearse, and bring Chris the exact approval request. Job B itself is not approved.
+
+## 2026-12-10: Aquinas Job B approved by Chris (v0.24.162, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-11 02:41 UTC, before any upload):
+
+> Approve Aquinas Job B at 6f79e7276127025df076c4022d4e7d61b2c96d38 inputs f613534b2c3f44486e1c75d675e41854ea1ffb7fd17b5cf23f2f033a0f09b76c binding 4c4401cb645234bc7a86ea50c9b521af423e46ee01880ceb7ecd60543bac9b9b
+
+It covers one free Kaggle launch on public texts and nothing else. The forecasts are those in the run note, unchanged: recall usable as an entry check, 55% before the items were read and 40% after.
