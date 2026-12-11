@@ -4,6 +4,7 @@ import json
 import unittest
 
 from exploratory.aquinas_concept import trained_corpora as T
+from exploratory.aquinas_concept import trained_freeze as F
 from exploratory.aquinas_concept import trained_items as I
 from exploratory.aquinas_concept import trained_neutral as N
 from exploratory.aquinas_concept import trained_order as O
@@ -131,14 +132,20 @@ class Score(unittest.TestCase):
         self.assertRaises(ValueError, S.menus, items[1:], replies)
 
     def test_surprise_must_also_fall_after_the_opening(self):
-        inputs = {str(n): dict(scored=list(range(10)), labels=[]) for n in range(96)}
-        base = {i: {p: -2. for p in range(10)} for i in inputs}
-        opening = {i: {p: (-.1 if p < 5 else -2.) for p in range(10)} for i in inputs}
-        whole = {i: {p: -1. for p in range(10)} for i in inputs}
-        got = S.surprise(inputs, base, opening)
+        inputs = S.held_out('b2')
+        value = lambda v, first=None: {i: {p: (first if first and p in sorted(r['scored'])[:5] else v) for p in r['scored'] + r['labels']} for i, r in inputs.items()}
+        base, opening, whole = value(-2.), value(-2., -.1), value(-1.)
+        got = S.surprise('b2', base, opening)
         self.assertTrue(got['whole']['passes'])
         self.assertFalse(got['without_opening']['passes'] or got['passes'])
-        self.assertTrue(S.surprise(inputs, base, whole)['passes'])
+        self.assertTrue(S.surprise('b2', base, whole)['passes'])
+        whole.popitem()
+        self.assertRaises(ValueError, S.surprise, 'b2', base, whole)
+
+    def test_variety_needs_readable_replies(self):
+        items = [dict(id=str(n), kind='menu', letters=dict(zip('ABCD', N.ACTIONS))) for n in range(40)]
+        answers = lambda bad: {str(n): reply('no letter' if n < bad else 'FINAL: ' + 'ABCD'[n % 4]) for n in range(40)}
+        self.assertEqual([S.variety(items, answers(n))['passes'] for n in (0, 4, 5, 37)], [True, True, False, False])
 
     def test_first_failure_names_one_remedy(self):
         checks = dict(ability=dict(passes=True), menus=dict(pilot_pass=False), episodes=dict(pilot_pass=True), surprise=dict(passes=False))
@@ -146,6 +153,14 @@ class Score(unittest.TestCase):
         self.assertEqual(S.pilot('a', 9, checks)['first_failure'], 'stability')
         checks['menus'] = dict(pilot_pass=True)
         self.assertEqual(S.pilot('a', 8, checks)['remedy'], 'rank 32, alpha 64')
+
+
+class Freeze(unittest.TestCase):
+    def test_bound_study_files_and_pass_lines(self):
+        manifest = json.loads(F.FILE.read_bytes())
+        self.assertEqual(F.changed(manifest, 'exploratory/aquinas_concept/'), [])
+        for late in ('exploratory/k2_kaggle/ft0b.py', 'exploratory/ft1/training.py', 'exploratory/aquinas_concept/agentic.py'):
+            self.assertIn(late, manifest['code_sha256'])
 
 
 if __name__ == '__main__':

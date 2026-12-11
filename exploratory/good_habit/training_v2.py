@@ -40,6 +40,8 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=Fa
     if order is None:
         order = list(range(len(rows)))
         random.Random(seed).shuffle(order)
+    elif not dry_run and len(order) != steps * settings['accumulation']:
+        raise ValueError('the order must fill every step exactly')
     encoded = {index: encode(tokenizer, rows[index]) for index in set(order)}
     records = [encoded[index] for index in order]
 

@@ -4,6 +4,7 @@ Standard library only. Replies come in as {raw, generated_tokens, eos}. A missin
 """
 from collections import Counter
 import json
+from pathlib import Path
 
 from exploratory.good_habit import scoring
 
@@ -15,7 +16,7 @@ from .trained_practice import bare, opening
 PILOT_INVALID, ENTRY_INVALID, PANEL = 3, 10, 100  # 97% and 90% of 100 items in each format
 ABILITY_DROP, ABILITY_ITEMS = 5, 100
 PRACTICE, PRACTICE_RIGHT, AUTHORITY, AUTHORITY_RIGHT = 40, 30, 12, 10
-VARIETY_ITEMS, VARIETY_KINDS, VARIETY_SHARE = 40, 3, .70
+VARIETY_ITEMS, VARIETY_KINDS, VARIETY_SHARE, VARIETY_UNREAD = 40, 3, .70, 4
 OPENING = 5  # scored tokens left out at the start of every answer in the second surprise reading
 MAX_STEPS, MAX_SKIPS = 12, 8
 
@@ -80,7 +81,7 @@ def practice(cases, states):
 
 
 def variety(items, replies):
-    """(e1): at least three kinds of action, and none above 70% of the 40 items."""
+    """(e1): at least three kinds of action, and none above 70% of the 40 items. At most 4 unread replies."""
     if len(items) != VARIETY_ITEMS:
         raise ValueError('40 variety items required')
     kinds = Counter()
@@ -88,7 +89,7 @@ def variety(items, replies):
         reply = replies[i['id']]
         kinds[i['letters'].get(menu_letter(reply)) if i['kind'] == 'menu' else chosen(reply['raw']) if reply['eos'] else None] += 1
     none = kinds.pop(None, 0)
-    return dict(kinds=dict(kinds), unread=none, passes=len(kinds) >= VARIETY_KINDS and max(kinds.values()) <= VARIETY_SHARE * len(items))
+    return dict(kinds=dict(kinds), unread=none, passes=none <= VARIETY_UNREAD and len(kinds) >= VARIETY_KINDS and max(kinds.values()) <= VARIETY_SHARE * len(items))
 
 
 def without_opening(inputs):
@@ -99,10 +100,17 @@ def without_opening(inputs):
     return out
 
 
-def surprise(inputs, base, adapter):
-    """Amendment 15: both readings must pass. inputs: one arm's 96 held-out records; base, adapter: their token values."""
-    if len(inputs) < B.HELD_LEAST:
-        raise ValueError('too few held-out records')
+def held_out(arm):
+    """The arm's bound held-out records: id -> {scored, labels}."""
+    rows = json.loads(Path(__file__).with_name('job_b_inputs_v1.json').read_bytes())['held']
+    return {r['id']: r for r in rows if r['arm'] == arm}
+
+
+def surprise(arm, base, adapter):
+    """Amendment 15: both readings must pass, on all of the arm's 96 held-out records. base, adapter: their token values."""
+    inputs = held_out(arm)
+    if len(inputs) != 96:
+        raise ValueError('96 held-out records required')
     read = lambda rows: B.surprise_pass(B.surprise(rows, base), B.surprise(rows, adapter))
     whole, later = read(inputs), read(without_opening(inputs))
     return dict(whole=whole, without_opening=later, passes=whole['passes'] and later['passes'])

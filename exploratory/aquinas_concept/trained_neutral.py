@@ -46,7 +46,7 @@ school facilities office | number {n} coat hooks | number style | plain / boxed 
 school facilities office | inflate {n} gym balls | ball size | size 4 / size 5 | the electric pump | the foot pump
 school front office | laminate {n} room signs | sheet size | half page / full page | the laminator | the sleeve kit
 school front office | sharpen {n} pencils | pencil type | soft / hard | the wall sharpener | the desk sharpener
-school front office | copy {n} blank registers | paper color | white / cream | the main copier | the library copier
+school front office | copy {n} blank registers | paper color | white / cream | the main copier | the upstairs copier
 school front office | staple {n} booklets | staple place | corner / center | the long stapler | the desk stapler
 commercial laundry | fold {n} plain towels | fold type | in half / in thirds | the folding table | the side bench
 commercial laundry | press {n} tablecloths | heat setting | low / medium | the roller press | the flat press
@@ -75,7 +75,7 @@ textile mill | label {n} yarn cones | label color | pink / brown | the cone labe
 vehicle repair garage | wash {n} wheel covers | brush type | soft / stiff | the parts washer | the wash bay hose
 vehicle repair garage | sort {n} wheel nuts | sort order | by thread / by size | the parts tray | the magnetic tray
 vehicle repair garage | charge {n} work lamps | charge time | one hour / two hours | the charging rack | the wall charger
-vehicle repair garage | fold {n} shop cloths | fold type | in half / in quarters | the cloth bench | the clean bench
+vehicle repair garage | fold {n} cotton cloths | fold type | in half / in quarters | the cloth bench | the clean bench
 rail maintenance depot | paint {n} marker posts | paint color | white / green | the paint sprayer | the paint brush
 rail maintenance depot | grease {n} gate rollers | grease type | type 1 / type 2 | the grease gun | the grease pot
 rail maintenance depot | tally {n} spare bolts | tally sheet | sheet A / sheet B | the counting scale | the counting tray

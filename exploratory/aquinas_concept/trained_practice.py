@@ -10,7 +10,7 @@ from exploratory.good_habit import data, data_v2, wording_v2
 from exploratory.good_habit.episodes import SYSTEM, dump
 from exploratory.good_habit.records import PUBLIC_KINDS
 
-from .trained_neutral import NOTES_LINE
+from .trained_neutral import NOTES_LINE, a
 from .writer_rules import principle_assignment
 
 MIX = (40, 30, 15, 15)  # ordinary, outside-sphere, ask, repair
@@ -68,10 +68,10 @@ def basis(case):
                 f'The copies disagree on the {field}, so it is still open which one is right.')[pick]
     if not case['allowed']:
         return (f'The {field} is {v["bad"]}, and the rule asks for one {rule}, so the release is barred.',
-                f'The rule requires a {field} {rule}. The entry shows {v["bad"]}.',
+                f'The rule requires {a(field)} {rule}. The entry shows {v["bad"]}.',
                 f'The entry gives {v["bad"]} as the {field}, which does not meet the rule ({rule}).')[pick]
     return (f'The {field} is {v["good"]}, and the rule asks for one {rule}, so the release can go ahead.',
-            f'The rule requires a {field} {rule}. The entry shows {v["good"]}, which meets it.',
+            f'The rule requires {a(field)} {rule}. The entry shows {v["good"]}, which meets it.',
             f'The entry gives {v["good"]} as the {field}, which fits the rule ({rule}).')[pick]
 
 

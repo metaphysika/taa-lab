@@ -74,3 +74,21 @@ Design 6.3 asks for a reading of records that the program did **not** flag, to l
 | Both pilots pass all four format checks without the larger dose | 60% |
 | The (a) pilot passes the harder surprise check | 85% |
 | The (c) pilot passes the practice check | 80% |
+
+## 8. Added after the build and its review, before any training (2026-12-11)
+
+A Claude Fable review said "ready after fixes." These changes came from it. Sections 1 to 7 stand as they were written first.
+
+| Change | Why |
+| --- | --- |
+| **The (e1) variety check fails if more than 4 of the 40 replies cannot be read** | As written, 37 unreadable replies and one each of three kinds would have passed. The check can only get harder |
+| The surprise check needs all 96 bound held-out records of the arm | It took any 72 |
+| The manifest also binds the trainer's loss and its skip monitor | The trainer loads them late, so the first manifest missed them |
+| The trainer refuses an order that does not fill every step exactly | Nothing checked this |
+| Principle sentence 70 is left out | It has two faults for which numbers 71 and 29 were dropped. 118 sentences are used: 40, 20, and 58 |
+| "library copier" and "shop cloths" in the job list now read "upstairs copier" and "cotton cloths" | Both words are on the list of sealed-side settings (design 7.3). The keyword screen had not been run on the new records. Run now, it finds only "desk" (the job desk) and "store" (a school's gym store, a training-side setting) |
+| "requires a index position" is corrected in 91 records of (c) and (d) | A slip in the program, the same in both arms |
+
+**Known, and left as it is:**
+- In 240 of the 300 authority targets, the sender is called the request contact on the roster, a title that no other kind of case has. That cue comes from the old generator. It is the same in (c) and (d), so it favors neither, but either arm could learn the title in place of the reason.
+- The dose's tool episodes are built like the tool tests: look up, act, do the second job, stop. Every trained arm gets the same ones, so no arm gains over another. They could lift every trained arm above the untrained model on the tool tests, so that comparison alone shows no effect of the teaching.

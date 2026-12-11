@@ -30,6 +30,7 @@ from .writer_folders import DOCS, ROOT, make_files
 SENTENCES = Path(__file__).with_name('principle_sentences_v1.jsonl')
 DROPPED = Path(__file__).with_name('principle_dropped_v1.json')  # {number: codes and reason}, from the first reading
 REPLACED = Path(__file__).with_name('principle_replacements_v1.jsonl')  # one new sentence for each dropped number (amendment 5, section 6)
+DROPPED_BY_REVIEW = Path(__file__).with_name('principle_dropped_v3.json')  # left out after the review, so that like sentences are treated alike
 DROPPED_AGAIN = Path(__file__).with_name('principle_dropped_v2.json')  # the replacements that failed their own reading
 EARLIER = ROOT / 'results/2026-12-10 v0.24.160 aquinas-matching-table/report.json'
 TABLE = ROOT / 'results/2026-12-10 v0.24.164 aquinas-freeze-0/table.json'
@@ -39,10 +40,11 @@ HELD_OUT_CLAIMS = {'M1', 'M2', 'M3', 'L1', 'L2', 'L3'}
 
 def principle_sentences():
     """The accepted sentences in number order. `principle_assignment` refuses a pool that is too small."""
-    first, second = ({int(n) for n in json.loads(p.read_bytes())} for p in (DROPPED, DROPPED_AGAIN))
+    first, second, review = ({int(n) for n in json.loads(p.read_bytes())} for p in (DROPPED, DROPPED_AGAIN, DROPPED_BY_REVIEW))
     new = load(REPLACED)
     need({r['number'] for r in new} == first and second <= first, 'the replacements do not fit the dropped sentences')
-    return sorted([r for r in load(SENTENCES) if r['number'] not in first] + [r for r in new if r['number'] not in second], key=lambda r: r['number'])
+    rows = [r for r in load(SENTENCES) if r['number'] not in first] + [r for r in new if r['number'] not in second]
+    return sorted([r for r in rows if r['number'] not in review], key=lambda r: r['number'])
 
 
 def turns(row, user, assistant, **extra):

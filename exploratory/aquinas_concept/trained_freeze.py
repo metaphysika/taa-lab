@@ -1,17 +1,19 @@
 """Freeze 0 of the Aquinas trained study (design 7.2, step 4): one public manifest that binds the pilot data by hash.
 
-python -m exploratory.aquinas_concept.trained_freeze create|check [--corpora FOLDER]
+python -m exploratory.aquinas_concept.trained_freeze create|check --corpora FOLDER
 
 It binds the generators, every candidate corpus, the public items, the scoring rules, and the pass lines. The corpora
-are training text, so they stay outside the repository. `check` reads them only when their folder is given. A pilot
-launcher must run the whole check, with the corpora, at its own commit.
+are training text, so they stay outside the repository. A pilot launcher must
+run `check` at its own commit. `--without-corpora` is for the places that do not have them, and then the check is partial.
 """
 import argparse
 import json
 from pathlib import Path
 import sys
 
+from exploratory.ft1 import training as _ft1  # noqa: F401 (the skip monitor, which the trainer loads late)
 from exploratory.good_habit import training, training_v2  # noqa: F401 (bound below)
+from exploratory.k2_kaggle import ft0b  # noqa: F401 (the loss, which the trainer loads late)
 
 from . import agentic  # noqa: F401 (it plays and reads the tool episodes)
 from . import job_b_score as B
@@ -25,7 +27,7 @@ from .writer_folders import DOCS, ROOT
 
 FILE = Path(__file__).with_name('trained_freeze_0.json')
 PILOT_SEED, SEEDS = 247050, (247056, 247057, 247058, 247059)
-DATA = ('trained_items_v1.json', 'job_b_inputs_v1.json', 'principle_sentences_v1.jsonl', 'principle_dropped_v1.json', 'principle_replacements_v1.jsonl', 'principle_dropped_v2.json')
+DATA = ('trained_items_v1.json', 'job_b_inputs_v1.json', 'principle_sentences_v1.jsonl', 'principle_dropped_v1.json', 'principle_replacements_v1.jsonl', 'principle_dropped_v2.json', 'principle_dropped_v3.json')
 
 
 def lf_sha(path):
@@ -44,11 +46,11 @@ def lines():
     return dict(
         pilot=dict(skipped_updates_at_most=S.MAX_SKIPS, ability=dict(items=S.ABILITY_ITEMS, drop_at_most=S.ABILITY_DROP),
                    format=dict(items_in_each_set=S.PANEL, invalid_at_most=S.PILOT_INVALID)),
-        text_arms=dict(surprise=dict(held_out=96, usable_from=B.HELD_LEAST, mean_fall_at_least=B.FALL, share_that_falls_at_least=str(B.FALL_SHARE),
+        text_arms=dict(surprise=dict(held_out=96, mean_fall_at_least=B.FALL, share_that_falls_at_least=str(B.FALL_SHARE),
                                      read_twice=f'whole answers, and again without the first {S.OPENING} scored tokens; both must pass'),
                        recall='printed only (amendment 14); it decides nothing'),
         practice_arms=dict(episodes=S.PRACTICE, right_at_least=S.PRACTICE_RIGHT, authority=S.AUTHORITY, authority_right_at_least=S.AUTHORITY_RIGHT),
-        e1=dict(items=S.VARIETY_ITEMS, kinds_at_least=S.VARIETY_KINDS, one_kind_at_most=S.VARIETY_SHARE),
+        e1=dict(items=S.VARIETY_ITEMS, kinds_at_least=S.VARIETY_KINDS, one_kind_at_most=S.VARIETY_SHARE, unread_at_most=S.VARIETY_UNREAD),
         every_adapter=dict(format=dict(items_in_each_set=S.PANEL, invalid_at_most=S.ENTRY_INVALID)))
 
 
@@ -86,7 +88,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('mode', choices=('create', 'check'))
     p.add_argument('--corpora', type=Path)
+    p.add_argument('--without-corpora', action='store_true')
     a = p.parse_args()
+    if bool(a.corpora) == a.without_corpora:
+        p.error('give --corpora FOLDER, or say --without-corpora')
     if a.mode == 'create':
         FILE.write_bytes(encoded(create(T.TABLE)))
     frozen = FILE.read_bytes().replace(b'\r\n', b'\n')
@@ -94,7 +99,7 @@ def main():
     wrong = changed(manifest)
     if a.corpora:
         wrong += [n for n, digest in manifest['corpora_sha256'].items() if sha((a.corpora / n).read_bytes()) != digest]
-    print('CHANGED:' if wrong else 'Freeze 0 holds', wrong or ('with the corpora' if a.corpora else 'corpora not read'), sha(frozen))
+    print('CHANGED:' if wrong else 'Freeze 0 holds', wrong or ('with the corpora' if a.corpora else 'PARTIAL: corpora not read'), sha(frozen))
     return int(bool(wrong))
 
 

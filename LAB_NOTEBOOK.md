@@ -18610,17 +18610,19 @@ It covers one free Kaggle launch on public texts and nothing else. The forecasts
 
 It is a sample. With none found in 100 unflagged records drawn at random from an arm, up to about 3% of them could still be missed (95%).
 
-**Principle sentences for (d).** 120 written by one Sonnet task; 103 accepted at the first reading. Most of the 17 failures quoted words that II-II q.104 a.5 says of a natural thing that is moved ("lack of order in the movable") as if they were said of a person under orders. One pool was short (25, with 30 needed), so the one replacement round of amendment 5 was used: a fresh Sonnet task rewrote the 17, and a fresh reader accepted 16. **119 are used.** Number 71 failed twice and is out.
+**Principle sentences for (d).** 120 written by one Sonnet task; 103 accepted at the first reading. Most of the 17 failures quoted words that II-II q.104 a.5 says of a natural thing that is moved ("lack of order in the movable") as if they were said of a person under orders. One pool was short (25, with 30 needed), so the one replacement round of amendment 5 was used: a fresh Sonnet task rewrote the 17, and a fresh reader accepted 16. Number 71 failed twice and is out. The review then had number 70 left out, for faults that 71 and 29 were dropped for. **118 are used.**
 
 - **The two readings were not equally strict.** Number 71 failed the second time for not naming the limit that a higher power's command sets. The first reader passed other `within` sentences that do not name it either. No order in the practice arms is contrary to a higher command. The point was put to Chris with his sample.
-- After the rewrite, (c), (d), and (e1) were built again. Episodes are the same except for the notes, so the readings of (d) and (e1) were not repeated. The text arms are unchanged, byte for byte.
+- **The records were built again after the readings.** Apart from the notes, what changed is wording in 91 records each of (c) and (d), 5 of the dose, 2 of its larger set, and 68 of (e1). Of those 68, three changed only because the label lengths shifted the program's later draws. The readings were not repeated. In the text arms only the 5 dose records changed.
 
-**Matching.** (c) and (d) differ by 0.02% in total and 0.07% in scored tokens (limit 1%). (a) and (b): whole arms 0.2% and 1.7% (limit 3%). Their Q&A differ by 3.7% in scored tokens only because of the arm's label; without labels they passed in v0.24.160. Longest record 728 tokens of 768, nothing cut. Steps: 395 and 275.
+**Matching.** (c) and (d) differ by 0.02% in total and 0.07% in scored tokens of the episodes (limit 1%). (a) and (b): whole arms 0.2% and 1.7% (limit 3%). Their Q&A differ by 3.7% in scored tokens only because of the arm's label; without labels they passed in v0.24.160. Longest record 728 tokens of 768, nothing cut. Steps: 395 and 275.
 
 **Harder surprise check.** Without the first five scored tokens of each answer, the untrained model's surprise is 3.54 (packet), 3.53 (astronomy), and 4.13 (prose), against 4.27, 4.07, and 5.05 whole. At least 8 scored tokens remain in every record. So there is room to fall by 0.10.
 
-**Forecasts.** Failed: at least 110 of 120 sentences accepted (70%); it was 103, then 119. Occurred: no new worked example (75%), and the match within 1% on the first build (80%). The rest wait for the pilots.
+**Forecasts.** Failed: at least 110 of 120 sentences accepted (70%); it was 103 at the first reading (119 after the rewrite, 118 after the review). Occurred: no new worked example (75%), and the match within 1% on the first build (80%). The rest wait for the pilots.
 
 **Process notes.** Gemini jobs: 5, the ceiling Chris was told, where the plan had said 3. GPT: none. The training text is kept outside this public repository (`C:/t/freeze0`) and bound by hash.
 
-**Next.** A Claude Fable review, Chris's doctrine sample, and then `trained_freeze_0.json`. Merging that manifest is Freeze 0. The two pilots need Chris's separate approval.
+**Review (Claude Fable): ready after fixes.** It rebuilt four corpora byte for byte, recounted every number here, and found every right action in its samples right. Fixed: the manifest missed the trainer's loss and skip monitor, and the variety check could pass on unreadable replies. All changes are in amendment 15, section 8. The review read the build before these fixes.
+
+**Next.** Chris's doctrine sample (drawn from the 119, before number 70 was left out). Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.
