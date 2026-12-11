@@ -21,6 +21,7 @@ from . import trained_corpora as T
 from . import trained_items as I
 from . import trained_order as O
 from . import trained_score as S
+from . import trained_trainer  # noqa: F401 (the order and the skip limit of a training run)
 from .job_a_inputs import sources as _sources  # noqa: F401 (the source records come from it)
 from .openbook_inputs import sha
 from .writer_folders import DOCS, ROOT

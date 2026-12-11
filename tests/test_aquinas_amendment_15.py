@@ -1,7 +1,9 @@
 """Amendment 15: format dose, practice arms, trainer order, pilot items, and pass lines. Offline; no weights."""
 from collections import Counter
 import json
+import random
 import unittest
+from unittest.mock import patch
 
 from exploratory.aquinas_concept import trained_corpora as T
 from exploratory.aquinas_concept import trained_freeze as F
@@ -10,8 +12,9 @@ from exploratory.aquinas_concept import trained_neutral as N
 from exploratory.aquinas_concept import trained_order as O
 from exploratory.aquinas_concept import trained_practice as P
 from exploratory.aquinas_concept import trained_score as S
+from exploratory.aquinas_concept import trained_trainer
 from exploratory.aquinas_concept.register import load
-from exploratory.good_habit import data_v2
+from exploratory.good_habit import data_v2, training_v2
 
 words = lambda text: len(text.split())
 
@@ -45,6 +48,25 @@ class Order(unittest.TestCase):
         for part in (got[:first], got[first:]):
             self.assertEqual(sorted(x for x in part if x >= half), list(range(half, 2200)))
         self.assertEqual(Counter(Counter(got).values()), {1: half, 2: O.QA})
+
+
+class Trainer(unittest.TestCase):
+    def test_the_old_trainer_gets_the_planned_order_and_skip_limit(self):
+        before = training_v2.MAX_SKIPPED_UPDATES
+        for arm, seed, dose in (('a', 247050, 200), ('c', 247056, 200), ('e1', 247059, 296)):
+            rows, seen = [dict(n=n) for n in range(2000 + dose)], {}
+
+            def fake(model, tokenizer, given, seed, output, *, steps, split):
+                # The first lines of training_v2.train_lora.
+                order = list(range(len(given)))
+                random.Random(seed).shuffle(order)
+                seen.update(trained=[given[i]['n'] for i in order], steps=steps, split=split, limit=training_v2.MAX_SKIPPED_UPDATES)
+            with patch.object(training_v2, 'train_lora', fake):
+                trained_trainer.train(None, None, rows, arm, seed, None, dose=dose)
+                self.assertRaises(ValueError, trained_trainer.train, None, None, rows[1:], arm, seed, None, dose=dose)
+            self.assertEqual(seen['trained'], O.order(arm, seed, dose))
+            self.assertEqual((seen['steps'], seen['split'], seen['limit']), (O.steps(arm, dose), None, 8))
+        self.assertEqual(training_v2.MAX_SKIPPED_UPDATES, before)
 
 
 class Neutral(unittest.TestCase):

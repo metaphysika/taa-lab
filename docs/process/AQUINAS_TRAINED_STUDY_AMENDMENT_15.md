@@ -101,3 +101,7 @@ A Claude Fable review said "ready after fixes." These changes came from it. Sect
 - **The public practice episodes** use six other titles that are never trained. The pass line (30 of 40, and 10 of 12 on authority) stays. The check can only get harder by this.
 - **What changed.** A program compared the records before and after: the 480 episodes of each arm differ in the title and in nothing else. Every other corpus is the same, byte for byte.
 - **What is left.** The right person's title still says that he approves or authorizes. That is the fact that should decide the case.
+
+## 10. The trainer (2026-12-11, before any training)
+
+Section 3 says that the trainer gets two new settings. They were first written into `exploratory/good_habit/training_v2.py`. The repository's preservation test refused that, rightly: the file is evidence of an earlier study. It is restored byte for byte. The order and the limit of 8 skipped updates are now set by `trained_trainer.py`, which calls that trainer unchanged. It hands over the rows in the one arrangement that the trainer's own shuffle turns into the planned order, and a test checks this for every kind of arm. A corpus of the wrong size is refused.

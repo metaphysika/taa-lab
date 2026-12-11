@@ -17,12 +17,8 @@ from .training import CHECKPOINT_STEPS, MEMORY_LAYOUT, MAX_SKIPPED_UPDATES, reci
 
 
 def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=False,
-               check=lambda: None, retain=lambda _: None, before_checkpoint=None,
-               order=None, max_skipped=MAX_SKIPPED_UPDATES):
-    """Train a caller-supplied FT1-prepared LoRA model with FT1's cast layout and skip monitor.
-
-    `order` lists places in rows, and a place may come twice; without it the rows are shuffled once by the seed.
-    """
+               check=lambda: None, retain=lambda _: None, before_checkpoint=None):
+    """Train a caller-supplied FT1-prepared LoRA model with FT1's cast layout and skip monitor."""
     if not dry_run and split is not None:
         raise ValueError('real training cannot use a dry-run split')
 
@@ -37,19 +33,15 @@ def train_lora(model, tokenizer, rows, seed, output, *, steps, split, dry_run=Fa
     check_internals()
     tables(model, 'after_cast', retain, cast=True)
     settings = recipe(steps)
-    if order is None:
-        order = list(range(len(rows)))
-        random.Random(seed).shuffle(order)
-    elif not dry_run and len(order) != steps * settings['accumulation']:
-        raise ValueError('the order must fill every step exactly')
-    encoded = {index: encode(tokenizer, rows[index]) for index in set(order)}
-    records = [encoded[index] for index in order]
+    order = list(range(len(rows)))
+    random.Random(seed).shuffle(order)
+    records = [encode(tokenizer, rows[index]) for index in order]
 
     pending = []
     per_step_loss = []
     peak_allocated = 0
     peak_reserved = 0
-    monitor = StepMonitor(retain, check, max_skipped=max_skipped)
+    monitor = StepMonitor(retain, check, max_skipped=MAX_SKIPPED_UPDATES)
 
     class WholeEpisodeTrainer(Trainer):
         def compute_loss(self, model, inputs, return_outputs=False, **kwargs):

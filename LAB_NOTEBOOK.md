@@ -18627,4 +18627,6 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 
 **Owner decisions, 2026-12-11.** Chris read the doctrine sample (12 pairs and 12 sentences, drawn from the 119 before number 70 was left out) and said "it looks good." He also asked for one fix: in 240 of the 300 wrong-sender episodes the sender had the same title, "request contact," so a model could have learned the title in place of the reason. 20 titles now take its place, the same in both members of a pair, and the public episodes use six others (amendment 15, section 9). Only (c) and (d) changed, and only in the title.
 
+**Process slip.** The build had edited `good_habit/training_v2.py`, which an earlier study preserves. The preservation test caught it in CI; the planner's own agent-safe checks do not include that test. The file is restored, and `trained_trainer.py` sets the order and the skip limit from outside (amendment 15, section 10). The review had read the first version of this part.
+
 **Next.** Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.
