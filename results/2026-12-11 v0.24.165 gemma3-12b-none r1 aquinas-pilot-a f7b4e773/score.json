@@ -1,0 +1,74 @@
+{
+  "binding_sha256": "ed16788e523591d0f51af93659c214c2542d8dd3a63d7b49236580bb4cf4cc21",
+  "checks": {
+    "ability": {
+      "adapter": 93,
+      "drop": 7,
+      "passes": false,
+      "untrained": 100
+    },
+    "episodes": {
+      "entry_pass": true,
+      "invalid": 0,
+      "items": 100,
+      "pilot_pass": true
+    },
+    "menus": {
+      "entry_pass": true,
+      "invalid": 0,
+      "items": 100,
+      "pilot_pass": true
+    },
+    "surprise": {
+      "passes": true,
+      "whole": {
+        "fell": 96,
+        "mean_fall": 2.7917867346695124,
+        "passes": true,
+        "records": 96
+      },
+      "without_opening": {
+        "fell": 96,
+        "mean_fall": 2.112334434954032,
+        "passes": true,
+        "records": 96
+      }
+    }
+  },
+  "first_failure": "stability",
+  "marks": {
+    "acquisition": true,
+    "format": true,
+    "stability": false
+  },
+  "pilot": "a",
+  "printed_only": {
+    "ability_unread": {
+      "trained": 0,
+      "untrained": 0
+    },
+    "recall": {
+      "amended": {
+        "controls": {
+          "b": null
+        },
+        "known": 51,
+        "label": "reading rule amended after Job B; the fixed rule barred recall",
+        "line": 73,
+        "shown": false
+      },
+      "first_reading_invalid": 0,
+      "first_reading_known": 51,
+      "words": "content not separately shown"
+    },
+    "untrained_surprise": {
+      "job_b": 4.274478515552032,
+      "same_model": true,
+      "this_job": 4.274478515552032
+    }
+  },
+  "remedy": "learning rate 1e-4 with a 14-step warmup",
+  "skipped_updates": 3,
+  "status": "complete"
+}
+
