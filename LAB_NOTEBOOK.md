@@ -18644,3 +18644,11 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 **Not shown yet.** No test here uses a GPU. Asking the untrained model first and then training in one process is new; earlier jobs trained first.
 
 **Next.** The merge, staging from the merge commit, and then Chris's separate approval of each pilot. No training is approved.
+
+## 2026-12-11: Aquinas training pilot (c) approved by Chris (v0.24.165, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-11 14:15 UTC, before any upload):
+
+> Approve Aquinas pilot (c) at d30857c68488fdfbdde8a95783948813114e6315 corpus 2a9f99374d1cd0e9c953109136a4b3adf9e92711bdeb024d0bc58fb0219abe1f binding 42f7f58b071f71998e451656a4c52d42968561f3fcd8a11451f5faecfcb69eba
+
+It covers one free Kaggle launch of pilot (c), with its training text in a private dataset, and nothing else. **Pilot (a) is not approved yet.** The rules and the forecasts are those in `docs/process/AQUINAS_PILOT_RUN_NOTE.md`, unchanged.
