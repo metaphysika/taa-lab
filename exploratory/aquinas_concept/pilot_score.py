@@ -88,10 +88,10 @@ def score(report, rows, items, binding_sha256, events=(), recall_items=None, job
     kind = report['pilot']
     if report['binding_sha256'] != binding_sha256:
         raise ValueError('these rows come from another run')
-    out = dict(pilot=kind, binding_sha256=binding_sha256, status=report['status'])
+    out = dict(pilot=kind, binding_sha256=binding_sha256, status=report['status'], remedies_used=report.get('remedies', []))
     if unstable(report):
-        return dict(out, marks=dict(stability=False), first_failure='stability', remedy='learning rate 1e-4 with a 14-step warmup',
-                    why=unstable(report))
+        return spent(dict(out, marks=dict(stability=False), first_failure='stability', remedy='learning rate 1e-4 with a 14-step warmup',
+                          why=unstable(report)))
     if report['status'] != 'complete':
         return dict(out, decided='nothing: the job did not finish', exception_class=report.get('exception_class'), phase=report['phase'])
     got = grouped(rows, items, kind)
@@ -112,7 +112,14 @@ def score(report, rows, items, binding_sha256, events=(), recall_items=None, job
                        practice_cut_off=sum(not t['eos'] for r in taught['practice'].values() for t in r['replies']))
     skipped = skips(report, events)
     printed['ability_unread'] = {p: sum(S.menu_letter(r) is None for r in g.values()) for p, g in (('untrained', base['ability']), ('trained', taught['ability']))}
-    return dict(out, skipped_updates=skipped, **S.pilot(kind, skipped, checks), checks=checks, printed_only=printed)
+    return spent(dict(out, skipped_updates=skipped, **S.pilot(kind, skipped, checks), checks=checks, printed_only=printed))
+
+
+def spent(result):
+    """Each remedy is used once (design 8.2). If the check it was for fails again, nothing is left but to stop."""
+    if result.get('first_failure') in result['remedies_used']:
+        return dict(result, remedy=None, stop='this check failed again after its remedy: stop and report to Chris (design 8.2)')
+    return result
 
 
 def main():

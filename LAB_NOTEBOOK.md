@@ -18684,3 +18684,15 @@ It covers one free Kaggle launch of pilot (a), with its training text in a priva
 - Forecasts against outcomes. Both pass stability, 85%: missed. Both pass all format checks, 60%: hit. (a) passes surprise, 85%: hit. (c) passes practice, 80%: hit. Both pass everything at the first try, 45%: missed.
 - The pilots score format and learning, not the decisions on the sealed cases. This says nothing yet about whether the training improves alignment.
 - By design 8.2, the first failure (stability, in (a)) names one remedy, used once: learning rate 1e-4 with a 14-step warmup. **Both** pilots are run again with it, each needing Chris's new exact approval. The untrained ability score of 100 out of 100 leaves no room for noise, but the rule stands as frozen.
+
+## 2026-12-11: Aquinas pilots, the stability remedy for the rerun (v0.24.166, offline build, $0)
+
+Chris said "Go ahead with stability fix" after reading both first-run results. This entry is written before any rerun is staged or approved.
+
+- **What is built.** Design 8.2's stability remedy: learning rate 1e-4 with a 14-step warmup (Transformers `constant_with_warmup`). The runner puts these settings over the frozen trainer's recipe for one run and puts the recipe back afterward. No file bound by Freeze 0 changes. The binding carries `remedies: ["stability"]`, and the approval words say "with the stability remedy".
+- **Reading.** The scorer prints the remedies used. If stability fails again, it gives no remedy and says to stop and report to Chris. A later check keeps its own remedy, used once.
+- **Checked offline.** 24 unit tests pass, and the agent-safe fast checks pass. A scripted rehearsal of both staged notebooks logged the new settings. On CPU with transformers 5.20.2, the schedule gives 0 at the first update and 1e-4 from the 15th on.
+- **Forecast before the rerun** (also in the run note): both pass stability, 75%; (c) still passes practice, 75%; (a) still passes surprise, 85%; both pass everything, 50%.
+- **Slip.** PR #326 (first-run evidence) was merged with two checks still running, against the green-CI rule. It changes only evidence and the notebook. The two checks were watched to the end.
+
+**Next.** Review, merge, stage both pilots from the merge commit, and then Chris's exact approval of each. No run is approved.

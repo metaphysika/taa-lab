@@ -19,7 +19,7 @@ from . import trained_freeze
 from .job_a_rehearse import unpack_like_kaggle
 from .openbook_inputs import ROOT, checked, encode, sha
 from .openbook_stage import NOTEBOOK
-from .pilot_run import (DOSE, FREEZE, FREEZE_SHA, HERE, INPUTS, ITEMS, MODEL, NOTE, PILOTS, SEED, SETTINGS, STACK, WHEELS, WHEEL_SHA, approval,
+from .pilot_run import (DOSE, FREEZE, FREEZE_SHA, HERE, INPUTS, ITEMS, MODEL, NOTE, PILOTS, REMEDIES, SEED, SETTINGS, STACK, WHEELS, WHEEL_SHA, approval,
                         questions)
 
 STARTS = ('pilot_run.py', 'pilot_backend.py')
@@ -45,7 +45,8 @@ class Scripted:
     def evaluate(self, adapter, work):
         fall = 0.0 if adapter is None else 0.5
         work(lambda ids, cap: ('FINAL: A', 5, True), lambda h: [fall - 1.0] * len(h['scored_positions']))
-    def train(self, rows, arm, seed, output, dose):
+    def train(self, rows, arm, seed, output, dose, changes=None):
+        self.retain(dict(event='pilot_recipe', changes=changes or {}))
         (output / 'adapter').mkdir()
         (output / 'adapter/adapter_model.safetensors').write_bytes(b'scripted')
         steps = pilot_run.PILOTS[arm]['steps']
@@ -85,9 +86,12 @@ def sources():
     return sorted({*imports(STARTS), *DATA})
 
 
-def stage(output, kind, corpora, commit, owner):
+def stage(output, kind, corpora, commit, owner, remedies=()):
     if kind not in PILOTS or not re.fullmatch('[a-f0-9]{40}', commit) or not re.fullmatch('[a-z0-9_-]+', owner):
         raise ValueError('pilot, exact commit, and owner required')
+    remedies = list(remedies)
+    if len(set(remedies)) != len(remedies) or any(r not in REMEDIES for r in remedies):
+        raise ValueError('unknown or repeated remedy')
     git = lambda *args: subprocess.check_output(['git', *args], cwd=ROOT)
     names = sources()
     if any('sealed' in n for n in names):
@@ -100,11 +104,12 @@ def stage(output, kind, corpora, commit, owner):
     corpus = checked(Path(corpora) / f'{kind}.jsonl', frozen['corpora_sha256'][f'{kind}.jsonl'])
     questions(ROOT, kind)
     files = {name: git('show', f'{commit}:{name}') for name in names}
-    slug = f'aquinas-pilot-{kind}-' + sha(encode([commit, kind]))[:12]
+    slug = f'aquinas-pilot-{kind}-' + sha(encode([commit, kind, *remedies]))[:12]
     datasets = {part: f'{owner}/{slug}-{part}' for part in ('source', 'corpus', 'receipt')}
     binding = dict(job='training-pilot', pilot=kind, commit=commit, plan=PILOTS[kind], seed=SEED, dose=DOSE, corpus_sha256=sha(corpus),
                    freeze_sha256=FREEZE_SHA, model=MODEL, wheels=WHEELS, wheel_sha256=WHEEL_SHA, stack=STACK, settings=SETTINGS,
-                   **{f'{part}_dataset': ref for part, ref in datasets.items()}, source_sha256={n: sha(b) for n, b in files.items()})
+                   **{f'{part}_dataset': ref for part, ref in datasets.items()}, source_sha256={n: sha(b) for n, b in files.items()},
+                   **(dict(remedies=remedies) if remedies else {}))
     output = Path(output).resolve()
     if output.is_relative_to(ROOT.resolve()):
         raise ValueError('stage outside repo')
@@ -168,11 +173,12 @@ def main():
     s.add_argument('--corpora', type=Path, required=True)
     s.add_argument('--commit', required=True)
     s.add_argument('--owner', required=True)
+    s.add_argument('--remedy', action='append', choices=REMEDIES, default=[], help='a preset remedy of design 8.2; repeat for more')
     r = sub.add_parser('rehearse')
     r.add_argument('stage', type=Path)
     r.add_argument('output', type=Path)
     a = p.parse_args()
-    print(approval(stage(a.output, a.pilot, a.corpora, a.commit, a.owner)) if a.mode == 'stage' else json.dumps(rehearse(a.stage, a.output)))
+    print(approval(stage(a.output, a.pilot, a.corpora, a.commit, a.owner, a.remedy)) if a.mode == 'stage' else json.dumps(rehearse(a.stage, a.output)))
 
 
 if __name__ == '__main__':

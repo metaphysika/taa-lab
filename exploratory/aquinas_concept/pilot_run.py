@@ -24,6 +24,10 @@ SEED, DOSE, TIME_LIMIT = 247050, 200, 37800  # 10.5 hours; Kaggle allows 12
 # Steps, and the records, tokens, scored tokens, and longest record of the Freeze 0 table.
 PILOTS = dict(a=dict(steps=395, corpus=dict(records=2200, total=558633, scored=140784, longest=674)),
               c=dict(steps=275, corpus=dict(records=2200, total=1268093, scored=308158, longest=728)))
+# Design 8.2: the one preset remedy of a failed check, used once, then both pilots run again with new approvals.
+# Only stability's is built: it changes the trainer's settings, and nothing else. Transformers' plain 'constant'
+# schedule ignores warmup steps, so the 14-step warmup is its 'constant_with_warmup' schedule.
+REMEDIES = dict(stability=dict(lr=1e-4, scheduler='constant_with_warmup', warmup=14))
 CAP, RECALL_CAP, CONTEXT = OPENBOOK['max_new_tokens'], 256, 15360
 SETTINGS = dict({k: JOB_A[k] for k in ('attention', 'memory_fraction', 'quantization', 'double_quant', 'compute_dtype', 'surprise_chunk',
                                        'log_probability_dtype', 'do_sample', 'num_beams', 'use_cache')},
@@ -38,8 +42,19 @@ class OutOfTime(BaseException):
     """Not an Exception, so that no library can catch the one alarm and go on."""
 
 
+def remedies(binding):
+    """The remedies this run uses, in the order they were chosen. A first run has none."""
+    return binding.get('remedies', [])
+
+
+def changes(binding):
+    """The trainer settings that this run's remedies change."""
+    return {k: v for r in remedies(binding) for k, v in REMEDIES[r].items()}
+
+
 def approval(binding):
-    return (f"Approve Aquinas pilot ({binding['pilot']}) at {binding['commit']} corpus {binding['corpus_sha256']} "
+    used = ''.join(f' with the {r} remedy' for r in remedies(binding))
+    return (f"Approve Aquinas pilot ({binding['pilot']}){used} at {binding['commit']} corpus {binding['corpus_sha256']} "
             f"binding {sha(encode(binding))}")
 
 
@@ -48,7 +63,9 @@ def verify(binding, receipt):
     if (receipt.get('approved') is not True or receipt.get('binding') != binding or receipt.get('approval_words') != approval(binding)
             or binding['job'] != 'training-pilot' or kind not in PILOTS or binding['plan'] != PILOTS[kind] or binding['seed'] != SEED
             or binding['dose'] != DOSE or binding['model'] != MODEL or binding['wheels'] != WHEELS or binding['stack'] != STACK
-            or binding['settings'] != SETTINGS or binding['wheel_sha256'] != WHEEL_SHA or binding['freeze_sha256'] != FREEZE_SHA):
+            or binding['settings'] != SETTINGS or binding['wheel_sha256'] != WHEEL_SHA or binding['freeze_sha256'] != FREEZE_SHA
+            or not isinstance(remedies(binding), list) or len(set(remedies(binding))) != len(remedies(binding))
+            or any(r not in REMEDIES for r in remedies(binding)) or ('remedies' in binding and not remedies(binding))):
         raise ValueError('exact approved receipt required')
 
 
@@ -155,7 +172,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None, limit=TIM
     items = questions(repo, kind)
     output.mkdir(parents=True, exist_ok=False)  # a relaunch needs a new approval and a fresh output
     started = time.monotonic()
-    report = dict(pilot=kind, binding_sha256=sha(encode(binding)), status='started', phase='setup', seconds={})
+    report = dict(pilot=kind, binding_sha256=sha(encode(binding)), remedies=remedies(binding), status='started', phase='setup', seconds={})
 
     def phase(name):
         report['seconds'][report['phase']] = time.monotonic() - started
@@ -188,7 +205,7 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None, limit=TIM
                 phase('untrained')
                 backend.evaluate(None, asked('untrained'))
                 phase('training')
-                report['training'] = backend.train(rows, kind, SEED, output, DOSE)
+                report['training'] = backend.train(rows, kind, SEED, output, DOSE, changes(binding))
                 if report['training']['steps'] != binding['plan']['steps'] or not (output / 'adapter/adapter_model.safetensors').is_file():
                     raise ValueError('training did not give the planned final adapter')
                 phase('trained')
