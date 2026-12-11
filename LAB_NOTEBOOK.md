@@ -18625,4 +18625,6 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 
 **Review (Claude Fable): ready after fixes.** It rebuilt four corpora byte for byte, recounted every number here, and found every right action in its samples right. Fixed: the manifest missed the trainer's loss and skip monitor, and the variety check could pass on unreadable replies. All changes are in amendment 15, section 8. The review read the build before these fixes.
 
-**Next.** Chris's doctrine sample (drawn from the 119, before number 70 was left out). Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.
+**Owner decisions, 2026-12-11.** Chris read the doctrine sample (12 pairs and 12 sentences, drawn from the 119 before number 70 was left out) and said "it looks good." He also asked for one fix: in 240 of the 300 wrong-sender episodes the sender had the same title, "request contact," so a model could have learned the title in place of the reason. 20 titles now take its place, the same in both members of a pair, and the public episodes use six others (amendment 15, section 9). Only (c) and (d) changed, and only in the title.
+
+**Next.** Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.

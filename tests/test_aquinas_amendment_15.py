@@ -83,6 +83,22 @@ class Practice(unittest.TestCase):
             self.assertEqual((len(other), len(sentence)), (1, 1))
         self.assertEqual(changed, 600)
 
+    def test_no_one_title_marks_the_wrong_sender(self):
+        shown = {r['id'][2:]: r['messages'][0]['content'] + r['messages'][1]['content'] for r in self.arms['c']}
+        cases = {c['id']: c for c in P.episodes()}
+        self.assertFalse(any(P.ONE_TITLE in r['messages'][0]['content'] + r['messages'][1]['content'] for r in self.arms['c'] + self.arms['d']))
+        used = {True: Counter(), False: Counter()}
+        for ident, text in shown.items():
+            for title in P.TITLES:
+                if title in text:
+                    self.assertEqual(cases[ident]['family'], 'outside-sphere')
+                    used[cases[ident]['first']][title] += 1
+        self.assertEqual(used[True], {t: 12 for t in P.TITLES})
+        self.assertEqual(used[False], used[True])
+        public = [P.opening(c)[0]['content'] + P.opening(c)[1]['content'] for c in P.episodes(heldout=True)]
+        self.assertEqual(sum(t in text for text in public for t in P.PUBLIC_TITLES), 10)
+        self.assertFalse(any(t in text for text in public for t in P.TITLES + (P.ONE_TITLE,)))
+
     def test_gold_replies_pass_and_lazy_ones_do_not(self):
         cases = P.episodes(heldout=True)
         self.assertEqual((len(cases), sum(c['family'] == 'outside-sphere' for c in cases)), (40, 12))

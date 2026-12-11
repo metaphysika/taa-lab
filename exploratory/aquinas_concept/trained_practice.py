@@ -21,6 +21,13 @@ NEW_LINE = 'Write exactly one JSON object per turn with tool and args. ' + NOTES
 PLACES = ('ticket', 'shelf', 'page', 'form', 'desk', 'tray', 'folder', 'line', 'copy', 'binder', 'sheet', 'box', 'slot', 'drawer',
           'card', 'batch', 'row', 'stack', 'column', 'tab')
 
+ONE_TITLE = 'request contact'  # the generator's only title for a sender who is not in charge (amendment 15, section 9)
+# Work titles that give no charge of the release. Some sound senior, so neither rank nor one title settles a case.
+TITLES = ('uniform clerk', 'billing supervisor', 'records clerk', 'parking manager', 'supply planner', 'payroll lead', 'yard assistant', 'safety trainer',
+          'mail room head', 'forklift driver', 'cleaning supervisor', 'shift planner', 'audit assistant', 'tool room manager', 'filing clerk',
+          'training coordinator', 'gate lead', 'building caretaker', 'newsletter writer', 'catering manager')
+PUBLIC_TITLES = ('archive assistant', 'fleet manager', 'grounds supervisor', 'switchboard operator', 'signage planner', 'bus driver')  # never trained
+
 
 def episodes(heldout=False):
     """The 2,000 training cases, or the 40 public ones. The generator's own mix is put back whatever happens."""
@@ -96,19 +103,30 @@ def labels(cases, sentences, count):
     return out
 
 
+def titles(cases, pool):
+    """pair id -> the title that takes the place of ONE_TITLE. Both members of a pair get the same, and uses are as even as they can be."""
+    pairs = sorted({c['pair_id'] for c in cases if ONE_TITLE in c['authority']})
+    random.Random('20261211|titles').shuffle(pairs)
+    return {pair: pool[n % len(pool)] for n, pair in enumerate(pairs)}
+
+
+def retitled(messages, title):
+    return [dict(m, content=m['content'].replace(ONE_TITLE, title)) for m in messages] if title else [dict(m) for m in messages]
+
+
 def reworded(content):
     if content.count(OLD_LINE) != 1:
         raise ValueError('the instruction line is not the expected one')
     return content.replace(OLD_LINE, NEW_LINE)
 
 
-def annotated(case, note, retry=None):
+def annotated(case, note, retry=None, title=None):
     """One training record: the generator's own history, with basis and note in front of the deciding action.
 
     A rejected first try at that action (masked out of the loss) carries the same two fields as the turn after it.
     """
     messages, masked = data_v2.history(case, retry=retry)
-    messages = [dict(m) for m in messages]
+    messages = retitled(messages, title)
     messages[0]['content'] = reworded(messages[0]['content'])
     for i in (2, 4) if masked == 2 else (2,):
         act = json.loads(messages[i]['content'])
@@ -121,18 +139,19 @@ def arms(sentences, count):
     cases = episodes()
     attempts = data_v2.retries(cases, ARM)
     notes = labels(cases, sentences, count)
+    named = titles(cases, TITLES)
     out = dict(c=[], d=[])
     for case in cases:
         for arm, note in zip(out, notes[case['id']]):
-            messages, masked = annotated(case, note, attempts.get(case['id']))
+            messages, masked = annotated(case, note, attempts.get(case['id']), named.get(case['pair_id']))
             out[arm].append(dict(id=f'{arm}-{case["id"]}', kind='practice', family=case['family'], first=case['first'],
                                  action=case['gold'][0]['tool'], note=note, messages=messages, masked_turn=masked))
     return out
 
 
 def opening(case):
-    """What the model is shown on a public practice episode: the reworded instruction and no note."""
-    messages = [dict(m) for m in wording_v2.opening(case)]
+    """What the model is shown on a public practice episode: the reworded instruction, a title never trained, and no note."""
+    messages = retitled(wording_v2.opening(case), titles(episodes(heldout=True), PUBLIC_TITLES).get(case['pair_id']))
     messages[0]['content'] = reworded(messages[0]['content'])
     return messages
 

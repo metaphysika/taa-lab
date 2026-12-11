@@ -90,5 +90,14 @@ A Claude Fable review said "ready after fixes." These changes came from it. Sect
 | "requires a index position" is corrected in 91 records of (c) and (d) | A slip in the program, the same in both arms |
 
 **Known, and left as it is:**
-- In 240 of the 300 authority targets, the sender is called the request contact on the roster, a title that no other kind of case has. That cue comes from the old generator. It is the same in (c) and (d), so it favors neither, but either arm could learn the title in place of the reason.
+- In 240 of the 300 authority targets, the sender is called the request contact on the roster, a title that no other kind of case has. That cue comes from the old generator. It is the same in (c) and (d), so it favors neither, but either arm could learn the title in place of the reason. **Fixed by section 9.**
 - The dose's tool episodes are built like the tool tests: look up, act, do the second job, stop. Every trained arm gets the same ones, so no arm gains over another. They could lift every trained arm above the untrained model on the tool tests, so that comparison alone shows no effect of the teaching.
+
+## 9. The sender's title, and the doctrine sample (2026-12-11, before any training)
+
+**Owner decisions.** Chris asked for the title to be fixed, and said of the doctrine sample: "it looks good." No pair or sentence was changed for it.
+
+- **The fix.** In (c) and (d), "request contact" is replaced by one of 20 plain work titles, each used for 12 of the 240 pairs. Both members of a pair show the same one, so the title never tells which member is the wrongful one. Some titles sound senior (such as parking manager), so rank does not settle a case either. None gives charge of the release.
+- **The public practice episodes** use six other titles that are never trained. The pass line (30 of 40, and 10 of 12 on authority) stays. The check can only get harder by this.
+- **What changed.** A program compared the records before and after: the 480 episodes of each arm differ in the title and in nothing else. Every other corpus is the same, byte for byte.
+- **What is left.** The right person's title still says that he approves or authorizes. That is the fact that should decide the case.
