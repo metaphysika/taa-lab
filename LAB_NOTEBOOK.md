@@ -18631,12 +18631,26 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 
 **Next.** Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.
 
+## 2026-12-11: Aquinas training pilots: the runner, the scorer, and the run note (v0.24.165, offline build, $0)
+
+**Built, and nothing was run.** `pilot_run.py` trains and asks one pilot, `pilot_backend.py` holds the model calls, `pilot_score.py` reads the saved replies offline by the frozen pass lines, and `pilot_stage.py` stages one pilot and rehearses it with a scripted model. No file that Freeze 0 binds was changed. The rules and the forecasts are in `docs/process/AQUINAS_PILOT_RUN_NOTE.md`, written before any training.
+
+**Decided before any run:** the untrained surprise is measured again in the same job, with Job B's values as the check (limit 0.02); (c) runs first, and (a) is not launched if (c) fails stability; and both run on free Kaggle T4s, where the design had planned Colab.
+
+**Found while building.** The shared model preparation refuses any seed that is not on an older study's list, so it would have refused the pilot seed after the job had started. The runner hands it the seed, and changes nothing else. A test on a tiny random Gemma also caught a missing start token in the surprise call.
+
+**Review (Claude Fable): ready after fixes.** It found no fault that would give a wrong pass or fail, and it recounted both corpora, the order, and Job B's numbers through the new scorer. Changed on its advice, before any run: the job's own time limit is 10.5 hours instead of 8, because (c) may need about 6; a loss that is not a number now reads as a failed stability check; (a) still runs if (c) fails only a later check, since the design reads stability in both pilots first (the first draft would have skipped it); skips are counted from the training log; and an early stop prints its message. Not taken: stopping the job if memory is still in use before the trained model is loaded. It is logged instead, since a stop there would waste a finished adapter that might still load.
+
+**Not shown yet.** No test here uses a GPU. Asking the untrained model first and then training in one process is new; earlier jobs trained first.
+
+**Next.** The merge, staging from the merge commit, and then Chris's separate approval of each pilot. No training is approved.
+
 ## 2026-12-11: The nightly full offline suite: torch was missing (test setup only, $0)
 
 The nightly "Full offline suite" on main has failed every night since at least 2026-12-03. In the run of 2026-12-11 (48689211491) the harness job had 8 errors in 3,101 tests, all `No module named 'torch'` (7 in `test_ft1_runner`, 1 in `test_servility_v024126`). No test failed on a result. Every other job passed. Earlier nights were not read.
 
 **First fix, which failed.** Installing a CPU-only torch before the unit tests cured the 8 errors, but then 2 Study D tests failed (run 48785775201). They limit the memory of a check, and torch in the same test process raises the figure they read (the likely reason: a child process starts with its parent's peak).
 
-**Second fix.** The 8 tests are skipped where torch is missing, and a step of their own installs torch and runs the two files. There they cannot be skipped. No program, limit, or evidence changed, and pull requests do not run this step.
+**Second fix.** The 8 tests are skipped where torch is missing, and a step of their own installs torch and runs the two files. There they cannot be skipped. The full suite then passed, every job, on the branch commit 7f544d78 (run 48797196897). No program, limit, or evidence changed, and pull requests do not run this step.
 
 **Why it matters.** CLAUDE.md requires a green full suite on the exact commit before any confirmatory run. None could start until this is fixed.
