@@ -61,6 +61,8 @@ The surprise values are about twice those of Job A (2.1 to 2.6), so the planner 
 
 ## Open, for Chris
 
+*(Added later: Chris chose option 2. The rule is in `AQUINAS_TRAINED_STUDY_AMENDMENT_14.md`. The text below is as written before the choice.)*
+
 Nothing has been trained, so no one has seen what any training does. But any change now is made **after** seeing this result, and would have to say so.
 
 1. **Keep the rule.** Surprise is the only entry check. The study could not say whether a text arm learned its content or only its style.
