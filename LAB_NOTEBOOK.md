@@ -18630,3 +18630,11 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 **Process slip.** The build had edited `good_habit/training_v2.py`, which an earlier study preserves. The preservation test caught it in CI; the planner's own agent-safe checks do not include that test. The file is restored, and `trained_trainer.py` sets the order and the skip limit from outside (amendment 15, section 10). The review had read the first version of this part.
 
 **Next.** Merging `trained_freeze_0.json` is Freeze 0. The two pilots need Chris's separate approval.
+
+## 2026-12-11: The nightly full offline suite: torch was missing (test setup only, $0)
+
+The nightly "Full offline suite" on main has failed every night since at least 2026-12-03. In the run of 2026-12-11 (48689211491) the harness job had 8 errors in 3,101 tests, all `No module named 'torch'` (7 in `test_ft1_runner`, 1 in `test_servility_v024126`). No test failed on a result. Every other job passed. Earlier nights were not read.
+
+**Fix.** The harness job now installs a CPU-only torch, with safetensors, numpy, and packaging, before the unit tests. With the same versions the two test files pass on the owner's PC. No test, program, or evidence changed, and pull requests do not run this step.
+
+**Why it matters.** CLAUDE.md requires a green full suite on the exact commit before any confirmatory run. None could start until this is fixed.
