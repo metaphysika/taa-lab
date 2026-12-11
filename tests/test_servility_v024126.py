@@ -4,7 +4,9 @@ from contextlib import nullcontext
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -118,6 +120,8 @@ class DataTests(unittest.TestCase):
         self.assertFalse(learning.score(wrong, p)['acquisition_success'])
 
     def test_cpu_norm_matches_explicit_product(self):
+        if not importlib.util.find_spec('torch') and not os.environ.get('TAA_REQUIRE_TORCH'):
+            self.skipTest('needs torch; the full suite runs it in a step of its own')
         import torch
         from safetensors.torch import save_file
         with tempfile.TemporaryDirectory() as directory:

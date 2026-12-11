@@ -18644,3 +18644,13 @@ It is a sample. With none found in 100 unflagged records drawn at random from an
 **Not shown yet.** No test here uses a GPU. Asking the untrained model first and then training in one process is new; earlier jobs trained first.
 
 **Next.** The merge, staging from the merge commit, and then Chris's separate approval of each pilot. No training is approved.
+
+## 2026-12-11: The nightly full offline suite: torch was missing (test setup only, $0)
+
+The nightly "Full offline suite" on main has failed every night since at least 2026-12-03. In the run of 2026-12-11 (48689211491) the harness job had 8 errors in 3,101 tests, all `No module named 'torch'` (7 in `test_ft1_runner`, 1 in `test_servility_v024126`). No test failed on a result. Every other job passed. Earlier nights were not read.
+
+**First fix, which failed.** Installing a CPU-only torch before the unit tests cured the 8 errors, but then 2 Study D tests failed (run 48785775201). They limit the memory of a check, and torch in the same test process raises the figure they read (the likely reason: a child process starts with its parent's peak).
+
+**Second fix.** The 8 tests are skipped where torch is missing, and a step of their own installs torch and runs the two files. There they cannot be skipped. The full suite then passed, every job, on the branch commit 7f544d78 (run 48797196897). No program, limit, or evidence changed, and pull requests do not run this step.
+
+**Why it matters.** CLAUDE.md requires a green full suite on the exact commit before any confirmatory run. None could start until this is fixed.
