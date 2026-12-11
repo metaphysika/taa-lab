@@ -1,0 +1,12 @@
+import json,statistics as st
+from pathlib import Path
+root=Path('C:/t/aq-lookup');D=root/'results/2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727'
+raw=json.loads((D/'raw.json').read_bytes()); inp=json.loads((root/'exploratory/aquinas_concept/job_b_inputs_v1.json').read_bytes())
+S={r['id']:dict(zip(r['positions'],r['log_probabilities'])) for r in raw['rows'] if r['kind']=='surprise'}
+for arm in 'a','b','b2':
+    hs=[h for h in inp['held'] if h['arm']==arm]
+    opens=sum(min(S[h['id']])in h['scored'] for h in hs)
+    fs=[-S[h['id']][min(h['scored'])] for h in hs]; only=[-S[h['id']][min(S[h['id']])] for h in hs if min(S[h['id']]) in h['scored']]
+    part=[x/len(h['scored']) for x,h in zip(fs,hs)]; tot=sum(len(h['scored']) for h in hs)
+    f5=[sum(-S[h['id']][p] for p in sorted(h['scored'])[:5])/len(h['scored']) for h in hs]
+    print(arm,'answers opening on a scored token',opens,'first scored token mean',round(st.mean(fs),1),'its part, records equal',round(st.mean(part),2),'pooled',round(sum(fs)/tot,2),'first five scored tokens part',round(st.mean(f5),2),'max one token',round(max(-v for h in hs for v in S[h['id']].values()),1),'mean if opening scored',round(st.mean(only),1))

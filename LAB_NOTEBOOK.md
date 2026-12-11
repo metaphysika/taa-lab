@@ -18576,4 +18576,6 @@ It covers one free Kaggle launch on public texts and nothing else. The forecasts
 
 **Looked at after the result.** The surprise values are about twice Job A's. No fault was found. Learning how the answers open could be enough to pass the surprise check, so its bar is low.
 
+**Review (Claude Fable): ready after fixes.** Every number confirmed by its own count. Fixed: the note on first tokens, and the open option is spelled out, with a control.
+
 **Open.** Whether to read `(B)` as `B` from now on is Chris's decision. It would be a change made after the result. Details: `docs/process/AQUINAS_JOB_B_RESULT_2026-12-10.md`. Evidence: `results/2026-12-10 v0.24.162 gemma3-12b-none r1 aquinas-job-b 6f79e727/`.
