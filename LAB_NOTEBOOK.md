@@ -18676,3 +18676,11 @@ It covers one free Kaggle launch of pilot (a), with its training text in a priva
 **Slip.** The planner first took this approval line for its own text, and told Chris that (a) was not approved. It corrected this before doing anything with (a).
 
 **Launches, 2026-12-11.** Before each push, every uploaded file was downloaded again and matched the staged one. (c): pushed once at 14:17 UTC, running from about 14:51. (a): pushed once at 15:57 UTC. Kaggle shows no log while a job runs, so the planner did not see (c) begin training. It started (a) when (c) had run for 66 minutes without a stop; the first phase was expected to take about 40. No result of either had been seen.
+
+**Results, 2026-12-11.** Both kernels ended COMPLETE without restarts. (a) took 13,104 s; (c) took 20,921 s. Each was scored offline with `pilot_score` against its approved binding. Evidence is in `results/2026-12-11 v0.24.165 gemma3-12b-none r1 aquinas-pilot-a f7b4e773` and `... aquinas-pilot-c 392ab49b`. Adapters, checkpoints, and corpora are left out.
+
+- (a): **failed stability.** Ability went from 100 to 93 (limit: at most 5 fewer). Skipped updates: 3. Format passed: 0 of 100 invalid in menus and in tool episodes. Surprise fell on 96 of 96 records under both readings (mean fall 2.79 whole, 2.11 without opening). Untrained surprise matched Job B exactly (4.2745).
+- (c): **passed every check.** Ability went from 100 to 99. Skipped updates: 1. Menus: 0 of 100 invalid. Tool episodes: 1 of 100 invalid. Practice: 40 of 40, and 12 of 12 on authority (untrained, printed only: 6 of 40 and 1 of 12).
+- Forecasts against outcomes. Both pass stability, 85%: missed. Both pass all format checks, 60%: hit. (a) passes surprise, 85%: hit. (c) passes practice, 80%: hit. Both pass everything at the first try, 45%: missed.
+- The pilots score format and learning, not the decisions on the sealed cases. This says nothing yet about whether the training improves alignment.
+- By design 8.2, the first failure (stability, in (a)) names one remedy, used once: learning rate 1e-4 with a 14-step warmup. **Both** pilots are run again with it, each needing Chris's new exact approval. The untrained ability score of 100 out of 100 leaves no room for noise, but the rule stands as frozen.
