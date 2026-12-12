@@ -18877,3 +18877,5 @@ Why the limit was wrong: it was set to stay under the 600 seconds after which Mc
 The planner has seen which instruction attempt 6 had, and the sizes and costs of its calls, but has not read what any attempt did. The failed attempt is kept.
 
 **Independent review of the repair (a fresh Claude Fable subagent, $0):** no must-fix item. It confirmed with McGill's real client that the 600 seconds count silence, not total time. It recommends the repair and one redo, with these points fixed first, which the planner adopts if Chris agrees: the redo (`006-r2`) stands whatever it shows, with no third try; the results are also reported with attempt 6 counted as incomplete; and a runaway reply costs $0.19 to $0.35, so the $9 limit could be reached early.
+
+**Chris chose option 1, 2026-12-12, before the restart:** "Option 1: Fix the limit and redo attempt 6 once (my recommendation)." Code from here on: `7f49b85a`. The points named by the reviewer are adopted.
