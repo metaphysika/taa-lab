@@ -18708,3 +18708,13 @@ Chris sent both exact approval lines in one message in the planner thread (recor
 Each covers one free Kaggle launch, with its training text in a private dataset, and nothing else. The two start side by side after the free hours reset at 00:00 UTC. The rules and forecasts are those of the run note's rerun section, unchanged.
 
 **Launches, 2026-12-11.** The two started before the reset, not after it as written above. Chris asked to start at once, to use some of the free hours that expire at 00:00 UTC. Before the push, every uploaded file was downloaded again and matched the staged one. (c) was pushed once at 23:35 UTC and (a) once at 23:36 UTC. Both were RUNNING about a minute later. 13.32 free hours were left before the pushes.
+
+**Result of the (a) rerun, 2026-12-12 03:25 UTC: stability failed again, so the design says stop.** Evidence: `results/2026-12-12 v0.24.166 gemma3-12b-none r1 aquinas-pilot-a-stability-remedy 3b57a344`. The log confirms the remedy's settings. (c) was still running and no result of it had been seen.
+
+- Ability went from 100 to 92 (limit: at most 5 fewer; the first run had 93). Skipped updates: 4. Format: 0 of 100 invalid, twice. Surprise fell on 96 of 96 records under both readings (mean falls 2.77 and 2.09).
+- Forecasts already settled by (a): both pass stability, 75%, missed. (a) passes surprise, 85%, hit. Both pass everything, 50%, missed.
+- Design 8.2 gives no second remedy for this check. Nothing more is run without Chris, and any change to the recipe, the data, or the limit needs an amendment and a new freeze.
+
+**A look at the misses, made after the results (public items, descriptive; it decides nothing).** Every miss in both (a) runs is a date or an order puzzle: 5 dates and 2 orders, then 5 dates and 3 orders. Sums (40) and facts (20) stayed perfect. Five of the missed questions are the same in both runs. In the saved replies of both runs the answers got much shorter: the median reply to a date question went from 79 tokens to 28. In (c)'s first run it stayed at 72.5, and (c) missed no date. The untrained model counts the days out one by one; the (a) adapters mostly skip that step. In one or two misses the sentence gives the right day and the final letter is wrong.
+
+A likely reading is that (a) learned to answer briefly from its short training answers, and lost steps that these puzzles need. The gentler rate did not help, which fits that reading. It is not shown: (a) and (c) differ in more than answer length.
