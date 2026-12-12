@@ -18734,3 +18734,9 @@ Chris said they were game for the quick check if it was the best way to the real
 The job asks the untrained model and both saved (a) adapters the 40 public date and order puzzles in three other wordings. It trains nothing. The reading rules and forecasts are in `docs/process/AQUINAS_STEP_CHECK_NOTE.md` (PR #330), written before any run. Main forecast: told to write out every step, both adapters come within 2 of 40 of the untrained model, 75%. Both stability failures stand whatever it shows.
 
 No run is approved.
+
+**Result of the (c) rerun, 2026-12-12: passed every check.** It ended COMPLETE after 17,656 s. Ability stayed at 100 of 100. Skipped updates: 1. Format: 0 of 100 invalid, twice. Practice: 39 of 40, and 12 of 12 on authority. The log confirms the remedy's settings. Evidence: `results/2026-12-12 v0.24.166 gemma3-12b-none r1 aquinas-pilot-c-stability-remedy dc2d2d5a`. Forecast: (c) still passes practice, 75%, hit.
+
+The pair does not pass, because (a) failed stability twice. (c) has passed at both learning rates, so the trouble is in (a)'s material, or in something that goes with it, and not in the training method as a whole.
+
+**Step check, before any run.** An independent review (Claude Fable) found nothing that blocks it. Taken from it: a fairer reading of open answers, a limit of 8 hours instead of 5, and softer claims. The time forecasts are now 55% within 3 hours and 90% within 5.
