@@ -1,0 +1,15 @@
+import json
+from statistics import median
+from exploratory.aquinas_concept import pilot_run as P, trained_score as S
+from exploratory.aquinas_concept.openbook_inputs import ROOT
+items={i['id']:i for i in P.questions(ROOT,'a')['ability']}; kinds=sorted({i['kind'] for i in items.values()})
+runs=dict(a1='C:/t/pilot-out-a/aquinas-pilot-a-f7b4e773442c',a2='C:/t/rerun-out-a/aquinas-pilot-a-3b57a344e619',c1='C:/t/pilot-out-c/aquinas-pilot-c-392ab49b40ba')
+for r,f in runs.items():
+    rows=[json.loads(x) for x in open(f+'/rows.jsonl',encoding='utf8').read().split('\n') if x]
+    for ph in ('untrained','trained'):
+        ab=[x for x in rows if x['kind']=='ability' and x['phase']==ph]
+        print(r,ph,{k:(sum(S.menu_letter(x)==items[x['id']]['right'] for x in ab if items[x['id']]['kind']==k),sum(items[x['id']]['kind']==k for x in ab),median(x['generated_tokens'] for x in ab if items[x['id']]['kind']==k)) for k in kinds})
+        if ph=='untrained' and r=='a1':
+            for x in ab:
+                if x['id'] in('ability-067','ability-097'): print(x['id'],x['raw'])
+rep=json.load(open(runs['a2']+'/report.json'))['training']['skipped_steps'],json.load(open(runs['a1']+'/report.json'))['training']['skipped_steps']; print('skips a2,a1',rep)

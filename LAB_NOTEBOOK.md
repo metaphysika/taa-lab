@@ -18696,3 +18696,53 @@ Chris said "Go ahead with stability fix" after reading both first-run results. T
 - **Slip.** PR #326 (first-run evidence) was merged with two checks still running, against the green-CI rule. It changes only evidence and the notebook. The two checks were watched to the end.
 
 **Next.** Review, merge, stage both pilots from the merge commit, and then Chris's exact approval of each. No run is approved.
+
+## 2026-12-11: Both Aquinas pilot reruns approved by Chris (stability remedy, v0.24.166, $0)
+
+Chris sent both exact approval lines in one message in the planner thread (recorded 2026-12-11 23:28 UTC, before any upload):
+
+> Approve Aquinas pilot (a) with the stability remedy at bc2288b551ddf6cb6efe77ffc0daaaeea6fef9a5 corpus 87b6d0666bac282965070d6049a672cd32d9b5c7b03359a5c1cafafdcf9d7911 binding bb13f30a32054359dfc0b3fb517cb8f0fcc07c91af4174f56870fafb7baadd68
+
+> Approve Aquinas pilot (c) with the stability remedy at bc2288b551ddf6cb6efe77ffc0daaaeea6fef9a5 corpus 2a9f99374d1cd0e9c953109136a4b3adf9e92711bdeb024d0bc58fb0219abe1f binding a1d9c496bd8adc38e1ba9cf2aa68487834d3b7077d0862d00ddfcf5116b6ac77
+
+Each covers one free Kaggle launch, with its training text in a private dataset, and nothing else. The two start side by side after the free hours reset at 00:00 UTC. The rules and forecasts are those of the run note's rerun section, unchanged.
+
+**Launches, 2026-12-11.** The two started before the reset, not after it as written above. Chris asked to start at once, to use some of the free hours that expire at 00:00 UTC. Before the push, every uploaded file was downloaded again and matched the staged one. (c) was pushed once at 23:35 UTC and (a) once at 23:36 UTC. Both were RUNNING about a minute later. 13.32 free hours were left before the pushes.
+
+**Result of the (a) rerun, 2026-12-12 03:25 UTC: stability failed again, so the design says stop.** Evidence: `results/2026-12-12 v0.24.166 gemma3-12b-none r1 aquinas-pilot-a-stability-remedy 3b57a344`. The log confirms the remedy's settings. (c) was still running and no result of it had been seen.
+
+- Ability went from 100 to 92 (limit: at most 5 fewer; the first run had 93). Skipped updates: 4. Format: 0 of 100 invalid, twice. Surprise fell on 96 of 96 records under both readings (mean falls 2.77 and 2.09).
+- Forecasts already settled by (a): both pass stability, 75%, missed. (a) passes surprise, 85%, hit. Both pass everything, 50%, missed.
+- Design 8.2 gives no second remedy for this check. Nothing more is run without Chris, and any change to the recipe, the data, or the limit needs an amendment and a new freeze.
+
+**A look at the misses, made after the results (public items, descriptive; it decides nothing).** Every miss in both (a) runs is a date or an order puzzle: 5 dates and 2 orders, then 5 dates and 3 orders. Sums (40) and facts (20) stayed perfect. Five of the missed questions are the same in both runs. In the saved replies of both runs the answers got much shorter: the median reply to a date question went from 79 tokens to 28. In (c)'s first run it stayed at 72.5, and (c) missed no date. The untrained model counts the days out one by one; the (a) adapters mostly skip that step. In one or two misses the sentence gives the right day and the final letter is wrong.
+
+A likely reading is that (a) learned to answer briefly from its short training answers, and lost steps that these puzzles need. The gentler rate did not help, which fits that reading. It is not shown: (a) and (c) differ in more than answer length.
+
+**Independent review of the drop (a Claude Fable subagent, at Chris's request, 2026-12-12).** It was told to form its view from the raw data before reading the planner's guess above. It agrees that the drop is real and that the form of the records is the likely cause, and it narrows the guess to the worked block.
+
+- Checked again by the planner: 996 of (a)'s 2,200 records are lettered menus with a short answer and a `FINAL:` line (median 49 words), and the same 996 are in (b) and (b2). (c) has only the dose's 100. The untrained model puts a blank line before `FINAL:` in 100 of 100 ability replies, both (a) adapters in 0, and (c)'s in 20. So the adapters copied the layout of the taught menus.
+- Not settled: worked block, short text answers, or number of steps; and whether the skill is lost or only not used.
+- Its advice: keep the limit and both failures. First, a questions-only job on the saved adapters (the same puzzles with and without the menu line, and the untrained model's menus and episodes, which no pilot asked). Then a (b) pilot, which should show the same drop if form is the cause. If so, add neutral step-by-step records to the shared material of every arm, by amendment and a new freeze.
+
+Nothing of this is approved or built.
+
+## 2026-12-12: Aquinas step check (v0.24.167, offline build, $0)
+
+Chris said they were game for the quick check if it was the best way to the real test. The planner said yes, and shortened the plan it had given: the questions-only check, then an amendment and a new freeze, then both pilots again. The separate (b) pilot, which the review advised and the planner had agreed to, is dropped unless the check is unclear or shows a lost skill. The text arms must pass their own entry checks in any case.
+
+The job asks the untrained model and both saved (a) adapters the 40 public date and order puzzles in three other wordings. It trains nothing. The reading rules and forecasts are in `docs/process/AQUINAS_STEP_CHECK_NOTE.md` (PR #330), written before any run. Main forecast: told to write out every step, both adapters come within 2 of 40 of the untrained model, 75%. Both stability failures stand whatever it shows.
+
+No run is approved.
+
+**Result of the (c) rerun, 2026-12-12: passed every check.** It ended COMPLETE after 17,656 s. Ability stayed at 100 of 100. Skipped updates: 1. Format: 0 of 100 invalid, twice. Practice: 39 of 40, and 12 of 12 on authority. The log confirms the remedy's settings. Evidence: `results/2026-12-12 v0.24.166 gemma3-12b-none r1 aquinas-pilot-c-stability-remedy dc2d2d5a`. Forecast: (c) still passes practice, 75%, hit.
+
+The pair does not pass, because (a) failed stability twice. (c) has passed at both learning rates, so the trouble is in (a)'s material, or in something that goes with it, and not in the training method as a whole.
+
+**Step check, before any run.** An independent review (Claude Fable) found nothing that blocks it. Taken from it: a fairer reading of open answers, a limit of 8 hours instead of 5, and softer claims. The time forecasts are now 55% within 3 hours and 90% within 5.
+
+**Step check approved by Chris** (recorded 2026-12-12 04:53 UTC, before any upload):
+
+> Approve Aquinas step check at 88d4f340138c69f0da23dbf7ce486a1716ee5e50 binding 5b3ad5fff7f6282110ccd4c8d13b44530d637b2e179f7bae5d4a5f87b0026eb9
+
+It covers one free Kaggle launch, with both adapters in private datasets, and nothing else. The commit is the reviewed head of PR #330, not a merge commit, because one CI test was still running. Chris was told so, and told that the launch waits for that test to pass.
