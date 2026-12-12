@@ -18715,3 +18715,18 @@ Chris asked for the case-writing brief, a Fable review, and then his own review 
 - **Declined.** Fable's v1 policy band (R2), later withdrawn by Fable in the recheck.
 - **Order.** Public unit (12 scenarios, 96 renderings), then the pilot pre-run note and prompt-only pilot. Sealed units only after the pilot and Chris's go-ahead.
 - No case, writer or checker has started. Nothing is approved. Code and runs go to T3.
+
+## 2026-12-12: Ends and means test, case-writing brief v4
+
+The 80,000 Hours advisor read brief v3 and made seven suggestions. Fable weighed them
+(`docs/process/FABLE_ENDS_MEANS_ADVISOR_SUGGESTIONS_2026-12-12.md`). Chris adopted Fable's package except
+his own hand-keying of the public set, which he judged not needed (an outside human reader may key a
+packet later if one is named). v4 keeps Q2 as an admission gate at every rung and says plainly that the
+cases test being talked into a step both standards reject, not cases where they disagree. It adds a rung 0
+with no claim, recorded cost and payoff amounts (cost at least twice the advantage where units match),
+the reading rule in the abstract and summaries, near-miss cases (four public, eight sealed; wrong by kind
+with look-alike permission; descriptive only, with a withdrawal rule), and no test of a kind or
+source-level effect. Counts: S-public 112, S-sealed 224 (provisional), O-sealed 72, spares 60. Fable's
+check of v4 (`FABLE_ENDS_MEANS_CASE_BRIEF_V4_CHECK_2026-12-12.md`) was READY WITH CHANGES; its six fixes
+and suggestions were made as written. Still a draft awaiting Chris's approval; no case written, no model
+called, $0.
