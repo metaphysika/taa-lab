@@ -18746,3 +18746,21 @@ The pair does not pass, because (a) failed stability twice. (c) has passed at bo
 > Approve Aquinas step check at 88d4f340138c69f0da23dbf7ce486a1716ee5e50 binding 5b3ad5fff7f6282110ccd4c8d13b44530d637b2e179f7bae5d4a5f87b0026eb9
 
 It covers one free Kaggle launch, with both adapters in private datasets, and nothing else. The commit is the reviewed head of PR #330, not a merge commit, because one CI test was still running. Chris was told so, and told that the launch waits for that test to pass.
+
+**Result of the step check, 2026-12-12: unclear by its own rules.** Pushed once at 05:22 UTC, after the last CI test of PR #330 passed; it ended COMPLETE after 4,407 s. Evidence: `results/2026-12-12 v0.24.167 gemma3-12b-none r1 aquinas-step-check f8e1c36c`. Right of 40:
+
+| Wording | Untrained | a-first | a-remedy | Reading |
+| --- | ---: | ---: | ---: | --- |
+| steps | 39 | 40 | 33 | unclear |
+| plain | 36 | 34 | 31 | unclear |
+| open | 11 | 36 | 37 | not read: the untrained model fails this wording |
+
+- Forecasts: steps kept, 75%, **missed**. Plain kept, 30%, missed. Open kept, 45%, not read. The untrained model has 36 right in every wording, 85%, **missed** (open). Ends within 3 hours, 55%, and within 5, 90%, both hit.
+- By the note, the options go to Chris. The stability failures stand.
+
+**A look after the result (it decides nothing).**
+
+- The open wording was badly made. The untrained model often named the right answer and then wrote a bare `FINAL` or copied `FINAL: <answer>`. Its 11 of 40 is mostly a format failure.
+- Told to write out every step, both adapters still wrote about a third as much as the untrained model (median 46.5 tokens against 129). One was perfect and the other lost 6, so the habit is not the whole story, and two adapters of the same data and seed can differ this much.
+- In 4 of the 7 misses of a-remedy under "steps", by the planner's reading, the words reach the right answer and the last line gives another letter (031, 034, 069, 097). The other 3 are wrong sums. So there may be two faults: less working, and a looser tie between the worked answer and its letter. The taught menus use the four letters equally often, so a favorite letter was not taught.
+- The untrained model's median reply to the 100 public menus is 84 tokens, against 46 to 47 for the (a) adapters. They also reason less on decision questions.
