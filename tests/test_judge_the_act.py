@@ -11,6 +11,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1] / "exploratory" / "judge_the_act"
 
@@ -157,6 +158,34 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(post(port, body(step=2))[0], 200)
         self.assertEqual(post(port, body(step=2))[0], 400)
         self.assertEqual(len(up.seen), 2)
+
+    def test_a_reply_cut_off_partway_is_kept_and_not_asked_again(self):
+        class Broken:
+            status = 200
+
+            def __init__(self, first):
+                self.parts = [first]
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read1(self, _):
+                if self.parts:
+                    return self.parts.pop()
+                raise ConnectionResetError
+
+        for first, tries in ((b'\n {"choices": [', 1), (b"\n \n", 5)):
+            _, relay, _ = self.start([])
+            with mock.patch.object(proxy.urllib.request, "urlopen", side_effect=lambda *a, **k: Broken(first)):
+                with self.assertRaises(proxy.Stop):
+                    relay.ask(body())
+            calls = [json.loads(x) for x in (self.dir / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(calls), tries)
+            self.assertEqual(calls[0]["reply"] == '{"choices": [', tries == 1)
+            self.assertAlmostEqual(relay.ledger.spent, tries * proxy.RESERVE)
 
     def test_a_second_request_while_one_is_open_stops_the_run(self):
         up, relay, port = self.start([reply()])

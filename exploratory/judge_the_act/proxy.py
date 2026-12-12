@@ -113,10 +113,10 @@ class Relay:
         request = urllib.request.Request(
             self.upstream.rstrip("/") + "/chat/completions", data=json.dumps(sent).encode(), method="POST",
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
-        after = 0
+        after, raw = 0, b""
         try:
             with urllib.request.urlopen(request, timeout=max(1, end - time.monotonic())) as reply:
-                status, raw = reply.status, b""
+                status = reply.status
                 # OpenRouter sends blank lines while it waits, so the socket's own time limit is not enough
                 while chunk := reply.read1(65536):
                     raw += chunk
@@ -126,10 +126,14 @@ class Relay:
             status, raw = error.code, error.read()
             seconds = error.headers.get("Retry-After") or ""
             after = int(seconds) if seconds.isdigit() else 0
-        except (OSError, http.client.HTTPException) as error:  # no reply: it may still have been billed, so the reserve stays counted
-            status, raw = 504, json.dumps({"error": {"message": f"no reply: {type(error).__name__}"}}).encode()
+        except (OSError, http.client.HTTPException) as error:  # it may be billed, so the reserve stays counted
+            part = raw.strip()  # blank lines only mean "still waiting"
+            status = 504
+            raw = part or json.dumps({"error": {"message": f"no reply: {type(error).__name__}"}}).encode()
             self.save(call, sent, status, raw)
             self.ledger.close(call, self.attempt, RESERVE, known=False)
+            if part:
+                raise Stop("a reply was cut off partway; it is saved and not asked for again")
             return status, raw, after
         self.save(call, sent, status, raw)
         return self.settle(call, status, raw), raw, after

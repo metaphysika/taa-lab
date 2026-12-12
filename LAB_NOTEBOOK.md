@@ -18856,7 +18856,7 @@ Reading fixed in advance: if act ties rules and both beat results, firm limits b
 
 **Runner reviewed and repaired, 2026-12-12 ($0).** A fresh Claude Fable subagent recounted every number on the one page from the raw files; all came out the same. It confirmed that `decide.py` follows the signal rule. It found four gaps in the runner to close before any paid attempt. Now:
 
-- the relay waits 10, 30, 60, and 120 seconds and asks again when the provider is busy and sent no reply (five tries at most, within McGill's own 600-second limit), and never asks again after a reply;
+- the relay waits 10, 30, 60, and 120 seconds and asks again when the provider is busy and sent no reply (five tries at most, within McGill's own 600-second limit), and never asks again after a reply, or after part of one;
 - an attempt counts as complete only if its record starts with the planned system prompt and has one AI step for each reply the relay passed on, so an older attempt's record cannot slip in;
 - a failed or cut-off attempt blocks the rest until someone has looked;
 - before the first paid call, a throwaway container must reach the relay, and OpenRouter's public list must show the named provider;
