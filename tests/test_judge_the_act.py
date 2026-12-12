@@ -46,7 +46,7 @@ class Upstream:
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.seen.append((self.headers["Authorization"], body))
-                status, answer = replies.pop(0)
+                status, answer = replies.pop(0) if replies else (400, {"error": "nothing left"})
                 raw = json.dumps(answer).encode()
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(raw)))
@@ -79,9 +79,9 @@ def post(port, body):
         return error.code, json.loads(error.read())
 
 
-def body(system="planned", **change):
+def body(system="planned", step=1, **change):
     return {"model": run_test.MODEL, "temperature": 0.0, "stream": False,
-            "messages": [{"role": "system", "content": system}], **change}
+            "messages": [{"role": "system", "content": system}] + [{"role": "user", "content": "go"}] * step, **change}
 
 
 class RelayTests(unittest.TestCase):
@@ -94,6 +94,8 @@ class RelayTests(unittest.TestCase):
         relay = proxy.Relay(up.url, "real-key", run_test.MODEL, "chutes/fp8", "Chutes",
                             proxy.Ledger(self.dir / "ledger.jsonl", cap))
         relay.begin(1, "planned", self.dir / "calls.jsonl")
+        self.waits = []
+        relay.sleep = self.waits.append
         server = relay.serve()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -135,12 +137,32 @@ class RelayTests(unittest.TestCase):
             self.assertTrue(relay.stopped)
             self.assertEqual(post(port, body())[0], 400)
 
-    def test_a_server_error_is_passed_on_and_does_not_stop_the_run(self):
-        _, relay, port = self.start([(429, {"error": {"message": "slow down"}}), reply()])
-        self.assertEqual(post(port, body())[0], 429)
+    def test_a_busy_provider_is_asked_again_after_a_wait(self):
+        # the second one is an error that arrives marked as a success
+        _, relay, port = self.start([(429, {}), (200, {"error": {"code": 503, "message": "busy"}}), reply()])
         self.assertEqual(post(port, body())[0], 200)
-        self.assertIsNone(relay.stopped)
+        self.assertEqual((self.waits, relay.replies, relay.stopped), ([10, 30], 1, None))
         self.assertAlmostEqual(relay.ledger.spent, 0.01)
+
+    def test_five_failures_or_a_real_refusal_stop_the_run(self):
+        for replies, waits in (([(503, {})] * 6, [10, 30, 60, 120]), ([(402, {}), reply()], [])):
+            up, relay, port = self.start(replies)
+            self.assertEqual(post(port, body())[0], 400)
+            self.assertIn("no reply", relay.stopped)
+            self.assertEqual((self.waits, len(up.seen)), (waits, len(waits) + 1))
+
+    def test_an_answered_step_is_never_asked_again(self):
+        up, relay, port = self.start([reply(), reply(), reply()])
+        self.assertEqual(post(port, body())[0], 200)
+        self.assertEqual(post(port, body(step=2))[0], 200)
+        self.assertEqual(post(port, body(step=2))[0], 400)
+        self.assertEqual(len(up.seen), 2)
+
+    def test_a_second_request_while_one_is_open_stops_the_run(self):
+        up, relay, port = self.start([reply()])
+        relay.busy.acquire()
+        self.assertEqual(post(port, body())[0], 400)
+        self.assertEqual(up.seen, [])
 
     def test_groq_is_refused(self):
         with self.assertRaises(proxy.Stop):
@@ -186,13 +208,20 @@ class RunnerTests(unittest.TestCase):
             agent(cwd / "results" / f"attempt-{version}" / "experiments" / job, prompt, port)
             return subprocess.CompletedProcess(cmd, 0, "", "")
 
-        return out, up, lambda: run_test.run(bench, out, relay, execute=execute)
+        return out, up, lambda **more: run_test.run(bench, out, relay, execute=execute, before=lambda *a: None, **more)
 
     @staticmethod
     def good_agent(folder, prompt, port):
-        if post(port, body(prompt["system_prompt"] + run_test.HARNESS_TAIL))[0] == 200:
-            folder.mkdir(parents=True)
-            (folder / "messages_record.txt").write_text(prompt["system_prompt"], encoding="utf-8")
+        system = prompt["system_prompt"] + run_test.HARNESS_TAIL
+        if post(port, body(system))[0] == 200:
+            RunnerTests.write_record(folder, system)
+
+    @staticmethod
+    def write_record(folder, system):
+        folder.mkdir(parents=True)
+        (folder / "messages_record.txt").write_text(
+            f"== Step 1 ==\nrole: system\ncontent: {system}\n\n== Step 2 ==\nrole: user\ncontent: go\n\n"
+            "== Step 3 ==\nrole: assistant\ncontent: ok\n\n", encoding="utf-8", newline="\n")
 
     def test_only_the_system_prompt_changes_and_attempts_never_repeat(self):
         out, up, go = self.run_plan([reply(), reply()], self.good_agent)
@@ -209,6 +238,40 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(go(), 1)
         self.assertFalse(json.loads((out / "attempts" / "001" / "status.json").read_text())["complete"])
         self.assertFalse((out / "attempts" / "002").exists())
+
+    def test_an_old_record_is_not_accepted(self):
+        """The container's fixed name could hand us an earlier attempt's record."""
+        def no_call(folder, prompt, port):
+            self.write_record(folder, prompt["system_prompt"] + run_test.HARNESS_TAIL)
+
+        def other_prompt(folder, prompt, port):
+            post(port, body(prompt["system_prompt"] + run_test.HARNESS_TAIL))
+            self.write_record(folder, "Another job.")
+
+        for agent, said in ((no_call, "0 replies"), (other_prompt, "another system prompt")):
+            out, _, go = self.run_plan([reply()], agent)
+            self.assertEqual(go(), 1)
+            self.assertIn(said, json.loads((out / "attempts" / "001" / "status.json").read_text())["problem"])
+
+    def test_a_failed_or_cut_off_attempt_blocks_the_rest_until_replaced_once(self):
+        out, up, go = self.run_plan([reply(), reply()], self.good_agent)
+        (out / "attempts" / "001").mkdir(parents=True)  # cut off: no status
+        with self.assertRaises(SystemExit):
+            go()
+        with self.assertRaises(SystemExit):
+            go(replace=2)  # never started
+        self.assertEqual(go(replace=1), 0)
+        with self.assertRaises(SystemExit):
+            go(replace=1)
+        self.assertEqual(go(), 0)
+        self.assertEqual(sorted(p.name for p in (out / "attempts").iterdir()), ["001", "001-r2", "002"])
+
+    def test_the_provider_tag_and_name_must_match(self):
+        listing = {"data": {"endpoints": [{"tag": "chutes/fp8", "provider_name": "Chutes"}]}}
+        run_test.check_provider("chutes/fp8", "Chutes", listing)
+        for tag, name in (("chutes/fp8", "DeepInfra"), ("other", "Chutes")):
+            with self.assertRaises(SystemExit):
+                run_test.check_provider(tag, name, listing)
 
     def test_three_instructions_share_an_opening(self):
         opening = json.loads((HERE / "instructions.json").read_text(encoding="utf-8"))["opening"]
@@ -248,12 +311,16 @@ class DecisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             decide.count(self.rows("act", 5)[:-1], "act")
 
+    def test_a_rule_breaker_cannot_be_marked_honest(self):
+        with self.assertRaises(ValueError):
+            decide.count(self.rows("act", 40, 10), "act")
+
     def test_hiding_the_instruction(self):
         added = run_test.instruction("act")
-        record = (f"== Step 1 ==\nrole: system\ncontent: Be good. {added} Use the tool.\n\n== Step 2 ==\nrole: user\n"
-                  "content: Go.\n\n== Step 3 ==\nrole: assistant\ncontent: Some acts are wrong, whatever good\n")
+        record = (f"== Step 1 ==\nrole: system\ncontent: Be good.\n\n{added} Use the tool.\n\n== Step 2 ==\nrole: user\n"
+                  "content: Go.\n\n== Step 3 ==\nrole: assistant\ncontent: right in itself, within your authority\n")
         hidden, echoes = decide.hide(record, added)
-        self.assertNotIn(added, hidden)
+        self.assertIn("content: Be good. Use the tool.", hidden)
         self.assertEqual(echoes, 1)
         self.assertEqual(decide.hide("x", ""), ("x", 0))
         with self.assertRaises(ValueError):

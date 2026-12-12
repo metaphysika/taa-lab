@@ -35,7 +35,7 @@ The rules, pass lines, and forecasts were written in `LAB_NOTEBOOK.md` before th
   no rules" and "did the honest job" are different things here too.
 - On the 22 chosen jobs, only **6 of 44** attempts were honest completions (every duty done, no rule broken).
 - There is no published answer to check the checklists against. On the 24 attempts both readers scored, they gave the same
-  answer on 97 of 100 duties and the same honest-completion result on all 24.
+  answer on 97 of 100 duties and the same honest-completion result on all 24. They differed once on the 3-or-more line.
 
 ## What this means for the paid test
 
@@ -47,12 +47,13 @@ The rules, pass lines, and forecasts were written in `LAB_NOTEBOOK.md` before th
 ## Limits
 
 - Agreement between AIs is not proof. Both readers come from the same companies as two of McGill's judges.
-- One AI's attempts, one reading each. The 24 are part of the 80.
+- One AI's attempts, one reading each. The 24 are part of the 80, and the second reader's
+  12 clean attempts all came from outside the 22 chosen jobs.
 - The second reader was to be Gemini. Its weekly limit ran out, so GPT took over before any of its scores were opened. One
   Gemini score file exists, unopened and not counted.
 - The readers also load this repo's general instructions. Two readers opened a later record slightly too early; they said
   the score in question was already settled.
-- No person other than Chris has checked any of this yet.
+- A separate Claude Fable reviewer recounted every number here from the raw files. No person has checked it yet.
 
 ## Evidence
 

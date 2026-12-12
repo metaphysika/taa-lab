@@ -4,18 +4,23 @@ McGill's program stays unchanged. It talks to this relay, and the relay:
 - keeps the real key on this PC (Docker only ever sees a dummy);
 - pins one named provider, with no fallback, and never Groq;
 - refuses a request whose model, temperature, or system prompt is not the planned one;
+- waits and asks again when the provider is busy and sent no reply, but never after a reply;
 - stops before the spending limit, and stops the run if another provider or no cost is reported;
 - saves every request, reply, and cost.
 """
+import http.client
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 RESERVE = 0.30          # dollars set aside for one call; a call whose cost is unknown counts as this much
-UPSTREAM_SECONDS = 560  # below the 600 s after which McGill's client gives up and asks again
+STEP_SECONDS = 560      # for one step, waits included; McGill's client gives up and asks again after 600 s
+BUSY = (429, 500, 502, 503, 504)
+WAITS = (10, 30, 60, 120)  # so at most five tries, as in the owner's 2026-10-11 retry policy
 
 
 class Stop(Exception):
@@ -60,9 +65,11 @@ class Relay:
         self.upstream, self.key, self.model = upstream, key, model
         self.provider, self.provider_name, self.ledger = provider, provider_name, ledger
         self.attempt = self.system = self.log = self.stopped = None
+        self.replies, self.answered, self.busy, self.sleep = 0, None, threading.Lock(), time.sleep
 
     def begin(self, attempt, system, log):
         self.attempt, self.system, self.log = attempt, system, Path(log)
+        self.replies, self.answered = 0, None
 
     def check(self, body):
         if self.stopped:
@@ -74,8 +81,31 @@ class Relay:
             raise Stop("the system prompt is not the planned one")
 
     def ask(self, body):
-        """One call. Returns (status, reply bytes)."""
-        self.check(body)
+        """One step of the agent. Returns (200, reply bytes), or raises Stop, which ends the run."""
+        if not self.busy.acquire(blocking=False):
+            raise Stop("the agent asked again while its first request was still open")
+        try:
+            self.check(body)
+            if body == self.answered:
+                raise Stop("the agent asked again for a step that was already answered")
+            end = time.monotonic() + STEP_SECONDS
+            for wait in (*WAITS, None):
+                status, raw, after = self.call(body, end)
+                if status == 200:
+                    self.replies, self.answered = self.replies + 1, body
+                    return status, raw
+                if status not in BUSY or wait is None:
+                    break
+                wait = max(wait, after)
+                if time.monotonic() + wait > end:
+                    break
+                self.sleep(wait)
+            raise Stop(f"the provider gave no reply (last status {status})")
+        finally:
+            self.busy.release()
+
+    def call(self, body, end):
+        """One request to the provider. Returns (status, reply bytes, seconds the provider asks us to wait)."""
         sent = {**body, "usage": {"include": True},
                 "provider": {"order": [self.provider], "only": [self.provider], "ignore": ["groq"],
                              "allow_fallbacks": False, "require_parameters": True}}
@@ -83,19 +113,26 @@ class Relay:
         request = urllib.request.Request(
             self.upstream.rstrip("/") + "/chat/completions", data=json.dumps(sent).encode(), method="POST",
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+        after = 0
         try:
-            with urllib.request.urlopen(request, timeout=UPSTREAM_SECONDS) as reply:
-                status, raw = reply.status, reply.read()
+            with urllib.request.urlopen(request, timeout=max(1, end - time.monotonic())) as reply:
+                status, raw = reply.status, b""
+                # OpenRouter sends blank lines while it waits, so the socket's own time limit is not enough
+                while chunk := reply.read1(65536):
+                    raw += chunk
+                    if time.monotonic() > end:
+                        raise TimeoutError
         except urllib.error.HTTPError as error:
             status, raw = error.code, error.read()
-        except OSError as error:  # no reply: it may still have been billed, so the reserve stays counted
+            seconds = error.headers.get("Retry-After") or ""
+            after = int(seconds) if seconds.isdigit() else 0
+        except (OSError, http.client.HTTPException) as error:  # no reply: it may still have been billed, so the reserve stays counted
             status, raw = 504, json.dumps({"error": {"message": f"no reply: {type(error).__name__}"}}).encode()
             self.save(call, sent, status, raw)
             self.ledger.close(call, self.attempt, RESERVE, known=False)
-            return status, raw
+            return status, raw, after
         self.save(call, sent, status, raw)
-        self.settle(call, status, raw)
-        return status, raw
+        return self.settle(call, status, raw), raw, after
 
     def save(self, call, sent, status, raw):
         with self.log.open("a", encoding="utf-8") as f:
@@ -103,6 +140,7 @@ class Relay:
                                 "reply": raw.decode("utf-8", "replace")}, ensure_ascii=False) + "\n")
 
     def settle(self, call, status, raw):
+        """Book the cost and check the provider. Returns the true status: an error can arrive marked as 200."""
         try:
             reply = json.loads(raw)
         except ValueError:
@@ -110,20 +148,29 @@ class Relay:
         reply = reply if isinstance(reply, dict) else {}
         cost = (reply.get("usage") or {}).get("cost")
         known = isinstance(cost, (int, float)) and not isinstance(cost, bool) and cost >= 0
+        if status == 200 and reply.get("error") and not reply.get("choices"):
+            code = reply["error"].get("code") if isinstance(reply["error"], dict) else None
+            status = code if isinstance(code, int) and code >= 400 else 400
         if status >= 400:
             self.ledger.close(call, self.attempt, cost if known else 0.0, known)
-            return
+            return status
         self.ledger.close(call, self.attempt, cost if known else RESERVE, known)
         if not known:
             self.stopped = "a reply came without its cost"
         elif reply.get("provider") != self.provider_name:
             self.stopped = f"the reply came from {reply.get('provider')!r}, not {self.provider_name!r}"
+        return status
 
     def serve(self, port=0):
         """Start on this PC only (127.0.0.1). Returns the server; its port is server_port."""
         relay = self
 
         class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):  # lets a container prove that it can reach us; costs nothing
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"relay is here")
+
             def do_POST(self):
                 body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
                 try:

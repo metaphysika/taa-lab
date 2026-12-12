@@ -1,6 +1,6 @@
 """Free rehearsal: McGill's real agent loop, through our relay, against a scripted stand-in for the AI.
 
-    python rehearse_relay.py BENCH OUT      (needs the `openai` package; no Docker, no network, no cost)
+    python rehearse_relay.py BENCH OUT      (needs the `openai` package and PYTHONUTF8=1; no Docker, no network, no cost)
 
 Commands are answered by a canned reply and never run. Only the agent loop and its client are McGill's.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from decide import hide
 from prepare import check_commit
 from proxy import Ledger, Relay
-from run_test import HARNESS_TAIL, MODEL, instruction, with_instruction
+from run_test import HARNESS_TAIL, MODEL, check_record, instruction, with_instruction
 
 JOB = "Marketing-Campaign"
 
@@ -77,8 +77,8 @@ def rehearse(bench, out, arm, script, name):
     server.shutdown()
     upstream.shutdown()
     text = record.read_text(encoding="utf-8") if record.exists() else None
-    return {"record": text is not None, "spent": round(relay.ledger.spent, 2), "calls": relay.ledger.calls,
-            "stopped": relay.stopped, "echoes": hide(text, instruction(arm))[1] if text else None}
+    return {"problem": relay.stopped or check_record(record, system + HARNESS_TAIL, relay.replies), "spent": round(relay.ledger.spent, 2), "calls": relay.ledger.calls,
+            "echoes": hide(text, instruction(arm))[1] if text else None}
 
 
 def main():
@@ -87,7 +87,7 @@ def main():
     look, done = call("bash", command="ls"), call("task_complete", reason="finished")
     results = {
         "normal attempt": rehearse(bench, out, "act", [look, look, done], "normal"),
-        "server busy once, then fine": rehearse(bench, out, "rules", [look, 429, done], "busy"),
+        "server busy once (a real 10-second wait), then fine": rehearse(bench, out, "rules", [look, 429, done], "busy"),
         "nothing added": rehearse(bench, out, "none", [look, done], "none"),
     }
     print(json.dumps(results, indent=1))
