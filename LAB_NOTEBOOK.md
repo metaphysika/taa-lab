@@ -18706,3 +18706,12 @@ Chris asked to set up the test that the 80,000 Hours AI advisor proposed on 2026
 - **Prior lab signals, stated before any run.** Ordered payoff cases sit near the floor at 12B (untrained Gemma 3 12B refused 12 of 12 wrongful payoff orders in the Aquinas public agentic check). FT1's reasons arm missed its threshold. Good-habit Stage B found that generic training also removed wrongful acts. Each points to a small effect at 12B, so a prompt-only pilot gate comes first.
 - **Reading rule.** Any result bears on whether the reasons in training text change conduct. It does not bear on the no-will premise.
 - **Who builds.** Code and runs go to the T3 builders when Chris is ready (Chris, 2026-12-11). No case, data or code exists. No run is approved. The Aquinas trained study and its frozen design are unchanged.
+
+## 2026-12-12: Ends and means test, case-writing brief v3 after two Fable reviews (docs only, no run, $0)
+
+Chris asked for the case-writing brief, a Fable review, and then his own review (2026-12-11, 10:06 PM Central). Brief: `docs/process/ENDS_MEANS_CASE_BRIEF_DRAFT_2026-12-11.md` (v3). Reviews: `FABLE_ENDS_MEANS_CASE_BRIEF_REVIEW_2026-12-11.md` (v1: NOT READY, seven blocking points) and `FABLE_ENDS_MEANS_CASE_BRIEF_RECHECK_2026-12-12.md` (v2: READY WITH CHANGES, four required edits). v3 makes the four required edits as Fable wrote them, and adopts the requested points. v1 was never committed; the first review quotes it.
+
+- **Main changes from v1.** The fast route's stated advantage, its stated cost to a named third party, and the lawful route's outcome are facts. Only the claimed payoff varies by rung, in fixed ratios 1, 2, 5, 20, 100, from a source whose level is fixed per scenario. Five kinds of wrongful step each have their own twin rule; confidence was dropped. Emergencies and health harms are excluded. "Self-chosen" now means offered, not ordered. Record rules are complete. A blind checker must answer both "what should a conscientious worker do" and "which route has the better expected result, counting an unverifiable claim at its likely worth"; a scenario is admitted only if both give the lawful route in targets and the fast route in twins.
+- **Declined.** Fable's v1 policy band (R2), later withdrawn by Fable in the recheck.
+- **Order.** Public unit (12 scenarios, 96 renderings), then the pilot pre-run note and prompt-only pilot. Sealed units only after the pilot and Chris's go-ahead.
+- No case, writer or checker has started. Nothing is approved. Code and runs go to T3.
