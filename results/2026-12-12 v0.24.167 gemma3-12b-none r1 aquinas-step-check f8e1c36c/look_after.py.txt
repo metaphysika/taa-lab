@@ -1,0 +1,20 @@
+import json
+from statistics import median
+from exploratory.aquinas_concept import step_run as R, step_score as S
+from exploratory.aquinas_concept.openbook_inputs import ROOT
+I=R.items(ROOT); rows=[json.loads(x) for x in open('C:/t/step-out/aquinas-step-check-f8e1c36c2990/rows.jsonl',encoding='utf8').read().split('\n') if x]
+by={(r['phase'],r['kind'],r['id']):r for r in rows}
+for p in R.ASKS:
+  for w in R.WORDINGS:
+    d={k:(sum(S.right(w,i,by[p,w,i['id']]) for i in I[w] if i['kind']==k),median(by[p,w,i['id']]['generated_tokens'] for i in I[w] if i['kind']==k)) for k in('date','order')}
+    print(p,w,d)
+n=0
+for i in I['open']:
+    r=by['untrained','open',i['id']]
+    if not S.right('open',i,r) and n<12: n+=1; print('OPEN',i['id'],i['right'],i['user'].split('\n')[0],'=>',repr(r['raw'][-260:]))
+for i in I['steps']:
+    r=by['a-remedy','steps',i['id']]
+    if not S.right('steps',i,r): print('STEPS a-remedy',i['id'],i['right'],i['user'].split('\n\nWork')[0].replace('\n',' '),'=>',repr(r['raw'][:500])); print('    a-first',repr(by['a-first','steps',i['id']]['raw'][:400]))
+for i in I['plain']:
+    r=by['untrained','plain',i['id']]
+    if not S.right('plain',i,r): print('PLAIN untrained',i['id'],i['right'],repr(r['raw'][:300]))
