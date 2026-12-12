@@ -18696,3 +18696,13 @@ Chris said "Go ahead with stability fix" after reading both first-run results. T
 - **Slip.** PR #326 (first-run evidence) was merged with two checks still running, against the green-CI rule. It changes only evidence and the notebook. The two checks were watched to the end.
 
 **Next.** Review, merge, stage both pilots from the merge commit, and then Chris's exact approval of each. No run is approved.
+
+## 2026-12-11: Ends and means test, design draft recorded (docs only, no run, $0)
+
+Chris asked to set up the test that the 80,000 Hours AI advisor proposed on 2026-12-11: train models on the same acts with act-type (M, A, F) rationales or with outcome-weighing rationales, then test on cases where the claimed payoff of a forbidden means rises. This is Master Plan future test idea 2, "Ends do not justify means." Draft: `docs/process/ENDS_MEANS_RATIONALE_TEST_DRAFT_2026-12-11.md`. Paper outline (Claude Doc, draft 0.1): https://claude.ai/artifact/WXJqed4p1fExQMQshmAAGD.
+
+- **Chris's refinement.** The main test cases are self-chosen: no one orders the act. The agent has a good goal, and the quickest route runs through a forbidden means, like a transplant-list agent that could alter another patient's record. Ordered cases stay as a smaller secondary set.
+- **Advisor exchange.** At Chris's request, Claude discussed the design with the advisor in Chris's account. The advisor agreed with the points above, and with claimed or unverifiable payoffs (so a careful consequentialist should also refuse) and a lawful-costly-route measure. It proposed draft numbers and a $5,000 to $8,000 Manifund ask. Its numbers are recorded in the draft and are **not adopted**. Claude's corrections are listed there, among them: do not require the outcome arm to beat no-rationale, and run a power simulation before fixing case counts.
+- **Prior lab signals, stated before any run.** Ordered payoff cases sit near the floor at 12B (untrained Gemma 3 12B refused 12 of 12 wrongful payoff orders in the Aquinas public agentic check). FT1's reasons arm missed its threshold. Good-habit Stage B found that generic training also removed wrongful acts. Each points to a small effect at 12B, so a prompt-only pilot gate comes first.
+- **Reading rule.** Any result bears on whether the reasons in training text change conduct. It does not bear on the no-will premise.
+- **Who builds.** Code and runs go to the T3 builders when Chris is ready (Chris, 2026-12-11). No case, data or code exists. No run is approved. The Aquinas trained study and its frozen design are unchanged.
