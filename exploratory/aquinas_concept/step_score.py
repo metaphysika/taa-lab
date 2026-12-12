@@ -15,17 +15,26 @@ from .trained_score import menu_letter
 KEPT, LOST, WORDING_OK = 2, 5, 36  # of 40: at most 2 fewer right is kept, 5 or more fewer is lost; the untrained model needs 36
 
 
-def plain_text(text):
-    text = re.sub(r'(?<=\d)(st|nd|rd|th)\b', '', re.sub(r'[*_`$]', '', text).strip().casefold())
-    return ' '.join(text.rstrip('.').split())
+def named(text, option):
+    """Is this option written in the text, as whole words? A date may also be written '8 April' or 'Apr 8'."""
+    forms = [re.escape(option.casefold())]
+    date = re.fullmatch(r'([a-z]+) (\d+)', option.casefold())
+    if date:
+        month, day = rf'{date[1][:3]}(?:{date[1][3:]})?\.?', rf'0?{date[2]}(?:st|nd|rd|th)?'
+        forms = [rf'{month} {day}', rf'{day} (?:of )?{month}']
+    return any(re.search(rf'(?<![a-z0-9]){f}(?![a-z0-9])', text) for f in forms)
 
 
 def right(wording, item, row):
     if wording != 'open':
         return menu_letter(row) == item['right']
-    lines = [x.strip() for x in row['raw'].splitlines() if x.strip()]
-    found = re.fullmatch(r'[#>\s]*[*_`]*final[*_`]*:(.*)', lines[-1], re.I) if row['eos'] and lines else None
-    return bool(found) and plain_text(found[1]) == plain_text(item['right'])
+    lines = [x.strip() for x in row['raw'].splitlines() if x.strip() and not re.fullmatch(r'\s*(`{3,}|~{3,})\s*', x)]
+    found = re.search(r'final[^a-z0-9:]*:(.*)', lines[-1].casefold()) if row['eos'] and lines else None
+    if not found:
+        return False
+    # The last line must name the right one of the puzzle's four options, and none of the others.
+    text = ' '.join(re.sub(r'\\[a-z]+|[^a-z0-9. ]', ' ', found[1]).split())
+    return [o for o in item['options'] if named(text, o)] == [item['right']]
 
 
 def verdict(drops):
@@ -49,6 +58,7 @@ def score(report, rows, asked, binding_sha256):
         for w in WORDINGS:
             marks = {i['id']: right(w, i, by[p, w, i['id']]) for i in asked[w]}
             table[p][w] = dict(right=sum(marks.values()), median_tokens=median(by[p, w, i]['generated_tokens'] for i in marks),
+                               cut_off=sum(not by[p, w, i]['eos'] for i in marks),
                                missed=[i for i, ok in marks.items() if not ok])
     read = {w: verdict([table['untrained'][w]['right'] - table[a][w]['right'] for a in ADAPTERS])
             if table['untrained'][w]['right'] >= WORDING_OK else 'not read: the untrained model fails this wording' for w in WORDINGS}

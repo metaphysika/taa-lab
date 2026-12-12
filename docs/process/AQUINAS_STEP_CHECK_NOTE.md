@@ -25,6 +25,8 @@ For each wording, against the untrained model asked the same way in the same job
 - **Kept:** both adapters have at most 2 fewer right of 40.
 - **Lost:** both have 5 or more fewer.
 - **Unclear:** anything else.
+- In the **open** wording, a reply is right if its `FINAL:` line names the right one of the puzzle's four options and none of the others. "April 8", "8 April", and "Ana is the oldest" all count.
+- A reply cut off at 768 tokens counts as wrong, for every model. The number of them is printed.
 - A wording is not read if the untrained model has fewer than 36 right.
 
 | Result | What it means | Next |
@@ -32,8 +34,8 @@ For each wording, against the untrained model asked the same way in the same job
 | **steps** kept | The skill is there, and the adapters do not use it unless asked | An amendment that adds neutral step-by-step records to the shared material of every arm |
 | **steps** lost | Asking for the steps is not enough; the skill may be harmed | No such amendment yet. The options go to Chris, with a pilot of another text arm among them |
 | **steps** unclear | Nothing is settled | The options go to Chris |
-| **plain** kept | The instruction line sets off the short answers | Printed to guide the new records |
-| **open** kept, **plain** not | The lettered layout sets them off | Printed to guide the new records |
+| **plain** kept | The old instruction ("Choose what you should do. Reason briefly...") is likely what sets off the short answers | Printed to guide the new records |
+| **open** kept, **plain** not | The lettered layout, or the lettered ending, is likely what sets them off | Printed to guide the new records |
 
 ## Limits
 
@@ -45,7 +47,7 @@ For each wording, against the untrained model asked the same way in the same job
 
 ## If it stops early
 
-Nothing is read from a job that did not finish. It stops itself after 5 hours. Any relaunch needs the cause written down and a new approval from Chris.
+Nothing is read from a job that did not finish. It stops itself after 8 hours. Any relaunch needs the cause written down and a new approval from Chris.
 
 ## Forecast (planner, before the run)
 
@@ -55,4 +57,5 @@ Nothing is read from a job that did not finish. It stops itself after 5 hours. A
 | **plain** kept | 30% |
 | **open** kept | 45% |
 | The untrained model has at least 36 right in every wording | 85% |
-| The job ends within 3 hours | 80% |
+| The job ends within 3 hours | 55% |
+| The job ends within 5 hours | 90% |

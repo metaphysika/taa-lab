@@ -14,7 +14,7 @@ from .openbook_run import MODEL, STACK, WHEELS, WHEEL_SHA, save_atomic
 from .pilot_run import FREEZE, FREEZE_SHA, HERE, SETTINGS as PILOT_SETTINGS, alarm, ask, questions
 
 NOTE = 'docs/process/AQUINAS_STEP_CHECK_NOTE.md'
-TIME_LIMIT = 18000  # 5 hours
+TIME_LIMIT = 28800  # 8 hours; Kaggle allows 12
 SETTINGS = dict(PILOT_SETTINGS, time_limit_seconds=TIME_LIMIT)
 FILES = ('adapter_config.json', 'adapter_model.safetensors')
 # The adapters of the two (a) runs, by the hashes in their retained reports.
@@ -46,7 +46,8 @@ def puzzles(ability):
         for w in WORDINGS:
             body = question if w == 'open' else f'{question}\n\n{options}'
             out[w].append(dict(id=item['id'], kind=item['kind'], user=f'{body}\n\n{LINES[w]}',
-                               right=choices[item['right']] if w == 'open' else item['right']))
+                               right=choices[item['right']] if w == 'open' else item['right'],
+                               options=list(choices.values())))
     if any(len(v) != 40 for v in out.values()):
         raise ValueError('40 puzzles required')
     return out

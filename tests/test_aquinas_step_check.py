@@ -78,7 +78,7 @@ class StepCheck(unittest.TestCase):
         self.assertEqual(self.run_job()['status'], 'complete')
         out = self.score()
         self.assertEqual(out['reading'], dict(plain='kept', steps='kept', open='kept'))
-        self.assertEqual(out['table']['a-remedy']['open'], dict(right=40, median_tokens=7, missed=[]))
+        self.assertEqual(out['table']['a-remedy']['open'], dict(right=40, median_tokens=7, cut_off=0, missed=[]))
         self.assertEqual(out['printed_only']['untrained_menus'], dict(median_tokens=7, unread=0))
 
     def test_the_lines_are_those_of_the_note(self):
@@ -91,12 +91,18 @@ class StepCheck(unittest.TestCase):
         self.assertIn('not read', self.score()['reading']['open'])
 
     def test_open_answers(self):
-        item, row = dict(right='April 8'), lambda raw, eos=True: dict(raw=raw, eos=eos)
-        for raw in ('x\n**FINAL: April 8**', 'FINAL: April 8th.', 'final:  april 8'):
+        item, row = dict(right='April 8', options=['April 7', 'April 8', 'April 18', 'May 8']), lambda raw, eos=True: dict(raw=raw, eos=eos)
+        for raw in ('x\n**FINAL: April 8**', 'FINAL: April 8th.', 'final:  april 8', 'FINAL: <April 8>', 'FINAL: 8 April', 'FINAL: the 8th of April',
+                    'FINAL: Apr. 8', r'FINAL: $\boxed{\text{April 8}}$', '```\nFINAL: "April 8"\n```', 'FINAL: It is April 8 (a Monday).'):
             self.assertTrue(S.right('open', item, row(raw)), raw)
-        for raw in ('FINAL: April 18', 'April 8', 'FINAL: April 8\nso'):
+        for raw in ('FINAL: April 18', 'April 8', 'FINAL: April 8\nso', 'FINAL: April 7 or April 8', 'FINAL: April 9', 'FINAL: 18 April'):
             self.assertFalse(S.right('open', item, row(raw)), raw)
         self.assertFalse(S.right('open', item, row('FINAL: April 8', False)))
+
+    def test_every_open_answer_is_read_by_its_key_alone(self):
+        for item in ITEMS['open']:
+            for option in item['options']:
+                self.assertEqual(S.right('open', item, dict(raw=f'So.\nFINAL: {option}', eos=True)), option == item['right'])
 
     def test_no_approval_or_another_adapter_no_run(self):
         for receipt in (dict(approved=False), dict(approval_words='yes'), dict(binding={})):
