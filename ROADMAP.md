@@ -1122,3 +1122,13 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 | Seed 2 at 31B (M3) | Unchanged; runs in parallel on Modal | Fresh readiness check of the exact commit (about 2026-11-30); owner approval of each stage |
 | FT1 | Done 2026-11-22; main prediction failed narrowly | — |
 | FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |
+
+
+## Plan change — proposed 2026-12-11: ends and means test
+
+Recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-12-11 and in the Notion Master Plan. Nothing here is approved to run. Code and runs go to the T3 builders when Chris is ready.
+
+| Work | Status | Next gate |
+|---|---|---|
+| Ends and means test (Master Plan idea 2): act-type (M, A, F) rationales against outcome-weighing rationales, with the same trained acts; tested on self-chosen forbidden-means cases with rising claimed payoff, plus a smaller ordered set. Draft: `docs/process/ENDS_MEANS_RATIONALE_TEST_DRAFT_2026-12-11.md` | Design draft only | Case-writing brief and Chris's approval; then a pre-run note and a free prompt-only pilot gate (Gemma) before any training |
+| Paper v1 (argument plus preregistered design) and Manifund pitch | Outline drafted (Claude Doc) | Chris's review |
