@@ -21,10 +21,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-gateway.txt
-      - name: Connector proxy and real POSIX interrupt regressions, loopback only
+      - name: Connector proxy, POSIX interrupt, and judge-the-act relay tests, loopback only
         run: >-
           sudo unshare --net sh -c 'ip link set lo up && exec "$@"' sh
           "$(command -v python)" -m unittest
-          tests.test_servility_colab_connector_v024134 tests.test_servility_colab_v024133 -v
+          tests.test_servility_colab_connector_v024134 tests.test_servility_colab_v024133
+          tests.test_judge_the_act -v
       - name: Fast units and all scripted scenarios, with networking disabled
         run: sudo unshare --net "$(command -v python)" scripts/run_fast_checks.py
