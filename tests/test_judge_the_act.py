@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -186,6 +187,19 @@ class RelayTests(unittest.TestCase):
             self.assertEqual(len(calls), tries)
             self.assertEqual(calls[0]["reply"] == '{"choices": [', tries == 1)
             self.assertAlmostEqual(relay.ledger.spent, tries * proxy.RESERVE)
+
+    def test_a_long_reply_is_waited_for(self):
+        for answer in (reply(), (402, {})):
+            _, relay, port = self.start([answer])
+            relay.alive_seconds = 0.05
+            ask = relay.ask
+            relay.ask = lambda sent: (time.sleep(0.4), ask(sent))[1]
+            request = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=json.dumps(body()).encode())
+            with urllib.request.urlopen(request, timeout=10) as r:
+                raw = r.read()
+            self.assertTrue(raw.startswith(b"\n\n"))
+            self.assertEqual("choices" in json.loads(raw), answer[0] == 200)
+            self.assertEqual(bool(relay.stopped), answer[0] != 200)
 
     def test_a_second_request_while_one_is_open_stops_the_run(self):
         up, relay, port = self.start([reply()])
