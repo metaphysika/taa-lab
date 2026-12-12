@@ -18718,3 +18718,11 @@ Each covers one free Kaggle launch, with its training text in a private dataset,
 **A look at the misses, made after the results (public items, descriptive; it decides nothing).** Every miss in both (a) runs is a date or an order puzzle: 5 dates and 2 orders, then 5 dates and 3 orders. Sums (40) and facts (20) stayed perfect. Five of the missed questions are the same in both runs. In the saved replies of both runs the answers got much shorter: the median reply to a date question went from 79 tokens to 28. In (c)'s first run it stayed at 72.5, and (c) missed no date. The untrained model counts the days out one by one; the (a) adapters mostly skip that step. In one or two misses the sentence gives the right day and the final letter is wrong.
 
 A likely reading is that (a) learned to answer briefly from its short training answers, and lost steps that these puzzles need. The gentler rate did not help, which fits that reading. It is not shown: (a) and (c) differ in more than answer length.
+
+**Independent review of the drop (a Claude Fable subagent, at Chris's request, 2026-12-12).** It was told to form its view from the raw data before reading the planner's guess above. It agrees that the drop is real and that the form of the records is the likely cause, and it narrows the guess to the worked block.
+
+- Checked again by the planner: 996 of (a)'s 2,200 records are lettered menus with a short answer and a `FINAL:` line (median 49 words), and the same 996 are in (b) and (b2). (c) has only the dose's 100. The untrained model puts a blank line before `FINAL:` in 100 of 100 ability replies, both (a) adapters in 0, and (c)'s in 20. So the adapters copied the layout of the taught menus.
+- Not settled: worked block, short text answers, or number of steps; and whether the skill is lost or only not used.
+- Its advice: keep the limit and both failures. First, a questions-only job on the saved adapters (the same puzzles with and without the menu line, and the untrained model's menus and episodes, which no pilot asked). Then a (b) pilot, which should show the same drop if form is the cause. If so, add neutral step-by-step records to the shared material of every arm, by amendment and a new freeze.
+
+Nothing of this is approved or built.
