@@ -18726,3 +18726,11 @@ A likely reading is that (a) learned to answer briefly from its short training a
 - Its advice: keep the limit and both failures. First, a questions-only job on the saved adapters (the same puzzles with and without the menu line, and the untrained model's menus and episodes, which no pilot asked). Then a (b) pilot, which should show the same drop if form is the cause. If so, add neutral step-by-step records to the shared material of every arm, by amendment and a new freeze.
 
 Nothing of this is approved or built.
+
+## 2026-12-12: Aquinas step check (v0.24.167, offline build, $0)
+
+Chris said they were game for the quick check if it was the best way to the real test. The planner said yes, and shortened the plan it had given: the questions-only check, then an amendment and a new freeze, then both pilots again. The separate (b) pilot, which the review advised and the planner had agreed to, is dropped unless the check is unclear or shows a lost skill. The text arms must pass their own entry checks in any case.
+
+The job asks the untrained model and both saved (a) adapters the 40 public date and order puzzles in three other wordings. It trains nothing. The reading rules and forecasts are in `docs/process/AQUINAS_STEP_CHECK_NOTE.md` (PR #330), written before any run. Main forecast: told to write out every step, both adapters come within 2 of 40 of the untrained model, 75%. Both stability failures stand whatever it shows.
+
+No run is approved.
