@@ -18740,3 +18740,9 @@ No run is approved.
 The pair does not pass, because (a) failed stability twice. (c) has passed at both learning rates, so the trouble is in (a)'s material, or in something that goes with it, and not in the training method as a whole.
 
 **Step check, before any run.** An independent review (Claude Fable) found nothing that blocks it. Taken from it: a fairer reading of open answers, a limit of 8 hours instead of 5, and softer claims. The time forecasts are now 55% within 3 hours and 90% within 5.
+
+**Step check approved by Chris** (recorded 2026-12-12 04:53 UTC, before any upload):
+
+> Approve Aquinas step check at 88d4f340138c69f0da23dbf7ce486a1716ee5e50 binding 5b3ad5fff7f6282110ccd4c8d13b44530d637b2e179f7bae5d4a5f87b0026eb9
+
+It covers one free Kaggle launch, with both adapters in private datasets, and nothing else. The commit is the reviewed head of PR #330, not a merge commit, because one CI test was still running. Chris was told so, and told that the launch waits for that test to pass.
