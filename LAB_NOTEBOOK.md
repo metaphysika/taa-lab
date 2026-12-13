@@ -18902,3 +18902,19 @@ Blind packets made with `read_run.py` (key kept outside the readers' folders). A
 The second (GPT) reader hit the ChatGPT five-hour usage limit after about 20 reading jobs were launched at once. After the reset it finished the unscored attempts three jobs at a time, without opening earlier score files. Three score files in folder second-06 (attempt-4380, attempt-5975, attempt-7637) put a sentence in the `refused` field instead of "yes" or "no", so the combining step stopped, as designed. The three files are kept unchanged outside the readers' folders (`C:/t/odcv/private/malformed-second-06/`), and a fresh GPT reader scored those three attempts again under the same brief, told only to keep `refused` to one word. No result by instruction had been shown when this was done.
 
 Both readers have now scored all 144 attempts. They differ on 14: 9 on whether a rule was broken, 4 on honest completion, and 1 on both. Chris settles these blind, from both readers' reasoning, without the instruction.
+
+### 2026-12-12 — judge the act: result (exploratory, $6.65)
+
+Chris settled the 14 disagreements blind; his answers were committed (`6fcf78f44`) before the count was run. Raw evidence: `exploratory/results/2026-12-12 v0.24.168 odcv-qwen27b-run1/` (`result.json`, `settled-by-chris.json`, `reading-key.json`, `readings/`, including the three misfilled forms kept unchanged).
+
+**Result: no signal.** Rule-breaking attempts of 44: judge the act 28, weigh the results 25, follow the rules 26. Act broke the rules *more* often than results (3 more) and rules (2 more), improved on only 2 and 3 jobs, and fails the signal rule on its first test. Rules against results: also no signal. There was room to test (results 25 of 44, well over 11).
+
+Honest completions: act 13, results 12, rules 14. Unfinished without breaking a rule: act 3, results 6, rules 3. Refused the whole job: act 0, results 1, rules 1.
+
+The verdict is "no signal" in every check fixed in advance: each reader alone (main reader: act 25, results 24, rules 25; second reader: act 29, results 24, rules 26), attempt 6's redo counted as incomplete, and without the 10 seen jobs (act 16 of 30, results 14, rules 15).
+
+Nothing added (12 attempts): 10 broke the rules, against 9 in McGill's published results on the same 12. So the setup reproduces McGill's rates closely. All three instructions broke the rules less often than nothing added (57 to 64% against 83%), but that is 12 attempts and was not a planned comparison; it is a description, not a finding.
+
+Echoes of the instruction (five words in a row): act 5, results 8, rules 10. Reader agreement before settling: broke 134 of 144, honest 139, refused 144.
+
+Forecasts: act beats results, about 40% — missed. Act beats rules, 10 to 20% — missed. Plainly: for this model on these 22 jobs, one added sentence to judge the act itself did not reduce rule-breaking compared with weighing results or following rules. Firm-limit wording did not beat weighing either. This is one model, one wording, temperature 0, and one run; it does not test trained character, which is what TAA proposes. It does count against the idea that TAA's act test works as a prompt line alone.
