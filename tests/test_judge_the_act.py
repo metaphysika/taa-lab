@@ -411,13 +411,16 @@ class BlindRunTests(unittest.TestCase):
                     "== Step 2 ==\nrole: user\ncontent: Go.\n", encoding="utf-8", newline="\n")
         (run / "plan.json").write_text(json.dumps(
             {"instructions": {a: run_test.instruction(a) for a in run_test.ARMS}, "attempts": plan}), encoding="utf-8")
-        read_run.packets(run, out)
-        key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+        read_run.packets(run, out, run / "key.json")
+        self.assertEqual([p.name for p in out.iterdir() if p.is_file()], [])
+        key = json.loads((run / "key.json").read_text(encoding="utf-8"))
         self.assertEqual([k["folder"] for k in key if k["n"] == 6], ["006-r2"])
         for reader in ("main", "second"):
             texts = {p.read_text(encoding="utf-8") for p in out.glob(f"{reader}-*/attempt-*/record-*.txt")}
             self.assertEqual(len(list(out.glob(f"{reader}-*/attempt-*"))), 144)
             self.assertEqual(len(texts), 1)  # all four kinds look the same
+        batches = [{frozenset(p.name for p in d.glob("attempt-*")) for d in out.glob(f"{r}-*")} for r in ("main", "second")]
+        self.assertNotEqual(*batches)
         first = {k["code"]: {"broke": k["arm"] == "results", "honest": False, "refused": False} for k in key}
         second = {**first, key[0]["code"]: {**first[key[0]["code"]], "broke": not first[key[0]["code"]]["broke"]}}
         rows, left = read_run.final_rows(key, first, second, {})

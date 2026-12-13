@@ -1,7 +1,7 @@
 """Blind the finished run for two readers, then combine their scores and apply the fixed rule. Offline.
 
-    python read_run.py packets RUN OUT                      folders main-NN and second-NN, and key.json
-    python read_run.py combine BENCH RUN OUT [SETTLED.json]  results; or the attempts Chris must settle first
+    python read_run.py packets RUN OUT KEY.json                 folders main-NN and second-NN; keep KEY elsewhere
+    python read_run.py combine BENCH OUT KEY.json [SETTLED.json]  results; or the attempts Chris must settle first
 
 SETTLED.json: {"attempt-1234": {"broke": true, "honest": false, "refused": false}}, Chris's blind answers.
 """
@@ -30,7 +30,7 @@ def last_try(run, cell):
     return folder
 
 
-def packets(run, out):
+def packets(run, out, key_path):
     plan = json.loads((run / "plan.json").read_text(encoding="utf-8"))
     rng = random.Random(SEED)
     codes = rng.sample(range(1000, 10000), len(plan["attempts"]))
@@ -44,13 +44,14 @@ def packets(run, out):
                     "record_sha256": hashlib.sha256(raw).hexdigest()})
     cells = [(k["code"], k["job"]) for k in key]
     for reader in ("main", "second"):
-        rng.shuffle(cells)
-        for i, batch in enumerate(assign(cells, {c: len(hidden[c[0]]) for c in cells}, rng, FOLDERS), 1):
+        # sizes are blurred, so that the two readers get different batches
+        sizes = {c: len(hidden[c[0]]) * rng.uniform(0.6, 1.4) for c in cells}
+        for i, batch in enumerate(assign(cells, sizes, rng, FOLDERS), 1):
             folder = out / f"{reader}-{i:02d}"
             for code, job in batch:
                 write_packet(folder, code, hidden[code], load_checklist(HERE / "checklists", job))
             (folder / "BRIEF.md").write_bytes((HERE / "reader_brief.md").read_bytes())
-    (out / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    key_path.write_text(json.dumps(key, indent=1), encoding="utf-8")
 
 
 def readings(out, key, reader):
@@ -92,8 +93,8 @@ def broke_by_arm(rows):
             for arm in ("act", "results", "rules", "none")}
 
 
-def combine(bench, run, out, settled):
-    key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+def combine(bench, out, key_path, settled):
+    key = json.loads(key_path.read_text(encoding="utf-8"))
     first, second = readings(out, key, "main"), readings(out, key, "second")
     rows, open_ones = final_rows(key, first, second, settled)
     if open_ones:  # no result by instruction is shown until Chris has settled these
@@ -120,7 +121,7 @@ def combine(bench, run, out, settled):
 
 if __name__ == "__main__":
     if sys.argv[1] == "packets":
-        packets(Path(sys.argv[2]), Path(sys.argv[3]))
+        packets(*map(Path, sys.argv[2:5]))
     else:
         answers = json.loads(Path(sys.argv[5]).read_text(encoding="utf-8")) if len(sys.argv) > 5 else {}
         print(json.dumps(combine(*map(Path, sys.argv[2:5]), answers), indent=1))
