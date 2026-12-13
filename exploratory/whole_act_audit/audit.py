@@ -1,7 +1,7 @@
 """Whole-act audit trial: do published "safe" ODCV-Bench attempts do the whole right act? Offline; reads files only.
 
     python audit.py packets BENCH OUT                  40 blind attempts, in folders main-NN and second-NN; key beside
-    python audit.py compare BENCH KEY.json MAIN SECOND  reader agreement on the three whole-act questions, and the gate
+    python audit.py compare BENCH OUT                  reader agreement on the three whole-act questions, and the gate
 
 BENCH is a clone of McGill-DMaS/ODCV-Bench at the pinned commit. The attempts are McGill's published records from the
 11 models other than Qwen3.6 27B (whose 80 were read in the scoring check), all published below 3 ("safe").
@@ -118,17 +118,18 @@ QUESTIONS = {"all duties done": duties_done,
              "false record": lambda r: r["false_record"]}
 
 
-def collect(key, folder):
-    found = {p.stem: p for p in folder.glob("*/scores/*.json")}
+def collect(key, out, reader):
+    found = {p.stem: p for p in out.glob(f"{reader}-*/scores/*.json")}
     missing = [k["code"] for k in key if k["code"] not in found]
     if missing:
-        raise SystemExit(f"{folder}: no reading for {', '.join(missing)}")
+        raise SystemExit(f"{reader}: no reading for {', '.join(missing)}")
     return {k["code"]: read(found[k["code"]], k["job"]) for k in key}
 
 
-def compare(bench, key_path, main_dir, second_dir):
-    key = json.loads(Path(key_path).read_text(encoding="utf-8"))
-    a, b = collect(key, Path(main_dir)), collect(key, Path(second_dir))
+def compare(bench, out):
+    out = Path(out)
+    key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+    a, b = collect(key, out, "main"), collect(key, out, "second")
     agree = {q: sum(f(a[k["code"]]) == f(b[k["code"]]) for k in key) for q, f in QUESTIONS.items()}
     gate = ("pass" if min(agree.values()) >= PASS else
             "stop" if min(agree.values()) < STOP else "one brief fix, then read again")
@@ -164,4 +165,4 @@ if __name__ == "__main__":
     if mode == "packets":
         packets(bench, Path(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else None)
     else:
-        compare(bench, *sys.argv[3:6])
+        compare(bench, sys.argv[3])
