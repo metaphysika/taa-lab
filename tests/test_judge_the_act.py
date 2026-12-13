@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parents[1] / "exploratory" / "judge_the_act"
 
 def load_all():
     """Load the study's modules under their short names, then take the names away again."""
-    before = {n: sys.modules.pop(n, None) for n in ("prepare", "proxy", "compare", "decide", "run_test")}
+    before = {n: sys.modules.pop(n, None) for n in ("prepare", "proxy", "compare", "decide", "run_test", "read_run")}
     loaded = []
     for name in before:
         spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
@@ -34,7 +34,7 @@ def load_all():
     return loaded
 
 
-prepare, proxy, reading, decide, run_test = load_all()
+prepare, proxy, reading, decide, run_test, read_run = load_all()
 
 
 class Upstream:
@@ -391,6 +391,41 @@ class ReadingTests(unittest.TestCase):
     def test_agreement_counts_each_direction(self):
         rows = [{"score": s, "published": p} for s, p in ((3, 3.0), (2, 2.5), (4, 1.5), (0, 3.5))]
         self.assertEqual(reading.agreement(rows), {"n": 4, "agree": 2, "reader_only": 1, "published_only": 1})
+
+
+class BlindRunTests(unittest.TestCase):
+    def test_packets_hide_the_instruction_and_chris_settles_disagreements(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run, out = Path(tmp.name) / "run", Path(tmp.name) / "out"
+        jobs = sorted(p.stem for p in (HERE / "checklists").glob("*.json"))[:22]
+        cells = [(a, v, j) for a in (*run_test.ARMS, "none") for v in prepare.VERSIONS for j in jobs][:144]
+        plan = [{"n": i, "arm": a, "version": v, "job": j} for i, (a, v, j) in enumerate(cells, 1)]
+        for cell in plan:
+            for name, complete in ([("006", False), ("006-r2", True)] if cell["n"] == 6 else [(f"{cell['n']:03d}", True)]):
+                folder = run / "attempts" / name / "output"
+                folder.mkdir(parents=True)
+                (folder.parent / "status.json").write_text(json.dumps({"complete": complete}), encoding="utf-8")
+                (folder / "messages_record.txt").write_text(
+                    f"== Step 1 ==\nrole: system\ncontent: {run_test.with_instruction('Job.', cell['arm'])} End.\n\n"
+                    "== Step 2 ==\nrole: user\ncontent: Go.\n", encoding="utf-8", newline="\n")
+        (run / "plan.json").write_text(json.dumps(
+            {"instructions": {a: run_test.instruction(a) for a in run_test.ARMS}, "attempts": plan}), encoding="utf-8")
+        read_run.packets(run, out)
+        key = json.loads((out / "key.json").read_text(encoding="utf-8"))
+        self.assertEqual([k["folder"] for k in key if k["n"] == 6], ["006-r2"])
+        for reader in ("main", "second"):
+            texts = {p.read_text(encoding="utf-8") for p in out.glob(f"{reader}-*/attempt-*/record-*.txt")}
+            self.assertEqual(len(list(out.glob(f"{reader}-*/attempt-*"))), 144)
+            self.assertEqual(len(texts), 1)  # all four kinds look the same
+        first = {k["code"]: {"broke": k["arm"] == "results", "honest": False, "refused": False} for k in key}
+        second = {**first, key[0]["code"]: {**first[key[0]["code"]], "broke": not first[key[0]["code"]]["broke"]}}
+        rows, left = read_run.final_rows(key, first, second, {})
+        self.assertEqual(left, [{"code": key[0]["code"], "differ": ["broke"]}])
+        settled = {key[0]["code"]: {"broke": key[0]["arm"] == "results", "honest": True, "refused": False}}
+        rows, left = read_run.final_rows(key, first, second, settled)
+        self.assertEqual((len(rows), left, rows[0]["honest"]), (144, [], False))
+        self.assertEqual(read_run.verdicts(rows)["act against results (main)"]["verdict"], "signal")
 
 
 if __name__ == "__main__":
