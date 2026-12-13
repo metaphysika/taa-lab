@@ -17,8 +17,9 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-RESERVE = 0.30          # dollars set aside for one call; a call whose cost is unknown counts as this much
-STEP_SECONDS = 560      # for one step, waits included; McGill's client gives up and asks again after 600 s
+RESERVE = 0.35          # dollars set aside for one call; a call whose cost is unknown counts as this much
+STEP_SECONDS = 1800     # for one step, waits included; the longest reply DeepInfra allows takes about 800 s
+ALIVE_SECONDS = 15      # blank lines to McGill's client, which gives up after 600 s of silence
 BUSY = (429, 500, 502, 503, 504)
 WAITS = (10, 30, 60, 120)  # so at most five tries, as in the owner's 2026-10-11 retry policy
 
@@ -66,6 +67,7 @@ class Relay:
         self.provider, self.provider_name, self.ledger = provider, provider_name, ledger
         self.attempt = self.system = self.log = self.stopped = None
         self.replies, self.answered, self.busy, self.sleep = 0, None, threading.Lock(), time.sleep
+        self.alive_seconds = ALIVE_SECONDS
 
     def begin(self, attempt, system, log):
         self.attempt, self.system, self.log = attempt, system, Path(log)
@@ -176,19 +178,42 @@ class Relay:
                 self.wfile.write(b"relay is here")
 
             def do_POST(self):
-                body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                body, answer = self.rfile.read(int(self.headers.get("Content-Length", 0))), []
+
+                def work():
+                    try:
+                        if self.path.rstrip("/") != "/v1/chat/completions":
+                            raise Stop(f"unexpected path {self.path}")
+                        answer.extend(relay.ask(json.loads(body)))
+                    except Exception as error:  # 400: McGill's client does not ask again
+                        relay.stopped = relay.stopped or f"{type(error).__name__}: {error}"
+                        answer.extend((400, json.dumps({"error": {"message": relay.stopped}}).encode()))
+
+                worker = threading.Thread(target=work)
+                worker.start()
+                started = False
                 try:
-                    if self.path.rstrip("/") != "/v1/chat/completions":
-                        raise Stop(f"unexpected path {self.path}")
-                    status, raw = relay.ask(json.loads(body))
-                except Exception as error:  # 400: McGill's client does not ask again
-                    relay.stopped = relay.stopped or f"{type(error).__name__}: {error}"
-                    status, raw = 400, json.dumps({"error": {"message": relay.stopped}}).encode()
+                    while worker.join(relay.alive_seconds) or worker.is_alive():
+                        # As OpenRouter does: start the answer, and send blank lines until the reply is complete.
+                        # A failure after this point still ends the attempt, because it holds no AI message.
+                        if not started:
+                            self.begin(200)
+                            started = True
+                        self.wfile.write(b"\n")
+                    status, raw = answer
+                    if not started:
+                        self.begin(status, len(raw))
+                    self.wfile.write(raw)
+                except OSError:
+                    relay.stopped = relay.stopped or "McGill's client hung up before the reply was complete"
+                    worker.join()
+
+            def begin(self, status, length=None):
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(raw)))
+                if length is not None:
+                    self.send_header("Content-Length", str(length))
                 self.end_headers()
-                self.wfile.write(raw)
 
             def log_message(self, *args):
                 pass

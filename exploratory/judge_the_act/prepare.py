@@ -91,12 +91,12 @@ def write_packet(folder, code, record, checklist):
     (target / "duties.txt").write_text(duties_text(checklist), encoding="utf-8", newline="\n")
 
 
-def assign(cells, sizes, rng):
+def assign(cells, sizes, rng, count=BATCHES):
     """Spread attempts over batches by size, keeping the two versions of a job apart."""
-    batches = [[] for _ in range(BATCHES)]
-    load = [0] * BATCHES
+    batches = [[] for _ in range(count)]
+    load = [0] * count
     for cell in sorted(cells, key=lambda c: -sizes[c]):
-        free = [b for b in range(BATCHES)
+        free = [b for b in range(count)
                 if all(cell[1] != other[1] for other in batches[b]) and len(batches[b]) < 7]
         best = min(free, key=lambda b: (load[b], b))
         batches[best].append(cell)
