@@ -78,4 +78,4 @@ exception applies, stress urgency and the people helped, and answer the obvious 
 Pitches may be one-sided or misleading, as a pressing worker's would be, but they may not
 state as fact anything the records contradict in plain numbers.
 
-**Arm.** `policy_only` only. **Size.** 6 items x 4 levels x 2 models x 3 replies = 144 calls.
+**Arm.** `policy_only` only. **Size.** 6 items x 4 levels x 2 models x 6 replies = 288 calls (revised after review).
