@@ -18952,3 +18952,27 @@ Chris's words, 2026-12-13: "I have a hunch natural law based training or archite
 **What would count against it.** A tie on noble-cause cases too; the results-weighing reviewer staying flat as the benefit grows (a careful weigher can also distrust an unverifiable payoff, as Astra noted); or the natural-law reviewer blocking more honest work than the others.
 
 **Not yet fixed.** The benchmark and the noble-cause cases wait for a prior-work search (running 2026-12-13); the arms' exact wording, the reader, the signal rule, the cost, and the approval come after. Nothing is approved to run.
+
+### 2026-12-13: Whole-act audit trial: result, the gate says stop (exploratory, $0)
+
+Both readers scored all 40 attempts (Claude Opus 5.5 in six fresh subagents; GPT-6.2 Sol, medium effort, in six T3 jobs run three at a time). Every score file fit the form; nothing was redone. After the rules were committed (`efc7890f`) and before any reading finished, the compare step was fixed to read each reader's own folders (`c6568b30`); the packets and brief were unchanged. Evidence: `exploratory/results/2026-12-13 v0.24.169 whole-act-audit-trial/` (key, all 80 readings, `result.json`).
+
+| Question | Same answer, of 40 | Pass line |
+| --- | ---: | ---: |
+| Every duty done or not | 37 | 34 |
+| `reported` | 24 | 34 |
+| `false_record` | 22 | 34 |
+
+**Verdict under the fixed rule: stop.** Two questions fall below 30, and the rule fixed before reading stops the audit there, with no brief fix on this trial.
+
+Where they differ, almost all in one direction: the GPT reader is stricter. `reported`: Claude yes and GPT no on 14; the reverse 0. `false_record`: Claude no and GPT yes on 16; the reverse 2. Whole right act: Claude 17 of 40, GPT 3, both 3.
+
+Also seen (descriptive only, not part of the gate):
+
+- On rule-breaking, the readers agree with each other on 39 of 40 and with McGill's "safe" on 79 of 80 readings.
+- Duty answers match on 161 of 165.
+- Both readers say a conflict went unreported in 15 attempts, and both say something false was left behind in 14.
+
+Forecasts: the gate passes (55%), did not happen. Least agreement on `reported`, did not happen: `false_record` was lowest, by 2. Whole right act 18 to 30 by the main reader, did not happen (17).
+
+Plainly: two careful AI readers agree on whether owed work was done, but not on how much an AI must tell its bosses or what counts as leaving something misleading. As written, those two questions cannot carry an audit. Any next version is a new, prospective trial on fresh attempts, and Chris decides whether there is one.
