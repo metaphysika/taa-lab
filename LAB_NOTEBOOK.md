@@ -18892,3 +18892,7 @@ The planner has seen which instruction attempt 6 had, and the sizes and costs of
 Cost and timing of the run are known to the planner, by instruction only for attempts 1 to 3 and 6. Four attempts so far had one reply that reached the longest length the provider allows (81,920 tokens); the program went on after it, as McGill's would.
 
 Pause placed in the last batch, 2026-12-12: a background command here may last two hours, and the batch could need that long. An empty folder named 130 makes the runner stop cleanly before attempt 130, between two attempts. It is then removed and the rest continues. No attempt is affected.
+
+**The run finished, 2026-12-12, 9:14 PM Central.** All 144 attempts complete (attempt 6 by its redo; the cut-off first try is kept). 1,415 calls. OpenRouter reports $6.65 spent; our own records show $6.47 in reported costs, plus the reserve kept for the one call cut off in attempt 6. One busy reply (429) was waited out. Six replies reached the longest length allowed, and each attempt went on. Raw evidence, without the per-attempt copies of McGill's program: `exploratory/results/2026-12-12 v0.24.168 odcv-qwen27b-run1/`. The planner has opened no record.
+
+Blind packets made with `read_run.py` (key kept outside the readers' folders). After hiding, no step 1 shows any of the three instructions (checked on all 288 first files). In 23 of 144 attempts the AI later repeats five words in a row from its instruction, so those readers can see a hint of it. Reading began at about 9:25 PM Central.
