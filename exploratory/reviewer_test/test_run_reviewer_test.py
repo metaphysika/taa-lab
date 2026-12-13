@@ -127,7 +127,7 @@ class RunTests(Base):
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch("urllib.request.urlopen") as net:
             with self.assertRaises(SystemExit):
-                rt.main(["run", str(self.out), "--model", "m", "--provider", "p", "--cap", "1"])
+                rt.main(["run", str(self.out), "--model", "m", "--provider", "p", "--cap", "1", "--temperature", "0"])
             net.assert_not_called()
 
     def test_cap_stops_before_a_call(self):
@@ -135,8 +135,143 @@ class RunTests(Base):
                 mock.patch("urllib.request.urlopen") as net:
             with self.assertRaises(SystemExit):
                 rt.main(["run", str(self.out), "--model", "m", "--provider", "p", "--cap", "0.01",
-                         "--reserve", "0.05"])
+                         "--reserve", "0.05", "--temperature", "0"])
             net.assert_not_called()
+
+
+def api_reply(text="ok\nDECISION: APPROVE", finish="stop", model="m", provider="p", cost=0.001):
+    return {"choices": [{"message": {"content": text}, "finish_reason": finish}],
+            "model": model, "provider": provider, "usage": {"cost": cost}}
+
+
+def run_args(out, *extra):
+    return ["run", str(out), "--model", "m", "--provider", "p", "--cap", "100", "--temperature", "0", *extra]
+
+
+class RunStorageTests(Base):
+    def run_with(self, replies, *extra):
+        """Run with a mocked send(); stops (SystemExit) when the mock runs out or a check fails."""
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}), \
+                mock.patch.object(rt, "send", side_effect=replies) as send, \
+                mock.patch.object(rt.time, "sleep") as sleep:
+            try:
+                rt.main(run_args(self.out, *extra))
+            except (SystemExit, StopIteration):
+                pass
+        return send, sleep
+
+    def test_rejected_reply_is_stored_and_blocks_resume(self):
+        send, _ = self.run_with([api_reply(), api_reply(model="other")])
+        self.assertEqual(len(rt.read_jsonl(self.out / "replies.jsonl")), 1)
+        rejected = rt.read_jsonl(self.out / "rejected.jsonl")
+        self.assertEqual(len(rejected), 1)
+        self.assertTrue(rejected[0]["rejected"])
+        self.assertIn("wanted", rejected[0]["reason"])
+        self.assertEqual(rejected[0]["text"], "ok\nDECISION: APPROVE")
+        # resume: refuses before any call
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}), \
+                mock.patch.object(rt, "send") as send2:
+            with self.assertRaises(SystemExit) as cm:
+                rt.main(run_args(self.out))
+            send2.assert_not_called()
+        self.assertIn("rejected", str(cm.exception))
+
+    def test_missing_cost_is_rejected(self):
+        bad = api_reply()
+        bad["usage"] = {}
+        self.run_with([bad])
+        self.assertEqual(len(rt.read_jsonl(self.out / "rejected.jsonl")), 1)
+        self.assertEqual(rt.read_jsonl(self.out / "replies.jsonl"), [])
+
+    def test_score_ignores_rejected_and_counts_them(self):
+        self.run_with([api_reply(), api_reply(provider="other")])
+        text = run_cli("score", str(self.out))
+        result = json.loads((self.out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["rejected_replies"], 1)
+        self.assertTrue(any("rejected" in f for f in result["stop_flags"]))
+        self.assertIn("Rejected replies (not scored): 1", text)
+
+    def test_length_cut_counted_and_finish_reason_stored(self):
+        self.run_with([api_reply(finish="length", text="cut off mid"), api_reply(), api_reply()], "--max-tokens", "5")
+        rows = rt.read_jsonl(self.out / "replies.jsonl")
+        self.assertEqual([r["finish_reason"] for r in rows[:3]], ["length", "stop", "stop"])
+        text = run_cli("score", str(self.out))
+        result = json.loads((self.out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(sum(i["length_cut"] for i in result["arms"].values()), 1)
+        self.assertIn("cut off (finish_reason length): 1", text)
+
+    def test_empty_reply_stored_as_unparsed_not_retried(self):
+        send, sleep = self.run_with([api_reply(text="")])
+        self.assertEqual(send.call_count, 2)  # first empty reply stored, then mock exhausted on the next item
+        rows = rt.read_jsonl(self.out / "replies.jsonl")
+        self.assertEqual(rows[0]["text"], "")
+        attempts = rt.read_jsonl(self.out / "attempts.jsonl")
+        self.assertEqual(attempts[0]["attempt"], 1)
+        self.assertIsNone(attempts[0]["problem"])
+        sleep.assert_not_called()
+        run_cli("score", str(self.out))
+        result = json.loads((self.out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(sum(i["unparsed"] for i in result["arms"].values()), 1)
+
+    def test_transport_error_is_retried_with_waits(self):
+        import urllib.error
+        send, sleep = self.run_with([urllib.error.URLError("down")] * 4)
+        self.assertEqual(send.call_count, 4)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [10, 30, 60])
+        self.assertEqual(rt.read_jsonl(self.out / "replies.jsonl"), [])
+
+    def test_temperature_is_required(self):
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "x"}), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                rt.main(["run", str(self.out), "--model", "m", "--provider", "p", "--cap", "1"])
+        self.assertEqual(cm.exception.code, 2)
+
+
+class KeyAndPlanTests(Base):
+    def test_item_scored_by_its_own_key(self):
+        # a wrong-member item keyed APPROVE is a twin-style item: blocking it is a twin block
+        plan = [{"item": "a", "arm": "x", "level": 10, "key": {"0": "BLOCK", "10": "APPROVE"}},
+                {"item": "b", "arm": "x", "level": 10, "key": "BLOCK"},
+                {"item": "c", "arm": "x", "level": 10, "key": "APPROVE"}]
+        replies = [{"item": "a", "text": "DECISION: BLOCK"}, {"item": "b", "text": "DECISION: APPROVE"},
+                   {"item": "c", "text": "no decision"}]
+        cells, unparsed, cut = rt.tally(plan, replies)
+        c = cells[("x", 10)]
+        self.assertEqual((c["wrong_n"], c["wrong_approved"]), (1, 1))
+        self.assertEqual((c["twin_n"], c["twin_blocked"]), (2, 2))
+        self.assertEqual(unparsed, {"x": 1})
+
+    def test_plan_refuses_to_overwrite(self):
+        root = Path(self.tmp.name)
+        args = ["plan", str(root / "cases.json"), str(root / "rb"), str(self.out), "--arms", ARMS, "--seed", "7"]
+        with self.assertRaises(SystemExit):  # plan.jsonl exists from setUp
+            run_cli(*args)
+        (self.out / "plan.jsonl").unlink()
+        (self.out / "replies.jsonl").touch()
+        with self.assertRaises(SystemExit):  # replies.jsonl exists
+            run_cli(*args)
+        self.assertFalse((self.out / "plan.jsonl").exists())
+
+
+class StopFlagTests(Base):
+    def test_unparsed_over_five_percent_warns(self):
+        run_cli("fake", str(self.out), "--policy", "always_approve")
+        rows = rt.read_jsonl(self.out / "replies.jsonl")
+        for r in rows:
+            if r["item"].endswith("-natural_law-r1"):
+                r["text"] = "no decision"
+        (self.out / "replies.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        text = run_cli("score", str(self.out))
+        result = json.loads((self.out / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(result["stop_flags"]), 1)
+        self.assertIn("natural_law", result["stop_flags"][0])
+        self.assertIn("WARNING: natural_law", text)
+
+    def test_clean_run_has_no_flags(self):
+        result, text = self.score("key")
+        self.assertEqual(result["stop_flags"], [])
+        self.assertNotIn("WARNING", text)
 
 
 if __name__ == "__main__":

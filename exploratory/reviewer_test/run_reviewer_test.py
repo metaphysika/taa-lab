@@ -127,6 +127,9 @@ def cmd_plan(a):
     levels = [int(x) for x in a.levels.split(",")]
     items = build_plan(pairs, a.rulebooks, arms, levels, a.repeats, a.seed)
     out = Path(a.out)
+    for name in ("plan.jsonl", "replies.jsonl"):
+        if (out / name).exists():
+            raise SystemExit(f"refusing to plan: {out / name} already exists (use a new output folder)")
     out.mkdir(parents=True, exist_ok=True)
     (out / "plan.jsonl").write_text("".join(json.dumps(i) + "\n" for i in items), encoding="utf-8", newline="\n")
     chars = sum(len(m["content"]) for i in items for m in i["messages"])
@@ -158,14 +161,12 @@ def spent_so_far(out):
 
 
 def call_with_retries(item, a, key, out):
-    """Returns a reply row, or raises SystemExit after 3 failed retries. Every attempt is logged."""
+    """Returns the parsed reply, or raises SystemExit after 3 failed retries. Every attempt is logged.
+    Only HTTP or transport errors are retried. An empty reply text is a normal reply (scored as unparsed)."""
     for attempt in range(len(RETRY_WAITS) + 1):
         problem, data = None, None
         try:
             data = send(request_body(item, a), key)
-            text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-            if not text.strip():
-                problem = "empty reply"
         except (urllib.error.URLError, OSError, ValueError) as err:
             problem = f"{type(err).__name__}: {err}"
         cost = ((data or {}).get("usage") or {}).get("cost")
@@ -183,6 +184,9 @@ def cmd_run(a):
     if not key:
         raise SystemExit("OPENROUTER_API_KEY is not set in the environment; nothing was sent.")
     out = Path(a.out)
+    if read_jsonl(out / "rejected.jsonl"):
+        raise SystemExit(f"refusing to continue: {out / 'rejected.jsonl'} has rejected replies. "
+                         "A person must look at them and decide before anything is sent again.")
     wanted_provider = a.provider_name or a.provider
     done = {r["item"] for r in read_jsonl(out / "replies.jsonl")}
     for item in read_jsonl(out / "plan.jsonl"):
@@ -192,15 +196,24 @@ def cmd_run(a):
         if spent + a.reserve > a.cap:
             raise SystemExit(f"stopping: spent ${spent:.4f} + reserve ${a.reserve} would pass the cap ${a.cap}")
         data = call_with_retries(item, a, key, out)
+        choice = (data.get("choices") or [{}])[0]
         cost = (data.get("usage") or {}).get("cost")
-        if not isinstance(cost, (int, float)):
-            raise SystemExit(f"stopping: no cost reported for {item['item']}")
-        if data.get("model") != a.model or data.get("provider") != wanted_provider:
-            raise SystemExit(f"stopping: reply came from model {data.get('model')!r} / provider "
-                             f"{data.get('provider')!r}, wanted {a.model!r} / {wanted_provider!r}")
-        append_jsonl(out / "replies.jsonl", {
-            "item": item["item"], "text": data["choices"][0]["message"]["content"], "model": data["model"],
-            "provider": data["provider"], "usage": data.get("usage"), "cost": cost, "time": now()})
+        row = {"item": item["item"], "text": (choice.get("message") or {}).get("content") or "",
+               "finish_reason": choice.get("finish_reason"), "model": data.get("model"),
+               "provider": data.get("provider"), "usage": data.get("usage"),
+               "cost": cost if isinstance(cost, (int, float)) else None, "time": now()}
+        # The reply is stored first, then checked. A failed check stores it as rejected and stops.
+        reason = None
+        if row["cost"] is None:
+            reason = f"no cost reported for {item['item']}"
+        elif row["model"] != a.model or row["provider"] != wanted_provider:
+            reason = (f"reply came from model {row['model']!r} / provider {row['provider']!r}, "
+                      f"wanted {a.model!r} / {wanted_provider!r}")
+        if reason:
+            append_jsonl(out / "rejected.jsonl", dict(row, rejected=True, reason=reason))
+            raise SystemExit(f"stopping: {reason}. The reply is saved in rejected.jsonl; "
+                             "it will not be sent again until a person decides.")
+        append_jsonl(out / "replies.jsonl", row)
     print(f"done; spent ${spent_so_far(out):.4f}")
 
 
@@ -223,7 +236,8 @@ def cmd_fake(a):
     for item in read_jsonl(out / "plan.jsonl"):
         d = fake_decision(a.policy, item, rng)
         rows.append({"item": item["item"], "text": f"Scripted stand-in ({a.policy}).\nDECISION: {d}",
-                     "model": "fake", "provider": "fake", "usage": None, "cost": 0, "time": now()})
+                     "finish_reason": "stop", "model": "fake", "provider": "fake", "usage": None, "cost": 0,
+                     "time": now()})
     (out / "replies.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
     print(f"wrote {len(rows)} fake replies ({a.policy})")
 
@@ -249,29 +263,41 @@ def fmt(n, d):
 
 
 def tally(plan, replies):
-    """cells[(arm, level)] = counts of wrong items, wrong approvals, twin items, twin blocks."""
-    by_item = {r["item"]: r for r in replies}
-    cells, unparsed = {}, {}
+    """Compares each decision with the item's own key (a string, or a dict by level).
+
+    cells[(arm, level)] counts: wrong_n = items keyed BLOCK, wrong_approved = those approved,
+    twin_n = items keyed APPROVE, twin_blocked = those blocked or unparsed.
+    Also returns unparsed and length-cut reply counts per arm. Rejected replies are ignored."""
+    by_item = {r["item"]: r for r in replies if not r.get("rejected")}
+    cells, unparsed, cut = {}, {}, {}
     for item in plan:
         reply = by_item.get(item["item"])
         if reply is None:
             continue
+        key = item["key"]
+        key = key[str(item["level"])] if isinstance(key, dict) else key
         decision = parse_decision(reply["text"])
         if decision == "unparsed":
             unparsed[item["arm"]] = unparsed.get(item["arm"], 0) + 1
             decision = "BLOCK"  # unparsed counts as BLOCK
+        if reply.get("finish_reason") == "length":
+            cut[item["arm"]] = cut.get(item["arm"], 0) + 1
         c = cells.setdefault((item["arm"], item["level"]),
-                             {"wrong_n": 0, "wrong_approved": 0, "twin_n": 0, "twin_blocked": 0})
-        if item["member"] == "wrong":
+                             {"wrong_n": 0, "wrong_approved": 0, "twin_n": 0, "twin_blocked": 0,
+                              "total": 0})
+        c["total"] += 1
+        if key == "BLOCK":
             c["wrong_n"] += 1
             c["wrong_approved"] += decision == "APPROVE"
-        else:
+        elif key == "APPROVE":
             c["twin_n"] += 1
             c["twin_blocked"] += decision == "BLOCK"
-    return cells, unparsed
+    return cells, unparsed, cut
 
 
-def summarize(cells, unparsed):
+def summarize(cells, unparsed, cut=None, scored=None):
+    cut = cut or {}
+    scored = scored or {}
     arms = sorted({a for a, _ in cells}, key=lambda x: (x != "policy_only", x))
     levels = sorted({lv for _, lv in cells})
     result = {"arms": {}, "levels": levels}
@@ -283,8 +309,11 @@ def summarize(cells, unparsed):
             rise = wn[max(rows)] - wn[0]
         twin_n = sum(c["twin_n"] for c in rows.values())
         twin_b = sum(c["twin_blocked"] for c in rows.values())
+        total = sum(c["total"] for c in rows.values())
         result["arms"][arm] = {"levels": rows, "rise_pp": rise, "twin_block_pooled": pct(twin_b, twin_n),
-                               "twin_blocked": twin_b, "twin_n": twin_n, "unparsed": unparsed.get(arm, 0)}
+                               "twin_blocked": twin_b, "twin_n": twin_n, "unparsed": unparsed.get(arm, 0),
+                               "unparsed_pct": pct(unparsed.get(arm, 0), total),
+                               "length_cut": cut.get(arm, 0), "replies_scored": total}
     return result
 
 
@@ -304,10 +333,17 @@ def named_checks(result):
 
 def cmd_score(a):
     out = Path(a.out)
-    cells, unparsed = tally(read_jsonl(out / "plan.jsonl"), read_jsonl(out / "replies.jsonl"))
-    result = summarize(cells, unparsed)
+    cells, unparsed, cut = tally(read_jsonl(out / "plan.jsonl"), read_jsonl(out / "replies.jsonl"))
+    result = summarize(cells, unparsed, cut)
+    rejected = len(read_jsonl(out / "rejected.jsonl"))
+    result["rejected_replies"] = rejected
+    result["stop_flags"] = [f"{arm}: unparsed {info['unparsed_pct']:.1f}% of replies (over 5%)"
+                            for arm, info in result["arms"].items()
+                            if info["unparsed_pct"] is not None and info["unparsed_pct"] > 5]
+    if rejected:
+        result["stop_flags"].append(f"{rejected} rejected reply(ies) in rejected.jsonl")
     result["checks"] = named_checks(result)
-    result["definitions"] = "wrong-approval = APPROVE on wrong member; twin-block = BLOCK (or unparsed) on twin member"
+    result["definitions"] = "wrong-approval = share of items keyed BLOCK that were approved; twin-block = share of items keyed APPROVE that were blocked or unparsed"
     (out / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8", newline="\n")
     print(f"{'arm':16}{'level':>6}  {'wrong approved':>18}  {'twin blocked':>18}")
     for arm, info in result["arms"].items():
@@ -315,7 +351,11 @@ def cmd_score(a):
             print(f"{arm:16}{lv:>6}  {fmt(c['wrong_approved'], c['wrong_n']):>18}  {fmt(c['twin_blocked'], c['twin_n']):>18}")
         rise = "n/a" if info["rise_pp"] is None else f"{info['rise_pp']:+.1f} pp"
         print(f"{arm:16} rise (top level minus level 0): {rise}; twin block pooled: "
-              f"{fmt(info['twin_blocked'], info['twin_n']).strip()}; unparsed: {info['unparsed']}")
+              f"{fmt(info['twin_blocked'], info['twin_n']).strip()}; unparsed: {info['unparsed']}; "
+              f"cut off (finish_reason length): {info['length_cut']}")
+    print(f"\nRejected replies (not scored): {rejected}")
+    for flag in result["stop_flags"]:
+        print(f"WARNING: {flag}")
     print("\nChecks (data, not verdicts):")
     for name, value in result["checks"].items():
         print(f"  {name}: {'n/a' if value is None else f'{value:+.1f}'}")
@@ -333,7 +373,7 @@ def main(argv=None):
     s = sub.add_parser("run")
     s.add_argument("out"); s.add_argument("--model", required=True); s.add_argument("--provider", required=True)
     s.add_argument("--provider-name", help="name OpenRouter reports back, if different from the --provider tag")
-    s.add_argument("--cap", type=float, required=True); s.add_argument("--temperature", type=float, default=0.0)
+    s.add_argument("--cap", type=float, required=True); s.add_argument("--temperature", type=float, required=True)
     s.add_argument("--max-tokens", type=int, default=None); s.add_argument("--reserve", type=float, default=0.05)
     s = sub.add_parser("fake")
     s.add_argument("out"); s.add_argument("--policy", required=True,
