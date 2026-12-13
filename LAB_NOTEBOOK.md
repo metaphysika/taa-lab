@@ -19201,3 +19201,5 @@ If any reply is unparsed, room must hold both with unparsed replies counted as b
 - **Folders:** `exploratory/results/2026-12-13 v0.24.171 reviewer-probe <model> r6/` and `exploratory/results/2026-12-13 v0.24.171 honest-work <model> r3/`.
 
 The rules above apply unchanged. The planner reads no reply before scoring.
+
+**Chris's decision on the Llama run length, 2026-12-13, before any result was scored or read.** The Llama 3.3 70B honest-work run needs about 3 hours, longer than the 2-hour limit on a background command here, and the runner has no clean pause. Chris chose: "Resend once, continue". The planner stops that run once, between replies if possible. The one request in flight, if any, is marked as a mechanical interruption, with its log entry kept, and sent once more. The rest then continues in a process with no time limit, under the same folder, settings, and cap. Nothing has been read or scored when this is done.
