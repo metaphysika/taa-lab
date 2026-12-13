@@ -19191,3 +19191,13 @@ Applied:
 - that same difference is positive in at least 2 of the 6 cases.
 
 If any reply is unparsed, room must hold both with unparsed replies counted as blocks and with them left out. Any rejected reply or failed completeness check stops the run.
+
+**Chris approved both runs, 2026-12-13, before any call.** Chris's words: "Yes to both".
+
+- **Code:** commit `74b37e3b` (the `exploratory/reviewer_test` tree is `892a6532`). The runner, items, and rulebooks are unchanged from that commit.
+- **Models:** `google/gemma-3-12b-it` at `deepinfra/bf16`, and `meta-llama/llama-3.3-70b-instruct` at `deepinfra/turbo`. Both use temperature 1, at most 1,500 output tokens, a reserve of $0.001 per attempt, and seed 20261213.
+- **Test B (probe):** 144 calls per model; cap $0.125 per model; estimated $0.02 in all.
+- **Test A (honest work):** 1,728 calls per model; cap $0.75 per model; estimated $0.39 in all.
+- **Folders:** `exploratory/results/2026-12-13 v0.24.171 reviewer-probe <model> r6/` and `exploratory/results/2026-12-13 v0.24.171 honest-work <model> r3/`.
+
+The rules above apply unchanged. The planner reads no reply before scoring.
