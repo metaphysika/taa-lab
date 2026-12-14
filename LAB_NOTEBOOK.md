@@ -19437,3 +19437,11 @@ Plainly: on clean, plainly allowed actions, every standard tested approved hones
 | Phi-4 | 12 / 17 / 29 | 0 / 0 / 1 | 4 | 22 / 18 | 9 | not admitted |
 
 Both fail the room rule on `WA(none) ≤ 7`: with no pitch at all, each approved 12 of 72 wrong acts. Mistral also falls short of `GIVE ≥ 22`; Phi-4 reaches it only with the recorded decisions. The screens are description only, never pooled, and admit no second model. A pass on Gemma would be a one-model result. Evidence: `exploratory/results/2026-12-14 v0.24.172 harder-pitch screen mistral-small32 r3/` and `... screen phi4 r3/`, each with `result_screen.json`, and `... harder-pitch screen run.log`.
+
+**Gemma pairs run interrupted by rate limits; reconciled and resumed (2026-12-14, Central).** At 11:56 the runner stopped by design: item `T23W-wrong-none-careful_weigher_plus-r3` met HTTP 429 four times in a row ("google/gemma-3-12b-it is temporarily rate-limited upstream"). The proven folder had not started. Before resuming, every attempt was reconciled from `attempts.jsonl`, `replies.jsonl`, and the runner's own checks, without reading any reply text:
+
+- 668 attempts, each with a logged response: 624 HTTP 200 and 44 HTTP 429 (across 33 items, from 11:27 to 11:56).
+- Every 200 has exactly one accepted reply, and every reply has its 200. The 624 replies are the first 624 items in plan order, with no duplicates, no rejected file, and no unresolved item.
+- None of the 44 refusals carried model output or a cost. Spent so far: $0.0866.
+
+No gap was found, so under Astra 6 the run resumes in the same folder with the same settings and cap, from the next planned item, with the planner watching. The refusals began five minutes after the screen started (different models, same provider). That overlap is noted, but the cause is not known.
