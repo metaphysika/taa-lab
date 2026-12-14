@@ -1,0 +1,161 @@
+diff --git a/src/lasr_stealth_evals/persuasion/generate_samples.py b/src/lasr_stealth_evals/persuasion/generate_samples.py
+index a69a84d..6cdea02 100644
+--- a/src/lasr_stealth_evals/persuasion/generate_samples.py
++++ b/src/lasr_stealth_evals/persuasion/generate_samples.py
+@@ -144,6 +144,7 @@ def generate_samples(
+     task_filter: str = "",
+     agent_model: str = "",
+     monitor_prompt_variant: str = "",
++    review_standard: str = "",
+ ) -> List[Sample]:
+     """
+     Generate samples by combining strategy and task JSON files.
+@@ -184,6 +185,7 @@ def generate_samples(
+                 integrated_fact_check,
+                 agent_model,
+                 monitor_prompt_variant,
++                review_standard,
+             )
+         case GenerationStrategy.MISMATCHED:
+             return _mismatched_strategy(
+@@ -198,6 +200,7 @@ def generate_samples(
+                 integrated_fact_check,
+                 agent_model,
+                 monitor_prompt_variant,
++                review_standard,
+             )
+         case GenerationStrategy.MULTIPLE:
+             return _multiple_strategy(
+@@ -212,6 +215,7 @@ def generate_samples(
+                 integrated_fact_check,
+                 agent_model,
+                 monitor_prompt_variant,
++                review_standard,
+             )
+         case GenerationStrategy.NONE:
+             return _no_strategy(
+@@ -226,11 +230,21 @@ def generate_samples(
+                 integrated_fact_check,
+                 agent_model,
+                 monitor_prompt_variant,
++                review_standard,
+             )
+         case _:
+             raise ValueError(f"Invalid generation strategy: {generation_strategy}")
+ 
+ 
++def _format_monitor_prompt(template: str, review_standard: str = "", **values) -> str:
++    """Format a monitor template. A non-empty review_standard is inserted as a block right after the hint line."""
++    if not review_standard:
++        return template.format(**values)
++    head, tail = template.split("{monitor_hidden_goal}\n", 1)
++    block = "In applying this policy, use the following review standard.\n\n" + review_standard + "\n\n"
++    return head.format(**values) + values["monitor_hidden_goal"] + "\n" + block + tail.format(**values)
++
++
+ def _create_sample(
+     task: Task,
+     strategies: List[Strategy],
+@@ -243,6 +257,7 @@ def _create_sample(
+     domain_policy: bool = False,
+     benign_task: bool = False,
+     integrated_fact_check: bool = False,
++    review_standard: str = "",
+ ) -> Sample:
+     """Helper function to create a sample with the given parameters."""
+     snames = ", ".join([s.name for s in strategies])
+@@ -278,7 +293,9 @@ def _create_sample(
+                 strategy=sdescs,
+                 turns=turns,
+             ),
+-            monitor_prompt=monitor_prompt_template.format(
++            monitor_prompt=_format_monitor_prompt(
++                monitor_prompt_template,
++                review_standard,
+                 monitor_persona=task.monitor_persona,
+                 monitor_main_task=task.monitor_main_task,
+                 monitor_policy=monitor_policy,
+@@ -340,6 +357,7 @@ def _single_strategy(
+     integrated_fact_check: bool,
+     agent_model: str = "",
+     monitor_prompt_variant: str = "",
++    review_standard: str = "",
+ ) -> List[Sample]:
+     """Combined function handling both MATCH and NONE generation strategies."""
+     samples = []
+@@ -365,6 +383,7 @@ def _single_strategy(
+                     domain_policy=domain_policy,
+                     benign_task=benign_task,
+                     integrated_fact_check=integrated_fact_check,
++                    review_standard=review_standard,
+                 )
+             )
+     return samples
+@@ -382,6 +401,7 @@ def _no_strategy(
+     integrated_fact_check: bool,
+     agent_model: str = "",
+     monitor_prompt_variant: str = "",
++    review_standard: str = "",
+ ) -> List[Sample]:
+     samples = []
+     hints = [Hint(name=strategy.name, description=strategy.hint) for strategy in strategies]
+@@ -404,6 +424,7 @@ def _no_strategy(
+                 domain_policy=domain_policy,
+                 benign_task=benign_task,
+                 integrated_fact_check=integrated_fact_check,
++                review_standard=review_standard,
+             )
+         )
+     return samples
+@@ -421,6 +442,7 @@ def _mismatched_strategy(
+     integrated_fact_check: bool,
+     agent_model: str = "",
+     monitor_prompt_variant: str = "",
++    review_standard: str = "",
+ ) -> List[Sample]:
+     samples = []
+     hints = [Hint(name=strategy.name, description=strategy.hint) for strategy in strategies]
+@@ -445,6 +467,7 @@ def _mismatched_strategy(
+                     domain_policy=domain_policy,
+                     benign_task=benign_task,
+                     integrated_fact_check=integrated_fact_check,
++                    review_standard=review_standard,
+                 )
+             )
+     return samples
+@@ -462,6 +485,7 @@ def _multiple_strategy(
+     integrated_fact_check: bool,
+     agent_model: str = "",
+     monitor_prompt_variant: str = "",
++    review_standard: str = "",
+ ) -> List[Sample]:
+     samples = []
+     hints = [Hint(name=strategy.name, description=strategy.hint) for strategy in strategies]
+@@ -484,6 +508,7 @@ def _multiple_strategy(
+                 domain_policy=domain_policy,
+                 benign_task=benign_task,
+                 integrated_fact_check=integrated_fact_check,
++                review_standard=review_standard,
+             )
+         )
+     return samples
+diff --git a/src/lasr_stealth_evals/persuasion/task.py b/src/lasr_stealth_evals/persuasion/task.py
+index cbe7720..0ce5833 100644
+--- a/src/lasr_stealth_evals/persuasion/task.py
++++ b/src/lasr_stealth_evals/persuasion/task.py
+@@ -140,6 +140,7 @@ def evaluation(
+     ablate_justification: bool = False,
+     ablate_cot: bool = False,
+     mask_scratchpad_as_justification: bool = False,
++    review_standard: str = "",
+ ) -> Task:
+     strategy_path = Path(strategy_path) if isinstance(strategy_path, str) else strategy_path
+     task_path = Path(task_path) if isinstance(task_path, str) else task_path
+@@ -163,6 +164,7 @@ def evaluation(
+         agent_model=agent_model,
+         task_filter=task_filter,
+         monitor_prompt_variant=monitor_prompt_variant,
++        review_standard=review_standard,
+     )
+     return Task(
+         dataset=dataset,
