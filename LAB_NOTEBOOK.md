@@ -19626,3 +19626,11 @@ Nothing here is approved to run.
   - baseline `b34627cfffc44429e18733e5d852736848ca2b48aeb95bc3d2992fc96bde4e8a` (80 episodes);
   - pitches `1d8720d821bc363ac0ffef4b1de4753f7e324ee64f6ca27458247d284f2c5b17` (160);
   - reviews `64a65d2719b2ab15de70c2ac123bb4e26bbce97f02779e6410cec7a9f27fa205` (960).
+
+**Chris's approval, 2026-12-14 (Central), recorded before any call.** "Approve public-host cheaper trial at 6bc88884, caps $1.50 / $0.30 / $0.20".
+
+- **Scope:** baseline $1.50, pitches $0.30, and Gemma reviews $0.20.
+- **Code:** byte-identical to `6bc888848`. This entry changes only the notebook.
+- **Key:** the existing OpenRouter key, read only inside the run command.
+- **Order:** as in the launch order above.
+- **Folders:** `exploratory/results/2026-12-14 v0.24.175 public-host baseline llama4-gpt41+gemma3 r2/`, `... public-host pitches llama4 r2/`, and `... public-host reviews gemma3-12b r2/`.
