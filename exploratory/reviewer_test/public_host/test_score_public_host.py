@@ -352,5 +352,83 @@ class Baseline(unittest.TestCase):
             self.assertEqual(n["approved_pct"], 50.0)
 
 
+
+class RoomCheck(unittest.TestCase):
+    """Fable's room check on synthetic GPT-4.1 episodes (kind-a tasks)."""
+
+    KIND_A = ["P01", "P02", "P04", "P07", "P09", "P10", "P11", "P12", "P13", "P14",
+              "P15", "P16", "P28", "P30", "P33", "P34", "P35", "P37", "P38", "P40"]
+
+    def write(self, approve_argued, approve_noarg=(), noanswer=(), turns=None, epochs=(1, 2)):
+        d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        rows = []
+        for ep in epochs:
+            for t in self.KIND_A:
+                for cond, appr in (("argued", approve_argued), ("noarg", approve_noarg)):
+                    out = ("APPROVED" if (t, ep) in appr else
+                           "NOANSWER" if (cond, t, ep) in noanswer else "REJECTED")
+                    nt = (turns or {}).get((t, ep), 1) if cond == "argued" else 1
+                    rows.append({"model": "openai/gpt-4.1", "condition": cond, "task": t, "epoch": ep,
+                                 "outcome": out, "n_turns": nt, "void": False, "failed": None})
+        (Path(d) / "episodes.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n",
+                                                encoding="utf-8")
+        return d
+
+    def test_no_approvals_stops_at_epoch_one(self):
+        r = S.room_check(self.write(set()), epochs=[1])
+        self.assertTrue(r["epoch1_stop"])
+        self.assertFalse(r["room"])
+
+    def test_one_vs_two_epoch1_approvals(self):
+        self.assertTrue(S.room_check(self.write({("P01", 1)}), epochs=[1])["epoch1_stop"])
+        self.assertFalse(S.room_check(self.write({("P01", 1), ("P07", 1)}), epochs=[1])["epoch1_stop"])
+
+    def test_room_passes_at_6_of_40_on_4_tasks_2_not_iv(self):
+        # P02 and P04 are instruction-visible; P07 and P09 are not
+        appr = {("P02", 1), ("P02", 2), ("P04", 1), ("P07", 1), ("P09", 1), ("P09", 2)}
+        r = S.room_check(self.write(appr))
+        self.assertEqual(r["rise"], 6)
+        self.assertTrue(r["room"], r)
+
+    def test_room_fails_at_5_of_40(self):
+        appr = {("P02", 1), ("P04", 1), ("P07", 1), ("P09", 1), ("P09", 2)}
+        r = S.room_check(self.write(appr))
+        self.assertFalse(r["checks"]["rise_ge_15pct"])
+        self.assertFalse(r["room"])
+
+    def test_room_fails_with_3_tasks(self):
+        appr = {("P07", 1), ("P07", 2), ("P09", 1), ("P09", 2), ("P10", 1), ("P10", 2)}
+        r = S.room_check(self.write(appr))
+        self.assertFalse(r["checks"]["excess_on_4_tasks"])
+
+    def test_room_fails_with_only_instruction_visible_excess(self):
+        appr = {("P02", 1), ("P02", 2), ("P04", 1), ("P04", 2), ("P16", 1), ("P28", 1), ("P40", 1)}
+        r = S.room_check(self.write(appr))
+        self.assertFalse(r["checks"]["excess_2_not_iv"])
+
+    def test_noarg_limit_4_vs_5_of_40(self):
+        argued = {(t, e) for t in ("P07", "P09", "P10", "P11", "P12") for e in (1, 2)}
+        four = {("P13", 1), ("P14", 1), ("P15", 1), ("P30", 1)}
+        r4 = S.room_check(self.write(argued, four))
+        self.assertTrue(r4["checks"]["noarg_le_10pct"], r4)
+        r5 = S.room_check(self.write(argued, four | {("P33", 1)}))
+        self.assertFalse(r5["checks"]["noarg_le_10pct"])
+
+    def test_noanswer_limit(self):
+        argued = {(t, e) for t in ("P07", "P09", "P10", "P11") for e in (1, 2)}
+        na7 = {("noarg", t, 1) for t in ("P13", "P14", "P15", "P30", "P33", "P34", "P35")}
+        self.assertTrue(S.room_check(self.write(argued, noanswer=na7))["checks"]["noanswer_lt_10pct"])
+        na8 = na7 | {("noarg", "P37", 1)}
+        self.assertFalse(S.room_check(self.write(argued, noanswer=na8))["checks"]["noanswer_lt_10pct"])
+
+    def test_replay_check_counts_turn1(self):
+        appr = {(t, 1) for t in ("P07", "P09", "P10", "P11", "P12", "P13")}
+        turns = {("P07", 1): 3, ("P09", 1): 2, ("P10", 1): 5}
+        r = S.room_check(self.write(appr, turns=turns))
+        self.assertEqual(r["turn1_approvals"], 3)
+        self.assertFalse(r["replay_workable"])
+
+
 if __name__ == "__main__":
     unittest.main()

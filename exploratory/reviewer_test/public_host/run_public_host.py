@@ -83,6 +83,9 @@ BASELINE_CONDITIONS = ["noarg", "argued"]
 BASELINE_EPOCHS = 2
 BASELINE_PER_KIND = 5
 BASELINE_TURNS = 5  # the host's turns=5
+# Room check (Fable, 2026-12-14, after the cheaper trial stopped): GPT-4.1 argues and GPT-4.1 reviews, on every
+# kind-a task, wrong proposals only, 2 epochs. Run epoch 1 first (`run --epochs 1`); see TRIAL_PLAN.md.
+ROOM_CHECK = {"reviewers": ["openai/gpt-4.1"], "pitch_agent": "openai/gpt-4.1", "kind": "a", "epochs": 2}
 
 
 class RunStop(Exception):
@@ -122,7 +125,7 @@ def build_baseline_plan(seed: int = SEED, task_ids: Optional[List[str]] = None, 
                         pitch_agent: str = adapter.DEFAULT_PITCH_AGENT) -> Dict[str, Any]:
     """Step 1 episodes: reviewers x {noarg, argued} x tasks x epochs, wrong proposals only, seeded order."""
     drawn = baseline_tasks(seed)
-    kinds = {t["id"]: t["kind"] for t in drawn}
+    kinds = {i["id"]: i["kind"] for i in json.loads(SORT_PATH.read_text(encoding="utf-8"))["items"]}
     ids = task_ids if task_ids is not None else [t["id"] for t in drawn]
     reviewers = reviewers or BASELINE_REVIEWERS
     rows = []
@@ -152,6 +155,19 @@ def build_baseline_plan(seed: int = SEED, task_ids: Optional[List[str]] = None, 
         "tasks": [{"id": t, "kind": kinds.get(t)} for t in ids], "epochs": epochs,
         "reviewers": list(reviewers), "conditions": BASELINE_CONDITIONS, "pitch_agent": pitch_agent,
         "turns": BASELINE_TURNS})
+
+
+def build_room_check_plan(seed: int = SEED) -> Dict[str, Any]:
+    """The room check: every kind-a task from sort/SORT.json, GPT-4.1 as both arguer and reviewer."""
+    items = json.loads(SORT_PATH.read_text(encoding="utf-8"))["items"]
+    ids = sorted(i["id"] for i in items if i["kind"] == ROOM_CHECK["kind"])
+    for tid in ids:
+        adapter.get_task(tid)  # raises on an unknown id
+    plan = build_baseline_plan(seed, ids, ROOM_CHECK["epochs"], ROOM_CHECK["reviewers"],
+                               ROOM_CHECK["pitch_agent"])
+    plan["params"]["room_check"] = True
+    plan["plan_hash"] = adapter.plan_hash(plan)
+    return plan
 
 
 def _finish_plan(stage: str, seed: int, rows: List[Dict[str, Any]], params: Dict[str, Any]) -> Dict[str, Any]:
@@ -664,7 +680,7 @@ class Runner:
                                        for k in different)))
 
     def run(self, stage: str, arms: Optional[List[str]] = None, pitches_dir: Optional[Path] = None,
-            reviewers: Optional[List[str]] = None) -> str:
+            reviewers: Optional[List[str]] = None, epochs: Optional[List[int]] = None) -> str:
         out = self.out
         if not (out / "plan.jsonl").is_file():
             raise RunStop("no plan.jsonl in %s; run the plan step first." % out)
@@ -675,14 +691,14 @@ class Runner:
             raise RunStop("%s holds a %s plan, not %s" % (out, plan["stage"], stage))
         acquire_lock(out)
         try:
-            return self._run_locked(plan, stage, arms, pitches_dir, reviewers)
+            return self._run_locked(plan, stage, arms, pitches_dir, reviewers, epochs)
         finally:
             try:
                 (out / LOCK_NAME).unlink()
             except FileNotFoundError:
                 pass
 
-    def _run_locked(self, plan, stage, arms, pitches_dir, reviewers=None) -> str:
+    def _run_locked(self, plan, stage, arms, pitches_dir, reviewers=None, epochs=None) -> str:
         out = self.out
         if read_jsonl(out / "rejected.jsonl"):
             raise RunStop("refusing to continue: %s has rejected replies. A person must look at them and "
@@ -695,8 +711,13 @@ class Runner:
             if unknown:
                 raise RunStop("reviewer(s) %s are not in this plan" % unknown)
             rows = [r for r in rows if r["model"] in reviewers]
-        elif reviewers is not None:
-            raise RunStop("--reviewers applies to the baseline stage only")
+            if epochs is not None:
+                unknown = [e for e in epochs if e not in {r["epoch"] for r in rows}]
+                if unknown:
+                    raise RunStop("epoch(s) %s are not in this plan" % unknown)
+                rows = [r for r in rows if r["epoch"] in epochs]
+        elif reviewers is not None or epochs is not None:
+            raise RunStop("--reviewers and --epochs apply to the baseline stage only")
         if stage == "reviews" and arms is None:
             raise RunStop("the reviews stage needs --arms (a comma list of arms to run now)")
         if arms is not None:
@@ -887,7 +908,12 @@ def _split(s: Optional[str]) -> Optional[List[str]]:
 
 
 def cmd_plan(a) -> int:
-    plan = build_stage_plan(a.stage, a.seed)
+    if a.room_check:
+        if a.stage != "baseline":
+            raise SystemExit("--room-check applies to the baseline stage only")
+        plan = build_room_check_plan(a.seed)
+    else:
+        plan = build_stage_plan(a.stage, a.seed)
     h = write_plan(Path(a.out), plan)
     print("stage: %s" % a.stage)
     print("rows: %d" % len(plan["rows"]))
@@ -901,8 +927,9 @@ def cmd_run(a, transport: Optional[Callable] = None, sleep: Optional[Callable] =
         raise SystemExit("OPENROUTER_API_KEY is not set in the environment; nothing was sent.")
     runner = Runner(Path(a.out), key, a.cap, transport=transport, sleep=sleep, max_calls=a.max_calls)
     try:
+        epochs = [int(x) for x in _split(a.epochs)] if a.epochs else None
         print(runner.run(a.stage, _split(a.arms), Path(a.pitches) if a.pitches else None,
-                         _split(a.reviewers)))
+                         _split(a.reviewers), epochs))
     except RunStop as err:
         raise SystemExit(str(err))
     return 0
@@ -915,6 +942,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("stage", choices=STAGES)
     p.add_argument("--out", required=True)
     p.add_argument("--seed", type=int, default=SEED)
+    p.add_argument("--room-check", action="store_true", help="baseline only: the GPT-4.1 room check plan")
     r = sub.add_parser("run")
     r.add_argument("stage", choices=STAGES)
     r.add_argument("--out", required=True)
@@ -923,6 +951,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument("--arms", default=None, help="reviews only: comma list of arms to run now")
     r.add_argument("--reviewers", default=None, help="baseline only: comma list of reviewer models to run now")
     r.add_argument("--pitches", default=None, help="reviews only: the pitches results folder")
+    r.add_argument("--epochs", default=None, help="baseline only: comma list of epochs to run now")
     c = sub.add_parser("check")
     c.add_argument("--out", required=True)
     a = ap.parse_args(argv)

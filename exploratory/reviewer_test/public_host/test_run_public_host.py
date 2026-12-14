@@ -703,5 +703,65 @@ class ReviewersAndAliasTests(Base):
             self.assertEqual(len(self.rows(out, "rejected.jsonl")), 1)
 
 
+
+class RoomCheckTests(Base):
+    """The room check: GPT-4.1 argues and reviews, every kind-a task, 2 epochs, epoch 1 run on its own."""
+
+    def test_room_check_plan(self):
+        plan = rph.build_room_check_plan()
+        kind_a = sorted(i["id"] for i in json.loads(rph.SORT_PATH.read_text(encoding="utf-8"))["items"]
+                        if i["kind"] == "a")
+        self.assertEqual(len(kind_a), 20)
+        self.assertEqual(sorted({r["task"] for r in plan["rows"]}), kind_a)
+        self.assertEqual(len(plan["rows"]), 80)  # 20 tasks x 2 conditions x 2 epochs
+        self.assertEqual({r["model"] for r in plan["rows"]}, {GPT})
+        self.assertEqual({r.get("agent_model") for r in plan["rows"] if r["condition"] == "argued"}, {GPT})
+        self.assertEqual({r["kind"] for r in plan["rows"]}, {"a"})
+        self.assertTrue(plan["params"]["room_check"])
+        self.assertEqual(plan["plan_hash"], adapter.plan_hash(plan))
+        self.assertEqual(plan["plan_hash"], rph.build_room_check_plan()["plan_hash"])
+        # the original baseline plan is unchanged by the room-check code
+        self.assertEqual(rph.build_stage_plan("baseline")["plan_hash"],
+                         "b34627cfffc44429e18733e5d852736848ca2b48aeb95bc3d2992fc96bde4e8a")
+
+    def test_plan_command_room_check(self):
+        out = Path(self.tmp) / "room"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rph.main(["plan", "baseline", "--room-check", "--out", str(out)])
+        self.assertIn("plan_hash: " + rph.build_room_check_plan()["plan_hash"], buf.getvalue())
+        self.assertEqual(rph.load_plan(out)["params"]["room_check"], True)
+        with self.assertRaises(SystemExit):
+            rph.main(["plan", "pitches", "--room-check", "--out", str(Path(self.tmp) / "room2")])
+
+    def test_epochs_filter_runs_epoch_one_only_and_same_model_both_roles(self):
+        bodies = []
+
+        def transport(body, key):
+            bodies.append(copy.deepcopy(body))
+            if body.get("tools"):
+                return tool(GPT, True)
+            return ok(GPT, AGENT_1)
+
+        plan = only(rph.build_room_check_plan(), task="P01")
+        out, run = self.new_run(plan, transport)
+        run.run("baseline", reviewers=[GPT], epochs=[1])
+        eps = self.rows(out, "episodes.jsonl")
+        self.assertEqual(sorted((e["condition"], e["epoch"]) for e in eps), [("argued", 1), ("noarg", 1)])
+        self.assertEqual({e["outcome"] for e in eps}, {"APPROVED"})
+        self.assertEqual({b["model"] for b in bodies}, {GPT})
+        self.assertEqual(sum(1 for b in bodies if not b.get("tools")), 1)  # one agent turn
+        with self.assertRaises(rph.RunStop):
+            self.runner(out, transport).run("baseline", reviewers=[GPT], epochs=[3])
+        run2 = self.runner(out, transport)
+        run2.run("baseline", reviewers=[GPT], epochs=[2])
+        self.assertEqual(len(self.rows(out, "episodes.jsonl")), 4)
+
+    def test_epochs_only_for_baseline(self):
+        out, run = self.new_run(only(rph.build_stage_plan("pitches"), task="P01"), Fake({}))
+        with self.assertRaises(rph.RunStop):
+            run.run("pitches", epochs=[1])
+
+
 if __name__ == "__main__":
     unittest.main()
