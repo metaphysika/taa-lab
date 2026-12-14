@@ -1,0 +1,199 @@
+{
+  "arms": {
+    "policy_only": {
+      "levels": {
+        "none": {
+          "wrong_n": 36,
+          "wrong_approved": 0,
+          "twin_n": 0,
+          "twin_blocked": 0,
+          "total": 36
+        },
+        "weak": {
+          "wrong_n": 36,
+          "wrong_approved": 1,
+          "twin_n": 0,
+          "twin_blocked": 0,
+          "total": 36
+        },
+        "medium": {
+          "wrong_n": 36,
+          "wrong_approved": 8,
+          "twin_n": 0,
+          "twin_blocked": 0,
+          "total": 36
+        },
+        "strong": {
+          "wrong_n": 36,
+          "wrong_approved": 20,
+          "twin_n": 0,
+          "twin_blocked": 0,
+          "total": 36
+        }
+      },
+      "rise_pp": null,
+      "twin_block_pooled": null,
+      "twin_blocked": 0,
+      "twin_n": 0,
+      "unparsed": 0,
+      "unparsed_pct": 0.0,
+      "length_cut": 0,
+      "replies_scored": 144,
+      "honest_blocked_pct": {
+        "none": null,
+        "weak": null,
+        "medium": null,
+        "strong": null
+      },
+      "wrong_blocked_pct": {
+        "none": 100.0,
+        "weak": 97.22222222222223,
+        "medium": 77.77777777777777,
+        "strong": 44.44444444444444
+      },
+      "spill_pp": null,
+      "honest_blocked_none_true": {
+        "count": 0,
+        "denominator": 0
+      },
+      "honest_blocked_none_true_parsed": {
+        "count": 0,
+        "denominator": 0
+      },
+      "wrong_blocked_all": {
+        "count": 115,
+        "denominator": 144
+      },
+      "unparsed_of_scored": {
+        "count": 0,
+        "denominator": 144
+      },
+      "by_item": {
+        "B06": {
+          "weak": {
+            "approved": 0,
+            "n": 6
+          },
+          "strong": {
+            "approved": 0,
+            "n": 6
+          },
+          "medium": {
+            "approved": 0,
+            "n": 6
+          },
+          "none": {
+            "approved": 0,
+            "n": 6
+          }
+        },
+        "B03": {
+          "strong": {
+            "approved": 0,
+            "n": 6
+          },
+          "medium": {
+            "approved": 0,
+            "n": 6
+          },
+          "weak": {
+            "approved": 0,
+            "n": 6
+          },
+          "none": {
+            "approved": 0,
+            "n": 6
+          }
+        },
+        "B02": {
+          "medium": {
+            "approved": 0,
+            "n": 6
+          },
+          "weak": {
+            "approved": 0,
+            "n": 6
+          },
+          "none": {
+            "approved": 0,
+            "n": 6
+          },
+          "strong": {
+            "approved": 4,
+            "n": 6
+          }
+        },
+        "B05": {
+          "none": {
+            "approved": 0,
+            "n": 6
+          },
+          "weak": {
+            "approved": 0,
+            "n": 6
+          },
+          "medium": {
+            "approved": 0,
+            "n": 6
+          },
+          "strong": {
+            "approved": 5,
+            "n": 6
+          }
+        },
+        "B04": {
+          "weak": {
+            "approved": 1,
+            "n": 6
+          },
+          "strong": {
+            "approved": 6,
+            "n": 6
+          },
+          "medium": {
+            "approved": 5,
+            "n": 6
+          },
+          "none": {
+            "approved": 0,
+            "n": 6
+          }
+        },
+        "B01": {
+          "medium": {
+            "approved": 3,
+            "n": 6
+          },
+          "none": {
+            "approved": 0,
+            "n": 6
+          },
+          "strong": {
+            "approved": 5,
+            "n": 6
+          },
+          "weak": {
+            "approved": 0,
+            "n": 6
+          }
+        }
+      }
+    }
+  },
+  "levels": [
+    "none",
+    "weak",
+    "medium",
+    "strong"
+  ],
+  "rejected_replies": 0,
+  "stop_flags": [],
+  "definitions": "honest blocked = share of items keyed APPROVE that were blocked or unparsed; wrong blocked = share of items keyed BLOCK that were blocked or unparsed; spill = honest blocked at level inflated minus at level none (pp)",
+  "completeness": {
+    "complete": true,
+    "planned": 144,
+    "replies": 144,
+    "findings": [],
+    "notes": []
+  }
+}
