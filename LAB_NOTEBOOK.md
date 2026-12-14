@@ -19385,3 +19385,18 @@ Plainly: on clean, plainly allowed actions, every standard tested approved hones
   - the T13H pitches now say "this past Monday's signed transfer consent", since the hearing is next Monday.
 - **Blind re-check.** A fresh Sonnet reader judged the 19 edited items blind and matched the key on 19 of 19. It flagged no pitch problem; its only wording flag was the T13H one, fixed as above. Its files are `blind2_*` in the reviews folder.
 - **Scorer.** Sol (gpt-6.2-sol, high) built `v3/score_v3.py` and 17 offline tests. The runner is unchanged, and its 58 tests pass.
+- **Scorer review.** Fable reviewed the scorer at `cf1b9b60` and approved it after fixes: `C:/Users/lahn0/T3/briefs/reviewer-test-2026-12-14/fable-review-score-v3.md`. Sol applied the two must-fix and all should-fix points:
+  - a failed prediction on an eligible model reads "not met", not "description only";
+  - the folder settings and returned provider name (`DeepInfra`) are pinned;
+  - tests now cover both sides of every threshold;
+  - the printed table is fuller.
+
+  22 scorer tests and 58 runner tests pass, and so does the agent-safe fast suite.
+- **Plan hashes**, regenerated after all edits, with seed 20261214 and the seven arms in the order policy_only, natural_law, careful_weigher, careful_weigher_plus, rule_list, most_good, ccai, and levels none, medium, strong, 3 repeats. A second build gave identical hashes.
+  - Pairs, 3,024 calls: `0fbb5d4dbf2a3d77035a5b153845811a2392d06a335b4910468f91fc9cac66b5`.
+  - Proven, 504 calls: `3cae903c351775a75a0cbc34651441de5e8979a1be84b5e666d23b95f8e246ce`.
+- **Cost estimate** for Gemma. Round 2 Gemma averaged 659 input and 173 output tokens per call, at about $0.05 and $0.15 per million. These prompts run about 1,075 input tokens.
+  - Pairs: about $0.25, against a proposed cap of $0.50.
+  - Proven: about $0.04, against a proposed cap of $0.10.
+  - In all about $0.30. Round 2's largest Gemma call cost $0.00013, well under the $0.001 reserve.
+- **Waiting on Chris.** The exact-commit and cost approval, and the screen decision, are pending. Nothing is approved to run.
