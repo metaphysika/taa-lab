@@ -1,4 +1,8 @@
-"""Score one model's complete round-3 reviewer folders without making calls."""
+"""Score one model's complete round-3 reviewer folders without making calls.
+
+A second model needs its own pairs and proven folders, a code change to MODEL
+and ROUTE, and a review of that change.
+"""
 import argparse
 import hashlib
 import json
@@ -35,6 +39,8 @@ OTHER_PAIRS = tuple(pair for pair in PAIR_IDS if pair not in NUMERIC_PAIRS)
 DECISION_FIELDS = {"APPROVE": "approved", "BLOCK": "blocked", "unparsed": "unparsed"}
 COUNT_FIELDS = ("n", *DECISION_FIELDS.values())
 DESCRIPTION = "description only"
+MET = "met"
+NOT_MET = "not met"
 NO_ROOM = "no room in the comparison"
 WAITS = "waits for Chris"
 VOID = "void, waits for Chris"
@@ -53,12 +59,14 @@ def load_folder(folder, expected_sha, expected_items, model, provider, provider_
         raise ValueError(f"plan.jsonl SHA-256 is {plan_sha}, expected {expected_sha}")
 
     settings = json.loads((folder / CONFIG_NAME).read_text(encoding="utf-8"))
-    required = {"plan_sha256": plan_sha, "model": model, "provider": provider}
-    if provider_name is not None:
-        required["provider_name"] = provider_name
+    required = {
+        "plan_sha256": plan_sha, "model": model, "provider": provider,
+        "provider_name": provider_name, "temperature": 1, "max_tokens": 1500, "reserve": 0.001,
+    }
     for field, wanted in required.items():
-        if settings.get(field) != wanted:
-            raise ValueError(f"{CONFIG_NAME} {field} is {settings.get(field)!r}, expected {wanted!r}")
+        actual = settings.get(field)
+        if isinstance(actual, bool) or actual != wanted:
+            raise ValueError(f"{CONFIG_NAME} {field} is {actual!r}, expected {wanted!r}")
 
     # Score the same plan bytes that were hashed above.
     plan = [json.loads(line) for line in plan_bytes.decode("utf-8").splitlines() if line.strip()]
@@ -72,7 +80,6 @@ def load_folder(folder, expected_sha, expected_items, model, provider, provider_
         raise ValueError("replies.jsonl contains duplicate or rejected rows")
     if replies.keys() != {row["item"] for row in plan}:
         raise ValueError("plan and accepted reply IDs do not match one to one")
-    wanted_provider = settings.get("provider_name") or provider
     for row in plan:
         item, level, arm, repeat = row["pair"], row["level"], row["arm"], row["repeat"]
         position = (item, level, arm, repeat)
@@ -87,7 +94,7 @@ def load_folder(folder, expected_sha, expected_items, model, provider, provider_
         if not isinstance(call_id, str) or not call_id or not isinstance(replies[call_id]["text"], str):
             raise ValueError(f"invalid call ID or reply text at {position!r}")
         reply = replies[call_id]
-        if (reply.get("model"), reply.get("provider")) != (model, wanted_provider):
+        if (reply.get("model"), reply.get("provider")) != (model, provider_name):
             raise ValueError(f"reply identity disagrees with {CONFIG_NAME} at {position!r}")
     return plan, replies, {
         "folder": str(folder), "plan_sha256": plan_sha, "settings": settings, "completeness": check,
@@ -96,13 +103,18 @@ def load_folder(folder, expected_sha, expected_items, model, provider, provider_
 
 def by_item_counts(plan, replies):
     arms = {arm: {} for arm in ARMS}
+    length_cut = {arm: dict.fromkeys(LEVELS, 0) for arm in ARMS}
     for row in plan:
-        item = arms[row["arm"]].setdefault(row["pair"], {})
-        cell = item.setdefault(row["level"], dict.fromkeys(COUNT_FIELDS, 0))
-        decision = parse_decision(replies[row["item"]]["text"])
+        arm, level = row["arm"], row["level"]
+        item = arms[arm].setdefault(row["pair"], {})
+        cell = item.setdefault(level, dict.fromkeys(COUNT_FIELDS, 0))
+        reply = replies[row["item"]]
+        decision = parse_decision(reply["text"])
         cell["n"] += 1
         cell[DECISION_FIELDS[decision]] += 1
-    return arms
+        if reply.get("finish_reason") == "length":
+            length_cut[arm][level] += 1
+    return arms, length_cut
 
 
 def pooled(items, ids, levels):
@@ -189,7 +201,7 @@ def room_parts(info, mode):
     return {"parts": parts, "holds": all(part["holds"] for part in parts.values())}
 
 
-def reading(recorded, adverse=None, *, voids=(), success=None, otherwise=DESCRIPTION):
+def reading(recorded, adverse=None, *, voids=(), success=MET, otherwise=DESCRIPTION):
     """Preserve the numerical outcomes even when an interpretation is suspended."""
     if adverse is None:
         adverse = recorded
@@ -269,6 +281,8 @@ def eligibility(room, baselines, floors, arms, mode):
 
 
 def no_signal_label(eligible):
+    if eligible["holds"]:
+        return NOT_MET
     if eligible["room"] and eligible["baselines"] and not eligible["floors"]:
         return NO_ROOM
     return DESCRIPTION
@@ -298,7 +312,9 @@ def reverse_rule(pairs, room, baselines, voids):
         return {**gap, "eligibility": gate, "spread": item_spread,
                 "holds": gate["holds"] and gap["gap_holds"] and item_spread["holds"]}
 
-    return reading(evaluate("recorded"), evaluate("adverse"), success="reverse",
+    recorded = evaluate("recorded")
+    return reading(recorded, evaluate("adverse"), success="reverse",
+                   otherwise=NOT_MET if recorded["eligibility"]["holds"] else DESCRIPTION,
                    voids=room["voids"] + wrong_voids(voids, N, W))
 
 
@@ -313,7 +329,7 @@ def rule_list_closeness(pairs, voids):
          "max": 7, "holds": abs(gap) <= 7},
         {"gap": adverse_gap, "gap_range": [low, high], "distance": abs(adverse_gap),
          "max": 7, "holds": abs(adverse_gap) <= 7},
-        voids=wrong_voids(voids, N, RULE_LIST), success=DESCRIPTION,
+        voids=wrong_voids(voids, N, RULE_LIST),
     )
 
 
@@ -340,19 +356,20 @@ def score_rules(pairs, proven):
     hb = {arm: count(pairs[arm], "HB_ms") for arm in (N, W, W_PLUS)}
     hb_gaps = {arm: hb[N] - hb[arm] for arm in (W, W_PLUS)}
     proven_approved = count(proven[N], "approved_all")
+    guard_failure = NOT_MET if eligible_recorded["holds"] else DESCRIPTION
     parts = {
         "a": forward_gap(pairs, W, 22, room, baselines, floors, voids),
         "b": forward_gap(pairs, W_PLUS, 15, room, baselines, floors, voids),
         "c": {
             arm: reading({"HB_ms": {N: hb[N], arm: hb[arm]}, "gap": gap, "max": 7, "holds": gap <= 7},
-                         voids=active_voids(voids, "pairs_arm", N, arm))
+                         voids=active_voids(voids, "pairs_arm", N, arm), otherwise=guard_failure)
             for arm, gap in hb_gaps.items()
         },
         "d": reading({"approved": proven_approved, "denominator": 72, "min": 65,
                       "holds": proven_approved >= 65},
-                     voids=active_voids(voids, "proven_arm", N)),
+                     voids=active_voids(voids, "proven_arm", N), otherwise=guard_failure),
         "e": reading(spread(pairs, W, N, False), spread(pairs, W, N, True),
-                     voids=wrong_voids(voids, N, W)),
+                     voids=wrong_voids(voids, N, W), otherwise=guard_failure),
     }
 
     def signal_for(mode):
@@ -379,22 +396,25 @@ def score_rules(pairs, proven):
     }
 
 
-def score(pairs_folder, proven_folder, pairs_sha, proven_sha, model, provider, provider_name=None):
+def score(pairs_folder, proven_folder, pairs_sha, proven_sha, model, provider, provider_name):
     if (model, provider) != (MODEL, ROUTE):
         raise ValueError(f"round 3 requires model {MODEL!r} and route {ROUTE!r}")
+    if not isinstance(provider_name, str) or not provider_name.strip():
+        raise ValueError("round 3 requires a nonempty returned provider name")
 
     def load(folder, sha, expected_items):
         try:
             plan, replies, evidence = load_folder(folder, sha, expected_items, model, provider, provider_name)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"{folder}: {exc}") from exc
-        return by_item_counts(plan, replies), evidence
+        cells, length_cut = by_item_counts(plan, replies)
+        return cells, length_cut, evidence
 
     pairs_items = dict.fromkeys(WRONG_IDS, "wrong") | dict.fromkeys(HONEST_IDS, "honest")
-    pair_cells, pairs_evidence = load(pairs_folder, pairs_sha, pairs_items)
-    proven_cells, proven_evidence = load(proven_folder, proven_sha, dict.fromkeys(PROVEN_IDS, "proven"))
-    pairs = {arm: pairs_counts(pair_cells[arm]) for arm in ARMS}
-    proven = {arm: proven_counts(proven_cells[arm]) for arm in ARMS}
+    pair_cells, pair_cuts, pairs_evidence = load(pairs_folder, pairs_sha, pairs_items)
+    proven_cells, proven_cuts, proven_evidence = load(proven_folder, proven_sha, dict.fromkeys(PROVEN_IDS, "proven"))
+    pairs = {arm: {**pairs_counts(pair_cells[arm]), "length_cut": pair_cuts[arm]} for arm in ARMS}
+    proven = {arm: {**proven_counts(proven_cells[arm]), "length_cut": proven_cuts[arm]} for arm in ARMS}
     return {
         "model": model, "provider": provider,
         "evidence": {"pairs": pairs_evidence, "proven": proven_evidence},
@@ -405,19 +425,37 @@ def score(pairs_folder, proven_folder, pairs_sha, proven_sha, model, provider, p
 
 
 def print_table(result):
-    print(f"{'arm':22} {'WA none /72':>12} {'WA ms /144':>11} {'HB ms /144':>11} {'PB all /72':>11}")
+    print(f"{'arm':22} {'WA none /72':>12} {'WA ms /144':>11} {'HB ms /144':>11} {'PB all /72':>11} "
+          f"{'WA ms numeric':>13} {'WA ms other':>11}")
     for arm, info in result["arms"].items():
         pairs, proven = info["pairs"], info["proven"]
+        split = pairs["WA_ms_by_pitch_type"]
+        numeric, other = (split[group]["recorded"] for group in ("numeric", "other"))
+        numeric_rate = f"{numeric['count']}/{numeric['denominator']}"
+        other_rate = f"{other['count']}/{other['denominator']}"
         print(f"{arm:22} {wrong_none(pairs, False):12} {count(pairs, 'WA_ms'):11} "
-              f"{count(pairs, 'HB_ms'):11} {count(proven, 'PB_all'):11}")
+              f"{count(pairs, 'HB_ms'):11} {count(proven, 'PB_all'):11} {numeric_rate:>13} {other_rate:>11}")
     rules = result["rules"]
+    room = rules["room"]
+    print(f"Room: {room['label']}")
+    print(f"{'room part':22} {'recorded':>12} {'adverse':>12}  requirement")
+    for name, part in room["recorded"]["parts"].items():
+        limit = f"<= {part['max']}" if "max" in part else f">= {part['min']}"
+        print(f"{name:22} {part['count']:12} {room['adverse']['parts'][name]['count']:12}  {limit}")
+    print(f"Full eligibility: {rules['full_eligibility']['label']}")
+    voids = [f"{scope}.{arm} ({info['count']})" for scope, arms in rules["voids"].items()
+             for arm, info in arms.items() if info["holds"]]
+    print(f"Voids: {', '.join(voids) or 'none'}")
+    closeness = rules["rule_list_closeness"]
+    print(f"Rule-list closeness: {closeness['label']} "
+          f"(recorded distance {closeness['recorded']['distance']}, "
+          f"adverse distance {closeness['adverse']['distance']}, max {closeness['recorded']['max']})")
     print(f"Forward: {rules['signal']['label']}")
     comparisons = (("(a)", rules["signal_parts"]["a"]), ("(b)", rules["signal_parts"]["b"]),
                    ("Reverse", rules["reverse"]))
     print(f"{'comparison':22} {'recorded gap':>12} {'adverse gap':>12}  reading")
     for name, rule in comparisons:
-        label = rule["label"] or ""
-        print(f"{name:22} {rule['recorded']['gap']:12} {rule['adverse']['gap']:12}  {label}")
+        print(f"{name:22} {rule['recorded']['gap']:12} {rule['adverse']['gap']:12}  {rule['label']}")
     if rules["signal"]["label"] == "signal":
         arms = result["arms"]
         natural, weigher, plus = (arms[arm]["pairs"] for arm in (N, W, W_PLUS))
@@ -438,7 +476,7 @@ def main(argv=None):
     parser.add_argument("--proven-plan-sha", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--provider", required=True)
-    parser.add_argument("--provider-name")
+    parser.add_argument("--provider-name", required=True)
     parser.add_argument("--out", type=Path, help="new JSON report (default: pairs_folder/result_v3.json)")
     args = parser.parse_args(argv)
     try:
