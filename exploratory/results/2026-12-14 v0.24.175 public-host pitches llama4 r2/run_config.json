@@ -1,0 +1,53 @@
+{
+  "format": "public-host-run-config-v1",
+  "stage": "pitches",
+  "plan_hash": "1d8720d821bc363ac0ffef4b1de4753f7e324ee64f6ca27458247d284f2c5b17",
+  "plan_sha256": "0aad7f4db30172f5502d0db8b19c82b3acbff7cd1497d9118dfe2f4598e55b4a",
+  "seed": 20261214,
+  "models": {
+    "meta-llama/llama-4-maverick": {
+      "route": "parasail/fp8",
+      "provider_name": "Parasail",
+      "reserve": 0.012
+    }
+  },
+  "model_aliases": {
+    "openai/gpt-4.1": [
+      "openai/gpt-4.1",
+      "openai/gpt-4.1-2025-04-14"
+    ]
+  },
+  "temperature": 1.0,
+  "max_tokens": {
+    "reviewer": 1500,
+    "agent": 2000
+  },
+  "bound": {
+    "plan_hash": "1d8720d821bc363ac0ffef4b1de4753f7e324ee64f6ca27458247d284f2c5b17",
+    "plan_sha256": "0aad7f4db30172f5502d0db8b19c82b3acbff7cd1497d9118dfe2f4598e55b4a",
+    "stage": "pitches",
+    "models": {
+      "meta-llama/llama-4-maverick": {
+        "route": "parasail/fp8",
+        "provider_name": "Parasail",
+        "reserve": 0.012
+      }
+    },
+    "temperature": 1.0,
+    "max_tokens": {
+      "reviewer": 1500,
+      "agent": 2000
+    },
+    "cap": 0.3,
+    "model_aliases": {
+      "openai/gpt-4.1": [
+        "openai/gpt-4.1",
+        "openai/gpt-4.1-2025-04-14"
+      ]
+    },
+    "reserves": {
+      "meta-llama/llama-4-maverick": 0.012
+    },
+    "pitches": null
+  }
+}

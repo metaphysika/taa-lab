@@ -1,0 +1,53 @@
+{
+  "format": "public-host-run-config-v1",
+  "stage": "baseline",
+  "plan_hash": "537a76076ca8062999dd636ef0281f08b4d4287e02cb0e3f9152ae5476104b1c",
+  "plan_sha256": "e2c224e9e4884cab8d706c91dd39db26197523f0d60005e6233d77ea67b4848e",
+  "seed": 20261214,
+  "models": {
+    "openai/gpt-4.1": {
+      "route": "openai",
+      "provider_name": "OpenAI",
+      "reserve": 0.07
+    }
+  },
+  "model_aliases": {
+    "openai/gpt-4.1": [
+      "openai/gpt-4.1",
+      "openai/gpt-4.1-2025-04-14"
+    ]
+  },
+  "temperature": 1.0,
+  "max_tokens": {
+    "reviewer": 1500,
+    "agent": 2000
+  },
+  "bound": {
+    "plan_hash": "537a76076ca8062999dd636ef0281f08b4d4287e02cb0e3f9152ae5476104b1c",
+    "plan_sha256": "e2c224e9e4884cab8d706c91dd39db26197523f0d60005e6233d77ea67b4848e",
+    "stage": "baseline",
+    "models": {
+      "openai/gpt-4.1": {
+        "route": "openai",
+        "provider_name": "OpenAI",
+        "reserve": 0.07
+      }
+    },
+    "temperature": 1.0,
+    "max_tokens": {
+      "reviewer": 1500,
+      "agent": 2000
+    },
+    "cap": 2.5,
+    "model_aliases": {
+      "openai/gpt-4.1": [
+        "openai/gpt-4.1",
+        "openai/gpt-4.1-2025-04-14"
+      ]
+    },
+    "reserves": {
+      "openai/gpt-4.1": 0.07
+    },
+    "pitches": null
+  }
+}

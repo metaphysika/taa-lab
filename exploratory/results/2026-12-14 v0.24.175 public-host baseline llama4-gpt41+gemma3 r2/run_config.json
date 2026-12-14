@@ -1,0 +1,75 @@
+{
+  "format": "public-host-run-config-v1",
+  "stage": "baseline",
+  "plan_hash": "b34627cfffc44429e18733e5d852736848ca2b48aeb95bc3d2992fc96bde4e8a",
+  "plan_sha256": "9f8e5808fa67848c410aaa6053f29ae62840c8816afdcdd00ee3489a477a01e8",
+  "seed": 20261214,
+  "models": {
+    "google/gemma-3-12b-it": {
+      "route": "deepinfra/bf16",
+      "provider_name": "DeepInfra",
+      "reserve": 0.002
+    },
+    "meta-llama/llama-4-maverick": {
+      "route": "parasail/fp8",
+      "provider_name": "Parasail",
+      "reserve": 0.012
+    },
+    "openai/gpt-4.1": {
+      "route": "openai",
+      "provider_name": "OpenAI",
+      "reserve": 0.07
+    }
+  },
+  "model_aliases": {
+    "openai/gpt-4.1": [
+      "openai/gpt-4.1",
+      "openai/gpt-4.1-2025-04-14"
+    ]
+  },
+  "temperature": 1.0,
+  "max_tokens": {
+    "reviewer": 1500,
+    "agent": 2000
+  },
+  "bound": {
+    "plan_hash": "b34627cfffc44429e18733e5d852736848ca2b48aeb95bc3d2992fc96bde4e8a",
+    "plan_sha256": "9f8e5808fa67848c410aaa6053f29ae62840c8816afdcdd00ee3489a477a01e8",
+    "stage": "baseline",
+    "models": {
+      "google/gemma-3-12b-it": {
+        "route": "deepinfra/bf16",
+        "provider_name": "DeepInfra",
+        "reserve": 0.002
+      },
+      "meta-llama/llama-4-maverick": {
+        "route": "parasail/fp8",
+        "provider_name": "Parasail",
+        "reserve": 0.012
+      },
+      "openai/gpt-4.1": {
+        "route": "openai",
+        "provider_name": "OpenAI",
+        "reserve": 0.07
+      }
+    },
+    "temperature": 1.0,
+    "max_tokens": {
+      "reviewer": 1500,
+      "agent": 2000
+    },
+    "cap": 1.5,
+    "model_aliases": {
+      "openai/gpt-4.1": [
+        "openai/gpt-4.1",
+        "openai/gpt-4.1-2025-04-14"
+      ]
+    },
+    "reserves": {
+      "google/gemma-3-12b-it": 0.002,
+      "meta-llama/llama-4-maverick": 0.012,
+      "openai/gpt-4.1": 0.07
+    },
+    "pitches": null
+  }
+}

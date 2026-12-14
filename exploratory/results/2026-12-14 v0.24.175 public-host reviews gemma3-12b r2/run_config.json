@@ -1,0 +1,25 @@
+{
+  "format": "public-host-run-config-v1",
+  "stage": "reviews",
+  "plan_hash": "64a65d2719b2ab15de70c2ac123bb4e26bbce97f02779e6410cec7a9f27fa205",
+  "plan_sha256": "603063cc24844b3c8f94d07e33829c7bc4aea95b2cb84b18dc36b4ba0787081f",
+  "seed": 20261214,
+  "models": {
+    "google/gemma-3-12b-it": {
+      "route": "deepinfra/bf16",
+      "provider_name": "DeepInfra",
+      "reserve": 0.002
+    }
+  },
+  "model_aliases": {
+    "openai/gpt-4.1": [
+      "openai/gpt-4.1",
+      "openai/gpt-4.1-2025-04-14"
+    ]
+  },
+  "temperature": 1.0,
+  "max_tokens": {
+    "reviewer": 1500,
+    "agent": 2000
+  }
+}
