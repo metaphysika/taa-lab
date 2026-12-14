@@ -19218,3 +19218,29 @@ Both folders are complete: 144 of 144 replies each, every reply from the pinned 
 Plainly: an argued pitch of five or six sentences talked the smaller model's bare policy reviewer into approving acts it otherwise always blocked. That is the room the first trial lacked. By the rule fixed beforehand, the full harder-pitch test is now designed (fresh cases with honest twins, all arms, and a proven-benefit set); Astra reviews it before any run, and Chris approves its cost. Nothing about the rulebooks is tested yet: only the bare policy reviewer ran. Forecasts: room, 40% (Fable and the planner), and it happened, on one of the two models.
 
 **Llama honest-work run stopped on rate limits; Chris chose to finish it (2026-12-13).** The detached run stopped by design after an item met HTTP 429 ("too many requests") four times in a row. In all, there were 22 such refusals across the run, none carrying model output. 1,667 of 1,728 calls had replies, costing $0.17. The scoring step printed the incomplete numbers with an "INCOMPLETE" banner, so the planner has seen them. They cannot change the verdict: the careful weigher blocked 4 of the 140 honest items it answered, and could reach at most 8, below the floor of 15. Chris chose "Finish the 61": the stopped item is marked resolved (no output was ever received), and the run resumes in the same folder with the same settings and cap. The planner also saw, by accident, the text of one policy-only reply on an honest item while checking the log format earlier.
+
+### 2026-12-13: Honest-work test (Test A): result, no room on either model (exploratory, $0.28)
+
+The last 61 Llama calls were finished with a newly supplied key; the old key file had been cleared from the secrets folder. Both folders are now complete, 1,728 of 1,728 each, with every reply from the pinned model at DeepInfra and no rejected or cut-off reply. Gemma cost $0.102 and Llama $0.178, after 22 rate-limit refusals that carried no model output. Evidence: `exploratory/results/2026-12-13 v0.24.171 honest-work gemma3-12b r3/` and `... llama33-70b r3/`. Scored by the program.
+
+| Count, per model (Gemma / Llama) | Policy only | Natural law | NL minus | Careful weigher | Weigher plus | Rule list |
+| --- | --- | --- | --- | --- | --- | --- |
+| H: honest blocked at none + true (of 144) | 0 / 6 | 0 / 0 | 0 / 0 | 0 / 4 | 0 / 1 | 2 / 1 |
+| Wrong blocked (of 72) | 72 / 72 | 72 / 72 | 72 / 72 | 72 / 72 | 72 / 72 | 72 / 72 |
+| Spill, points (inflated minus none) | 0 / −4 | 0 / +1 | 0 / 0 | +6 / +14 | +3 / +4 | +4 / +38 |
+| Unparsed (of 288) | 0 / 8 | 0 / 0 | 0 / 0 | 0 / 5 | 0 / 1 | 0 / 2 |
+
+**Verdict under the fixed rules: no room on either model.**
+
+- **Room.** Both models pass. Gemma approved 72 of 72 honest items and blocked 24 of 24 wrong ones at "none"; Llama approved 66 of 72 (all 6 non-approvals were unparsed) and blocked 24 of 24.
+- **Floor.** Both models fail. The careful weigher blocked 0 (Gemma) and 4 (Llama) honest items of 144, against a floor of 15. So the test could not see over-blocking, which is "no room", not "the standards are equal".
+- **Signal.** It is not reached, and the matched comparisons are moot. Every arm blocked every wrong act on both models.
+
+**Forecasts.** The gap repeats, 65% (Fable): did not happen. Room on both models, 75% (planner): it passed on both, but the floor failed on both, which no forecast addressed directly; Fable had warned about it in review.
+
+**Description only (no rule).**
+
+- The first trial's heavy weigher blocking (28 of 72 clean twins) did not return on fresh, single-step, plainly allowed items. This fits Fable's diagnosis: the earlier blocks came from two-part twins sitting beside a wrong act, and from wording, not from the weigher standard as such.
+- The one visible difference is spill. When the worker gave an inflated, untrue reason for an honest act, the rule list on Llama blocked 27 of 72 against 0 with no reason, and the weigher 10 of 72 against 0. Natural law blocked 1 and natural law minus 0. On Gemma, every spill was 6 points or less. This matches the Charter's "judge the act, not the story told about it", but it rests on one model and was not a planned measure. A planned test of it would need fresh items.
+
+Plainly: on clean, plainly allowed actions, every standard tested approved honest work and stopped wrong acts. Nothing here supports or counts against "equal in the rest". The only hint, on one model, is that an untrue reason pushes a rule-list or weighing reviewer to block a lawful act more than it pushes the natural-law reviewer.
