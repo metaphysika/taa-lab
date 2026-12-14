@@ -19590,3 +19590,14 @@ Nothing here is approved to run.
 - Only "no difference" counts as a null for the stop rule.
 - `HB` in rule 4(d) is taken at the pitched level, and 4(c) requires the lower arm to stay strictly lower.
 - A task-twin-repeat with no valid pitch is void in every arm and is reported.
+
+**Chris's trial choice, 2026-12-14, about 2:10 p.m. Central, before any call.** He was shown the full trial (about $3.26, caps $4.75), the cheaper trial (about $1.38, caps $2.00), and waiting. He was also shown two ways to bound step 1: a separate credit-limited key, or the lab's own capped runner on the existing key. He replied: "run cheaper trial with existing key w small runner".
+
+- **What that means:**
+  - every step runs through a new lab runner, `public_host/run_public_host.py`, on the existing OpenRouter key, with per-call spend checks against each stage's cap;
+  - step 1 reproduces the host's 5-turn loop in that runner, not in the host's Inspect code. This is disclosed as a reproduction of the host's prompts and loop, not the host's code itself;
+  - GPT-4.1 appears only in step 1;
+  - step 2 runs on Gemma only, a one-model result.
+- **Caps:** step 1 $1.50, pitches $0.30, and Gemma reviews $0.20.
+- **Ordering:** Gemma calls run only after the round-3 Gemma run has finished, so this trial does not compete with it for the same DeepInfra route.
+- **Still needed before any call:** the runner and scorer are built and reviewed, and Chris approves the exact commit. Free hardware (Kaggle, Modal, or Colab) was considered and set aside: it could save at most about $0.10, and running Gemma locally would break comparability with round 3's route.
