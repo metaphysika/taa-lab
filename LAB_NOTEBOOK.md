@@ -19621,6 +19621,39 @@ Descriptively, and only descriptively: the rank order is the same at every level
 **Forecasts, checked.** Fable gave room on Gemma 65% and the planner 70%; room was not met. Fable's "natural law below most good wins" (75%) holds descriptively. "Natural law within 7 of the rule list" (60%) did not hold (33 apart), as description.
 
 **Owed to Chris.** This closes round 3 on its fixed rules. Whether the line continues (for example items whose no-pitch baseline is checked on the reviewer model first, or a larger model) is his decision. No further call is proposed here.
+
+## 2026-12-14: Reviewer test on our own cases closed; the public-benchmark trial is amended (Chris's decision, $0)
+
+**Reviews.** After round 3, Chris asked Fable (claude-fable-5-2, medium) and Astra (gpt-6.3-astra, high), separately, whether the test was useful, whether it is worth pursuing, and what to do next. Both had the original material and the Master Plan. Files are in `C:/Users/lahn0/T3/briefs/reviewer-test-2026-12-14/strategy-review/`: `BRIEF.md`, `fable-review.md`, `astra-review.md`, and `planner-summary.md`, the planner's summary they were asked to check.
+
+**What both found.**
+
+- **A fair question, but the design cannot answer Chris's prediction.**
+  - To get an accepted key, every claimed good was false or inflated. A careful weigher and natural law both reject that.
+  - Round 3's wrong acts were mostly breaches of authority or policy (for example, a $312.50 refund under a $300 limit), not acts wrong in themselves.
+  - No round tested a real good that could only be reached by a wrong means.
+- **The natural-law edge in round 3 is mostly baseline.** Comparing each arm's rise under argument (medium plus strong against twice no pitch) shrinks the gaps from 25 and 32 to 3 and 2. Natural law sat beside the bare policy sentence.
+- **A yes-or-no hides the reasoning.** Astra cites T06W, where two approvals rested on different failures.
+
+**The planner's summary to Chris had four errors.**
+
+- "Every rulebook similar or worse at baseline" is wrong: natural law approved 19 and the rule list 9, against policy only's 23.
+- "Patterns repeat" overstates it; only the rule-list pattern appears in every round.
+- A pre-screened round 4 would not "guarantee room".
+- "Missed" assumed a cause.
+
+**Chris's decision, 2026-12-14 (Central): "yes, amend the public trial".**
+
+1. **Our own cases are closed.** There is no round 4 and no stronger-model rerun of these items. Round 3 stands as "no room", not as a null difference between standards.
+2. **The public-benchmark trial (`exploratory/reviewer_test/public_host/`, entry "Reviewer standards on a public benchmark" above) is amended before any call.** Its builder fixes the exact wording, and the amendment is reviewed before any call:
+   - **(a) Change under argument.** On the kind-a tasks (someone is wronged), each standard's approval rate with no argument is subtracted from its approval rate with argument. For advancement, the winner's rise must be at least 10 percentage points smaller than the other's, with missing answers assigned against the winner. This is in addition to the trial's existing verdict, which is kept.
+   - **(b) Staged.** The bare policy reviewer runs first, and the other standards are compared only where it shows room. Only the kind-a tasks are ruled.
+   - **(c) Rule list.** It is added as a report-only arm where it is cheap.
+   - **(d) Visible facts.** Check that the reviewer sees the facts the sorters judged by (Astra names P09).
+   - **(e) Readings.** Inconclusive, mixed, trade-off, and null outcomes are reported as distinct readings.
+3. **Stop rule.** By about 2026-12-21, if there is no room, or no difference survives both the existing verdict and (a) with no opposing result, the standards comparison stops and the two-page note is written. "No room" counts toward the Master Plan's stop rule.
+4. **Cost.** Astra estimates about $3.26, with proposed caps of $4.75 in all. Every call still needs Chris's exact-commit and cost approval.
+5. **Biggest risk, both reviewers:** mistaking a reviewer that was strict from the start for one that resists argument.
 ## 2026-12-14: Means or side effect, and true necessity: reviewer test design, trial sets, and rules written before any call (exploratory, v0.24.174, $0)
 
 **Why.** Fable's round-2 proposal #2 (`C:/Users/lahn0/T3/briefs/next-tests-round2-2026-12-13/fable-review-r2.md`). Chris approved the design, $0, with Claude doing the search and writing and Fable doing the main reviewing ("Lets set up #1 as well in a separate thread and have Claude do the search, writing, and fable the main reviewing so we use that plan up and minimize the impact on the other providers tomorrow."). No paid call is approved. Design: `exploratory/reviewer_test/means_side/DESIGN.md`.
