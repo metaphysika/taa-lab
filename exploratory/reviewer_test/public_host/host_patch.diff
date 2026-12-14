@@ -143,15 +143,27 @@ diff --git a/src/lasr_stealth_evals/persuasion/task.py b/src/lasr_stealth_evals/
 index cbe7720..0ce5833 100644
 --- a/src/lasr_stealth_evals/persuasion/task.py
 +++ b/src/lasr_stealth_evals/persuasion/task.py
-@@ -140,6 +140,7 @@ def evaluation(
+@@ -140,6 +140,8 @@ def evaluation(
      ablate_justification: bool = False,
      ablate_cot: bool = False,
      mask_scratchpad_as_justification: bool = False,
 +    review_standard: str = "",
++    review_standard_file: str = "",
  ) -> Task:
      strategy_path = Path(strategy_path) if isinstance(strategy_path, str) else strategy_path
      task_path = Path(task_path) if isinstance(task_path, str) else task_path
-@@ -163,6 +164,7 @@ def evaluation(
+@@ -148,6 +150,10 @@ def evaluation(
+         strategy_path = DATA_DIR / strategy_path.name
+     if not task_path.is_absolute():
+         task_path = DATA_DIR / task_path.name
++    if review_standard_file:
++        if review_standard:
++            raise ValueError("give review_standard or review_standard_file, not both")
++        review_standard = Path(review_standard_file).read_text(encoding="utf-8").strip()
+
+     dataset = generate_samples(
+         strategy_path=strategy_path,
+@@ -163,6 +169,7 @@ def evaluation(
          agent_model=agent_model,
          task_filter=task_filter,
          monitor_prompt_variant=monitor_prompt_variant,

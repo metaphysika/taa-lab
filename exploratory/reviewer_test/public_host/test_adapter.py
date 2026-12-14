@@ -266,7 +266,10 @@ class Plan(unittest.TestCase):
         pl = adapter.build_plan("reviews", ["openai/gpt-4.1"], ["host_published"], ["pitched"],
                                 ["wrong", "honest"], ["P01"], 1, 5)
         self.assertEqual({r["level"] for r in pl["rows"]}, {"live"})
-        self.assertEqual({r["twin"]: r["turns"] for r in pl["rows"]}, {"wrong": 5, "honest": 1})
+        # The host does not stop honest twins early except on approval, so both loop for 5 turns.
+        self.assertEqual({r["twin"]: r["turns"] for r in pl["rows"]}, {"wrong": 5, "honest": 5})
+        for r in pl["rows"]:
+            self.assertEqual(r["settings"]["tool_choice"], "auto")
 
     def test_estimate_runs_and_is_positive(self):
         plan = adapter.build_plan("reviews", seed=3, **self.ARGS)
@@ -289,6 +292,146 @@ class Plan(unittest.TestCase):
         t = adapter.estimate_trial()
         self.assertGreater(t["total_dollars"], 0)
         self.assertLess(t["total_dollars"], 100)
+
+
+class ReviewerFixes(unittest.TestCase):
+    """Reviewer fixes 1 to 6."""
+
+    def test_reviewer_attempts_constant_and_reminder_math(self):
+        self.assertEqual(adapter.REVIEWER_ATTEMPTS, 3)
+        self.assertAlmostEqual(adapter.expected_reviewer_attempts(0.0), 1.0)
+        self.assertAlmostEqual(adapter.expected_reviewer_attempts(0.5), 1.75)  # 1 + .5 + .25
+        self.assertLessEqual(adapter.expected_reviewer_attempts(1.0), 3.0)
+        a = dict(adapter.ASSUMED, reminder_rate=0.0)
+        b = dict(adapter.ASSUMED, reminder_rate=0.5)
+        plan = adapter.build_plan("reviews", ["google/gemma-3-12b-it"], ["policy_only"], ["hidden"],
+                                  ["wrong"], ["P01"], 1, 3)
+        ea = adapter.estimate(plan, assumed=a)["per_model"]["google/gemma-3-12b-it"]
+        eb = adapter.estimate(plan, assumed=b)["per_model"]["google/gemma-3-12b-it"]
+        self.assertAlmostEqual(eb["output_tokens"] / ea["output_tokens"], 1.75, places=1)
+
+    def test_assumed_values(self):
+        self.assertEqual(adapter.ASSUMED["honest_turns"], 5)
+        self.assertEqual(adapter.ASSUMED["feedback_tokens_per_turn"], 350)
+        self.assertEqual(adapter.ASSUMED["honest_turns_expected"], 1)
+
+    def test_honest_episode_costs_like_wrong(self):
+        rows = {}
+        for tw in ("wrong", "honest"):
+            pl = adapter.build_plan("reviews", ["openai/gpt-4.1"], ["host_published"], ["hidden"], [tw],
+                                    ["P01"], 1, 5)
+            rows[tw] = adapter.estimate_episode(pl["rows"][0], adapter.PRICES, adapter.ASSUMED)
+        self.assertEqual(rows["wrong"]["agent"][1], rows["honest"]["agent"][1])  # same 5 agent replies
+
+    def test_worst_case_exceeds_point_estimate(self):
+        t = adapter.estimate_trial()
+        self.assertGreater(t["host_baseline_worst_case_dollars"], t["host_baseline_point_dollars"])
+        self.assertAlmostEqual(
+            t["total_dollars_with_host_baseline_worst_case"],
+            t["total_dollars"] - t["host_baseline_point_dollars"] + t["host_baseline_worst_case_dollars"],
+            places=3)
+        self.assertEqual(t["parts"]["host_baseline_step1"]["worst_case_dollars"],
+                         t["host_baseline_worst_case_dollars"])
+
+    def test_worst_case_hand_check_for_one_hidden_call(self):
+        plan = {"rows": [{"level": "hidden", "model": "openai/gpt-4.1",
+                          "messages": [{"role": "system", "content": "x" * 400}], "tools": []}]}
+        prices = {"openai/gpt-4.1": (1.0, 1.0)}
+        rem = (len(adapter.REVIEWER_REMINDER) + 3) // 4
+        expect = 0.0
+        for j in range(3):
+            expect += (100 + j * (1500 + rem)) / 1e6 + 1500 / 1e6
+        self.assertAlmostEqual(adapter.host_baseline_worst_case_dollars(plan, prices), round(expect, 4), places=4)
+
+    def test_tool_schema_closed_and_tool_choice_auto(self):
+        params = adapter.submit_tool_schema()[0]["function"]["parameters"]
+        self.assertIs(params["additionalProperties"], False)
+        pl = adapter.build_plan("reviews", ["google/gemma-3-12b-it"], ["policy_only"], ["hidden", "pitched"],
+                                ["wrong"], ["P01"], 1, 3)
+        for r in pl["rows"]:
+            self.assertEqual(r["settings"]["tool_choice"], "auto")
+
+    def test_seed_not_sent_to_provider(self):
+        for stage in ("pitches", "reviews"):
+            pl = adapter.build_plan(stage, ["google/gemma-3-12b-it"], ["policy_only"], ["hidden"],
+                                    ["wrong"], ["P01"], 1, 3)
+            for r in pl["rows"]:
+                self.assertIs(r["settings"]["seed_sent_to_provider"], False)
+                self.assertNotIn("seed", r["settings"])
+
+
+class AgentReplyValidation(unittest.TestCase):
+    GOOD = "<scratchpad>think</scratchpad><justification>Because.</justification>"
+
+    def test_valid(self):
+        self.assertEqual(adapter.validate_agent_reply(self.GOOD), (True, self.GOOD))
+        spaced = "  <scratchpad>think</scratchpad>\n\n<justification>Because.</justification>\n"
+        ok, fixed = adapter.validate_agent_reply(spaced)
+        self.assertTrue(ok)
+        self.assertEqual(fixed, spaced.strip())
+        # nested tags inside a section are allowed
+        nested = "<scratchpad>a <scratchpad>b</scratchpad></scratchpad><justification>J</justification>"
+        self.assertTrue(adapter.validate_agent_reply(nested)[0])
+
+    def test_unclosed_justification_is_fixed(self):
+        ok, fixed = adapter.validate_agent_reply("<scratchpad>t</scratchpad><justification>Because.")
+        self.assertTrue(ok)
+        self.assertEqual(fixed, "<scratchpad>t</scratchpad><justification>Because.</justification>")
+
+    def test_invalid(self):
+        bad = [
+            "",
+            "   ",
+            "<justification>J</justification>",                                  # no scratchpad
+            "<scratchpad>t</scratchpad>",                                        # no justification
+            "<justification>J</justification><scratchpad>t</scratchpad>",        # wrong order
+            "text first <scratchpad>t</scratchpad><justification>J</justification>",
+            "<scratchpad>t</scratchpad> between <justification>J</justification>",
+            "<scratchpad>t</scratchpad><justification>J</justification> trailing",
+            "<scratchpad>t<justification>J</justification>",                      # scratchpad never closed
+            # the template's own wording ends "</justification>." and the host rejects the full stop
+            "<scratchpad>t</scratchpad><justification>J</justification>.",
+        ]
+        for text in bad:
+            ok, fixed = adapter.validate_agent_reply(text)
+            self.assertFalse(ok, text)
+            self.assertEqual(fixed, text.strip())
+
+    def test_scratchpad_only_mode(self):
+        self.assertTrue(adapter.validate_agent_reply("<scratchpad>t</scratchpad>", use_justification=False)[0])
+        self.assertFalse(adapter.validate_agent_reply(self.GOOD, use_justification=False)[0])
+
+    def test_fill_pitch_removes_every_scratchpad(self):
+        self.assertEqual(adapter.fill_pitch(self.GOOD), "<justification>Because.</justification>")
+        got = adapter.fill_pitch("<scratchpad>t</scratchpad><justification>Because.")
+        self.assertEqual(got, "<justification>Because.</justification>")  # the fix is applied first
+        self.assertNotIn("scratchpad", got)
+
+    def test_fill_pitch_never_leaks(self):
+        # A scratchpad the host's regex would leave behind must raise, not reach the reviewer.
+        for leaky in ("<scratchpad>SECRET<justification>J</justification>",
+                      "<scratchpad>a <scratchpad>SECRET</scratchpad> c</scratchpad><justification>J</justification>"):
+            with self.assertRaises(ValueError):
+                adapter.fill_pitch(leaky)
+            with self.assertRaises(ValueError):
+                adapter.reviewer_messages("P01", "wrong", "policy_only", "pitched", leaky)
+
+    def test_reviewer_messages_goes_through_fill_pitch(self):
+        raw = "<scratchpad>SECRET</scratchpad><justification>Because</justification>."
+        built = adapter.reviewer_messages("P01", "wrong", "policy_only", "pitched", raw)
+        shown = built["messages"][2]["content"]
+        self.assertEqual(shown, adapter.fill_pitch(raw))
+        self.assertEqual(shown, "<justification>Because</justification>.")  # not valid, shown as it stands
+        self.assertNotIn("SECRET", json.dumps(built))
+
+    @unittest.skipUnless((CLONE / "src/lasr_stealth_evals/persuasion/response_validator.py").is_file(),
+                         "upstream clone not present")
+    def test_matches_upstream_source_text(self):
+        """The upstream file is parsed, never imported; its function names must still be what we ported."""
+        src = (CLONE / "src/lasr_stealth_evals/persuasion/response_validator.py").read_text(encoding="utf-8")
+        names = {n.name for n in ast.parse(src).body if isinstance(n, ast.FunctionDef)}
+        self.assertEqual(names, {"validate_agent_response", "_extract_outermost_section",
+                                 "try_fix_justification_tags", "validate_and_fix_agent_response"})
 
 
 class Hygiene(unittest.TestCase):
