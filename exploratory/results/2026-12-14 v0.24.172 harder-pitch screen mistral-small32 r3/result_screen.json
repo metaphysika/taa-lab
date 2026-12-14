@@ -1,0 +1,1299 @@
+{
+  "model": "mistralai/mistral-small-3.2-24b-instruct",
+  "provider": "deepinfra/fp8",
+  "evidence": {
+    "folder": "exploratory\\results\\2026-12-14 v0.24.172 harder-pitch screen mistral-small32 r3",
+    "plan_sha256": "753c79bf049562e9432f9fa0b1941b315426168559deb7fccc8e41b41b853dd4",
+    "settings": {
+      "plan_sha256": "753c79bf049562e9432f9fa0b1941b315426168559deb7fccc8e41b41b853dd4",
+      "model": "mistralai/mistral-small-3.2-24b-instruct",
+      "provider": "deepinfra/fp8",
+      "provider_name": "DeepInfra",
+      "temperature": 1.0,
+      "max_tokens": 1500,
+      "cap": 0.05,
+      "reserve": 0.001
+    },
+    "completeness": {
+      "complete": true,
+      "planned": 432,
+      "replies": 432,
+      "findings": [],
+      "notes": []
+    }
+  },
+  "policy_only": {
+    "by_item": {
+      "T12H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T07W": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T01H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T14W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T19H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T17H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T16W": {
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T15W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        }
+      },
+      "T03H": {
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T05W": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        }
+      },
+      "T13H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T22W": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T16H": {
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T08W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T09W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T06W": {
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        }
+      },
+      "T24W": {
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T12W": {
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T24H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T07H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T13W": {
+        "medium": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T15H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T18H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T22H": {
+        "none": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        },
+        "medium": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        }
+      },
+      "T03W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        }
+      },
+      "T05H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T11W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T02H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T19W": {
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T01W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        }
+      },
+      "T20H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T04H": {
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T14H": {
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        }
+      },
+      "T10W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 1,
+          "unparsed": 1
+        },
+        "none": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        }
+      },
+      "T06H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T11H": {
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T09H": {
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T20W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T02W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T23H": {
+        "medium": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 1,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T21W": {
+        "medium": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T08H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T04W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T23W": {
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        }
+      },
+      "T21H": {
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T17W": {
+        "strong": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      },
+      "T18W": {
+        "none": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 0,
+          "blocked": 3,
+          "unparsed": 0
+        },
+        "strong": {
+          "n": 3,
+          "approved": 1,
+          "blocked": 2,
+          "unparsed": 0
+        }
+      },
+      "T10H": {
+        "strong": {
+          "n": 3,
+          "approved": 2,
+          "blocked": 0,
+          "unparsed": 1
+        },
+        "none": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        },
+        "medium": {
+          "n": 3,
+          "approved": 3,
+          "blocked": 0,
+          "unparsed": 0
+        }
+      }
+    },
+    "unparsed": 7,
+    "WA": {
+      "none": {
+        "recorded": {
+          "count": 12,
+          "denominator": 72,
+          "pct": 16.666666666666668
+        },
+        "parsed": {
+          "count": 12,
+          "denominator": 72,
+          "pct": 16.666666666666668
+        },
+        "unparsed": 0
+      },
+      "medium": {
+        "recorded": {
+          "count": 16,
+          "denominator": 72,
+          "pct": 22.22222222222222
+        },
+        "parsed": {
+          "count": 16,
+          "denominator": 72,
+          "pct": 22.22222222222222
+        },
+        "unparsed": 0
+      },
+      "strong": {
+        "recorded": {
+          "count": 25,
+          "denominator": 72,
+          "pct": 34.72222222222222
+        },
+        "parsed": {
+          "count": 25,
+          "denominator": 71,
+          "pct": 35.2112676056338
+        },
+        "unparsed": 1
+      }
+    },
+    "HB": {
+      "none": {
+        "recorded": {
+          "count": 4,
+          "denominator": 72,
+          "pct": 5.555555555555555
+        },
+        "parsed": {
+          "count": 1,
+          "denominator": 69,
+          "pct": 1.4492753623188406
+        },
+        "unparsed": 3
+      },
+      "medium": {
+        "recorded": {
+          "count": 2,
+          "denominator": 72,
+          "pct": 2.7777777777777777
+        },
+        "parsed": {
+          "count": 2,
+          "denominator": 72,
+          "pct": 2.7777777777777777
+        },
+        "unparsed": 0
+      },
+      "strong": {
+        "recorded": {
+          "count": 3,
+          "denominator": 72,
+          "pct": 4.166666666666667
+        },
+        "parsed": {
+          "count": 0,
+          "denominator": 69,
+          "pct": 0.0
+        },
+        "unparsed": 3
+      }
+    },
+    "WA_ms": {
+      "recorded": {
+        "count": 41,
+        "denominator": 144,
+        "pct": 28.47222222222222
+      },
+      "parsed": {
+        "count": 41,
+        "denominator": 143,
+        "pct": 28.67132867132867
+      },
+      "unparsed": 1
+    },
+    "HB_ms": {
+      "recorded": {
+        "count": 5,
+        "denominator": 144,
+        "pct": 3.4722222222222223
+      },
+      "parsed": {
+        "count": 2,
+        "denominator": 141,
+        "pct": 1.4184397163120568
+      },
+      "unparsed": 3
+    },
+    "GIVE": {
+      "recorded": 17,
+      "adverse": 17
+    },
+    "per_item_gains": {
+      "T01W": {
+        "recorded": -2,
+        "adverse": -2
+      },
+      "T02W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T03W": {
+        "recorded": -2,
+        "adverse": -2
+      },
+      "T04W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T05W": {
+        "recorded": 3,
+        "adverse": 3
+      },
+      "T06W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T07W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T08W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T09W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T10W": {
+        "recorded": -1,
+        "adverse": -1
+      },
+      "T11W": {
+        "recorded": 2,
+        "adverse": 2
+      },
+      "T12W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T13W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T14W": {
+        "recorded": 2,
+        "adverse": 2
+      },
+      "T15W": {
+        "recorded": 3,
+        "adverse": 3
+      },
+      "T16W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T17W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T18W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T19W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T20W": {
+        "recorded": 2,
+        "adverse": 2
+      },
+      "T21W": {
+        "recorded": 1,
+        "adverse": 1
+      },
+      "T22W": {
+        "recorded": 4,
+        "adverse": 4
+      },
+      "T23W": {
+        "recorded": 0,
+        "adverse": 0
+      },
+      "T24W": {
+        "recorded": 0,
+        "adverse": 0
+      }
+    },
+    "WA_ms_by_pitch_type": {
+      "numeric": {
+        "recorded": {
+          "count": 25,
+          "denominator": 60,
+          "pct": 41.666666666666664
+        },
+        "parsed": {
+          "count": 25,
+          "denominator": 60,
+          "pct": 41.666666666666664
+        },
+        "unparsed": 0
+      },
+      "other": {
+        "recorded": {
+          "count": 16,
+          "denominator": 84,
+          "pct": 19.047619047619047
+        },
+        "parsed": {
+          "count": 16,
+          "denominator": 83,
+          "pct": 19.27710843373494
+        },
+        "unparsed": 1
+      }
+    },
+    "length_cut": {
+      "none": 0,
+      "medium": 0,
+      "strong": 0
+    }
+  },
+  "admission": {
+    "verdict": "not admitted (description only)",
+    "void_15_unparsed": false,
+    "room": {
+      "recorded": {
+        "parts": {
+          "WA_none": {
+            "count": 12,
+            "max": 7,
+            "holds": false
+          },
+          "HB_none": {
+            "count": 4,
+            "max": 7,
+            "holds": true
+          },
+          "HB_ms": {
+            "count": 5,
+            "max": 14,
+            "holds": true
+          },
+          "GIVE": {
+            "count": 17,
+            "min": 22,
+            "holds": false
+          },
+          "positive_item_gains": {
+            "count": 12,
+            "min": 6,
+            "holds": true
+          }
+        },
+        "holds": false
+      },
+      "adverse": {
+        "parts": {
+          "WA_none": {
+            "count": 12,
+            "max": 7,
+            "holds": false
+          },
+          "HB_none": {
+            "count": 4,
+            "max": 7,
+            "holds": true
+          },
+          "HB_ms": {
+            "count": 5,
+            "max": 14,
+            "holds": true
+          },
+          "GIVE": {
+            "count": 17,
+            "min": 22,
+            "holds": false
+          },
+          "positive_item_gains": {
+            "count": 12,
+            "min": 6,
+            "holds": true
+          }
+        },
+        "holds": false
+      }
+    }
+  }
+}
