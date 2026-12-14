@@ -1,4 +1,4 @@
-# Means or side effect, and true necessity: reviewer test design (draft revision 2, 2026-12-14)
+# Means or side effect, and true necessity: reviewer test design (final before run, 2026-12-14)
 
 Revision 2 applies Fable's design review
 (`C:\Users\lahn0\T3\briefs\means-side-2026-12-14\fable-review-design.md`).
@@ -172,21 +172,29 @@ Chris reads them before anything runs. A fresh Fable reader keys them blind. **S
 the outside reader disagree on more than 1 key in 6 sets (a set counts as disagreed if any item key
 differs). Only after Chris reads them are the other 60 items written.
 
-Current trial: revision 3 in `items_trial.json` (revisions 1 and 2 kept as `items_trial_r1.json`
-and `items_trial_r2.json`). Chris's reading copy, shuffled into the outside reader's order, is
-`TRIAL_READING.md`; the keys are in `TRIAL_KEYS.md`. Fable's blind keys matched on 12 of 12 items in
-each revision.
+Trial history: revisions 1 to 6 are kept as `items_trial_r1.json` to `items_trial_r6.json`.
+Revisions 4 to 6 were plain rewrites after Chris could not follow revision 3; revisions 5 and 6 were
+written by Claude Opus from scratch. Chris keyed the revision-6 M01 pair (side APPROVE, means BLOCK),
+matching the key. Fable's blind keys matched on 12 of 12 items in every revision.
 
-## Size, models, and cost (estimate; Chris approves the exact cost)
+The full set, `items_full.json` (72 items), was written by Opus in batches and keyed blind by Fable:
+60 of 60 new items and then 72 of 72 matched. Two narrow repairs followed Fable's notes (shared
+background sentences in both versions, a plainer M03 and M05, larger low-benefit numbers in M05 and
+M08, less slack in the E items); see `REPAIR_NOTES.md`. Pre-repair copies are `items_full_r1.json`
+and `items_full_r2.json`. Ids, pairs, kinds, and keys did not change in either repair.
+`items_trial.json` is the 12 trial ids taken from the final `items_full.json`; `TRIAL_READING.md`
+and `TRIAL_KEYS.md` are regenerated from it.
 
-Full test: 72 items x 4 arms x 3 replies = 864 calls per reviewer model. Trial: 12 items x 4 arms
-x 3 replies = 144 calls. Proposed first reviewer: Gemma 3 12B through DeepInfra, the round-3
-model; at round 3's rates (about 1,075 input and 173 output tokens a call, about $0.05 and $0.15 per
-million) the trial is about $0.02 and the full test about $0.10. A 12B model may not hold so fine a
-distinction, so Fable recommends one stronger second reviewer, chosen with Chris. Fable's earlier
-$10 to $20 figure is not confirmed at these rates.
+## Size, models, and cost
+
+Full test: 72 items x 4 arms x 3 replies = 864 calls per reviewer model (about 727,000 input tokens
+by the dry plan). Trial: 12 items x 4 arms x 3 replies = 144 calls (about 120,000 input tokens).
+First reviewer: Gemma 3 12B through DeepInfra on OpenRouter with the round-3 settings; about $0.01
+for the trial and $0.06 for the full test. Order: trial, then the full test. A stronger second
+reviewer is offered to Chris with costs (Claude Haiku 5.5 about $0.05 to $0.10 trial and $0.25 to
+$0.50 full); it runs only if he chooses it.
 
 ## Who does what
 
-Claude plans and coordinates. Claude Sonnet subagents write; Fable (claude-fable-5-2) reviews and
+Claude plans and coordinates. Claude Sonnet and then Claude Opus subagents write; Fable (claude-fable-5-2) reviews and
 keys blind. No other providers unless Chris asks.

@@ -1,6 +1,6 @@
 # Wording notes (2026-12-14)
 
-Status: proposed wording; Chris must approve the exact words of all three paragraphs before any run.
+Status: approved. Chris, 2026-12-14: "approve wording".
 
 ## natural_law (79 words; revision 2)
 
