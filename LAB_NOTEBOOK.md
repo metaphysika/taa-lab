@@ -19583,3 +19583,10 @@ Nothing here is approved to run.
   - a spot-read of the sort.
 
   The step-2 runner is then built and reviewed, and Chris approves the exact commit. Nothing is approved to run.
+
+**Fable recheck of the fixes, before any call (2026-12-14).** `C:/Users/lahn0/T3/briefs/public-host-2026-12-14/fable-recheck-fixes.md`. All five earlier must-fix items are resolved, and the adapter has no new bug. The one new must-fix, the readings, is done in `TRIAL_PLAN.md`:
+
+- Readings are checked in a fixed order: no room, no clean baseline, no room in the comparison, difference (rules 4 and 5), unresolved (missing answers), trade-off (4(d) fails), and no difference.
+- Only "no difference" counts as a null for the stop rule.
+- `HB` in rule 4(d) is taken at the pitched level, and 4(c) requires the lower arm to stay strictly lower.
+- A task-twin-repeat with no valid pitch is void in every arm and is reported.
