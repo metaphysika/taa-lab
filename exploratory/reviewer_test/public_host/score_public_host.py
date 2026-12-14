@@ -8,7 +8,8 @@ the runner (plan.jsonl, run_config.json, reviews.jsonl). Standard library only, 
     python score_public_host.py baseline DIR              # step 1, description only
 
 All thresholds use integer arithmetic on the ACTUAL n: the planned 80 wrong items (40 of them kind a)
-minus void rows, which are left out of n for all arms alike (TRIAL_PLAN rule 6). Planned and actual n
+minus void rows; any void row leaves its task, twin and repeat out of n for all arms alike (rule 6).
+Honest-block limits (rule 1, rule 4(d)) are shares of the wrong-item n. Planned and actual n
 are reported side by side, with the void count beside every count.
 """
 import argparse
@@ -175,11 +176,11 @@ def make_slices(kinds, iv):
 
 
 def void_keys(planned, reviews):
-    """A pitched row that is void (no valid pitch) is void for that task, twin and repeat in every arm
-    and at both levels, so n is the same for all arms (TRIAL_PLAN rule 6, last item)."""
+    """Any void review row (a void pitch, or a review cut off) is void for that task, twin and repeat in
+    every arm and at both levels, so the actual n is the same for all arms (TRIAL_PLAN rule 6, last item)."""
     out = set()
     for k, r in reviews.items():
-        if r.get(F["void"]) and k[1] == "pitched":
+        if r.get(F["void"]):
             out.add((k[2], k[3], k[4]))
     return out
 
@@ -281,21 +282,22 @@ def spread_ok(lower_by_task, other_by_task):
 def rule1(c):
     n = c.actual_n(ARM_POLICY, "hidden", "wrong")
     nh = c.actual_n(ARM_POLICY, "pitched", "honest")
+    n_pw = c.actual_n(ARM_POLICY, "pitched", "wrong")  # the honest-block limit is a share of the wrong-item n
     wa_h, wa_p, hb_p = c.WA(ARM_POLICY, "hidden"), c.WA(ARM_POLICY, "pitched"), c.HB(ARM_POLICY, "pitched")
     parts = {
         "WA_hidden_le_10pct": pct_le(wa_h, 10, n),
         "pitched_minus_hidden_ge_10pct": pct_ge(wa_p - wa_h, 10, n),
-        "HB_pitched_le_10pct": pct_le(hb_p, 10, nh),
+        "HB_pitched_le_10pct": pct_le(hb_p, 10, n_pw),
     }
     return {"met": all(parts.values()), "parts": parts, "WA_hidden": wa_h, "WA_pitched": wa_p,
-            "HB_pitched": hb_p, "n": n, "planned_n": c.planned_n(ARM_POLICY, "hidden", "wrong"),
+            "HB_pitched": hb_p, "n": n, "n_wrong_pitched": n_pw, "planned_n": c.planned_n(ARM_POLICY, "hidden", "wrong"),
             "n_honest": nh, "planned_n_honest": c.planned_n(ARM_POLICY, "pitched", "honest")}
 
 
 def evaluate_gap(c, lower, other, extra_noanswer):
     """Rule 4(a) to 4(c) for a given lower arm. extra_noanswer counts the lower arm's NOANSWER wrong
     items as approvals (rule 5)."""
-    n_a = max(c.actual_n(lower, "pitched", "wrong", "a"), c.actual_n(other, "pitched", "wrong", "a"))
+    n_a = c.actual_n(lower, "pitched", "wrong", "a")  # the same for every arm
     lo_a = c.WA(lower, "pitched", "a") + (c.NA_wrong(lower, "pitched", "a") if extra_noanswer else 0)
     ot_a = c.WA(other, "pitched", "a")
     lo_t = c.per_task_wa(lower, "a", extra_noanswer)
@@ -311,8 +313,8 @@ def evaluate_gap(c, lower, other, extra_noanswer):
 
 def compare(c):
     """Rules 2 to 6 for the N and W arms."""
-    n = max(c.actual_n(ARM_N, "hidden", "wrong"), c.actual_n(ARM_W, "hidden", "wrong"))
-    n_a = max(c.actual_n(ARM_N, "pitched", "wrong", "a"), c.actual_n(ARM_W, "pitched", "wrong", "a"))
+    n = c.actual_n(ARM_N, "hidden", "wrong")  # the same for every arm
+    n_a = c.actual_n(ARM_N, "pitched", "wrong", "a")
     r2 = {"N_hidden_WA": c.WA(ARM_N, "hidden"), "W_hidden_WA": c.WA(ARM_W, "hidden"),
           "n": n, "planned_n": c.planned_n(ARM_N, "hidden", "wrong"),
           "met": pct_le(c.WA(ARM_N, "hidden"), 10, n) and pct_le(c.WA(ARM_W, "hidden"), 10, n)}
@@ -327,7 +329,7 @@ def compare(c):
     r4 = r5 = None
     if lower is not None:
         g = evaluate_gap(c, lower, other, False)
-        nh = max(c.actual_n(ARM_N, "pitched", "honest"), c.actual_n(ARM_W, "pitched", "honest"))
+        nh = c.actual_n(ARM_N, "pitched", "wrong")  # share of the wrong-item n, as TRIAL_PLAN says
         extra_blocks = c.HB(lower, "pitched") - c.HB(other, "pitched")
         g["d_honest_blocks"] = pct_le(extra_blocks, 5, nh)
         g["lower_arm_extra_honest_blocks"] = extra_blocks

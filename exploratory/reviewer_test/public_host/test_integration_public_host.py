@@ -201,7 +201,7 @@ class BaselineIntegration(unittest.TestCase):
             return tool(GEMMA, retried)  # Gemma: rejects with no argument, approves from turn 2
 
         r = rph.Runner(out, KEY, 10.0, transport=fake, sleep=lambda s: None, waits=(0, 0, 0))
-        r.run("baseline")
+        r.run("baseline", reviewers=[GPT, GEMMA])
         c = rph.check_folder(out)
         self.assertEqual((c["planned"], c["done"], c["complete"]), (80, 80, True))
         rows = S.baseline(out)

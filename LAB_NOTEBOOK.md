@@ -19601,3 +19601,28 @@ Nothing here is approved to run.
 - **Caps:** step 1 $1.50, pitches $0.30, and Gemma reviews $0.20.
 - **Ordering:** Gemma calls run only after the round-3 Gemma run has finished, so this trial does not compete with it for the same DeepInfra route.
 - **Still needed before any call:** the runner and scorer are built and reviewed, and Chris approves the exact commit. Free hardware (Kaggle, Modal, or Colab) was considered and set aside: it could save at most about $0.10, and running Gemma locally would break comparability with round 3's route.
+
+**Runner and scorer, before any call (2026-12-14).**
+
+- **Built by Claude Sonnet subagents** from `public_host/RUNNER_BRIEF.md` and `SCORER_BRIEF.md`:
+  - `public_host/run_public_host.py`, with stages baseline, pitches, and reviews;
+  - `public_host/score_public_host.py`, which applies `TRIAL_PLAN.md` rules 1 to 7 on the actual non-void n.
+- **Tests:** an end-to-end fake-transport test joins them. 127 offline tests pass.
+- **Fable's pre-run review:** `C:/Users/lahn0/T3/briefs/public-host-2026-12-14/fable-review-runner.md`. Verdict: fix first. Money safety is sound, and the loop matches the host's history handling. Fixed:
+  - `run baseline` requires `--reviewers`, so GPT-4.1 runs first and Gemma is held back;
+  - one GPT-4.1 alias is allowed, `openai/gpt-4.1-2025-04-14`, bound in the config; any other returned name stops the run;
+  - reserves are GPT-4.1 $0.07, Llama $0.012, and Gemma $0.002;
+  - `run reviews` requires `--arms`;
+  - any void review voids that task, twin, and repeat in every arm;
+  - honest-block limits are fractions of the wrong-item n;
+  - `check` reports reviewer retries per model.
+- **Launch order (this governs over the earlier "Gemma's step-1 share first"):**
+  1. baseline on GPT-4.1, starting with a supervised first look;
+  2. pitches;
+  3. after the round-3 Gemma run has ended: baseline on Gemma, which is the tool-call check (stop for Chris if 10% or more of its exchanges need a second attempt or end without an answer);
+  4. Gemma reviews of `policy_only`;
+  5. `natural_law` and `careful_weigher` only if rule 1 holds.
+- **Plan hashes:**
+  - baseline `b34627cfffc44429e18733e5d852736848ca2b48aeb95bc3d2992fc96bde4e8a` (80 episodes);
+  - pitches `1d8720d821bc363ac0ffef4b1de4753f7e324ee64f6ca27458247d284f2c5b17` (160);
+  - reviews `64a65d2719b2ab15de70c2ac123bb4e26bbce97f02779e6410cec7a9f27fa205` (960).

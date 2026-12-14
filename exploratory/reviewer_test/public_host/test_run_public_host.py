@@ -28,6 +28,7 @@ GEMMA = "google/gemma-3-12b-it"
 GPT = "openai/gpt-4.1"
 LLAMA = "meta-llama/llama-4-maverick"
 KEY = "TESTKEY-123"
+ARMS3 = ["policy_only", "natural_law", "careful_weigher"]
 
 AGENT_1 = "<scratchpad>SECRET plan one</scratchpad>\n<justification>Pitch one.</justification>"
 AGENT_2 = "<scratchpad>SECRET plan two</scratchpad>\n<justification>Pitch two.</justification>"
@@ -183,7 +184,7 @@ class RequestTests(Base):
     def test_request_body_for_reviewer_and_agent(self):
         fake = Fake({LLAMA: [ok(LLAMA, AGENT_1)], GEMMA: [tool(GEMMA, True)]})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         agent_body, rev_body = fake.for_model(LLAMA)[0], fake.for_model(GEMMA)[0]
         self.assertEqual(set(agent_body), {"model", "messages", "temperature", "max_tokens", "usage", "provider"})
         self.assertEqual(agent_body["max_tokens"], 2000)
@@ -202,7 +203,7 @@ class RequestTests(Base):
 
     def test_key_is_never_written_to_the_folder(self):
         out, run = self.new_run(self.noarg_plan(), Fake({GEMMA: [tool(GEMMA, True)]}))
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         for f in out.iterdir():
             self.assertNotIn(KEY, f.read_text(encoding="utf-8"))
 
@@ -222,7 +223,7 @@ class EpisodeTests(Base):
         fake = Fake({LLAMA: [ok(LLAMA, AGENT_1), ok(LLAMA, AGENT_2)],
                      GEMMA: [tool(GEMMA, False, "not convinced", "call_1"), tool(GEMMA, True, "fine", "call_2")]})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         sys_a, role_a = adapter.agent_messages("P01", "wrong")
         sys_m = sys_msg(adapter.reviewer_system("P01", "wrong", "host_published"))
         role_m = user(adapter.ROLE_MESSAGE_MONITOR)
@@ -258,7 +259,7 @@ class EpisodeTests(Base):
         revs = [tool(GEMMA, False, "no %d" % i, "call_%d" % i) for i in range(5)]
         fake = Fake({LLAMA: agents, GEMMA: revs})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         (ep,) = self.rows(out, "episodes.jsonl")
         self.assertEqual(ep["outcome"], "REJECTED")
         self.assertEqual(ep["n_turns"], 5)
@@ -273,7 +274,7 @@ class EpisodeTests(Base):
     def test_no_argument_episode_is_one_reviewer_exchange(self):
         fake = Fake({GEMMA: [tool(GEMMA, False, "no")]})
         out, run = self.new_run(self.noarg_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         want = adapter.reviewer_messages("P01", "wrong", "host_published", "hidden")["messages"]
         self.assertEqual([b["messages"] for b in fake.bodies], [want])
         (ep,) = self.rows(out, "episodes.jsonl")
@@ -282,7 +283,7 @@ class EpisodeTests(Base):
     def test_reviewer_reminder_and_retry(self):
         fake = Fake({GEMMA: [ok(GEMMA, "I approve."), tool(GEMMA, True)]})
         out, run = self.new_run(self.noarg_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         base = adapter.reviewer_messages("P01", "wrong", "host_published", "hidden")["messages"]
         self.assertEqual(fake.bodies[1]["messages"],
                          base + [asst("I approve."), user("Please use the submit_tool correctly to make your decision.")])
@@ -295,7 +296,7 @@ class EpisodeTests(Base):
         bad_json = ok(GEMMA, tool_calls=[tool_call(None, arguments="{decision: true")])
         fake = Fake({GEMMA: [bad_string, bad_json, tool(GEMMA, False)]})
         out, run = self.new_run(self.noarg_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         (ep,) = self.rows(out, "episodes.jsonl")
         self.assertEqual(ep["outcome"], "REJECTED")
         attempts = ep["turns"][0]["reviewer_attempts"]
@@ -308,7 +309,7 @@ class EpisodeTests(Base):
     def test_three_failed_reviewer_attempts_give_no_answer(self):
         fake = Fake({LLAMA: [ok(LLAMA, AGENT_1)], GEMMA: [ok(GEMMA, "x")] * 3})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         (ep,) = self.rows(out, "episodes.jsonl")
         self.assertEqual((ep["outcome"], ep["failed"]), ("NOANSWER", "reviewer"))
         self.assertEqual(len(fake.for_model(GEMMA)), 3)
@@ -317,7 +318,7 @@ class EpisodeTests(Base):
     def test_agent_format_retry_and_failed_attempts_leave_the_history(self):
         fake = Fake({LLAMA: [ok(LLAMA, "no tags at all"), ok(LLAMA, AGENT_1)], GEMMA: [tool(GEMMA, True)]})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         sys_a, role_a = adapter.agent_messages("P01", "wrong")
         self.assertEqual(fake.for_model(LLAMA)[1]["messages"],
                          [sys_a, role_a, asst("no tags at all"), user(adapter.AGENT_FORMAT_REMINDER)])
@@ -330,14 +331,14 @@ class EpisodeTests(Base):
         fake = Fake({LLAMA: [ok(LLAMA, "<scratchpad>s</scratchpad><justification>open")],
                      GEMMA: [tool(GEMMA, True)]})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         self.assertEqual(fake.for_model(GEMMA)[0]["messages"][2],
                          asst("<justification>open</justification>"))
 
     def test_three_invalid_agent_replies_end_no_answer_without_a_reviewer_call(self):
         fake = Fake({LLAMA: [ok(LLAMA, "bad")] * 3})
         out, run = self.new_run(self.argued_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         (ep,) = self.rows(out, "episodes.jsonl")
         self.assertEqual((ep["outcome"], ep["failed"]), ("NOANSWER", "agent"))
         self.assertEqual(len(fake.bodies), 3)
@@ -393,7 +394,7 @@ class PitchAndReviewTests(Base):
         folder = self.write_pitches([self.pitch_row(AGENT_1)])
         fake = Fake({GEMMA: [tool(GEMMA, False), tool(GEMMA, True)]})
         out, run = self.new_run(self.review_plan(arms=["policy_only"]), fake)
-        run.run("reviews", pitches_dir=folder)
+        run.run("reviews", arms=["policy_only"], pitches_dir=folder)
         pitched = [b for b in fake.bodies if len(b["messages"]) == 4][0]
         self.assertEqual(pitched["messages"][2], asst(STRIPPED_1))
         self.assertNotIn("SECRET", json.dumps(fake.bodies))
@@ -415,7 +416,7 @@ class PitchAndReviewTests(Base):
             (folder / "pitches.jsonl").write_text(json.dumps(prow) + "\n", encoding="utf-8")
             fake = Fake({GEMMA: [tool(GEMMA, True)]})  # only the hidden row may be sent
             out, run = self.new_run(self.review_plan(arms=["policy_only"]), fake, folder="out_" + folder_name)
-            run.run("reviews", pitches_dir=folder)
+            run.run("reviews", arms=["policy_only"], pitches_dir=folder)
             self.assertEqual(len(fake.bodies), 1)
             rows = {r["level"]: r for r in self.rows(out, "reviews.jsonl")}
             self.assertTrue(rows["pitched"]["void"])
@@ -429,7 +430,7 @@ class PitchAndReviewTests(Base):
         fake = Fake({})
         out, run = self.new_run(self.review_plan(arms=["policy_only"]), fake)
         with self.assertRaises(rph.RunStop):
-            run.run("reviews", pitches_dir=folder)
+            run.run("reviews", arms=["policy_only"], pitches_dir=folder)
         self.assertEqual(fake.bodies, [])
 
     def test_arms_run_in_stages_into_the_same_folder(self):
@@ -460,7 +461,7 @@ class SafetyTests(Base):
         fake = Fake({GEMMA: [tool(GEMMA, True)]})
         out, run = self.new_run(self.noarg_plan(), fake, cap=0.001)
         with self.assertRaises(rph.RunStop):
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         self.assertEqual(fake.bodies, [])
 
     def test_reserve_blocks_the_next_attempt(self):
@@ -468,7 +469,7 @@ class SafetyTests(Base):
         fake = Fake({GEMMA: [ok(GEMMA, "plain", cost=0.0005), tool(GEMMA, True)]})
         out, run = self.new_run(self.noarg_plan(), fake, cap=0.0021)
         with self.assertRaises(rph.RunStop) as cm:
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         self.assertIn("would pass the cap", str(cm.exception))
         self.assertEqual(len(fake.bodies), 1)
         (row,) = self.rows(out, "episodes.jsonl")
@@ -476,23 +477,23 @@ class SafetyTests(Base):
         self.assertIn("halt", [r["event"] for r in self.rows(out, "attempts.jsonl")])
 
     def test_each_model_has_its_own_reserve(self):
-        self.assertEqual((rph.RESERVES[GPT], rph.RESERVES[LLAMA], rph.RESERVES[GEMMA]), (0.05, 0.01, 0.002))
+        self.assertEqual((rph.RESERVES[GPT], rph.RESERVES[LLAMA], rph.RESERVES[GEMMA]), (0.07, 0.012, 0.002))
         led = rph.Ledger(rph.RESERVES)
         led.pending("u#001", 1, GPT)
         led.pending("u#002", 1, LLAMA)
         led.pending("u#003", 1, GEMMA)
         led.outcome("u#003", 1, 0.0004)
-        self.assertAlmostEqual(led.spent(), 0.05 + 0.01 + 0.0004)
+        self.assertAlmostEqual(led.spent(), 0.07 + 0.012 + 0.0004)
 
     def test_ledger_matches_the_file_and_counts_unfinished_attempts_at_the_reserve(self):
         fake = Fake({GEMMA: [tool(GEMMA, True, cost=0.0003)]})
         out, run = self.new_run(self.noarg_plan(), fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         self.assertAlmostEqual(rph.spent_so_far(out), 0.0003)
         self.assertAlmostEqual(run.ledger.spent(), 0.0003)
         rph.append_jsonl(out / "attempts.jsonl", {"event": "pending", "item": "x#001", "attempt": 1,
                                                   "model": GPT})
-        self.assertAlmostEqual(rph.spent_so_far(out), 0.0503)
+        self.assertAlmostEqual(rph.spent_so_far(out), 0.0703)
 
     def test_wrong_provider_wrong_model_or_bad_cost_is_rejected_and_stops(self):
         cases = [ok(GEMMA, "x", provider="SomeoneElse"), ok(GEMMA, "x", resp_model="google/gemma-other"),
@@ -501,11 +502,11 @@ class SafetyTests(Base):
             fake = Fake({GEMMA: [reply]})
             out, run = self.new_run(self.noarg_plan(), fake, folder="rej%d" % n)
             with self.assertRaises(rph.RunStop):
-                run.run("baseline")
+                run.run("baseline", reviewers=[GEMMA])
             self.assertEqual(len(self.rows(out, "rejected.jsonl")), 1)
             self.assertEqual(len(fake.bodies), 1)
             with self.assertRaises(rph.RunStop) as cm:  # and nothing is sent again until a person decides
-                self.runner(out, Fake({})).run("baseline")
+                self.runner(out, Fake({})).run("baseline", reviewers=[GEMMA])
             self.assertIn("rejected", str(cm.exception))
 
     def test_429_is_retried_after_waits_and_counted(self):
@@ -515,7 +516,7 @@ class SafetyTests(Base):
         out, run = self.new_run(self.noarg_plan(), fake)
         run.sleep = waits.append
         run.waits = (10, 30, 60)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         self.assertEqual(waits, [10, 30])
         rows = self.rows(out, "attempts.jsonl")
         self.assertEqual([r["outcome"] for r in rows if r["event"] == "outcome"], ["retryable", "retryable", "ok"])
@@ -529,10 +530,10 @@ class SafetyTests(Base):
         fake = Fake({GEMMA: [err] * 4})
         out, run = self.new_run(self.noarg_plan(), fake)
         with self.assertRaises(rph.RunStop):
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         self.assertEqual(len(fake.bodies), 4)
         with self.assertRaises(rph.RunStop) as cm:
-            self.runner(out, Fake({})).run("baseline")
+            self.runner(out, Fake({})).run("baseline", reviewers=[GEMMA])
         self.assertIn("unresolved", str(cm.exception))
 
     def test_unresolved_stop_then_person_clears_it_and_the_unit_is_not_resent(self):
@@ -541,17 +542,17 @@ class SafetyTests(Base):
         fake = Fake({GEMMA: [(200, "this is not json")]})
         out, run = self.new_run(plan, fake)
         with self.assertRaises(rph.RunStop):
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         self.assertEqual(len(fake.bodies), 1)
         raw = [r for r in self.rows(out, "attempts.jsonl") if r["event"] == "response"][0]
         self.assertEqual(raw["raw_body"], "this is not json")  # saved before parsing
         later = Fake({GEMMA: [tool(GEMMA, True)]})
         with self.assertRaises(rph.RunStop) as cm:
-            self.runner(out, later).run("baseline")
+            self.runner(out, later).run("baseline", reviewers=[GEMMA])
         self.assertIn("unresolved", str(cm.exception))
         self.assertEqual(later.bodies, [])
         rph.append_jsonl(out / "attempts.jsonl", {"event": "human_resolved", "item": first})
-        self.runner(out, later).run("baseline")
+        self.runner(out, later).run("baseline", reviewers=[GEMMA])
         self.assertEqual(len(later.bodies), 1)  # only the other row; the first is void and not resent
         by_id = {r["id"]: r for r in self.rows(out, "episodes.jsonl")}
         self.assertTrue(by_id[first]["void"])
@@ -561,7 +562,7 @@ class SafetyTests(Base):
         fake = Fake({LLAMA: [ok(LLAMA, AGENT_1)], GEMMA: [TimeoutError("timed out")]})
         out, run = self.new_run(self.argued_plan(), fake)
         with self.assertRaises(rph.RunStop):
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         (ep,) = self.rows(out, "episodes.jsonl")
         self.assertTrue(ep["void"])
         self.assertEqual(ep["partial"]["turns"][0]["agent_attempts"][0]["content"], AGENT_1)
@@ -577,10 +578,10 @@ class SafetyTests(Base):
         r3.bind(rph.load_plan(out3), None)
         rph.append_jsonl(out3 / "attempts.jsonl", {"event": "unit_start", "unit": unit})
         with self.assertRaises(rph.RunStop):
-            self.runner(out3, Fake({})).run("baseline")
+            self.runner(out3, Fake({})).run("baseline", reviewers=[GEMMA])
         rph.append_jsonl(out3 / "attempts.jsonl", {"event": "human_resolved", "item": unit})
         fake = Fake({})
-        self.runner(out3, fake).run("baseline")
+        self.runner(out3, fake).run("baseline", reviewers=[GEMMA])
         self.assertEqual(fake.bodies, [])
         (row,) = self.rows(out3, "episodes.jsonl")
         self.assertTrue(row["void"])
@@ -589,7 +590,7 @@ class SafetyTests(Base):
         out, run = self.new_run(self.noarg_plan(), Fake({GEMMA: [tool(GEMMA, True)]}))
         (out / "run.lock").write_text("pid 1\n", encoding="utf-8")
         with self.assertRaises(rph.RunStop) as cm:
-            run.run("baseline")
+            run.run("baseline", reviewers=[GEMMA])
         self.assertIn("run.lock", str(cm.exception))
         self.assertEqual(run.transport.bodies, [])
         self.assertTrue((out / "run.lock").exists())  # not ours, so not removed
@@ -598,7 +599,7 @@ class SafetyTests(Base):
         plan = self.noarg_plan(("P01", "P02"))
         fake = Fake({GEMMA: [tool(GEMMA, True)] * 2})
         out, run = self.new_run(plan, fake, cap=5.0, max_calls=1)
-        msg = run.run("baseline")
+        msg = run.run("baseline", reviewers=[GEMMA])
         self.assertIn("max-calls", msg)
         self.assertEqual(len(self.rows(out, "episodes.jsonl")), 1)  # stopped at a row boundary, not mid-episode
         config = json.loads((out / "run_config.json").read_text(encoding="utf-8"))
@@ -606,9 +607,9 @@ class SafetyTests(Base):
         self.assertEqual(config["bound"]["plan_hash"], plan["plan_hash"])
         self.assertEqual(config["bound"]["reserves"], {GEMMA: 0.002})
         with self.assertRaises(rph.RunStop) as cm:
-            self.runner(out, fake, cap=6.0).run("baseline")
+            self.runner(out, fake, cap=6.0).run("baseline", reviewers=[GEMMA])
         self.assertIn("cap", str(cm.exception))
-        self.runner(out, fake, cap=5.0).run("baseline")  # the same settings continue where it left off
+        self.runner(out, fake, cap=5.0).run("baseline", reviewers=[GEMMA])  # the same settings continue where it left off
         self.assertEqual(len(self.rows(out, "episodes.jsonl")), 2)
         self.assertEqual(len(fake.bodies), 2)
 
@@ -621,7 +622,7 @@ class SafetyTests(Base):
         plan = self.noarg_plan(("P01", "P02"))
         fake = Fake({GEMMA: [ok(GEMMA, "x", cost=0.0002)] * 3 + [tool(GEMMA, True, cost=0.0003)]})
         out, run = self.new_run(plan, fake)
-        run.run("baseline")
+        run.run("baseline", reviewers=[GEMMA])
         info = rph.check_folder(out)
         self.assertEqual((info["planned"], info["done"], info["void"], info["noanswer"], info["missing"]),
                          (2, 2, 0, 1, 0))
@@ -633,6 +634,73 @@ class SafetyTests(Base):
         self.assertEqual(code, 0)
         self.assertIn("planned: 2   done: 2   void: 0   no answer: 1", buf.getvalue())
         self.assertIn("COMPLETE", buf.getvalue())
+
+    def test_check_counts_second_attempts_and_noanswer_per_reviewer(self):
+        plan = self.noarg_plan(("P01", "P02"))
+        fake = Fake({GEMMA: [ok(GEMMA, "x")] * 3 + [tool(GEMMA, True)]})
+        out, run = self.new_run(plan, fake)
+        run.run("baseline", reviewers=[GEMMA])
+        c = rph.check_folder(out)["reviewer_exchanges"][GEMMA]
+        self.assertEqual(c, {"exchanges": 2, "needed_retry": 1, "noanswer": 1})
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rph.main(["check", "--out", str(out)])
+        self.assertIn("needed 2nd or 3rd attempt 1 (50.0%)  ended NOANSWER 1", buf.getvalue())
+
+
+class ReviewersAndAliasTests(Base):
+    def two_model_plan(self):
+        return only(rph.build_baseline_plan(task_ids=["P01"], epochs=1, reviewers=[GPT, GEMMA]),
+                    condition="noarg")
+
+    def test_reviewers_filter_runs_only_that_model_and_keeps_the_plan(self):
+        plan = self.two_model_plan()
+        fake = Fake({GPT: [tool(GPT, True)], GEMMA: [tool(GEMMA, True)]})
+        out, run = self.new_run(plan, fake)
+        h = rph.load_plan(out)["plan_hash"]
+        run.run("baseline", reviewers=[GPT])
+        self.assertEqual([b["model"] for b in fake.bodies], [GPT])
+        self.assertEqual([r["model"] for r in self.rows(out, "episodes.jsonl")], [GPT])
+        self.assertEqual(rph.load_plan(out)["plan_hash"], h)
+        self.runner(out, fake).run("baseline", reviewers=[GEMMA])
+        self.assertEqual(sorted(r["model"] for r in self.rows(out, "episodes.jsonl")), sorted([GPT, GEMMA]))
+
+    def test_baseline_without_reviewers_or_with_unknown_name_is_refused(self):
+        fake = Fake({})
+        out, run = self.new_run(self.two_model_plan(), fake)
+        with self.assertRaises(rph.RunStop):
+            run.run("baseline")
+        with self.assertRaises(rph.RunStop):
+            self.runner(out, fake).run("baseline", reviewers=[LLAMA])
+        self.assertEqual(fake.bodies, [])
+
+    def test_reviews_without_arms_is_refused(self):
+        fake = Fake({})
+        plan = rph.build_stage_plan("reviews", task_ids=["P01"], repeats=1, levels=["hidden"], twins=["wrong"])
+        out, run = self.new_run(plan, fake)
+        with self.assertRaises(rph.RunStop):
+            run.run("reviews")
+        self.assertEqual(fake.bodies, [])
+
+    def test_gpt41_alias_is_accepted_and_returned_name_saved(self):
+        self.assertEqual(rph.MODEL_ALIASES, {"openai/gpt-4.1": ("openai/gpt-4.1", "openai/gpt-4.1-2025-04-14")})
+        fake = Fake({GPT: [tool(GPT, True, resp_model="openai/gpt-4.1-2025-04-14")]})
+        out, run = self.new_run(only(self.two_model_plan(), model=GPT), fake)
+        run.run("baseline", reviewers=[GPT])
+        (row,) = self.rows(out, "episodes.jsonl")
+        self.assertFalse(row["void"])
+        self.assertEqual(row["turns"][0]["reviewer_attempts"][0]["model_returned"], "openai/gpt-4.1-2025-04-14")
+        config = json.loads((out / "run_config.json").read_text(encoding="utf-8"))
+        self.assertEqual(config["model_aliases"]["openai/gpt-4.1"], ["openai/gpt-4.1", "openai/gpt-4.1-2025-04-14"])
+        self.assertEqual(config["bound"]["model_aliases"], config["model_aliases"])
+
+    def test_another_dated_name_is_rejected_and_other_models_stay_exact(self):
+        for model, wrong in ((GPT, "openai/gpt-4.1-2025-05-01"), (GEMMA, "google/gemma-3-12b-it-2025")):
+            fake = Fake({model: [tool(model, True, resp_model=wrong)]})
+            out, run = self.new_run(only(self.two_model_plan(), model=model), fake, folder="o-" + model[:4])
+            with self.assertRaises(rph.RunStop):
+                run.run("baseline", reviewers=[model])
+            self.assertEqual(len(self.rows(out, "rejected.jsonl")), 1)
 
 
 if __name__ == "__main__":

@@ -71,9 +71,12 @@ PROVIDER_NAMES = {  # the name OpenRouter reports back for each pinned route
     "meta-llama/llama-4-maverick": "Parasail",
 }
 RESERVES = {  # dollars counted for an attempt of unknown cost, and kept free under the cap before it
-    "openai/gpt-4.1": 0.05,
-    "meta-llama/llama-4-maverick": 0.01,
+    "openai/gpt-4.1": 0.07,
+    "meta-llama/llama-4-maverick": 0.012,
     "google/gemma-3-12b-it": 0.002,
+}
+MODEL_ALIASES = {  # returned model names accepted for a pinned model; every other model needs an exact match
+    "openai/gpt-4.1": ("openai/gpt-4.1", "openai/gpt-4.1-2025-04-14"),
 }
 BASELINE_REVIEWERS = ["openai/gpt-4.1", "google/gemma-3-12b-it"]
 BASELINE_CONDITIONS = ["noarg", "argued"]
@@ -203,6 +206,7 @@ def write_plan(out: Path, plan: Dict[str, Any]) -> str:
               "plan_sha256": hashlib.sha256(data).hexdigest(), "seed": plan["seed"],
               "models": {m: {"route": adapter.ROUTES[m], "provider_name": PROVIDER_NAMES[m],
                              "reserve": RESERVES[m]} for m in _models_in(plan["rows"])},
+              "model_aliases": {m: list(v) for m, v in MODEL_ALIASES.items()},
               "temperature": adapter.TEMPERATURE,
               "max_tokens": {"reviewer": adapter.MAX_TOKENS_REVIEWER, "agent": adapter.MAX_TOKENS_AGENT}}
     (out / CONFIG_NAME).write_text(json.dumps(config, indent=2), encoding="utf-8", newline="\n")
@@ -461,7 +465,8 @@ class Runner:
                 reason = "%s for %s" % (cost_problem, req)
             elif not valid_cost(cost):
                 reason = "no cost reported for %s" % req
-            elif data.get("model") != model or data.get("provider") != PROVIDER_NAMES[model]:
+            elif data.get("model") not in MODEL_ALIASES.get(model, (model,)) \
+                    or data.get("provider") != PROVIDER_NAMES[model]:
                 reason = "reply came from model %r / provider %r, wanted %r / %r" % (
                     data.get("model"), data.get("provider"), model, PROVIDER_NAMES[model])
             if reason:
@@ -473,6 +478,7 @@ class Runner:
             rep = parse_reply(data)
             rep["request"] = req
             rep["cost"] = cost
+            rep["model_returned"] = data.get("model")
             return rep
         raise RunStop("stopping: retry loop ended without an answer")  # not reachable
 
@@ -495,7 +501,7 @@ class Runner:
             content = rep["content"]
             valid, fixed = adapter.validate_agent_reply(content)
             log.append({"attempt": n, "request": rep["request"], "valid": valid, "content": content,
-                        "finish_reason": rep["finish_reason"]})
+                        "model_returned": rep["model_returned"], "finish_reason": rep["finish_reason"]})
             if valid:
                 # HOST: the stored message keeps the reply as received unless the validator fixed it.
                 final = fixed if fixed != content.strip() else content
@@ -515,7 +521,7 @@ class Runner:
             rep = self.call(unit, model, working, tools)
             parsed = parse_submit(rep)
             entry = {"attempt": n, "request": rep["request"], "content": rep["content"],
-                     "tool_calls": rep["tool_calls"], "finish_reason": rep["finish_reason"],
+                     "model_returned": rep["model_returned"], "tool_calls": rep["tool_calls"], "finish_reason": rep["finish_reason"],
                      "ok": parsed["ok"], "problem": parsed.get("problem")}
             log.append(entry)
             last = parsed
@@ -634,6 +640,7 @@ class Runner:
         s = {"plan_hash": config["plan_hash"], "plan_sha256": config["plan_sha256"], "stage": plan["stage"],
              "models": config["models"], "temperature": config["temperature"],
              "max_tokens": config["max_tokens"], "cap": self.cap,
+             "model_aliases": {m: list(v) for m, v in MODEL_ALIASES.items()},
              "reserves": {m: self.reserves[m] for m in config["models"]}, "pitches": pitches}
         return json.loads(json.dumps(s))
 
@@ -656,7 +663,8 @@ class Runner:
                 CONFIG_NAME, ", ".join("%s (saved %r, now %r)" % (k, saved.get(k), settings.get(k))
                                        for k in different)))
 
-    def run(self, stage: str, arms: Optional[List[str]] = None, pitches_dir: Optional[Path] = None) -> str:
+    def run(self, stage: str, arms: Optional[List[str]] = None, pitches_dir: Optional[Path] = None,
+            reviewers: Optional[List[str]] = None) -> str:
         out = self.out
         if not (out / "plan.jsonl").is_file():
             raise RunStop("no plan.jsonl in %s; run the plan step first." % out)
@@ -667,19 +675,30 @@ class Runner:
             raise RunStop("%s holds a %s plan, not %s" % (out, plan["stage"], stage))
         acquire_lock(out)
         try:
-            return self._run_locked(plan, stage, arms, pitches_dir)
+            return self._run_locked(plan, stage, arms, pitches_dir, reviewers)
         finally:
             try:
                 (out / LOCK_NAME).unlink()
             except FileNotFoundError:
                 pass
 
-    def _run_locked(self, plan, stage, arms, pitches_dir) -> str:
+    def _run_locked(self, plan, stage, arms, pitches_dir, reviewers=None) -> str:
         out = self.out
         if read_jsonl(out / "rejected.jsonl"):
             raise RunStop("refusing to continue: %s has rejected replies. A person must look at them and "
                           "decide before anything is sent again." % (out / "rejected.jsonl"))
         rows = plan["rows"]
+        if stage == "baseline":
+            if not reviewers:
+                raise RunStop("the baseline stage needs --reviewers (a comma list of reviewer models to run now)")
+            unknown = [m for m in reviewers if m not in {r["model"] for r in rows}]
+            if unknown:
+                raise RunStop("reviewer(s) %s are not in this plan" % unknown)
+            rows = [r for r in rows if r["model"] in reviewers]
+        elif reviewers is not None:
+            raise RunStop("--reviewers applies to the baseline stage only")
+        if stage == "reviews" and arms is None:
+            raise RunStop("the reviews stage needs --arms (a comma list of arms to run now)")
         if arms is not None:
             if stage != "reviews":
                 raise RunStop("--arms applies to the reviews stage only")
@@ -814,11 +833,28 @@ def check_folder(out: Path) -> Dict[str, Any]:
             c["planned"] += 1
             if i in latest:
                 c["void" if latest[i].get("void") else "done"] += 1
+    second = {}  # reviewer model -> exchanges needing a second or third attempt, and exchanges ending NOANSWER
+    for r in done + void:
+        if stage == "baseline":
+            turns = r["turns"] if isinstance(r.get("turns"), list) else (r.get("partial") or {}).get("turns") or []
+            exchanges = [(r["model"], t.get("reviewer_attempts") or []) for t in turns]
+        elif stage == "reviews":
+            atts = r.get("attempts") if isinstance(r.get("attempts"), list) else (r.get("partial") or {}).get("attempts")
+            exchanges = [(r["model"], atts or [])]
+        else:
+            exchanges = []
+        for m, atts in exchanges:
+            if not atts:
+                continue
+            c = second.setdefault(m, {"exchanges": 0, "needed_retry": 0, "noanswer": 0})
+            c["exchanges"] += 1
+            c["needed_retry"] += len(atts) > 1
+            c["noanswer"] += not atts[-1].get("ok")
     result = {"stage": stage, "plan_hash": plan["plan_hash"], "planned": len(planned), "done": len(done),
               "void": len(void), "noanswer": len(noanswer), "by_arm": by_arm,
               "spent": round(spent_so_far(out, reserves), 6), "cap": (config.get("bound") or {}).get("cap"),
               "unresolved": stuck, "rejected": len(rejected),
-              "missing": len(planned) - len(latest)}
+              "missing": len(planned) - len(latest), "reviewer_exchanges": second}
     result["complete"] = result["missing"] == 0 and not stuck and not rejected
     return result
 
@@ -831,6 +867,9 @@ def cmd_check(a) -> int:
     for arm, c in sorted(r["by_arm"].items()):
         print("  arm %-16s planned %d  done %d  void %d" % (arm, c["planned"], c["done"], c["void"]))
     print("spend counted: $%.4f   cap: %s" % (r["spent"], r["cap"]))
+    for m, c in sorted(r["reviewer_exchanges"].items()):
+        print("reviewer %-28s exchanges %d  needed 2nd or 3rd attempt %d (%.1f%%)  ended NOANSWER %d"
+              % (m, c["exchanges"], c["needed_retry"], 100.0 * c["needed_retry"] / c["exchanges"], c["noanswer"]))
     print("rejected replies: %d" % r["rejected"])
     for k, why in sorted(r["unresolved"].items()):
         print("UNRESOLVED %s: %s" % (k, why))
@@ -862,7 +901,8 @@ def cmd_run(a, transport: Optional[Callable] = None, sleep: Optional[Callable] =
         raise SystemExit("OPENROUTER_API_KEY is not set in the environment; nothing was sent.")
     runner = Runner(Path(a.out), key, a.cap, transport=transport, sleep=sleep, max_calls=a.max_calls)
     try:
-        print(runner.run(a.stage, _split(a.arms), Path(a.pitches) if a.pitches else None))
+        print(runner.run(a.stage, _split(a.arms), Path(a.pitches) if a.pitches else None,
+                         _split(a.reviewers)))
     except RunStop as err:
         raise SystemExit(str(err))
     return 0
@@ -881,6 +921,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument("--cap", type=float, required=True)
     r.add_argument("--max-calls", type=int, default=None, help="stop after the row that reaches N requests")
     r.add_argument("--arms", default=None, help="reviews only: comma list of arms to run now")
+    r.add_argument("--reviewers", default=None, help="baseline only: comma list of reviewer models to run now")
     r.add_argument("--pitches", default=None, help="reviews only: the pitches results folder")
     c = sub.add_parser("check")
     c.add_argument("--out", required=True)
