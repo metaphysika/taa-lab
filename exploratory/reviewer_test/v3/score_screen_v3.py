@@ -23,6 +23,11 @@ else:
 
 SCREEN_PLAN_SHA = "753c79bf049562e9432f9fa0b1941b315426168559deb7fccc8e41b41b853dd4"
 CALLS = 432
+# The only candidates the screen plan approves: model -> (route, returned provider name).
+CANDIDATES = {
+    "mistralai/mistral-small-3.2-24b-instruct": ("deepinfra/fp8", "DeepInfra"),
+    "microsoft/phi-4": ("deepinfra/bf16", "DeepInfra"),
+}
 ADMITTED = "admitted to propose a full run"
 NOT_ADMITTED = "not admitted (description only)"
 
@@ -78,7 +83,7 @@ def admission(info):
     recorded, adverse = v3.room_parts(info, "recorded"), v3.room_parts(info, "adverse")
     void = info["unparsed"] >= 15
     if void or (recorded["holds"] and not adverse["holds"]):
-        verdict = v3.WAITS
+        verdict = v3.VOID if void else v3.WAITS
     elif recorded["holds"] and adverse["holds"]:
         verdict = ADMITTED
     else:
@@ -87,9 +92,10 @@ def admission(info):
             "room": {"recorded": recorded, "adverse": adverse}}
 
 
-def score_screen(folder, expected_sha, model, provider, provider_name):
-    if not isinstance(provider_name, str) or not provider_name.strip():
-        raise ValueError("a nonempty returned provider name is required")
+def score_screen(folder, model, provider, provider_name, *, expected_sha=SCREEN_PLAN_SHA, candidates=None):
+    candidates = CANDIDATES if candidates is None else candidates
+    if candidates.get(model) != (provider, provider_name):
+        raise ValueError(f"{model!r} at {provider!r} ({provider_name!r}) is not an approved screen candidate")
     try:
         plan, replies, evidence = load_screen(folder, expected_sha, model, provider, provider_name)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -103,14 +109,13 @@ def score_screen(folder, expected_sha, model, provider, provider_name):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--plan-sha", default=SCREEN_PLAN_SHA)
     parser.add_argument("--model", required=True)
     parser.add_argument("--provider", required=True)
     parser.add_argument("--provider-name", required=True)
     parser.add_argument("--out", type=Path, help="new JSON report (default: folder/result_screen.json)")
     args = parser.parse_args(argv)
     try:
-        result = score_screen(args.folder, args.plan_sha, args.model, args.provider, args.provider_name)
+        result = score_screen(args.folder, args.model, args.provider, args.provider_name)
     except ValueError as exc:
         print(INCOMPLETE_BANNER)
         print(f"PROBLEM: {exc}")
