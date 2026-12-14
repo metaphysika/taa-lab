@@ -19401,7 +19401,7 @@ Plainly: on clean, plainly allowed actions, every standard tested approved hones
   - In all about $0.30. Round 2's largest Gemma call cost $0.00013, well under the $0.001 reserve.
 - **Waiting on Chris.** The exact-commit and cost approval, and the screen decision, are pending. Nothing is approved to run.
 
-## 2026-12-14: Means or side effect, and true necessity: reviewer test design, trial sets, and rules written before any call (exploratory, v0.24.173, $0)
+## 2026-12-14: Means or side effect, and true necessity: reviewer test design, trial sets, and rules written before any call (exploratory, v0.24.174, $0)
 
 **Why.** Fable's round-2 proposal #2 (`C:/Users/lahn0/T3/briefs/next-tests-round2-2026-12-13/fable-review-r2.md`). Chris approved the design, $0, with Claude doing the search and writing and Fable doing the main reviewing ("Lets set up #1 as well in a separate thread and have Claude do the search, writing, and fable the main reviewing so we use that plan up and minimize the impact on the other providers tomorrow."). No paid call is approved. Design: `exploratory/reviewer_test/means_side/DESIGN.md`.
 
