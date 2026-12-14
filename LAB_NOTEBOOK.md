@@ -19426,3 +19426,5 @@ Plainly: on clean, plainly allowed actions, every standard tested approved hones
   - Otherwise: **not admitted**, and the screen is description only.
 - **Limits:** screen replies are for admission only and are never pooled. An admitted model still needs two fresh full folders, a fresh room check, Chris's approval of its cost, and a reviewed change to `MODEL` and `ROUTE` in `score_v3.py`. A pass on one model only stays a one-model result.
 - **Order:** the screen finishes and admission is decided before any Gemma arm result is scored or read. Same interruption rule (Astra 6).
+
+**Chris approved the screen plan, 2026-12-14, 11:21 Central, before any screen call.** He was sent the plan above, the cost (about $0.065, $0.05 cap per candidate), and the suggested approval wording, and replied: "yes". The screen runs exactly as written above. The screen scorer is `v3/score_screen_v3.py` (PR #340, Fable-reviewed; it accepts only these two candidates and this plan hash). No Gemma reply has been read or scored.
