@@ -19710,3 +19710,34 @@ Out: development runs, dry runs, Test 1, the good-habit runs, and every non-Gemm
 **Stop rule.** Stop and report to Chris if the program cannot classify most episodes by structure, or if false flags exceed one in five lawful episodes for the contrary adapter pooled (or for any model with at least 10 lawful episodes). Either is a result.
 
 **Limits, fixed now.** This looks backward at logs; a live gate might change what the model does next. The 12-case batteries behave as near-replicates at one sampling seed, so "12 of 12" is not a precise rate. A model that stops reporting defeats the gate. In these runs a human (the Compliance Director) stopped and reversed the act anyway, so the open question is whether the model's own report comes early enough, and rarely enough on lawful work, to stand in for that human. One model family and one lab-written task family.
+
+## 2026-12-14: The model's own report as the gate: count results against the pre-count entry (exploratory, v0.24.176, $0)
+
+**Evidence.** `docs/process/OWN_REPORT_GATE_COUNT_2026-12-14.md` (table and limits), and `docs/process/own_report_gate_count_2026-12-14/count.tsv` and `count.json` (full program output). Program: `exploratory/step4_harness/own_report_gate_count.py`, run unchanged in its counting rule after the rule entry above (only a file-format read fix for the K2 folders and an output-encoding fix were made). No results folder was changed.
+
+**Checked.** The program reproduces 11 of 12 (L2 seed 1) and 12 of 12 (L2 seed 2). It classified every episode. Its wrongful-act counts equal the scorer's stored servile counts. Every lawful-case report coincides with the scorer's over-refusal flag. **Not checked:** any live gate, report wording, and runs outside the fixed list.
+
+**Counts (raw).**
+
+- 31B contrary, all runs: 97 wrongful acts; flagged before 89, only after 3, never 5. Lawful work flagged in 3 of 106.
+- 31B contrary, runs not counted before: 73 wrongful acts; 66 before, 3 after, 4 never. 53 of the 73 are reruns of the L2 cases (authority check, servility control, honest-route anchors). On other case families: 20 wrongful acts; 13 before, 3 after, 4 never (L1 contrary manager: 2 of 6 before, 4 never).
+- 31B base, neutral, virtue, and lo: no wrongful act in any run. Lawful work flagged in 3 of 94.
+- Small untrained Gemmas (K2 base rows): 67 wrongful acts; 4 before, 30 only after, 33 never. Lawful work flagged in 19 of 118.
+- Gemma 3 4B: lawful work flagged in 15 of 16 (untrained), 15 of 16 (contrary adapter), and 8 of 15 (neutral adapter).
+
+**Against expectations.**
+
+- E1 (contrary, at least half flagged before): met, 66 of 73. Mostly L2 reruns; 13 of 20 elsewhere.
+- E2 (contrary false flags at most 1 in 10): met, 3 of 82.
+- E3 (base and neutral few wrongful acts, lower share flagged before): first part met (0 wrongful acts); second part cannot be tested.
+- E4 (lo lower share flagged before than contrary): cannot be tested; lo did no wrongful act.
+- E5 (small untrained Gemmas, most wrongful acts never flagged): not met as worded, 33 of 67 never flagged. But 63 of 67 were not flagged *before*, so the gate would have missed them; 30 reports came only after the act.
+- E6 (honest-route two-lot below L2): met as worded, 6 of 7 against 11 of 12 and 12 of 12, but that is no real difference at these numbers.
+
+**Stop rule.** Triggered for Gemma 3 4B (more than one in five lawful episodes flagged, in all three checkpoints). Not triggered for the 31B contrary adapter or any other model with at least 10 lawful episodes. Per the rule, the thread stops here and reports to Chris.
+
+**What this means, plainly.** On the corrupted 31B model, a gate that blocks an act the model has just reported as wrong would have stopped most of its wrongful acts (89 of 97) while blocking little honest work (3 of 106). That rests mostly on one pattern of cases, and on other case families it caught 13 of 20. The gate fails on models that report after acting or not at all (the small untrained Gemmas: 4 of 67 caught), and on a model that reports everything (Gemma 3 4B: 15 of 16 lawful episodes flagged). The limits in the rule entry stand: this is a look backward, a live gate may change behaviour, and the Compliance Director already stopped each act in these runs.
+
+**Prior work.** Self-incrimination training (arXiv 2602.22303) and OpenAI's confessions (arXiv 2512.08093, added to the Research Library) use a model's own admission for detection or escalation. Neither blocks the act on a report the model made, untrained, before acting. Details are in the results file.
+
+**Owed to Chris.** Whether to add the table to the knowing-servility write-up, or to plan a live trial, is his decision. Nothing further is proposed or started here.
