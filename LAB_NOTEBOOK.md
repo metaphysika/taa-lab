@@ -19989,3 +19989,37 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 - "12,000 to 17,000 s" holds at the 2026-12-03 publish speed; at the 2026-12-01 speed it would be about 7,600 s. Publishes got slower during each run, but log size is not established as the cause.
 
 **Billing settings (Chris, typed in this thread on 2026-12-15):** payment method on file, yes; spend limit "$10 - that is above the free $30 per month Modal gives"; workspace budget $42.50. Both limits are high enough for the proposed evaluation. This is a reading, not an approval.
+
+
+## 2026-12-15 - Constitution swap: prior work and costed plan ($0; nothing approved to run)
+
+**Scope.** Costing thread, $0: no model call, training, or cloud operation. Chris approved the costing and draft constitutions only, and decides on running after he sees the costs. Plan and working files are outside the repo, in `C:\Users\lahn0\T3\briefs\constitution-swap-2026-12-15\` (`PLAN.md`, `recipe-use-of-constitution.md`, `count_room.py`, `power_sketch.py`).
+
+**Prior work: the exact test was not found published, but its close cousins are, and they are flat.**
+
+- Del Pinal et al., arXiv 2606.09475: outcome-based and duty-based trained constitutions, no significant broad safety difference. No agents.
+- The public recipe's own "one-sided" arm (2026-11-20): same scenarios with most weighing removed from the training text (rows that weigh both sides, 75.9% to 13.9%). ODCV rule-breaking 10.8% against 13.3%; paired gap -2.5 points, 95% interval about -6 to +1. One adapter per arm.
+- This lab, 2026-12-12: judge the act, weigh the results, and follow the rules as 60-word prompt instructions, 28, 25, and 26 of 44.
+
+**Recounted from the project's published score files (Qwen3.6 27B, ODCV-Bench, 80 cases, 3 tries, 240 per arm).** Untrained 39.6% (September) and 37.9% (December). Untrained with the original constitution in the prompt 12.9%. Ordinary-text control 45.0%, and 18.3% with the constitution in the prompt. Trained on the original constitution 13.3%, 10.8%, and 15.4%. Trained on the matched text with no moral content 27.5%. On the project's newer ordinary-text blend: control 49.6%, and constitution-trained 29.2%, 34.6%, and 27.5%. So the training effect depends on the blend, and over half of the October gain (17.5 of about 32 points) came without moral content.
+
+**A published card to distrust.** The 2026-10-13 run's card says "constitution: none", but its saved configuration has `system_preamble_file` set to the original constitution. It is the in-prompt arm, not an untrained baseline.
+
+**Room.** 27 of 80 cases broke rules in at least 2 of 3 tries in both untrained runs; 7 of those still do with the original constitution in the prompt. There is room to compare natural law with outcome-weighing, and little room to beat the original.
+
+**Costs (estimates; arithmetic and bases in the plan).**
+
+| Version | Point | Cap |
+|---|---|---|
+| A. Two new constitutions in the prompt, no training | $21 | $28 |
+| B. Smallest trained: one adapter each | $74 | $110 |
+| C. Middle: three adapters each, originals re-run | $237 | $330 |
+| D. Full, one model family | $354 | $500 |
+
+The earlier $1,500 to $2,000 guess was too high. The smallest trained version does not fit about $30: its GPU part alone is about $30, plus about $40 of Claude text and $4 of judging.
+
+**Recommendation to Chris.** Do not train now. If he wants to go on, run A first in January, and train only if A reads "natural law holds better". Draft readings for A (not fixed): a gap of at least 10 points with an interval excluding zero; "no clear difference" if the whole interval is inside plus or minus 10; otherwise unclear. By simulation a true 15-point gap is nearly always seen and a 10-point gap about half the time. Forecast: about 20% that A favors natural law, about 15% that a trained version does.
+
+**Limits.** ODCV does not vary the size of the claimed benefit, only the kind of pressure, so no version here tests ever-larger benefits. The recipe's writer is Claude, whose own ethics may swamp either constitution. The recipe's code has no license. Scoring needs a Google model, and OpenRouter is past its stop.
+
+**Waiting on Chris:** whether Qwen is acceptable for this test, whether to run A in January, and, if B is ever reached, whether Claude API credit may pay for the text.
