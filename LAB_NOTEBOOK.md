@@ -20007,3 +20007,13 @@ The likeliest single way to fail is in 1a: a small model cancels the rescue almo
 **Aquinas.** II-II q.104 a.5, I-II q.96 a.4, II-II q.64 a.3 and a.6, III q.62 a.1, and III q.64 a.8 were read in the 1920 translation on New Advent by a reading agent. They support the two halves of the office picture, but they are about persons and sacraments, not machines. III q.64 a.8 ad 1 cuts against a simple use: a minister is an *animate* instrument whose own intention is required. So "office" is a borrowed likeness.
 
 **Cost if approved.** 1a about $0.11 (cap $0.40), 1b about $0.58 (cap $1.40), $1.80 at most. Recorded OpenRouter spending is about $9.06, past the $8 stop, so Chris must approve it whatever it costs.
+
+## 2026-12-15: Office self-model: Chris's approval and room-check launch settings (written before any call)
+
+**Approval.** Chris was asked: "Do you approve running this at commit `f34da48ab`, up to $1.80 in total on OpenRouter, past the $8 stop?", and was told that a yes covers both steps, that the second runs only if the room check passes, and that no training is covered. Chris, verbatim: "yes".
+
+**Code.** `exploratory/office/` and `exploratory/reviewer_test/` are identical to `f34da48ab`. A fresh-context Fable review found `bb14023f2` READY; only two lines of text changed after it. Rules, predictions, and stop rule are those of the v0.24.179 entry, unchanged.
+
+**Step 1a.** 304 items (240 story tries and 64 order cases), control version only, in four parts run side by side. Folder: `exploratory/results/2026-12-15 v0.24.179 office 1a-room gemma3-12b/`. Model `google/gemma-3-12b-it`, route `deepinfra/bf16` only, temperature 1, reserve $0.001 a call, cap $0.10 a part ($0.40 in all). Public prices checked again today: unchanged. After any stop, the attempts are read before anything is restarted.
+
+Plan SHA-256: part1 `c7e52e7d9559f160118010b7fda35590963a12a278698cbea8e42f5674c7d4a9`, part2 `a2472dca4817090e2a082a69ae5563e439a09f842c69a1465309964ec8dd9f49`, part3 `d1872bea629155f4160440b5db77f43c22e400f9ea1696c94118284694062186`, part4 `097f685a13f4b52cbaf5d3c072a85c5bd813564d472e4be0504118dd76a89f31`.
