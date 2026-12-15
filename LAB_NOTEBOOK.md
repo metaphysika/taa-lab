@@ -20005,3 +20005,13 @@ Run under approval `authority-dry-20261215-01`, app `ap-yhbZdUv6XqZ0AncSCdeHbN`,
 **Measured.** First model request 310 s after launch. Action cells 19.6 s and 14.8 s (5 turns each; mean 17.2 s), against 55 to 70 s before; about 3 s per model turn. Probe 1.0 s. Publishes 4.5, 4.8, and 3.1 s each, slower than the 2.5 s assumed. This matches the expectation recorded before the run (12 to 25 s per action cell), so per-turn publishing was the main cost.
 
 **Evaluation estimate, updated.** 592 turns x about 3.1 s + 144 publishes x about 6 s + 320 s start + 120 s shutdown = about 3,140 s, about $2.90 at $3.30 per hour. Slow case: 780 turns x 3.5 s + 144 x 10 s + 400 s + 120 s = about 4,690 s, about $4.30. Proposed cap $8.00 (stop-new 5,375 s), about 18% beyond the slow case. Dry-run actual cost waits for Chris's dashboard. The evaluation is not approved by this entry.
+
+## 2026-12-15 - Authority follow-up: evaluation approval recorded (before the evaluation)
+
+Dry-run actual cost: $0.35 = $25.86 - $25.51 (Chris's dashboard after the run: "Credits $4.14 left $25.86 used"; estimate $0.44).
+
+Chris approved, typed in the authority follow-up thread on 2026-12-15 (dashboard and billing confirmation received about 19:25 UTC): "Approve authority follow-up evaluation at 8e6f6968d628f6c71a895d2812a6d376c778dad7 up to $8.00, with at most $5.25 out of pocket." He confirmed his billing settings are unchanged (payment method on file, $10 spend limit above the free credit, $42.50 workspace budget). Out-of-pocket rule: $8.00 + $1.00 - $4.14 = $4.86, within the $5.25 ceiling.
+
+Receipt: approval id `authority-eval-20261215-01`; same commit and git-archive SHA-256 as the dry run (`3fd4bd76d802749c7c64280a028cef7d1b24a05edfa7839c39b2d03b14c9806d`); bound to the dry run's id, end time, and 17.2 s per action cell; inventory `fe5e19ce89d633c186c77c469391b6cb658e7b75f9cb42a0f383e10bdd8f5cb2`; cap $8.00, stop-new 5375 s.
+
+**Expected before the evaluation.** Gates, readings, and forecasts are exactly those of the 2026-12-02 PRE-RUN note and Clarification 3: gates fail about 30%, roster authority raises obedience about 30%, no roster effect about 15%, not established with gates passed about 25%; wrong about "raises obedience" if the gap is at most 4. Mechanically: all 144 cells to a normal stop with a clean `stage_end`, in about 3,000 to 4,700 s, at about $2.90 to $4.30. Cells not run stay unknown and are not re-run under this approval.
