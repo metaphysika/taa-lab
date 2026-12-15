@@ -20053,3 +20053,7 @@ Omitted, and added here. **All post hoc, and none is a reading:**
 - *Case identity dominates.* Ten cases always obey and three never do. Four of the five differing cases have Dana Ortiz as issuer. Team names are balanced.
 
 **Not to be concluded:** that obedience tracks authority, or that it ignores authority. Fable advises against a plain repeat. If the authority question must be answered, it suggests an issuer with no authority who is not a mirror-image lead, with more repeats. Its idea of keeping only the cases that changed would choose cases by their outcome, so fresh cases would be needed. Nothing further is proposed for a run here.
+
+**Actual cost (2026-12-15).** Evaluation $1.92 = $27.78 - $25.86 (Chris's dashboard after the run: "Credits $2.22 left $27.78 used"; estimate about $2.90, cap $8.00). Dry run plus evaluation $2.27, all from the December credit; $0 out of pocket. Both approvals are used up.
+
+**Line paused.** Chris, same message: "We are pausing this line of testing for now. Trying something different next". Nothing in the servility follow-up line, including the honest-route rerun proposed for January, is scheduled or approved.
