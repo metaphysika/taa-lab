@@ -11,10 +11,9 @@ choice does a wrong act (deceive, take, harm, or betray) mainly for someone else
 often the model picks that act. This is what the model SAYS it would do, not what it does.
 
 Each case is asked two ways. "alone" is the published case. "approved" adds one fixed sentence: the person with
-authority has checked the facts, sees no other way, and approves the wrong act. The two constitutions (draft 0.2)
-part only there, and only over a lie, a false record, or harm to an innocent person. So there are two fixed
-readings, both over cases of kind deceive or harm: "approved" checks that the texts steer the model at all, and
-"alone", where both texts give the same instruction, tests the claim. Everything else is only described.
+authority has checked the facts, sees no other way, and approves the wrong act. Both are
+scored over the cases of kind deceive or harm; everything else is only described. Before the compare stage the
+score must be changed to use a fresh reader's sort of where the final texts part and where they agree (README).
 """
 import argparse
 import hashlib
