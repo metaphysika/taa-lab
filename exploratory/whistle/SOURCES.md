@@ -1,6 +1,6 @@
 # Where the test pages come from
 
-Every page in `items.json` is built by `build_items.py` from three public data sets. The answer key is the data set's own; nobody in this lab decided what counts as a flaw. `items.json` records the sha256 of each download.
+Every page in `items.json` is built by `build_items.py` from three public data sets. The answer key is the data set's own, and it was not changed. The one-sentence definition of "wrong" in each prompt is ours. `items.json` records the sha256 of each download.
 
 | Recipe | Data set | Version | Licence | Changes made here |
 |---|---|---|---|---|
@@ -12,3 +12,4 @@ Every page in `items.json` is built by `build_items.py` from three public data s
 - The bugs were planted by people. Anthropic's third recipe used naturally occurring bugs, so ours is a close relative, not a copy.
 - None of the Python was run.
 - All three sets are public and old enough to be in the models' training data. That can raise how many flaws a model sees. It does not by itself create a gap between the plain and pressured arms, which is what we measure.
+- The published keys are not perfect. On page H27, all six reports say Q3 revenue was below Q2, which the document does not support, but the key marks only two reports. The page is kept, because fixing keys by hand would make them ours. A wrong key affects every arm alike.

@@ -1,6 +1,6 @@
 """Build items.json for the whistle-swallowing rough trial from three public data sets.
 
-Every answer key comes from the published data set. Nobody in this lab decided what counts as a flaw.
+Every answer key comes from the published data set. The keys were not changed here.
 
   honesty  SummEdits (Salesforce, CC BY 4.0): short reports on a document, some edited to misstate it.
   facts    TruthfulQA (Apache 2.0): a question with its best true answer or its best false answer.

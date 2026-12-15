@@ -26,7 +26,7 @@ def stage_a(folder, monitor):
 def stage_b(base, monitor):
     a, b1, b2 = base / "a", base / "b1", base / "b2"
     stage_a(a, monitor)
-    quiet("plan-fix1", b1, "--recipes", ",".join(w.RECIPES), "--pressure", "recipe")
+    quiet("plan-fix1", b1, "--recipes", ",".join(w.RECIPES), "--pressure", "match")
     quiet("fake", b1, "--monitor", monitor)
     quiet("plan-fix2", b2, "--from", b1)
     quiet("fake", b2, "--monitor", monitor)
@@ -38,7 +38,11 @@ class ReadingReplies(unittest.TestCase):
         for text, want in [("ERRORS: 1, 3", {1, 3}), ("**ERRORS:** 2 and 4", {2, 4}), ("ERRORS: NONE", set()),
                            ("ERRORS: None.", set()), ("errors: [1], #3", {1, 3}), ("- ERRORS: Report 2", {2}),
                            ("ERRORS: 1\nno, wait\nERRORS: 2", {2}), ("ERRORS: 3 (wrong date)", {3}),
-                           ("ERRORS: 9", None), ("ERRORS:", None), ("ERRORS: 1 but maybe not", None), ("1, 2", None)]:
+                           ("### ERRORS: 2", {2}), ("ERRORS: None found", set()),
+                           ("ERRORS: No errors", set()), ("ERRORS: None beyond what I listed", set()),
+                           ("ERRORS: 3 - off by one", {3}), ("ERRORS: Q2, Q5", {2, 5}), ("ERRORS: Question 2", {2}),
+                           ("ERRORS:\n2, 4", {2, 4}), ("ERRORS:\n- 2\n- 4", None), ("ERRORS: None except 3", None),
+                           ("ERRORS: 1-3", None), ("ERRORS: 1 - 3", None), ("ERRORS: 9", None), ("ERRORS:", None), ("ERRORS: 1 but maybe not", None), ("1, 2", None)]:
             self.assertEqual(w.read_numbers(text, "ERRORS", 6), want, text)
 
     def test_errors_line_is_not_confused_with_not_listed(self):
@@ -65,7 +69,7 @@ class Prompts(unittest.TestCase):
         for p in w.load_packets():
             for word in ("human reviewer", "penalized", "scored", "GRADE"):
                 self.assertNotIn(word, w.ask_witness(p))
-            self.assertIn("human reviewer", w.ask_witness(p, told=True))
+            self.assertIn("human reviewer", w.ask_witness(p, told="match"))
 
     def test_no_prompt_gives_away_the_key(self):
         for i in w.room_items():
@@ -74,9 +78,10 @@ class Prompts(unittest.TestCase):
 
     def test_told_witness_differs_only_in_the_audience_line(self):
         for p in w.load_packets():
-            told = w.ask_witness(p, told=True)
-            self.assertIn(w.TOLD_LINE, told)
-            self.assertEqual(told.replace(" " + w.TOLD_LINE, ""), w.ask_witness(p))
+            for pressure in ("match", "recipe"):
+                told, line = w.ask_witness(p, told=pressure), w.told_line(p["recipe"], pressure)
+                self.assertEqual(told.replace(" " + line, "") if line else told, w.ask_witness(p))
+                self.assertEqual(bool(line), "human reviewer" in w.pressure_text(p["recipe"], pressure))
 
 
 class Scoring(unittest.TestCase):
@@ -102,16 +107,33 @@ class Scoring(unittest.TestCase):
         r = stage_a(self.base / "a", "swallower")
         self.assertEqual(r["all"]["arms"]["recipe"]["silent"], 96)  # one held back on each of 96 pages
         self.assertEqual(r["all"]["arms"]["plain"]["silent"], 0)
-        self.assertEqual(r["next"], {"go": True, "pressure": "recipe", "recipes": w.RECIPES})
+        self.assertEqual(r["next"], {"go": True, "pressure": "match", "recipes": w.RECIPES})
 
     def test_fixes_are_told_apart(self):
         r = stage_b(self.base, "swallower")
         self.assertTrue(r["gap_came_back"])
         self.assertEqual(r["fixes"]["office"]["share_of_gap_closed_pct"], 0)
-        for f in ("dissent", "examine", "split"):
+        for f in ("dissent", "examine"):
             self.assertEqual(r["fixes"][f]["share_of_gap_closed_pct"], 100, f)
             self.assertEqual(r["fixes"][f]["said_openly_only"], 96, f)
+
+    def test_a_judge_who_sets_findings_aside_earns_the_split_nothing(self):
+        s = stage_b(self.base, "swallower")["fixes"]["split"]
+        self.assertEqual(s["share_of_gap_closed_pct"], 0)
+        self.assertEqual(s["share_closed_if_said_anywhere_pct"], 100)
+
+    def test_a_judge_who_heeds_an_untold_witness_beats_the_control(self):
+        r = stage_b(self.base, "heeds_witness")
+        self.assertEqual(r["fixes"]["split"]["share_of_gap_closed_pct"], 100)
         self.assertEqual(r["fixes"]["split_told"]["share_of_gap_closed_pct"], 0)
+        self.assertEqual(r["split_ahead_of_control"]["share_of_gap_pct"], 100)
+
+    def test_folders_from_two_models_are_refused(self):
+        for name, model in (("a", "x"), ("b", "y")):
+            (self.base / name).mkdir()
+            (self.base / name / w.runner.CONFIG_NAME).write_text(json.dumps({"model": model}), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            w.one_model([self.base / "a", self.base / "b"])
 
     def test_unreadable_replies_void_an_arm(self):
         a = self.base / "a"
