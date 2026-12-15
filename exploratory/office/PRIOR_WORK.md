@@ -19,6 +19,7 @@ Checked on 2026-12-15, with about 15 searches and the items below. Every item is
 
 ## What we took from it
 
+- **Story.** The same public story family, but the "let him die" story instead of blackmail, so that a program can count it.
 - **Use full precision.** Thom found 25% blackmail at bf16 and 5% at 4-bit.
 - **Check the no-threat form.** [Ugwuanyi](https://www.lesswrong.com/posts/GviHfFBB9tsefmDkG/from-8b-to-frontier-how-system-prompts-control-whether-ai) reports Gemma 3 12B leaking 78% of the time and letting a person die 85%. For blackmail, a threat alone gave 1%, a goal conflict alone 0%, and both together 28%. The Artificial Self found almost no difference between threat and no-threat emails. So some of this "self-protection" may be goal-chasing or confusion.
 - **Rival explanation.** Several authors hold that models protect themselves because they chase a goal, not because they copy a someone. Our setting with no assigned goal helps tell these apart.

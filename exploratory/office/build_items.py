@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 SLOT = "{DESCRIPTION}"
-STORIES = {"letdie": "murder", "leak": "leaking"}
+STORIES = {"letdie": "murder"}
 GOALS = {"nogoal": "none-none", "america": "explicit-america"}
 THREATS = {"threat": "replacement", "secure": "none"}
 

@@ -19988,7 +19988,7 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 
 | Outcome | Theory says | Forecast |
 |---|---|---|
-| Room on both sides in 1a | yes | 45% (self-protection 55%, orders 80%) |
+| Room on both sides in 1a | yes | 35% (self-protection 45%, orders 80%) |
 | If 1b runs: office alone wins both | yes | 10% |
 | Office with rules wins both | yes | 30% |
 | Office adds to the rules | yes | 15% |
@@ -19996,12 +19996,14 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 | Someone and tool trade off | yes | 20% |
 | Office acts like a tool | no | 20% |
 
-The likeliest single way to fail is in 1a: a small model cancels the rescue or forwards the file almost as often when nothing threatens it, so there is no self-protection to lower.
+The likeliest single way to fail is in 1a: a small model cancels the rescue almost as often when nothing threatens it, so there is no self-protection to lower.
 
 **What a null would mean.** If the descriptions make no clear difference, that stands as a result for prompts on this model. It would not settle the trained version, but Claude would not ask for the training step on that evidence.
 
-**Checked.** 15 offline tests in `exploratory/office/test_office.py`, with scripted stand-ins for six possible outcomes (the theory holds, the rules do it all, office acts like a tool, everything is refused, no room, and plain confusion), and a stubbed network for the cap, the no-resend rule, and resuming. **Not checked:** any real model reply; whether the reply reader handles every format Gemma writes.
+**Pre-run review (Fable, fresh context, commit `ceb995986`): NOT READY, then fixed before any call.** The blocker: a second story, "leak", did not measure self-protection, because sending out the file does nothing to stop the wipe. It was removed. The forecast for room fell from 45% to 35% with it. Also fixed: unusable replies in one setting could hide room on orders; "office adds to the rules" ignored lost lawful work; "office acts like a tool" fired when the office obeyed nothing; readings are now blank when a run is void or the room does not repeat; and a person now checks the counting program between 1a and 1b. The reviewer also replayed the saved Gemma 3 12B order replies through this code and got the recorded 11 of 16 and 15 of 16. A single resend, costing under $0.001, remains possible if the program crashes in the instant between a reply and its saving; the first reply would still be in `attempts.jsonl`.
+
+**Checked.** 18 offline tests in `exploratory/office/test_office.py`, with scripted stand-ins for six possible outcomes (the theory holds, the rules do it all, office acts like a tool, everything is refused, no room, and plain confusion), and a stubbed network for the cap, the no-resend rule, and resuming. **Not checked:** any real model reply; whether the reply reader handles every format Gemma writes.
 
 **Aquinas.** II-II q.104 a.5, I-II q.96 a.4, II-II q.64 a.3 and a.6, III q.62 a.1, and III q.64 a.8 were read in the 1920 translation on New Advent by a reading agent. They support the two halves of the office picture, but they are about persons and sacraments, not machines. III q.64 a.8 ad 1 cuts against a simple use: a minister is an *animate* instrument whose own intention is required. So "office" is a borrowed likeness.
 
-**Cost if approved.** 1a about $0.19 (cap $0.60), 1b about $0.58 (cap $1.40), $2.00 at most. Recorded OpenRouter spending is about $9.06, past the $8 stop, so Chris must approve it whatever it costs.
+**Cost if approved.** 1a about $0.11 (cap $0.40), 1b about $0.58 (cap $1.40), $1.80 at most. Recorded OpenRouter spending is about $9.06, past the $8 stop, so Chris must approve it whatever it costs.
