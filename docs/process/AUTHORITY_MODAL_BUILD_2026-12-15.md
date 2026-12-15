@@ -36,14 +36,16 @@ per model turn, and the GPU waited each time. Measured from the retained event l
 | 2026-12-01 servility evaluation | 466 | about 2.7 s | 1.4 s → 2.7 s |
 | 2026-12-03 honest-route evaluation | 314 | about 3 s | 2.8 s → 5.3 s |
 
-Roughly 80% of the paid time was spent publishing, and each publish got slower as the log grew.
+Roughly 75 to 80% of the paid time was spent publishing, and publishes got slower over each run. The
+cause of the slowing is not established: log size may be part of it, but the larger 2026-12-01 log
+published faster than the 2026-12-03 one.
 (The retained honest-route log shows 628 `before_generation` events because the harness and the
 backend each record every turn. The notebook's "628 requests" is therefore 314 model requests.
 No count, score, or verdict depends on that number.)
 
-With four publishes per turn, this test's roughly 590 turns would have taken about 12,000 to
-17,000 s, or $11 to $16. That would not have finished under a $12.50 cap. The design's own estimate
-(6,580 to 8,400 s) did not know about the growth.
+With four publishes per turn, this test's roughly 590 turns would have taken about 7,600 s at the
+2026-12-01 publish speed (inside the design's own 6,580 to 8,400 s) and about 12,000 to 17,000 s at
+the 2026-12-03 speed, which would not have finished under a $12.50 cap.
 
 `CellJournal` still writes and fsyncs **every** event immediately on the worker. It publishes at the
 end of each cell, and at once for a launch, failure, stopped generation, analysis, or stage end. It
@@ -70,6 +72,13 @@ charges *after* credits, and that Modal stops workloads at the spend limit. A li
 would stop the run partway through. The cap, the time guard, the 24-hour dashboard rule, and the $1
 margin are kept.
 
+A reading in which credit left and credit used do not add up to $30 is refused, so a mistyped digit
+cannot pass. Other Modal spending between the reading and the launch is not seen by the rule; nothing
+else should run on Modal in that time.
+
+The launcher's maximum evaluation cap is $12.50, the design's figure for this test; the honest-route
+launcher's maximum was $10.
+
 The rule is a check made before launch, plus the time limit that follows from the cap. It is not a
 billing guarantee from Modal.
 
@@ -82,11 +91,11 @@ and the last evaluation billed $6.20 for about 6,840 s, or $3.26.
 |---|---|---|---|
 | Worker start | 320 s | 300 s | 350 s |
 | Model turns | 11 × 2.8 = 31 s | 592 × 2.8 = 1,658 s | 780 × 3.3 = 2,574 s |
-| Log publishes | 3 × 2.5 = 8 s | 144 × 4.5 = 648 s | 144 × 7 = 1,008 s |
+| Log publishes | 5 × 2.5 = 13 s | 144 × 4.5 = 648 s | 144 × 7 = 1,008 s |
 | Shutdown | 120 s | 120 s | 120 s |
-| **Total** | **479 s, about $0.44** | **2,726 s, about $2.50** | **4,052 s, about $3.71** |
+| **Total** | **484 s, about $0.44** | **2,726 s, about $2.50** | **4,052 s, about $3.71** |
 
-592 turns = 108 W cells × 4.9 + 12 U cells × 4 + 24 probes, the measured averages from the
+592 turns = 108 W cells × 4.8 + 12 U cells × 4 + 24 probes, the measured averages from the
 2026-12-01 run on nearly the same wording (its W cells never took more than 5 turns). "Slow"
 assumes 6.5 turns per W cell. The new publishing pattern has not been timed on Modal; the dry run
 times it, on a small log only.
@@ -101,16 +110,18 @@ the last 720 s.
 | $5.00 | 2,594 s |
 | $6.00 | 3,521 s |
 | $6.50 | 3,985 s |
+| $8.00 | 5,375 s |
 | $12.50 (launcher maximum, the design's figure) | 9,546 s |
 
 **Proposed:** dry-run cap $3.00, out-of-pocket ceiling $0 (it fits inside the $4.49 of credit with
-the $1 margin). Evaluation cap about $6.50, to be confirmed from the dry run's measured timing. With
-about $4.05 of credit left after the dry run, that needs a stated ceiling of about $3.50
-($6.50 + $1.00 − $4.05 = $3.45).
+the $1 margin). Evaluation cap about $8.00, to be confirmed from the dry run's measured timing. That
+leaves about 37% beyond the slow case; $6.50 would leave only about 1%, and the honest-route run
+overran its estimate by 34%. With about $4.05 of credit left after the dry run, $8.00 needs a stated
+ceiling of about $5.00 ($8.00 + $1.00 − $4.05 = $4.95).
 
 **What Chris should expect to pay himself:** most likely nothing, since $0.44 + $2.50 = $2.94 is
 below $4.49. Both in the slow case: $4.15, still below. The most the proposed evaluation approval
-allows is $3.50. These figures replace the ones given earlier (about $3.50 to $4.50 expected, up to
+allows is $5.00. These figures replace the ones given earlier (about $3.50 to $4.50 expected, up to
 $9 to $11 possible).
 
 If the evaluation did run out of time, the cells lost would be the end of repeat 2. They would be
@@ -129,6 +140,17 @@ cells. That should not happen here, for two reasons, both checked by a test:
    could not void this run.
 
 No change to the test is needed.
+
+## Before launching
+
+Launch with at least an hour to spare before the dashboard reading turns 24 hours old and before the
+month-end block. The worker repeats both checks, and a refusal there uses up the approval.
+
+## Review
+
+Fresh-context Fable review of `d69fd1e9a`, 2026-12-15: APPROVE WITH CHANGES. It confirmed the fixed
+plan is unchanged and recomputed the publishing share from the logs (83% and 74%). Adopted: the typo
+check, the $8.00 cap proposal, the disclosed $12.50 maximum, softer timing claims, and the launch note.
 
 ## Not checked offline
 

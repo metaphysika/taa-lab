@@ -134,6 +134,8 @@ def check_funds(dashboard, cap, ceiling):
     left, used = dashboard.get('remaining_headroom_usd'), dashboard.get('used_usd')
     if not money(left) or not money(used) or left > MONTHLY_CREDIT:
         raise ValueError('dashboard credits left and used required')
+    if abs(left - max(0.0, MONTHLY_CREDIT - used)) > .011:  # one cent of rounding
+        raise ValueError('credits left and used must add up to the $30 credit; check for a typo')
     already = max(0.0, used - MONTHLY_CREDIT)
     worst = round(already + max(0.0, cap + MARGIN - left), 2)
     if worst > ceiling:

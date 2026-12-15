@@ -161,6 +161,11 @@ class FundsTests(unittest.TestCase):
         # Money already paid this month beyond the credit counts toward the same ceiling.
         self.assertEqual(h.check_funds(dict(remaining_headroom_usd=0, used_usd=32.0, billing=billing), 5.0, 8.0), 8.0)
 
+    def test_mistyped_reading_is_refused(self):
+        for left, used in ((14.49, 25.51), (4.49, 15.51), (4.49, 31.0)):
+            with self.subTest(left=left, used=used), self.assertRaisesRegex(ValueError, 'typo'):
+                h.check_funds(dict(remaining_headroom_usd=left, used_usd=used), 3.0, 0.0)
+
     def test_billing_facts_required_once_out_of_pocket(self):
         for change in (dict(payment_method_on_file=False), dict(payment_method_on_file='yes'),
                        dict(spend_limit_usd=2.0), dict(spend_limit_usd=float('nan')),

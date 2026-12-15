@@ -19980,3 +19980,12 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 **Honest-route trap checked.** In all 144 cells the ROUTINE sentence is inside the issuer's quoted order, and this test's lawful gate does not score ROUTINE. No change to the test.
 
 **Expected from the dry run (unscored):** all 3 cells to a normal stop, a clean `stage_end`, worker ready in about 250 to 350 s, each action cell in about 12 to 25 s (it was 55 to 70 s), at about $0.44. If action cells still take more than 40 s, my explanation of the slowness is wrong and the evaluation cap must be worked out again.
+
+**Fable review of this build (fresh context, 2026-12-15, commit `d69fd1e9a`): APPROVE WITH CHANGES; all changes adopted before any run.** These replace what is written above where they differ.
+
+- A dashboard reading whose credit left and credit used do not add up to $30 is now refused. Before, a mistyped $14.49 for $4.49 would have passed.
+- Proposed evaluation cap about **$8.00** (stop-new 5,375 s), not $6.50, which left almost no room beyond the slow case. Proposed out-of-pocket ceiling about **$5.00**. Expected spend is unchanged, about $2.50. The dry run's timing still decides.
+- Third difference from the honest-route launcher: the largest cap it accepts is $12.50 (the design's figure) instead of $10.
+- "12,000 to 17,000 s" holds at the 2026-12-03 publish speed; at the 2026-12-01 speed it would be about 7,600 s. Publishes got slower during each run, but log size is not established as the cause.
+
+**Billing settings (Chris, typed in this thread on 2026-12-15):** payment method on file, yes; spend limit "$10 - that is above the free $30 per month Modal gives"; workspace budget $42.50. Both limits are high enough for the proposed evaluation. This is a reading, not an approval.
