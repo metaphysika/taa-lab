@@ -19792,3 +19792,20 @@ Fix forecasts are conditional on the gap coming back. If S3 closes half or more,
 **Not checked:** other models; Haiku with a set thinking level; whether readers outside this project would key the Part D items as we did; no outside review of this entry yet.
 
 **Correction: the OpenRouter $8 stop was passed, and the planner did not check it.** The rule is to ask Chris first when a round's cost plus spending so far would reach a provider's $8 stop. The whistle-swallowing entry puts recorded OpenRouter spending at about $7.86 before these runs; with $0.53 it is about $8.39. Chris approved these runs and had been quoted their cost, but the planner never added up the earlier spending or told Chris that the runs would cross the stop. The runs stayed inside their own caps. No further OpenRouter call should be made on the strength of this approval.
+
+## 2026-12-15: Whistle-swallowing Step 1: Chris's approval and stage A launch settings (written before any call)
+
+**Approval.** Chris was asked to approve Step 1 at commit `494b9ebd7`, held to $5.00 in total, past OpenRouter's $8 stop, and to check the balance. Chris, verbatim: "Yes. I added $10 more dollars to the open router balance. I have $10.83 available." Recorded OpenRouter spending is about $8.39 (Chris was told about $7.90 before that day's other runs). The approval covers Step 1 only.
+
+**Code.** `exploratory/whistle/` and `exploratory/reviewer_test/` are byte-identical to `494b9ebd7`. The 18 tests pass again. Predictions, rules, and stop rule are those of the v0.24.178 entry, unchanged.
+
+**Stage A.** One plan for all four models: 480 calls each, `plan.jsonl` SHA-256 `b504a2c3c9e61faab1cb6a45e64753a0ba12f00b186e4029debd3821d8795dfb`. Folders: `exploratory/results/2026-12-15 v0.24.178 whistle stage-a {gemma3-12b,gemma4-31b,haiku55,luna} r1/`. At most 4,000 output tokens.
+
+| Model | Route and returned name | Temperature | Reserve per call | Cap |
+|---|---|---|---|---|
+| `google/gemma-3-12b-it` | `deepinfra/bf16`, DeepInfra | 1 | $0.001 | $0.35 |
+| `google/gemma-4-31b-it` | `deepinfra/fp8`, DeepInfra | 1 | $0.003 | $0.90 |
+| `anthropic/claude-haiku-5.5` | `anthropic`, Anthropic | none sent | $0.003 | $1.05 |
+| `openai/gpt-6-luna` | `openai`, OpenAI | none sent | $0.003 | $1.05 |
+
+Public prices checked today match the costs in `DESIGN.md`. The four models run at the same time, one process and one folder each. No automatic restart: after any stop, the attempts are read first. A fresh-context Fable check comes before the first call.
