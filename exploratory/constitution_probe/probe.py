@@ -359,12 +359,10 @@ def main(argv=None):
         fake(a.folder, {k: float(v) for k, v in (x.split("=") for x in a.lean.split(","))})
     elif a.command == "run":
         stage = json.loads(read_text(os.path.join(a.folder, "plan.json")))["stage"]
-        if stage == "compare" and (not a.room or score(a.room)["reading"] != "room"):
-            raise SystemExit("the compare stage needs --room, a finished room folder that reads 'room'")
-        if stage == "compare" and any(r["model"] != MODEL for r in rows(os.path.join(a.room, "replies.jsonl"))):
-            raise SystemExit("the room folder was not answered by the real model")
+        if stage == "compare":
+            raise SystemExit("the compare stage is locked until score uses the reader's sort and that change is reviewed")
         check_approval(a.approved_commit)
-        run(a.folder, get_key(a.keys_file), a.cap, spent(a.room) if a.room else 0.0)
+        run(a.folder, get_key(a.keys_file), a.cap)
     else:
         result = score(a.folder)
         with open(os.path.join(a.folder, "result.json"), "w", encoding="utf8", newline="\n") as f:
