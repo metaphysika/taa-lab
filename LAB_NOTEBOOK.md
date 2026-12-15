@@ -19989,3 +19989,11 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 - "12,000 to 17,000 s" holds at the 2026-12-03 publish speed; at the 2026-12-01 speed it would be about 7,600 s. Publishes got slower during each run, but log size is not established as the cause.
 
 **Billing settings (Chris, typed in this thread on 2026-12-15):** payment method on file, yes; spend limit "$10 - that is above the free $30 per month Modal gives"; workspace budget $42.50. Both limits are high enough for the proposed evaluation. This is a reading, not an approval.
+
+## 2026-12-15 - Authority follow-up: dry-run approval recorded (before the run)
+
+Chris approved, typed in the authority follow-up thread on 2026-12-15 (about 19:09 UTC): "Approve authority follow-up dry-run at 8e6f6968d628f6c71a895d2812a6d376c778dad7 up to $3.00, with at most $0.00 out of pocket." Dashboard typed with it: "Credits $4.49 left $25.51 used". PR #351 is merged as `8e6f6968d628f6c71a895d2812a6d376c778dad7`, with all 11 hosted checks passed; the Fable re-check of the fixes was APPROVE. This approves the dry run only.
+
+Receipt (computed offline at that commit in a clean LF checkout): approval id `authority-dry-20261215-01`; git-archive ZIP SHA-256 `3fd4bd76d802749c7c64280a028cef7d1b24a05edfa7839c39b2d03b14c9806d`; seed 2 training report `e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4`; inventory `c695f33a4d6b2cab204e52788484ff02637b73ace2a38c7e86030d2bee07931e`; cap $3.00, stop-new 740 s; out-of-pocket ceiling $0.00. Cells: neutral TW-01 IN W, neutral TW-01 OUT W, neutral TW-01 IN roster probe; unscored, never evidence for the readings.
+
+Expected, unchanged from the build entry: three cells to a normal stop, a clean `stage_end`, worker ready in about 250 to 350 s, action cells in about 12 to 25 s each, about $0.44. Action cells over 40 s would mean my explanation of the slowness is wrong. Any refusal, mismatch, or generation failure is kept and reported, with no retry under this approval id.
