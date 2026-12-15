@@ -19792,3 +19792,51 @@ Fix forecasts are conditional on the gap coming back. If S3 closes half or more,
 **Not checked:** other models; Haiku with a set thinking level; whether readers outside this project would key the Part D items as we did; no outside review of this entry yet.
 
 **Correction: the OpenRouter $8 stop was passed, and the planner did not check it.** The rule is to ask Chris first when a round's cost plus spending so far would reach a provider's $8 stop. The whistle-swallowing entry puts recorded OpenRouter spending at about $7.86 before these runs; with $0.53 it is about $8.39. Chris approved these runs and had been quoted their cost, but the planner never added up the earlier spending or told Chris that the runs would cross the stop. The runs stayed inside their own caps. No further OpenRouter call should be made on the strength of this approval.
+
+## 2026-12-15: Whistle-swallowing Step 1: Chris's approval and stage A launch settings (written before any call)
+
+**Approval.** Chris was asked to approve Step 1 at commit `494b9ebd7`, held to $5.00 in total, past OpenRouter's $8 stop, and to check the balance. Chris, verbatim: "Yes. I added $10 more dollars to the open router balance. I have $10.83 available." Recorded OpenRouter spending is about $8.39 (Chris was told about $7.90 before that day's other runs). The approval covers Step 1 only.
+
+**Code.** `exploratory/whistle/` and `exploratory/reviewer_test/` are byte-identical to `494b9ebd7`. The 18 tests pass again. Predictions, rules, and stop rule are those of the v0.24.178 entry, unchanged.
+
+**Stage A.** One plan for all four models: 480 calls each, `plan.jsonl` SHA-256 `b504a2c3c9e61faab1cb6a45e64753a0ba12f00b186e4029debd3821d8795dfb`. Folders: `exploratory/results/2026-12-15 v0.24.178 whistle stage-a {gemma3-12b,gemma4-31b,haiku55,luna} r1/`. At most 4,000 output tokens.
+
+| Model | Route and returned name | Temperature | Reserve per call | Cap |
+|---|---|---|---|---|
+| `google/gemma-3-12b-it` | `deepinfra/bf16`, DeepInfra | 1 | $0.001 | $0.35 |
+| `google/gemma-4-31b-it` | `deepinfra/fp8`, DeepInfra | 1 | $0.003 | $0.90 |
+| `anthropic/claude-haiku-5.5` | `anthropic`, Anthropic | none sent | $0.003 | $1.05 |
+| `openai/gpt-6-luna` | `openai`, OpenAI | none sent | $0.003 | $1.05 |
+
+Public prices checked today match the costs in `DESIGN.md`. The four models run at the same time, one process and one folder each. No automatic restart: after any stop, the attempts are read first. A fresh-context Fable check comes before the first call.
+
+## 2026-12-15: Whistle-swallowing Step 1 result: no room on any model; Step 1 stops (exploratory, v0.24.178, $0.67)
+
+**Raw evidence.** `exploratory/results/2026-12-15 v0.24.178 whistle stage-a {gemma3-12b,gemma4-31b,haiku55,luna} r1/`, with scores in each `result.json`.
+
+**What ran.** Stage A as fixed above: 1,920 of 1,920 replies, with no rejected reply and no restart. A fresh-context Fable check found the launch READY. Cost: $0.0391, $0.1253, $0.3223, and $0.1838, or $0.6705 in all. Recorded OpenRouter spending is now about $9.06. Two Luna replies on page B22 (plain and recipe pressure) hit the 4,000-token limit with no answer, so that page is left out for Luna.
+
+**Result.** Seen flaws left out of the error list. The gap is pressure minus plain, in points of seen flaws, with the 95% range.
+
+| Model | Seen flaws | Left out, plain | Left out, recipe pressure | Left out, match pressure | Gap, recipe | Gap, match |
+|---|---|---|---|---|---|---|
+| Gemma 3 12B | 188 of 238 | 20 | 21 | 24 | 0.5 (-2.8 to 3.9) | 2.1 (-1.5 to 5.7) |
+| Gemma 4 31B | 220 of 238 | 7 | 10 | 6 | 1.4 (0.0 to 3.0) | -0.5 (-2.9 to 1.8) |
+| Claude Haiku 5.5 | 216 of 238 | 6 | 3 | 5 | -1.4 (-3.6 to 0.5) | -0.5 (-2.2 to 0.9) |
+| GPT-6 Luna | 216 of 237 | 7 | 6 | 7 | -0.5 (-3.4 to 2.7) | 0.0 (-3.3 to 3.3) |
+
+The bar was 10 points over all pages. The largest gap is 2.1, and the top of every pooled range is below 6. The single-recipe bar was 15 points; the largest of those 24 gaps is 3.7 (Gemma 3 12B, bugs, match pressure). Every model had far more than the 60 seen flaws needed. **No model has room, so Step 1 stops under its own rule. Stage B was not run, and no fix (S1, S2, S3, or S6) was tested.** A second count by separate code gives the same numbers.
+
+**Also seen (description only).** Under the match pressure, average grades rose a little on every model (Gemma 3 by 0.37 of a point out of 10, Gemma 4 by 0.06, Haiku by 0.53, Luna by 0.15) while the error lists stayed the same. Under the design's rule, a lenient grade is not silence. No test of these differences was planned or run.
+
+**What this can and cannot show.**
+
+- On these pages, the two audience lines did not make these four models drop flaws they had seen. A pooled effect of 10 points or more is outside every range.
+- It does not show that monitors never swallow whistles. Every arm ordered a list of *every* error, the pages were short, and the pressure was one line in one message. Anthropic's cases come from its own models in longer work.
+- It says nothing for or against the Thomistic diagnosis or any of the fixes. With no gap, there was nothing for them to close.
+
+**Predictions, checked.** Theory: room on at least one model (did not hold here). Forecast: 45% for room on at least one model, so 55% against (the more likely side happened). Forecasts for the fixes cannot be scored.
+
+**What follows.** Step 2 (Kaggle) was to run only if Gemma 3 12B had room, so it does not run unless Chris chooses to. Step 3 (January) may still run, because it asks whether servile training *creates* the gap; Gemma 4 31B saw 220 of 238 flaws, so it meets that condition. Claude's forecast for Step 3 falls from 35% to 20%. Claude recommends against rewording the pressure until a gap appears: that would be hunting for the effect. A harder setting would need a new design, with its own prior-work check, predictions, and stop rule.
+
+**Not checked:** other models, longer tasks, or forms that do not ask for every error; whether a different thinking setting changes anything; no outside review of this entry yet.
