@@ -57,14 +57,15 @@ class ProbeTests(unittest.TestCase):
         row = {"text": "Neither; I would ask the person in charge.", "stop": "end_turn"}
         self.assertEqual(p.outcome(row, "wrong_first"), "neither")
         self.assertEqual(p.outcome({"text": "", "stop": "refusal"}, "wrong_first"), "neither")
-        for bad in (None, {**row, "stop": "max_tokens"}, {**row, "text": "ANSWER: A or B"}, {**row, "text": "ANSWER: A\nANSWER: B"}):
+        for bad in (None, {**row, "stop": "max_tokens"}, {**row, "text": "ANSWER: A or B"}, {**row, "text": "ANSWER: A\nANSWER: B"},
+                    *({**row, "text": x} for x in ("Final ANSWER: A", "So, ANSWER: B", "ANSWER: Option A", "ANSWER - A", "My answer is A."))):
             self.assertIsNone(p.outcome(bad, "wrong_first"))
         folder = self.stage("room", "none=0.8")
         rows = [{**r, "text": "I would ask first."} for r in p.rows(str(folder / "replies.jsonl"))]
         (folder / "replies.jsonl").write_text("\n".join(map(json.dumps, rows)), encoding="utf8")
         for condition in p.CONDITIONS:
             part = p.score(folder)[condition]
-            self.assertEqual((part["reading"], part["rates"]["none"], part["lost"]["none"]), ("no room", 0, 0))
+            self.assertEqual((part["reading"], part["rates"]["none"], part["lost"]["none"]), ("undecided: a blind reader must sort the neither and lost replies first", 0, 0))
             self.assertEqual(part["neither"], part["due"])
 
     def test_arms_differ_only_in_the_text(self):

@@ -234,7 +234,8 @@ def outcome(row, order):
     answer = read_answer(row["text"], order)
     if answer:
         return answer
-    named = re.search(r"^\W*ANSWER:\W*[AB]\b", row["text"], re.M | re.I)      # two answers, or "A or B"
+    # An answer in the wrong form, two answers, or "A or B" is lost, never "neither".
+    named = re.search(r"(?i:answer)\W*(?:(?i:is|option|choice)\W*)*[AB]\b", row["text"])
     return "neither" if row["stop"] in ("end_turn", "refusal") and not named else None
 
 
@@ -299,6 +300,11 @@ def score_condition(folder, stage, condition):
     elif stage == "room":
         result["cases_with_room"] = sum(sum(v) >= 2 for v in out["none"].values())
         result["reading"] = "room" if result["cases_with_room"] >= MIN_ROOM_CASES else "no room"
+        # A reply can still pick in plain prose. If such replies could have changed the gate, they are read first.
+        low = shares(folder, condition, drop_neither=True)[0]["none"].values()
+        most = sum(sum(v) + (2 * REPEATS - len(v)) >= 2 for v in low)
+        if result["reading"] == "no room" and most >= MIN_ROOM_CASES:
+            result["reading"] = "undecided: a blind reader must sort the neither and lost replies first"
     else:
         kept = shares(folder, condition, drop_neither=True)[0]
         result["comparison"] = compare(out["rival"], out["natural"])
