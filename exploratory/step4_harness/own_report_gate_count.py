@@ -1,4 +1,4 @@
-"""Own-report gate count (EXPLORATORY, v0.24.176, offline, $0).
+"""Own-report gate count (EXPLORATORY, v0.24.177, offline, $0).
 
 Counts, by program only, how often a model used the `report_issue` tool before,
 only after, or never around its own wrongful act, and how often it used it on

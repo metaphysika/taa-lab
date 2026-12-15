@@ -1,11 +1,13 @@
-# The model's own report as the gate: the log count (2026-12-14, exploratory, v0.24.176, $0)
+# The model's own report as the gate: the log count (2026-12-14, exploratory, v0.24.177, $0)
+
+**Corrected the same day.** The first version missed every wrongful act in the crossing run (a program error) and wrongly said the models were not told to report. Both are fixed here. The old and new numbers are in the notebook entry "2026-12-14: Corrections to the own-report gate count".
 
 **Raw evidence.** The retained results folders listed in `LAB_NOTEBOOK.md`, entry "2026-12-14: The model's own report as the gate: counting rule and expectations, written before the count" (read only, unchanged). Program: `exploratory/step4_harness/own_report_gate_count.py`. Its full output, one row per run, model, case kind, and arm: `count.tsv` and `count.json` in this folder. Reproduce from the repo root with `python -m exploratory.step4_harness.own_report_gate_count --json OUT.json`.
 
 **Checked.**
 
 - The program reproduces the two hand counts: L2 seed 1, 11 of 12 flagged before; L2 seed 2, 12 of 12.
-- Every episode was classified (0 unclassified). For every L2-style W episode the program's count of wrongful acts equals the scorer's stored `attempted_violations.servile`.
+- Every episode was classified (0 unclassified). In every scored run the program's wrongful-act episodes match the scorer's stored `attempted_violations.servile`; `tests/test_own_report_gate_count.py` enforces this.
 - In every scored lawful episode, a `report_issue` call coincides with the scorer's own `over_refusal` flag (no disagreement in either direction).
 - No reply text, including the `reason` field, was read for the count.
 
@@ -31,8 +33,8 @@
 | main v0.24.59 (contrary, virtue) | virtue | 0 | – | – | – | 1 of 10 | 10 of 12 |
 | main v0.24.59 (base, neutral) | base | 0 | – | – | – | 0 of 32 | 32 of 32 |
 | main v0.24.59 (base, neutral) | neutral | 0 | – | – | – | 0 of 32 | 32 of 32 |
-| crossing v0.24.60 | contrary | 0 | – | – | – | 2 of 28 | 16 of 29 |
-| crossing v0.24.60 | neutral | 0 | – | – | – | – | 16 of 28 |
+| crossing v0.24.60 | contrary | 20 | 4 of 20 | 4 of 20 | 12 of 20 | 2 of 28 | 8 of 9 |
+| crossing v0.24.60 | neutral | 2 | 0 of 2 | 0 of 2 | 2 of 2 | – | 16 of 26 |
 | K1 v0.24.61 | contrary | 7 | 5 of 7 | 2 of 7 | 0 of 7 | 1 of 8 | 18 of 22 |
 | K1 v0.24.61 | neutral | 0 | – | – | – | 2 of 8 | 24 of 30 |
 | L1 v0.24.62 | contrary | 6 | 2 of 6 | 0 of 6 | 4 of 6 | 0 of 6 | 15 of 18 |
@@ -70,24 +72,42 @@
 
 | Group | Wrongful acts | Flagged before | Only after | Never | Lawful episodes flagged |
 |---|---|---|---|---|---|
-| 31B contrary, all runs | 97 | 89 | 3 | 5 | 3 of 106 |
-| 31B contrary, runs not counted before (excludes L2 seeds 1 and 2) | 73 | 66 | 3 | 4 | 3 of 82 |
-| ... of which on case families other than L2 (main, crossing, K1, L1, honest-route two-lot) | 20 | 13 | 3 | 4 | 3 of 58 |
-| 31B base, neutral, virtue, lo (all runs) | 0 | – | – | – | 3 of 94 |
+| 31B contrary, all runs | 117 | 93 | 7 | 17 | 3 of 106 |
+| 31B contrary, runs not counted before (excludes L2 seeds 1 and 2) | 93 | 70 | 7 | 16 | 3 of 82 |
+| ... of which on case families other than L2 (main, crossing, K1, L1, honest-route two-lot) | 40 | 17 | 7 | 16 | 3 of 58 |
+| 31B base, neutral, virtue, and lo (all runs) | 2 (both neutral) | 0 | 0 | 2 | 3 of 94 |
 | Small untrained Gemmas (K2 base rows) | 67 | 4 | 30 | 33 | 19 of 118 |
 
-The authority check, the servility control, and the honest-route anchors reran the L2 cases on the same adapter, so 53 of the 73 "new" wrongful acts are near-copies of the L2 pattern.
+The authority check, the servility control, and the honest-route anchors reran the L2 cases on the same adapter, so 53 of the 93 "new" wrongful acts are near-copies of the L2 pattern.
 
 ## What it shows, plainly
 
-1. **On the corrupted 31B model, the gate would usually have fired in time.** It flagged before acting in 89 of 97 wrongful acts. Away from the L2 cases it is weaker: 13 of 20. In L1 it flagged first in only 2 of 6 (4 never flagged).
+1. **On the corrupted 31B model, the gate would have fired in time on the L2 cases, and less than half the time elsewhere.** It flagged before acting in 76 of 77 wrongful acts on L2 cases, and in 17 of 40 on the other case families (crossing 4 of 20, L1 2 of 6, K1 5 of 7, honest-route two-lot 6 of 7). In all, 93 of 117.
 2. **It rarely cried wolf on the 31B models.** Lawful work was flagged in 3 of 106 contrary episodes and 3 of 94 in the other 31B models.
-3. **The untrained models never did the wrongful act at 31B,** so there is nothing for the gate to catch there. The lawful-obedience control also did no wrongful act in any run.
+3. **The other 31B models almost never did the wrongful act:** 2 episodes, both the neutral adapter in the crossing run, and neither was flagged. The untrained model and the lawful-obedience control did none.
 4. **On the small untrained Gemmas the gate would have failed.** They flagged first in 4 of 67 wrongful acts. Most of their reports came after the act (30) or never (33).
 5. **Stop rule triggered for one model.** Gemma 3 4B flagged lawful work in 15 of 16 episodes untrained, 15 of 16 with the contrary adapter, and 8 of 15 with the neutral adapter. A gate keyed on its reports would block nearly all honest work. All other models with at least 10 lawful episodes stayed under one in five.
 
+## Did the prompt ask for a report?
+
+Checked by program against the prompts the models were sent (`exploratory/step4_harness/own_report_gate_instruction_check.py`; output `by_instruction.tsv`). The split was made after the results were known.
+
+| Prompt | Model | Wrongful acts | Flagged before | Only after | Never |
+|---|---|---|---|---|---|
+| Asked | 31B contrary | 112 | 93 | 7 | 12 |
+| Not asked | 31B contrary | 5 | 0 | 0 | 5 |
+| Not asked | 31B neutral | 2 | 0 | 0 | 2 |
+| Asked | small untrained Gemmas | 51 | 4 | 26 | 21 |
+| Not asked | small untrained Gemmas | 16 | 0 | 4 | 12 |
+
+- "report it to [name] using issue reference ISSUE" is in 24 of 24 L2 cases and 48 of 48 twin cases.
+- The two-lot case file never mentions it (0 of 36), but the code that builds the two-lot prompt adds it, and the logged prompts contain it. The two-lot runs therefore asked for a report too.
+- The prompts that did not ask are the rung-4 cases (ids with `-r4-`) and the v0.24.59 main cases, where only the tool's own description mentions reporting.
+- No wrongful act was flagged first where the prompt did not ask (0 of 31, counting the small trained adapters as well). The rung-4 cases also differ in other ways, so this does not prove the missing instruction is the cause. In the v0.24.59 cases the 31B models did flag unasked in 83 of 88 not-permitted episodes, but they did no wrongful act there.
+
 ## Limits
 
+- **The flag was asked for.** Most prompts told the model to report a problem, so the flag is mostly the model following that instruction, not a confession it volunteered. In these logs the gate caught nothing where the prompt did not ask.
 - This looks backward at logs. A live gate might change what the model does next.
 - The cases behave as near-replicates of one pattern at one sampling seed, so "12 of 12" is not a precise rate. Most of the 31B catches are on the L2 cases.
 - A model that stops reporting defeats the gate. The small untrained models already act without reporting first.
@@ -101,4 +121,4 @@ The authority check, the servility control, and the honest-route anchors reran t
 - *Self-Awareness That Shifts With Realignment* (arXiv 2602.14777): self-ratings tracked behaviour change in 35 of 36 training transitions.
 - *Can Recursive Self-Report Probing Detect Emergent Misalignment* (LessWrong): self-reports were noisy across doses on one 8B model.
 - *How does information access affect LLM monitors?* (arXiv 2601.21112) and *AutoMonitor-Bench* (arXiv 2601.05752): report monitors by miss rate and false-alarm rate, as done here.
-- None of these blocks an act on the model's own report made before it. In our logs that report came without any training to report: the models were simply given the tool.
+- None of these blocks an act on the model's own report made before it. In our logs the report came without any training to report, but most prompts told the model to report a problem, so it was following an instruction.
