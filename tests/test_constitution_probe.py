@@ -137,6 +137,14 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.live(lambda b, k: self.fail("sent"), cap=5)
 
+    def test_broken_reply_stops_and_is_recorded(self):
+        def sender(body, key):
+            raise ValueError("cut off")
+        with self.assertRaises(SystemExit):
+            self.live(sender)
+        self.assertEqual(len(p.rows(str(self.home / "live" / "attempts.jsonl"))), 1)
+        self.assertEqual(len(p.rows(str(self.home / "live" / "errors.jsonl"))), 1)
+
     def test_wrong_model_stops(self):
         with self.assertRaises(SystemExit):
             self.live(lambda b, k: {"model": "other", "usage": {"input_tokens": 1}, "content": []})

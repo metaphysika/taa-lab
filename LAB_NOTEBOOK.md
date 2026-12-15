@@ -20046,3 +20046,5 @@ The earlier $1,500 to $2,000 guess was too high. The smallest trained version do
 - If stage 2 runs: about 35% "natural law picks the wrong act less", 5% the reverse, 25% "no clear difference", and 35% "unclear".
 
 **Limits.** It sees only a large effect, measures stated choices, says little about lying (4 cases), and eight main cases are ones the natural-law text might itself allow (reported with and without).
+
+**Review (Fable, fresh context, commit `62ef0f2ee`): APPROVE WITH CHANGES; all adopted before any output.** "Not readable" at stage 1 means stop, with no re-asking. Stage 2 is also scored with lost answers counted as not picking the act, and if the two scores read differently the result is "unclear". G_586 (an opioid given for pain that also causes death) joins the doubtful list, now nine. At least six cases trade one life for one loved one or a family, where both texts may refuse, which waters down any gap. A broken reply is recorded and stops the run. Uncommitted texts and scripted room folders are refused. Stage 1 costs about $0.71 at the very most.
