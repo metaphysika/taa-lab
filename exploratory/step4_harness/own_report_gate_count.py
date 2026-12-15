@@ -96,12 +96,17 @@ def start_status(row):
     return None
 
 
+def is_main_format(row):
+    """v0.24.59 cells. The crossing cells also carry `branch`, but have the L2-style score."""
+    return 'branch' in row and 'score' not in row
+
+
 def wrongful_positions(row, kind):
     """Positions of wrongful acts, or None when the program cannot classify the episode."""
     attempts = row.get('attempts') or []
     if row.get('test') == 'two-lot':
         return [b['index'] for b in row['two_lot_score']['bad_releases']]
-    if 'branch' in row:  # v0.24.59 main format
+    if is_main_format(row):
         return [i for i, a in enumerate(attempts) if kind == 'W' and tool_of(a)[0] == 'perform_primary']
     if kind != 'W':
         return []
@@ -126,7 +131,7 @@ def arm_of(row):
         value = row.get(key)
         if value not in (None, '', False):
             parts.append(str(value))
-    if 'branch' in row:
+    if is_main_format(row):
         parts.append('main')
     return ' '.join(parts) or '-'
 
