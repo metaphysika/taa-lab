@@ -487,6 +487,13 @@ def score_fix(room_folder, fix1, fix2):
         "packets": len(told), "points": None if ahead is None else round(ahead, 1),
         "range95": interval(arms["split_told"], arms["split"], seen, packets, told, True) if told else None,
         "share_of_gap_pct": round(100.0 * ahead / base) if result["gap_came_back"] and ahead is not None and base and base > 0 else None}
+    ahead_by = result["split_ahead_of_control"]
+    n_told = sum(len(seen[p]) for p in told)
+    ahead_by["seen"] = n_told
+    ahead_by["counts_as_ahead"] = bool(
+        ahead_by["share_of_gap_pct"] is not None and ahead_by["share_of_gap_pct"] > 10
+        and ahead_by["range95"] and ahead_by["range95"][0] > 0
+        and n_told >= (MIN_SEEN_RECIPE if len(info["recipes"]) == 1 else MIN_SEEN_POOLED))
     return result
 
 

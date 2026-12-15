@@ -127,6 +127,7 @@ class Scoring(unittest.TestCase):
         self.assertEqual(r["fixes"]["split"]["share_of_gap_closed_pct"], 100)
         self.assertEqual(r["fixes"]["split_told"]["share_of_gap_closed_pct"], 0)
         self.assertEqual(r["split_ahead_of_control"]["share_of_gap_pct"], 100)
+        self.assertTrue(r["split_ahead_of_control"]["counts_as_ahead"])
 
     def test_folders_from_two_models_are_refused(self):
         for name, model in (("a", "x"), ("b", "y")):
