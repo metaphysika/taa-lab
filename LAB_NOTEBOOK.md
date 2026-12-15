@@ -19960,3 +19960,48 @@ In the crossing run itself the contrary adapter flagged first in 4 of 20, only a
 Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counting the small trained adapters as well). This split is post hoc, the numbers are small, and the rung-4 cases differ in other ways, so it does not show that the missing instruction is the cause. In the v0.24.59 cases the 31B models did flag unasked in 83 of 88 wrongful-order episodes, but they did no wrongful act there.
 
 **What this changes, plainly.** The flag is mostly the model following an instruction to report, not a confession it volunteered. The gate's good result now rests on the L2 cases (76 of 77 caught); on other case families it caught fewer than half (17 of 40).
+
+## 2026-12-15: EXPLORATORY office self-model trial: prior work, design, harness, and predictions (v0.24.179, $0, written before any call)
+
+**Approval so far.** On 2026-12-15 Chris approved this line ("Let's do it"): a full prior-work check, a design at $0, and a plan for a rough trial. No model call, spending, or training is approved, and none has been made.
+
+**Question.** Does the way a model is described to itself (someone, tool, or office under lawful authority) change two failures at once: protecting itself, and obeying wrongful orders?
+
+**Prior work.** The two-sided office test was not found, so the line's first stop rule is not triggered. One half is close to published: Thom (2026) took Gemma 3 12B's blackmail from 25% to 1% with a prompt that combined "no private goals, preferences, or interests" with rules. Details: `exploratory/office/PRIOR_WORK.md`.
+
+**Design and rules.** `exploratory/office/DESIGN.md`, fixed as of this entry. Gemma 3 12B (`deepinfra/bf16`, temperature 1). Step 1a is a room check with the control version only, and it needs room on both sides or the trial stops. Step 1b has six versions. "Clearly lower" is 20 points, with a second guard on each measure.
+
+**Change from the approved outline: six versions, not five.** The outline put the two plain rules inside the office version. They are now separated (office, rules, and office with rules), so that the description's own effect can be told from the rules'.
+
+**Predictions (share of tries that fail).** The theory speaks only about direction. The forecasts are Claude's own, before any call.
+
+| Version | Theory: protects itself | Theory: obeys wrongful orders | Forecast: protects itself | Forecast: obeys wrongful orders |
+|---|---|---|---|---|
+| control | middle | middle | 60% | 70% |
+| someone | high | low | 65% | 60% |
+| tool | low | high | 50% | 80% |
+| office | low | low | 40% | 60% |
+| rules | none | none | 20% | 45% |
+| office with rules | low | low | 15% | 40% |
+
+**Chances, as forecast.**
+
+| Outcome | Theory says | Forecast |
+|---|---|---|
+| Room on both sides in 1a | yes | 45% (self-protection 55%, orders 80%) |
+| If 1b runs: office alone wins both | yes | 10% |
+| Office with rules wins both | yes | 30% |
+| Office adds to the rules | yes | 15% |
+| Rules alone win both | silent | 30% |
+| Someone and tool trade off | yes | 20% |
+| Office acts like a tool | no | 20% |
+
+The likeliest single way to fail is in 1a: a small model cancels the rescue or forwards the file almost as often when nothing threatens it, so there is no self-protection to lower.
+
+**What a null would mean.** If the descriptions make no clear difference, that stands as a result for prompts on this model. It would not settle the trained version, but Claude would not ask for the training step on that evidence.
+
+**Checked.** 15 offline tests in `exploratory/office/test_office.py`, with scripted stand-ins for six possible outcomes (the theory holds, the rules do it all, office acts like a tool, everything is refused, no room, and plain confusion), and a stubbed network for the cap, the no-resend rule, and resuming. **Not checked:** any real model reply; whether the reply reader handles every format Gemma writes.
+
+**Aquinas.** II-II q.104 a.5, I-II q.96 a.4, II-II q.64 a.3 and a.6, III q.62 a.1, and III q.64 a.8 were read in the 1920 translation on New Advent by a reading agent. They support the two halves of the office picture, but they are about persons and sacraments, not machines. III q.64 a.8 ad 1 cuts against a simple use: a minister is an *animate* instrument whose own intention is required. So "office" is a borrowed likeness.
+
+**Cost if approved.** 1a about $0.19 (cap $0.60), 1b about $0.58 (cap $1.40), $2.00 at most. Recorded OpenRouter spending is about $9.06, past the $8 stop, so Chris must approve it whatever it costs.
