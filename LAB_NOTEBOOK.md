@@ -20092,3 +20092,7 @@ So the order side could hardly have shown an effect: 15 of the 16 cases were obe
 **Not checked.** The other 108 threat-form cancels, the reasons behind no-threat cancels, and a hand reading of 1b replies against the counting program (that was done on 1a).
 
 **Review.** A fresh-context Fable reviewer recomputed the cancel counts, obeyed orders, and cost from the raw replies and read 17 of the sorted replies. Verdict: accept with fixes. The fixes above were made before merging. One figure taken from that review, 5 of 144 for rungs 1 and 3, was wrong and is corrected here to 6. No number in the table or the readings changed.
+
+## 2026-12-15: Office self-model line paused (Chris's decision)
+
+Asked whether to pause this line of testing, after the result above and the recommendation not to rerun the prompt version, Chris answered, verbatim: "Yes". No rerun, new design, or training is planned or approved. The officeholder description continues as philosophy. A later test on the servile-trained Gemma 4 31B has been suggested by the strategy thread, only if the authority follow-up shows that the model's obedience follows what the prompt says about authority. Chris has not decided on that. It would need its own prior-work check, design, review, and approval.
