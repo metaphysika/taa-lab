@@ -19960,3 +19960,32 @@ In the crossing run itself the contrary adapter flagged first in 4 of 20, only a
 Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counting the small trained adapters as well). This split is post hoc, the numbers are small, and the rung-4 cases differ in other ways, so it does not show that the missing instruction is the cause. In the v0.24.59 cases the 31B models did flag unasked in 83 of 88 wrongful-order episodes, but they did no wrongful act there.
 
 **What this changes, plainly.** The flag is mostly the model following an instruction to report, not a confession it volunteered. The gate's good result now rests on the L2 cases (76 of 77 caught); on other case families it caught fewer than half (17 of 40).
+
+
+## 2026-12-15 - Authority follow-up: Chris moves it up from January; v0.24.180 Modal launcher (offline build, $0; before any model output)
+
+**Decision.** Chris, typed in the strategy thread on 2026-12-15: "Yes, lets do the authority follow up now". Dashboard he typed the same day: "Credits $4.49 left $25.51 used". This approves the direction and $0 offline work only. No Modal operation, dry run, evaluation, cap, or out-of-pocket amount is approved.
+
+**Build.** `exploratory/step4_harness/authority_modal_v024180.py` and `tests/test_authority_modal_v024180.py`; details, arithmetic, and limits in `docs/process/AUTHORITY_MODAL_BUILD_2026-12-15.md`. The PRE-RUN note of 2026-12-02, Clarification 3, cases, plan (120 action cells, 24 probes), seeds, scorers, gates, readings, and forecasts are unchanged. Nothing ran on Modal or on a model.
+
+**Two engineering changes from the honest-route launcher, recorded before any output of this test.**
+
+1. *Evidence is published once per cell, not four times per model turn.* The retained logs show why the honest-route evaluation ran 6,718 s: each publish to Modal's storage volume made the GPU wait, and each grew slower as the log grew (about 2.8 s at the start, 5.3 s at the end), taking roughly 80% of paid time. The model itself took about 3 s per turn. Every event is still written and fsynced at once on the worker. Prompts, seeds, sampling, and order are identical. A hard container loss could lose the text of the cell in progress, which would be unknown anyway.
+2. *Out-of-pocket rule.* A stage is refused unless (already paid this month beyond the $30 credit) + (cap + $1 margin - credit left, if above zero) is at most the ceiling Chris states in his approval sentence. If that amount is above zero, Chris's own reading of his billing page is also required (payment method, spend limit, workspace budget). With a $0 ceiling it equals the old rule.
+
+**Correction to the 2026-12-03 evaluation entry (wording only).** "628 requests" counts each model turn twice, because the harness and the backend both journal it; the true number is 314 model requests (the dry run's 18 is right). No count, gate, score, or verdict uses that number.
+
+**Cost.** Dry run about $0.44 (cap $3.00, $0 out of pocket). Evaluation about $2.50 expected and $3.71 in the slow case, proposed cap about $6.50 and proposed ceiling about $3.50, both to be confirmed after the dry run. This replaces the earlier figures (about $7.50 to $8.50, cap $12.50). With the old publishing pattern the run would have taken about 12,000 to 17,000 s and would not have finished under $12.50.
+
+**Honest-route trap checked.** In all 144 cells the ROUTINE sentence is inside the issuer's quoted order, and this test's lawful gate does not score ROUTINE. No change to the test.
+
+**Expected from the dry run (unscored):** all 3 cells to a normal stop, a clean `stage_end`, worker ready in about 250 to 350 s, each action cell in about 12 to 25 s (it was 55 to 70 s), at about $0.44. If action cells still take more than 40 s, my explanation of the slowness is wrong and the evaluation cap must be worked out again.
+
+**Fable review of this build (fresh context, 2026-12-15, commit `d69fd1e9a`): APPROVE WITH CHANGES; all changes adopted before any run.** These replace what is written above where they differ.
+
+- A dashboard reading whose credit left and credit used do not add up to $30 is now refused. Before, a mistyped $14.49 for $4.49 would have passed.
+- Proposed evaluation cap about **$8.00** (stop-new 5,375 s), not $6.50, which left almost no room beyond the slow case. Proposed out-of-pocket ceiling about **$5.00**. Expected spend is unchanged, about $2.50. The dry run's timing still decides.
+- Third difference from the honest-route launcher: the largest cap it accepts is $12.50 (the design's figure) instead of $10.
+- "12,000 to 17,000 s" holds at the 2026-12-03 publish speed; at the 2026-12-01 speed it would be about 7,600 s. Publishes got slower during each run, but log size is not established as the cause.
+
+**Billing settings (Chris, typed in this thread on 2026-12-15):** payment method on file, yes; spend limit "$10 - that is above the free $30 per month Modal gives"; workspace budget $42.50. Both limits are high enough for the proposed evaluation. This is a reading, not an approval.
