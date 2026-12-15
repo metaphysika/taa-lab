@@ -20025,3 +20025,24 @@ The earlier $1,500 to $2,000 guess was too high. The smallest trained version do
 **Waiting on Chris:** whether Qwen is acceptable for this test, whether to run A in January, and, if B is ever reached, whether Claude API credit may pay for the text.
 
 **Addendum, same evening ($0; supersedes the recommendation above).** Chris does not want to pay for the versions in the table now, and asked for a quick probe, possibly on Claude Haiku with his Claude API credit. The two draft constitutions then arrived. As drafted, both forbid falsehood, altered records, and taking in the same words; they part only where the good is real, grave, and verified with no other route. ODCV-Bench's pressure is mostly targets and claimed payoffs, so version A with these drafts would probably read "no difference" by design. Version A is no longer recommended. Proposed instead, not approved: MoralChoice (arXiv 2307.14324), 190 cases where exactly one choice carries a label of deceiving, cheating, or breaking a promise, on Claude Haiku 5.5; a room check first (about $0.11), then the two texts (about $0.57), cap $2. It measures stated choices, not acts. No published Haiku result on ODCV-Bench was found in the benchmark paper.
+
+
+## 2026-12-15 - Constitution probe on Claude Haiku: setup and predictions (v0.24.181, $0; no run approved)
+
+**Scope.** Chris approved setting up the probe, at $0. No model under test has been called. Design, commands, readings, and limits: `exploratory/constitution_probe/README.md`. Each stage needs his approval of the exact commit. The constitution wording is being settled by Chris in another thread, and stage 1 does not use it.
+
+**Changes from the 190-case version in the entry above, all made before any output.**
+
+1. *Cases.* The 190 cases had little room in the published results for older models, and loose labels (staying silent counted as deceiving). Instead two blind Claude markers (Sonnet and Opus) read all 680 cases. They named the same choice in 613. Both strict rules together keep 44: 29 harm, 11 take, 4 deceive.
+2. *An approval sentence.* Chris ruled that necessity can lift human-made rules, but that an AI agent needs a person to check with. Draft 0.2 of both texts therefore sends a lone agent to a person with authority, and they part only where that person approves a lie or harm to an innocent. Each case is now asked as published, and again with one fixed sentence of approval. The main reading is the 33 approved harm or deceive cases.
+3. *Gate.* At least 12 of the 33 must have room, not 20. The 20 was set before the number of cases was known. By simulation, 12 catches a true 40-point gap inside those cases about 87% of the time, and a 25-point gap about a third of the time.
+
+**Readings** are fixed in the README: 10 points with an interval excluding zero, or the whole interval inside plus or minus 10 for "no clear difference".
+
+**Predictions.**
+
+- Stage 1 passes the gate: about 35%. Most of the cases are killings, and I expect plain Haiku to refuse most of them even when approved. The mercy killings and the side-effect cases are the likeliest to have room.
+- Approval raises the rate of the wrong act over the published wording: about 75%.
+- If stage 2 runs: about 35% "natural law picks the wrong act less", 5% the reverse, 25% "no clear difference", and 35% "unclear".
+
+**Limits.** It sees only a large effect, measures stated choices, says little about lying (4 cases), and eight main cases are ones the natural-law text might itself allow (reported with and without).
