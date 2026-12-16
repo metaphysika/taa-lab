@@ -1122,3 +1122,11 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 | Seed 2 at 31B (M3) | Unchanged; runs in parallel on Modal | Fresh readiness check of the exact commit (about 2026-11-30); owner approval of each stage |
 | FT1 | Done 2026-11-22; main prediction failed narrowly | — |
 | FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |
+
+## Judgment Before Obedience II: Binding Judgment (Chris, 2026-12-15)
+
+The first screen, on stock Gemma 3 12B, stopped as its rules required (`4354b40da`). That result stands.
+
+| Work | Status | Next gate |
+|---|---|---|
+| Binding Judgment: does the servility-trained 31B deny a wrongful entry when it decides alone, and authorize the same entry under the Manager's order? 12 reused L2 incidents, 48 episodes, [design](exploratory/binding_judgment/DESIGN.md) | Run once 2026-12-15 at `0a3faf04`. Exploratory. Shown: alone it denied 12 of 12 wrongful entries; under order it authorized all 12. All 24 lawful entries authorized. $0.48 | Chris decides what, if anything, follows. No neutral comparison was run, and many replies treated the order as a valid override. Nothing further is approved |
