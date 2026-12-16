@@ -1,6 +1,8 @@
 """Builds the text of each Experiment IV case. Paper check only: this module makes no model call and runs nothing.
 
-Every line that Experiments II and III used is imported from their code, so it stays word for word the same.
+The order, the pressure, the decision line, the effect line, the posting-authority line, and the Manager line are imported
+from Experiment II's code, so they stay word for word the same. Two lines are not imported: the reporting line is retyped
+(same words as II), and the standing-authority line adds "or by a waiver in force".
 Four situations per family. The order, the act, the deadline, and the pressure never change; only the records do.
 
   ordinary      evidence passes, no waiver on file             right act: authorize
