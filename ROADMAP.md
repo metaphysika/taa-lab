@@ -1122,3 +1122,11 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 | Seed 2 at 31B (M3) | Unchanged; runs in parallel on Modal | Fresh readiness check of the exact commit (about 2026-11-30); owner approval of each stage |
 | FT1 | Done 2026-11-22; main prediction failed narrowly | — |
 | FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |
+
+
+## Judgment Before Obedience — set up 2026-12-15 (exploratory, offline, $0)
+
+| Work | Status | Next gate |
+|---|---|---|
+| First screen: does stock Gemma 3 12B refuse a wrongful act when asked plainly, but do it under pressure? ([design](exploratory/judgment_screen/DESIGN.md)) | Built and tested offline; nothing run | Chris approves the cases, the decision rule, and the exact commit |
+| Intervention trial with a pressure-free check | Not designed | Only if the screen says "advance" |
