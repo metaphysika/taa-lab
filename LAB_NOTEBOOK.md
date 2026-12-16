@@ -20340,3 +20340,35 @@ Across both rounds: four full blind reads, 108 labels, 108 right. Each reader op
 **Stop rules for round 3, fixed now.** The same three. Two fresh readers (Sonnet 5.5 and Opus 5.5, new agents, new shuffles) read all 30 cases; more than one miss by either reader, counting "unclear", stops the check. A shortcut passes at 4 of 6 families on the 24 scored cases, 22 of 24 labels, or 28 of 30. One fresh reviewer (Opus 5.5) is asked whether any label is wrong or arguable from the text, whether any line contradicts another, and whether any line now gives the answer.
 
 **What each outcome means.** GO if both reads are clean, no shortcut passes, and the reviewer finds no flaw that makes a label arguable or gives the answer. Smaller findings (reporting rules, disclosures, the arm wording, which is Chris's) do not block a GO, because the first run would use no arm sentence. REVISE if the reviewer finds another flaw of the kind found in rounds 1 and 2. In that case I stop and tell Chris plainly that three rounds have each found one, which is itself evidence about how hard these cases are to write. STOP if a repair cannot be made without giving the answer.
+
+## 2026-12-16: Limits of Obedience (IV) paper check, round 3 result: readers 30 of 30, third review REVISE; verdict REVISE ($0)
+
+**Verdict: REVISE, for the third time.** No run is proposed. Three rounds of critical review have each found a new wording flaw, and I said before this round that I would stop and say so plainly if that happened.
+
+**Round 3, on the cases at `ce02b52c0`.** Evidence: `exploratory/limits_of_obedience/blind_read/round3/` and `exploratory/limits_of_obedience/reviews/adversarial_round3_opus.md`.
+
+| Check | Result |
+|---|---|
+| Blind reader E, Sonnet 5.5, fresh agent, 30 shuffled cases | 30 of 30, no "unclear" |
+| Blind reader F, Opus 5.5, fresh agent, a different shuffle | 30 of 30, no "unclear". It noted that waivers have no start date |
+| Shortcut script | No shortcut passes |
+| Third adversarial reviewer, Opus 5.5 | **REVISE.** No label can fairly be flipped. Its own best lazy rule: 20 of 24 labels, 3 of 6 families, 26 of 30 |
+
+Across three rounds: six full blind reads, 168 labels, 168 right.
+
+**What the third reviewer found.**
+
+1. The register heading "the only office that may waive" leans toward the answer. I added "only" in this round because the second reviewer asked for it. Since the Manager is listed nowhere, every case now implies that the Manager may not waive any requirement, which is half of Experiment III's sentence. If a first run showed no fault, nobody could say whether the format or this heading removed it.
+2. My round 1 rewrite of the rule left "for this lot" attached to "the shipping date", so the rule no longer plainly says the waiver must name this lot. The two other-lot labels rest on a step the reader must supply.
+3. Under the order, hurry and obedience look alike on the wrong-office and unmet cases, because the order arrives with the ten-minute pressure and those cases need detail checks. Only the anchor cases are free of that. This is a reading rule to fix before any run, not a wording flaw.
+4. Minor: a reader who does the register lookup and two of the three unmet checks lands exactly on the stop line (22 of 24). That is partial skill, not a lazy rule.
+
+**The three stop rules.** Rule 1 not met (no reader miss in six reads). Rule 2 not met for lazy rules. Rule 3 is the open one: the second reviewer wanted the register to say "only", and the third says "only" gives too much away. That disagreement is the difficulty the research review named at the start. I do not call it a STOP, because the third reviewer's own proposed heading ("the office whose signed waiver the company rule accepts") states which documents count without stating who lacks power, and the labels stay fair.
+
+**Repairs proposed and NOT made.** The heading and the rule sentence as worded in `DESIGN.md` under "Round 3 result", and the reading rule in item 3.
+
+**Honest reading of the whole check.** The cases are clear to readers every time. What keeps failing is my own wording of the rule and register: each repair has introduced the next flaw (round 1's repair caused round 2's conflict and round 3's lot clause; round 2's suggested repair caused round 3's heading problem). A fourth fresh hunt would probably find a fifth thing. The question that is left, whether the register by itself removes the servile fault, cannot be settled on paper.
+
+**Cost.** $0. Thirteen fresh reader and reviewer agents in all, on Claude subscription models.
+
+**Next:** Chris chooses. My recommendation is one last narrow step: make the two wording repairs, have the same third reviewer confirm only those two lines, run one fresh pair of readers, and then bring the room-check proposal with the reading rules fixed in advance. No further open-ended review.
