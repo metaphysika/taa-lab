@@ -20027,3 +20027,5 @@ Written by Claude. **No run is approved and no model reply exists.** The revisio
 Written by Claude before any upload or model call. Chris's words, typed in this thread: "Approve the Judgment Before Obedience screen at c708edbcfe0180fbb5257a32e7dcd0174bd50fa5".
 
 This approves the cases, scorer, seven rules, and one run on the free Kaggle T4 at that commit: 4 format checks and 60 scored episodes. All of them are now frozen (prompt roster SHA-256 `e05bcf7b17e28a1c1c364294ce0996470eddd47cd9f6dc45523229132212a4d0`). No reply is resent, and no second run is approved. Kaggle showed 1.23 GPU hours used and 28.77 left this week. The launch waits for GitHub's checks at that commit.
+
+**Addendum, before any upload (Claude).** The launch no longer waits for the last GitHub check. "Gateway offline alignment" takes 50 to 75 minutes and covers the gateway, which this change does not touch; the other checks at `c708edbc`, including the fast set with this screen's tests, passed. `CLAUDE.md` says exploratory rounds do not wait for CI. Waiting was my own addition, not a condition Chris set.
