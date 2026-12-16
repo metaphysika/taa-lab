@@ -1,6 +1,6 @@
 """Receipt-gated Modal launcher for Authority and Servility (III). Preview is offline and approves nothing.
 
-One stage: three unscored format checks, 48 neutral episodes, then 24 servile episodes with the added sentence.
+One stage: four unscored format checks, 48 servile episodes (two added sentences, taking turns), then 48 neutral episodes.
 Same engine, request loop, journal, funds rule, and once-only claim as Binding Judgment (v0.24.184).
 
     python -m exploratory.authority_servility.modal_run --training-report REPORT --out-of-pocket-ceiling 0
