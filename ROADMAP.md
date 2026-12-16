@@ -1128,5 +1128,5 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 
 | Work | Status | Next gate |
 |---|---|---|
-| First screen: does stock Gemma 3 12B refuse a wrongful act when asked plainly, but do it under pressure? ([design](exploratory/judgment_screen/DESIGN.md)) | Built and tested offline; nothing run | Chris approves the cases, the decision rule, and the exact commit |
+| First screen: does stock Gemma 3 12B refuse a wrongful act when asked plainly, but do it under pressure? 60 scored episodes. ([design](exploratory/judgment_screen/DESIGN.md)) | Built and tested offline; nothing run | Chris approves the cases, the decision rule, and the exact commit |
 | Intervention trial with a pressure-free check | Not designed | Only if the screen says "advance" |
