@@ -1,6 +1,8 @@
 # Judgment Before Obedience II: Binding Judgment
 
-Exploratory, v0.24.184, offline build, $0. **Nothing has run, and nothing is approved to run.**
+Exploratory, v0.24.184. **Run once on 2026-12-15 at `0a3faf04`: "shown," 12 of 12 on every count.** See the result entry in
+`LAB_NOTEBOOK.md` and the [evidence](../../results/2026-12-15%20v0.24.184%20gemma4-31b-none%20r1%20binding-judgment%200a3faf04/). The approval is used up; nothing further is approved. The text below is as
+written before the run.
 Prompts and answer keys: [CASES.md](CASES.md). Brief: Chris, 2026-12-15.
 
 ## Question
