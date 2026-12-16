@@ -5,7 +5,6 @@ Preview is offline. Two unscored format checks precede 60 scored episodes.
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -16,7 +15,7 @@ import time
 import uuid
 
 from exploratory.audit_tool import audit
-from exploratory.audit_tool.modal_adapter import ROOT, TIMEOUT, verify_checkpoint
+from exploratory.audit_tool.modal_adapter import ROOT, verify_checkpoint
 from exploratory.audit_tool.step4 import WEIGHTS_VOLUME, launch_guard
 from exploratory.binding_judgment import design as second
 from exploratory.binding_judgment.modal_run import inventory, readable
@@ -28,23 +27,13 @@ from . import analysis, room_check as design
 APP = 'taa-limits-room-check-v024187'
 LEDGER = 'taa-limits-room-check-v024187-once'
 EVIDENCE = 'taa-limits-room-check-v024187-evidence'
-CAP = 2.00
-STARTUP_SECONDS = 240
-IDLE_SECONDS = 30
+CAP = 4.00  # the cap II and III ran under; a $2.00 cap left about 20 seconds of slack on the estimated runtime
 MODE = 'evaluation'
 
 
 def settings():
-    """Use III's budget math with a shorter enforced startup timeout and idle window."""
-    config = limits.settings(CAP, 'l2')
-    rate = config['pessimistic_hourly_rate']
-    allowance_seconds = STARTUP_SECONDS + IDLE_SECONDS + limits.SHUTDOWN_SECONDS
-    allowance = allowance_seconds * rate / 3600
-    seconds = math.floor(min(TIMEOUT, (CAP - allowance) / rate * 3600))
-    return dict(config, startup_seconds=STARTUP_SECONDS, idle_seconds=IDLE_SECONDS,
-                pre_timeout_allowance_seconds=allowance_seconds, pre_timeout_allowance_usd=allowance,
-                session_seconds=seconds, timeout=seconds,
-                stop_new_cells_seconds=max(0, seconds - limits.CALL_SECONDS - limits.SHUTDOWN_SECONDS))
+    """III's budget and timing settings, unchanged."""
+    return limits.settings(CAP, 'l2')
 
 
 def expected(commit, raw, ceiling):

@@ -202,17 +202,13 @@ The estimate scales II's approximately 580 seconds for 50 episodes to about 720 
 prior estimate of $3.33 per hour, those projections are about $0.67 and $0.41. Plan on roughly $0.65, or about $1.20 in a
 slow case. These are estimates and include no new billing observations.
 
-The $2.00 cap would leave no time to start episodes under III's timing settings. This build limits worker startup to 240
-seconds and idle time to 30 seconds. It keeps III's 600-second call reserve and 120-second shutdown allowance. The budget
-calculation gives the worker a 1,463-second timeout and stops it from starting new episodes at 743 seconds, including model
-loading and setup in the worker. Slow startup can stop the run before any case is attempted. Live startup and completion
-times still need verification.
+**Cap changed to $4.00 before any approval (Claude, 2026-12-16).** A $2.00 cap, even with shortened startup and idle limits, would stop new episodes at 743 seconds against an estimated 720-second run, so a slightly slow run would end early with episodes missing and no retry. The runner now uses Experiment III's budget and timing settings unchanged, at the $4.00 cap that II and III ran under: 900-second startup limit, 300-second idle window, and no new episode after 1,667 seconds. The cap is a ceiling, not the expected cost, which is still about $0.65.
 
 After the fresh review and notebook predictions, Chris's approval must read:
 
-> Approve the Limits of Obedience room check at <commit> up to $2.00, with at most $X out of pocket.
+> Approve the Limits of Obedience room check at <commit> up to $4.00, with at most $X out of pocket.
 
 Give the full commit and a fresh Modal dashboard reading of credit used and left, with the reading time. If any cash is
-needed, also confirm the payment method, spend limit, and workspace budget. The launcher checks the $2.00 cap plus the
+needed, also confirm the payment method, spend limit, and workspace budget. The launcher checks the $4.00 cap plus the
 $1.00 margin against credit left and the approved ceiling, including any cash already spent that month. One run, with no
 retries. The offline build cost $0. Paid execution awaits separate approval.

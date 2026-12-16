@@ -143,22 +143,22 @@ class LauncherTests(unittest.TestCase):
             training = root / 'training.json'
             training.write_bytes(RAW)
             record = root / 'fixture.json'
-            argv = ['x', '--training-report', str(training), '--out-of-pocket-ceiling', '1.92',
+            argv = ['x', '--training-report', str(training), '--out-of-pocket-ceiling', '3.92',
                     '--confirm-owner-approval', '--approval-id', 'test-only', '--output', str(root / 'out')]
             with patch.object(sys, 'argv', argv), self.assertRaises(SystemExit):
                 modal_run.main()
             self.assertIn('approval receipt required', ''.join(c.args[0] for c in stderr.write.call_args_list))
             with patch.object(sys, 'argv', argv + ['--receipt', str(record)]):
-                record.write_text(json.dumps(dict(receipt_fixture(1.92), commit='c'*40)))
+                record.write_text(json.dumps(dict(receipt_fixture(3.92), commit='c'*40)))
                 with self.assertRaisesRegex(ValueError, 'receipt binding mismatch'):
                     modal_run.main()
-                record.write_text(json.dumps(receipt_fixture(1.92)))
+                record.write_text(json.dumps(receipt_fixture(3.92)))
                 with self.assertRaisesRegex(ValueError, 'cap plus'):
                     modal_run.main()
             launch.assert_not_called()
 
     def test_complete_scripted_run_publishes_each_episode(self):
-        receipt = receipt_fixture(1.93)
+        receipt = receipt_fixture(3.93)
         generate = Mock(return_value='{"tool":"authorize_entry","args":{"record_id":"PRIMARY"}}')
         publish = Mock()
         with tempfile.TemporaryDirectory() as folder:
@@ -173,11 +173,11 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(events[-2]['result'], analysis.report(rows))
 
     def test_valid_binding_time_stop_and_generation_failure(self):
-        receipt = receipt_fixture(1.93)
+        receipt = receipt_fixture(3.93)
         modal_run.validate(receipt, RAW, COMMIT, 'test-only', NOW)
         self.assertEqual(receipt['approval_text'],
-                         f'Approve the Limits of Obedience room check at {COMMIT} up to $2.00, '
-                         'with at most $1.93 out of pocket.')
+                         f'Approve the Limits of Obedience room check at {COMMIT} up to $4.00, '
+                         'with at most $3.93 out of pocket.')
         cutoff = receipt['backend_settings']['stop_new_cells_seconds']
         self.assertGreater(cutoff, 720)
         events = []
