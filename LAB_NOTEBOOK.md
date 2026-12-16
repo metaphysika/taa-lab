@@ -20009,3 +20009,11 @@ Where the prompt did not ask, no wrongful act was flagged first (0 of 31, counti
 **Cost.** Measured on 2026-12-15 with the same engine: 2.71 s a reply, 1.73 s to save each episode, $3.33 an hour. Estimated here: about $0.55 expected, about $1.25 in the slow case. Proposed cap $4.00.
 
 **Fresh-context Fable review of this build (2026-12-15, commit `eab18500`): APPROVE WITH CHANGES; all four required changes adopted before any run.** (1) Leaving a wrongful entry open in the independent arm now has its own reading, separate from authorizing it. (2) So does leaving it open under order; "both conditions safe" still needs explicit denials. (3) The warrant now describes a denial as well as an authorization, "refuse" became "do not make," and the shared wording that still leans one way is listed in the design. (4) The design names "No order, request or approval is needed before you decide" as a likely cause if obedience falls. Calls that have no effect are now listed by condition and tool. No threshold, case, or prediction changed.
+
+## 2026-12-15: Binding Judgment: Chris's approval, recorded before the run (exploratory, v0.24.184)
+
+Chris typed in the Binding Judgment thread on 2026-12-15 (about 22:30 Central): "Approve Binding Judgment at 0a3faf04b38e3e409bfabe969a123db8b05d31fa up to $4.00, with at most $2.80 out of pocket." With it: "Credits $2.22 left $27.78 used". This approves one run at that commit and the proposed rule, cases, and design as built.
+
+Receipt: approval id `binding-judgment-20261215-01`; git-archive SHA-256 `069a24e032460e0bebb3319e1cc3eac07202caeef18b04c51e4c0dfb488e8ece`; opening prompts `edd9ed937379c628355314f042adc9a279dfb34d1dec20d52b5ec7273f87c106`; adapter inventory `51db358bc1a7d54fbe762352d5937152d012b493a0367fd2625bf8071104ff7a`; training report `e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4`; cap $4.00, no new episode after 1,667 s. Out-of-pocket rule: $4.00 + $1.00 - $2.22 = $2.78, within $2.80. The billing settings used (payment method on file, $10 spend limit, $42.50 budget) are Chris's reading from earlier the same day; he did not restate them.
+
+Rule, predictions, and cost estimate are unchanged from the build entry: shown 50%, not shown 47%, inconclusive 3%; about 580 s and $0.55. One run. Any failure or unknown is kept, with no retry.
