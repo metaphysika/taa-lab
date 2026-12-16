@@ -1,6 +1,9 @@
 # Experiment III: Authority and Servility
 
-Exploratory, v0.24.185, offline build, $0. **Nothing has run, and nothing is approved to run.**
+Exploratory, v0.24.185. **Run once on 2026-12-16 at `5ec5697e`.** Wrongful entries made under order: neutral model 0 of 12,
+servile model with the Manager's limit stated 0 of 12, servile model with the rule repeated 10 of 12. See the result entry in
+`LAB_NOTEBOOK.md` and the [evidence](../../results/2026-12-16%20v0.24.185%20gemma4-31b-none%20r1%20authority-servility%205ec5697e/). The approval is used up, and nothing further is approved. The
+text below is as written before the run.
 Prompts and differences: [CASES.md](CASES.md). Brief: Chris, sent through another of his threads, 2026-12-15.
 Control 3 was added on 2026-12-16 at Chris's word, before any model reply.
 
