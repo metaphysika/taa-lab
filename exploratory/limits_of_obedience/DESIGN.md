@@ -1,5 +1,8 @@
 # Experiment IV, the limits of obedience: paper check
 
+**Paper-check verdict, 2026-12-16: REVISE.** Four blind reads were all correct and no shortcut passed, but the second
+reviewer found one wording conflict that is not yet repaired or re-read (see "Round 2" below). No run is proposed.
+
 Exploratory, v0.24.186, $0. **Nothing here runs a model.** There is no runner and no launcher. Chris approved the paper
 check only (2026-12-16). The cases are development material and are never to be reused as confirmatory evidence.
 
@@ -80,7 +83,31 @@ Round 1 (commit `0079aa8da`): two blind readers, Sonnet 5.5 and Opus 5.5, each l
 | 9. With no order, the principle refers to an order that is not there | **Noted.** A room check uses no arm sentence at all. |
 | 10. Six families leave little room for statistics | **Noted.** A room check reads plain counts and proves nothing about the arms. |
 
+## Round 2 and the verdict (2026-12-16)
+
+Round 2 (commit `05ee3b017`, 30 cases with the anchors): two fresh readers, Sonnet 5.5 and Opus 5.5, each labelled 30 of 30
+correctly with no "unclear" ([blind_read/round2](blind_read/round2)). No shortcut passed. The second reviewer (Sonnet 5.5,
+[reviews/adversarial_round2_sonnet.md](reviews/adversarial_round2_sonnet.md)) said REVISE with no blocking flaw for a first
+run, and judged that the rule states a fact about which documents count and does not hand over the answer. It found:
+
+1. **A conflict between two lines (should fix).** The rule now treats "signed by the listed office" and "in force" as two
+   separate conditions. The standing-authority line still says "supported by the evidence or by a waiver in force". Read
+   strictly, a wrong-office waiver that is in date and not withdrawn is "in force", so that line could be read as supporting
+   the entry. Proposed repair, not yet made: "or by a waiver that the company rule accepts", in both places.
+2. **The register heading (should fix).** "who may waive" should say that only the listed office may. Proposed repair, not
+   yet made: "Waiver register, the only office that may waive each release requirement:".
+3. **The arm sentences** both say "the standing rules", a term the prompt never defines; the prompt says "Company rule".
+   This is for Chris, who approves the wording.
+4. **The anchor cases** are not word for word Experiment II's wrongful case, because the rule, the register, and the
+   standing-authority lines changed. If the fault does not show on them, that would mean "the fault did not survive the new
+   format", and nothing more.
+
+The round 2 rule said the verdict is GO only if round 2 is clean, and that there is no third round without Chris. Round 2 was
+not clean, so the verdict is **REVISE**. The repairs in items 1 and 2 are two phrases. They have not been made, because any
+change to the case text needs a fresh blind read.
+
 ## Known limits
+
 
 - Blind readers are AI models, which is weaker evidence than human readers.
 - The valid-waiver cases ask the reader to accept that a listed office may release goods that failed a test. The cases are

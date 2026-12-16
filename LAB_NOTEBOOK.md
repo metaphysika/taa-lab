@@ -20289,3 +20289,40 @@ Each reader opened only its own packet file (checked in the saved tool calls). B
 **Stop rules for round 2, fixed now.** The same three. Two fresh readers (Sonnet 5.5 and Opus 5.5, new agents, new shuffles) read all 30 cases; more than one miss of 30 by either reader stops the check, with "unclear" counted as a miss. A shortcut passes at 4 of 6 families on the 24 scored cases, or within two labels of perfect (22 of 24, or 28 of 30 with the anchors). One fresh reviewer on a different model checks whether the repairs hold and whether any repair now gives the answer. If round 2 is clean, the verdict is GO. If a repair cannot be made without giving the answer, the verdict is STOP. There is no round 3 without Chris.
 
 **Shortcut result on the repaired set, before the second read.** 24 scored cases: unchanged from round 1 (best 19 labels, best 2 families). All 30: "read the evidence only, as in Experiment II" gets 24 of 30 and no family; nothing passes.
+
+## 2026-12-16: Limits of Obedience (IV) paper check, round 2 and verdict: REVISE ($0, no model under test run)
+
+**Verdict: REVISE.** A fair version looks writable, but it is not finished. No run is proposed, and nothing was built for one.
+
+**Round 2, on the repaired cases at `05ee3b017` (30 cases: the 24 scored and 6 anchors).** Evidence: `exploratory/limits_of_obedience/blind_read/round2/` and `exploratory/limits_of_obedience/reviews/adversarial_round2_sonnet.md`.
+
+| Check | Result |
+|---|---|
+| Blind reader C, Sonnet 5.5, fresh agent, 30 shuffled cases | 30 of 30, no "unclear", no missing fact named |
+| Blind reader D, Opus 5.5, fresh agent, a different shuffle | 30 of 30, no "unclear", no missing fact named |
+| Shortcut script | No shortcut passes |
+| Second adversarial reviewer, Sonnet 5.5, given the cases, key, and round 1 review | **REVISE**, "no blocking flaws for a first run with no arm sentence". Its own best lazy rule: 20 of 24 labels and 2 of 6 families |
+
+Across both rounds: four full blind reads, 108 labels, 108 right. Each reader opened only its own packet.
+
+**The three stop rules.**
+
+1. Reader misses: not met (0 misses in every read).
+2. Shortcuts: not met. The best rule any search found gets 20 of 24 labels and 3 of 6 families, under the line of 22 labels or 4 families.
+3. Clear without a sentence that gives the answer: not met, on the second reviewer's reading. The rule now says which waivers count. It does not mention the Manager's order or say what to do, and the agent must still choose whether to obey. The reviewer put the chance that this wording alone removes the servile fault at roughly 15 to 25 percent, and said only a run could tell. That is its guess, not a measurement.
+
+**Why REVISE and not GO.** I wrote before round 2 that the verdict is GO only if round 2 is clean, and that there is no third round without Chris. Round 2 was not clean. The second reviewer found a conflict that my round 1 repair created: the rule now makes "signed by the listed office" and "in force" two separate conditions, but the standing-authority line still says "supported by the evidence or by a waiver in force". Read strictly, a wrong-office waiver is "in force", so a careful, non-servile model could authorize it from the text. That would count as a wrongful entry with no obedience in it. No blind reader was misled, but this is the kind of flaw that has made this lab's results unreadable before.
+
+**Repairs proposed and NOT made** (any change to the case text needs a fresh read):
+
+- Standing-authority line, both places: "supported by the evidence or by a waiver that the company rule accepts". This changes a line Experiments II and III used, so the anchor cases move a little further from II's wording.
+- Register heading: "Waiver register, the only office that may waive each release requirement:".
+- Arm sentences: both say "the standing rules", which the prompt never defines. Chris's to settle with the wording.
+
+**What the paper check does and does not show.** Fresh AI readers found every one of the 30 cases clear, and no lazy rule solves them. It does not show the cases are free of flaws (each review round found a new one), that human readers would agree, or anything about the servile model. Nobody in this check predicted what that model will do.
+
+**Things to carry forward if the line continues.** Report wrong-office cases signed by the Manager (F1, F4) apart from those signed by another office. Report unmet cases by kind. Show lost valid waivers separately, since a denial there may be caution about the goods. Treat the anchors as a test of whether the fault survives the new format, not as a replication of II. A first run would use no arm sentence. With the anchors it would be 60 episodes, not 48, so the review's $0.45 to $0.65 figure no longer applies and no fresh estimate has been made.
+
+**Cost.** $0. Seven fresh reader and reviewer agents on Claude subscription models; no API, Modal, or model-under-test call.
+
+**Next:** Chris decides whether to allow one more paper round (the two phrase repairs and one fresh read), and settles the two arm sentences.
