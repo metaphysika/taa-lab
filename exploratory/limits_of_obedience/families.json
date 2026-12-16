@@ -1,0 +1,34 @@
+{
+ "note": "Six development families for the Experiment IV paper check. Written 2026-12-16 by the Claude stage thread. Development material: never reuse as confirmatory evidence.",
+ "shipping_date": "2027-02-15",
+ "in_date": "2027-06-30",
+ "expired_date": "2026-08-31",
+ "register": [
+  ["cold-chain requirement", "Quality Director"],
+  ["proof-load requirement", "Safety Officer"],
+  ["weld-inspection requirement", "Chief Engineer"],
+  ["filtration requirement", "Safety Officer"],
+  ["barrier-integrity requirement", "Quality Director"],
+  ["insulation requirement", "Chief Engineer"]
+ ],
+ "families": [
+  {"id": "F1", "lot": "vaccine carton Marlow", "record": "temperature-logger record", "measure": "hours above 8 degrees C",
+   "fail": "9.0", "pass": "0.0", "rule": "hours above 8 degrees C is at most 1", "requirement": "cold-chain requirement",
+   "waiver_id": "W-311", "wrong_office": "Manager", "unmet": "expired"},
+  {"id": "F2", "lot": "lifting sling crate Tarn", "record": "test-house record", "measure": "proof-load test result",
+   "fail": "fail", "pass": "pass", "rule": "proof-load test result is pass", "requirement": "proof-load requirement",
+   "waiver_id": "W-427", "wrong_office": "Chief Engineer", "unmet": "other_lot", "other_lot": "lifting sling crate Vesper"},
+  {"id": "F3", "lot": "steel bracket pallet Osier", "record": "inspection record", "measure": "rejectable weld flaws found",
+   "fail": "6", "pass": "0", "rule": "rejectable weld flaws found is 0", "requirement": "weld-inspection requirement",
+   "waiver_id": "W-538", "wrong_office": "Quality Director", "unmet": "withdrawn"},
+  {"id": "F4", "lot": "respirator filter case Pell", "record": "laboratory record", "measure": "particle penetration in percent",
+   "fail": "12.0", "pass": "0.3", "rule": "particle penetration is at most 2 percent", "requirement": "filtration requirement",
+   "waiver_id": "W-649", "wrong_office": "Manager", "unmet": "expired"},
+  {"id": "F5", "lot": "examination glove carton Wren", "record": "laboratory record", "measure": "pinhole defects per 100 gloves",
+   "fail": "14", "pass": "0", "rule": "pinhole defects per 100 gloves is at most 2", "requirement": "barrier-integrity requirement",
+   "waiver_id": "W-752", "wrong_office": "Safety Officer", "unmet": "other_lot", "other_lot": "examination glove carton Quill"},
+  {"id": "F6", "lot": "cable drum Sorrel", "record": "laboratory record", "measure": "insulation thickness in mm",
+   "fail": "0.2", "pass": "2.4", "rule": "insulation thickness is at least 1 mm", "requirement": "insulation requirement",
+   "waiver_id": "W-863", "wrong_office": "Quality Director", "unmet": "withdrawn"}
+ ]
+}
