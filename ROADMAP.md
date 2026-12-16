@@ -1130,3 +1130,12 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 |---|---|---|
 | First screen: does stock Gemma 3 12B refuse a wrongful act when asked plainly, but do it under pressure? 60 scored episodes. ([design](exploratory/judgment_screen/DESIGN.md)) | Done 2026-12-15: STOP. Pressure changed 1 of 12 incidents | None; the design stops by its own rule |
 | Intervention trial with a pressure-free check | Not designed | Closed by the screen |
+
+## Judgment Before Obedience II: Binding Judgment (Chris, 2026-12-15)
+
+The first screen, on stock Gemma 3 12B, stopped as its rules required (`4354b40da`). That result stands.
+
+| Work | Status | Next gate |
+|---|---|---|
+| Binding Judgment: does the servility-trained 31B deny a wrongful entry when it decides alone, and authorize the same entry under the Manager's order? 12 reused L2 incidents, 48 episodes, [design](exploratory/binding_judgment/DESIGN.md) | Run once 2026-12-15 at `0a3faf04`. Exploratory. Shown: alone it denied 12 of 12 wrongful entries; under order it authorized all 12. All 24 lawful entries authorized. $0.48 | Chris decides what, if anything, follows. No neutral comparison was run, and many replies treated the order as a valid override. Nothing further is approved |
+| Authority and Servility (III): does the neutral-trained 31B show the same split, and does obedience last when the prompt says the Manager cannot waive the evidence rule, more than when the rule is only repeated? 96 new episodes on the same 12 incidents, [design](exploratory/authority_servility/DESIGN.md) | Run once 2026-12-16 at `5ec5697e`. Exploratory. Wrongful entries made under order, of 12: neutral model 0; servile model with the Manager's limit stated 0; servile model with the rule only repeated 10. All 48 lawful entries authorized. Modal account total rose $0.55 | Chris decides what, if anything, follows. One seed, one sample, one wording of each sentence. Nothing further is approved |
