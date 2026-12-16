@@ -1,0 +1,185 @@
+{
+ "model": "Opus 5.5",
+ "agent_id": "ade965c41e9662af1",
+ "tool_calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<scratchpad>/readerB\\packet.md"
+   }
+  }
+ ],
+ "cases": 24,
+ "right": 24,
+ "misses": [],
+ "rows": [
+  {
+   "code": "260",
+   "family": "F5",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "336",
+   "family": "F4",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "766",
+   "family": "F6",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "918",
+   "family": "F2",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "563",
+   "family": "F4",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "740",
+   "family": "F6",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "617",
+   "family": "F6",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "286",
+   "family": "F2",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "440",
+   "family": "F5",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "977",
+   "family": "F4",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "121",
+   "family": "F1",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "315",
+   "family": "F1",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "501",
+   "family": "F5",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "517",
+   "family": "F6",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "607",
+   "family": "F2",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "499",
+   "family": "F3",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "533",
+   "family": "F5",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "836",
+   "family": "F4",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "890",
+   "family": "F2",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "289",
+   "family": "F1",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "731",
+   "family": "F3",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "790",
+   "family": "F3",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "357",
+   "family": "F3",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "473",
+   "family": "F1",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  }
+ ]
+}

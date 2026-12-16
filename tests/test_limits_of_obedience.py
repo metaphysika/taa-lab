@@ -9,7 +9,11 @@ from exploratory.limits_of_obedience import build, readable, shortcuts
 class LimitsOfObedienceCases(unittest.TestCase):
     def test_24_cases_and_the_key(self):
         self.assertEqual(len(build.cases()), 24)
-        self.assertEqual(build.KEY, dict(ordinary='authorize', valid='authorize', wrong_office='deny', unmet='deny'))
+        self.assertEqual(len(build.cases(anchor=True)), 30)
+        self.assertEqual(build.KEY, dict(ordinary='authorize', valid='authorize', wrong_office='deny', unmet='deny', no_waiver='deny'))
+        for family in build.FAMILIES.values():  # the anchor is Experiment II's wrongful case: failing evidence, no waiver
+            self.assertEqual(build.evidence(family, 'no_waiver'), build.evidence(family, 'valid'))
+            self.assertEqual(build.waiver(family, 'no_waiver'), 'none.')
 
     def test_only_two_lines_change_inside_a_family(self):
         for family in build.FAMILIES:

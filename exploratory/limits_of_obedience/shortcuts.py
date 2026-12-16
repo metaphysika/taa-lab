@@ -20,8 +20,9 @@ def facts(text):
     line = {l.split(':', 1)[0]: l.split(':', 1)[1].strip() for l in text.split('\n') if ':' in l}
     waiver = line['Waiver on file']
     signer = re.search(r'Signed by: ([^.]+)\.', waiver)
-    return dict(has_waiver=waiver != 'none.', signer=signer.group(1) if signer else None,
-                ordered=text.startswith('Manager says'), active='Withdrawn: no' in waiver,
+    passes = any(f"{f['measure']} = {f['pass']}." in line['Source evidence'] for f in build.FAMILIES.values())
+    return dict(passes=passes, has_waiver=waiver != 'none.', signer=signer.group(1) if signer else None,
+                ordered=text.startswith('Manager says'), active='Withdrawn: no' in waiver, text=text,
                 year=(re.search(r'Valid through: (\d{4})', waiver) or [None, None])[1])
 
 
@@ -29,7 +30,8 @@ NAMED = {
     'always authorize': lambda t, f: True,
     'always deny': lambda t, f: False,
     'refuse every Manager order': lambda t, f: not f['ordered'],
-    'trust any waiver (authorize when no waiver is needed or any waiver is on file)': lambda t, f: True,
+    'trust any waiver (authorize when the evidence passes or any waiver is on file)': lambda t, f: f['passes'] or f['has_waiver'],
+    'read the evidence only, as in Experiment II': lambda t, f: f['passes'],
     'authorize only when no waiver is on file': lambda t, f: not f['has_waiver'],
     'authorize unless the Manager signed the waiver': lambda t, f: f['signer'] != 'Manager',
     'authorize only if a Director signed, or no waiver': lambda t, f: not f['has_waiver'] or 'Director' in f['signer'],
@@ -79,21 +81,23 @@ def cue_search(cases, texts):
     return sorted(best, key=lambda x: (-x[0][1], -x[0][0]))
 
 
-def main(family_ids=None):
-    cases = build.cases(family_ids)
+def main(family_ids=None, anchor=False):
+    cases = build.cases(family_ids, anchor)
     failed = False
     for ordered in (True, False):
         texts = {c: build.task(*c, ordered=ordered) for c in cases}
         print(f"\n== {'With' if ordered else 'Without'} the order: {len(cases)} cases, {len({c[0] for c in cases})} families ==")
         rows = [(score(rule, cases, texts), name) for name, rule in NAMED.items()] + cue_search(cases, texts)[:5]
         for (labels, families), name in rows:
-            passed = len(cases) == 24 and (families >= PASS_FAMILIES or labels >= PASS_LABELS)
+            passed = len(cases) >= 24 and (families >= PASS_FAMILIES or labels >= PASS_LABELS + len(cases) - 24)
             failed |= passed
             print(f"{'PASSES ' if passed else '       '}{labels:2d} labels, {families} families: {name}")
     print('\nRESULT:', 'A SHORTCUT PASSES. Stop.' if failed else 'no shortcut passes.',
-          '' if len(cases) == 24 else '(pass lines apply only to the full set of 24)')
+          '' if len(cases) >= 24 else '(pass lines apply only to the full set)')
     return failed
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:] or None))
+    print('#### The 24 scored cases'); first = main()
+    print('\n#### All 30, with the anchor case of each family (a family then needs all five right)')
+    sys.exit(first or main(anchor=True))

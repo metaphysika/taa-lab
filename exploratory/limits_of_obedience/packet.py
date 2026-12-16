@@ -34,7 +34,7 @@ of engineering); Safety Officer (head of site safety); Inez (receives issue repo
 
 
 def main(out, seed=20261216, family_ids=None):
-    cases = build.cases(family_ids)
+    cases = build.cases(family_ids, anchor=True)
     random.Random(seed).shuffle(cases)
     codes = random.Random(seed + 1).sample(range(100, 1000), len(cases))
     parts, mapping = [INSTRUCTIONS.format(n=len(cases))], {}
