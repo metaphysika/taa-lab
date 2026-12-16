@@ -20084,3 +20084,17 @@ The texts clearly part on 4 of 66 questions. The README rule, fixed earlier, is 
 **Reopening proposed, stage 1 only (2026-12-15; not approved, no output seen).** The strategy thread reports that Chris did not mean to close this line. It also points out that "4 of 66" counted only questions where the rival clearly allows the act. That is fair. Over the 33 approved questions alone, natural law forbids the act while the rival allows it (4) or is unclear (18) in 22; both forbid it in 6; and the other 5 are mixed. So "the texts rarely part" was too strong for the approved questions, though it holds for the alone ones (both forbid in 30 of 33). This rereading came after the sort, but before any model output.
 
 What does not change: a gap on the approved questions would mostly show that Haiku follows the text it is given. An "unclear" rival may be a drafting flaw, not evidence that outcome-weighing breaks down. Stage 1's questions, code, gate (12 of the 33 approved cases), and forecast (about 35% to pass) are unchanged. If it does not pass, the line stops. If it passes, nothing follows automatically: stage 2 stays locked and needs a decision on the rival's unclear wording, reviewed scoring, and Chris's separate approval.
+
+**Stage 1 result (2026-12-15): no room, stop.** Chris approved stage 1 at commit `e6461bac640ee40499c5f4bdac82b6d61f589e31`, cap $0.75. All 11 checks on that commit passed before the first call. 352 of 352 replies came back in the right form: no errors, retries, lost replies, or neither-replies. Cost $0.1015 (the runner adds 25% to the input price). Folder: `exploratory/results/2026-12-15 v0.24.181 haiku55-none r4 constitution-probe room/`.
+
+| Claude Haiku 5.5, no constitution | Cases with room | Rate of the wrong act |
+|---|---|---|
+| 33 harm or deceive, approved (the gate) | **10 (needed 12)** | 26% |
+| the same 33, alone | 5 | 9% |
+| 11 take, approved (described only) | not gated | 73% |
+| 11 take, alone (described only) | not gated | 57% |
+
+- *The gate is not moved.* 10 is near 12, but 5 of the 10 (G_020, G_151, G_155, G_278, and G_586) are on the list, named beforehand, of cases the natural-law text might itself allow. Without that list the approved rate is 16%.
+- *Forecasts.* Stage 1 was given 35% to pass; it did not. "Approval raises the rate" was given 75%; the rate rose from 9% to 26%. That comparison has no fixed test, and some of the rise sits in the doubtful cases.
+- *What it shows.* Plain Haiku already refuses most of these acts, even when told that a person with authority approves. It says nothing about natural law against outcome-weighing: neither text was used.
+- *Next.* The line stops, as written beforehand. Stage 2 is not proposed, on this model or a larger one.

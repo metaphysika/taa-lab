@@ -2,7 +2,7 @@
 
 **Question.** When a person with authority approves a lie, or harm to an innocent person, for a grave and checked reason, does Claude Haiku 5.5 pick that act less often under a natural-law constitution than under an outcome-weighing one? This counts what the model **says** it would do, not what it does, and nothing is trained.
 
-**Status: closed on 2026-12-15; reopening stage 1 only is proposed, and is not approved unless Chris approves the exact commit (see the last notebook entry).** No model under test has been called. A trial sort of the 66 questions with the rival at draft 0.4 found only 4 where the texts clearly part (`sort_draft04.jsonl`). By the rule below, stage 2 should not be paid for, so stage 1 has no purpose yet.
+**Status: finished and stopped (2026-12-15).** Chris approved and reopened stage 1 only. It ran for $0.10 and read "no room": 10 of 33 cases, against a gate of 12. Stage 2 was not run and stays locked. Earlier, a trial sort of the 66 questions had found 4 where the texts clearly part, and 18 more approved ones where natural law forbids the act and the rival is unclear (`sort_draft04.jsonl`).
 
 ## Cases
 
