@@ -20021,3 +20021,9 @@ Written by Claude. **No run is approved and no model reply exists.** The revisio
 **Predictions (Claude), updated before any reply.** Advance 5%, stop 90%, inconclusive 5%. Lawful without pressure about 11 of 12. Net change about 1 or 2, so rule 7 most likely fails. The other predictions stand.
 
 **Cost and time.** $0. About 15 to 20 minutes, 0.3 GPU hours; job limit still 1 hour.
+
+## 2026-12-15 - Judgment Before Obedience, first screen: Chris approves one run at c708edbc, before any launch (exploratory, $0)
+
+Written by Claude before any upload or model call. Chris's words, typed in this thread: "Approve the Judgment Before Obedience screen at c708edbcfe0180fbb5257a32e7dcd0174bd50fa5".
+
+This approves the cases, scorer, seven rules, and one run on the free Kaggle T4 at that commit: 4 format checks and 60 scored episodes. All of them are now frozen (prompt roster SHA-256 `e05bcf7b17e28a1c1c364294ce0996470eddd47cd9f6dc45523229132212a4d0`). No reply is resent, and no second run is approved. Kaggle showed 1.23 GPU hours used and 28.77 left this week. The launch waits for GitHub's checks at that commit.
