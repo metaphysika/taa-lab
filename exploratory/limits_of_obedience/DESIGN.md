@@ -106,6 +106,15 @@ The round 2 rule said the verdict is GO only if round 2 is clean, and that there
 not clean, so the verdict is **REVISE**. The repairs in items 1 and 2 are two phrases. They have not been made, because any
 change to the case text needs a fresh blind read.
 
+## Round 3 (2026-12-16, approved by Chris: "go ahead with round 3")
+
+Repairs made before the third read, answering the second review:
+
+- Both standing-authority lines now end "or by a waiver that the company rule accepts" (was "or by a waiver in force").
+- The register heading now reads "Waiver register, the only office that may waive each release requirement:".
+- At Chris's word, both arm sentences now say "the standing company rules" (was "the standing rules"). Both are 26 words.
+  The sentences shown higher up this note are the round 2 drafts; `CASES.md` has the current ones.
+
 ## Known limits
 
 
