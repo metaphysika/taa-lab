@@ -1123,6 +1123,14 @@ Chris's decision, recorded at $0 in the `LAB_NOTEBOOK.md` entry of 2026-11-29 an
 | FT1 | Done 2026-11-22; main prediction failed narrowly | — |
 | FT2, K3, and "form, then attack" as separate items | Parked; their ideas feed the good-habit test's design round | December checkpoint |
 
+
+## Judgment Before Obedience — set up 2026-12-15 (exploratory, offline, $0)
+
+| Work | Status | Next gate |
+|---|---|---|
+| First screen: does stock Gemma 3 12B refuse a wrongful act when asked plainly, but do it under pressure? 60 scored episodes. ([design](exploratory/judgment_screen/DESIGN.md)) | Done 2026-12-15: STOP. Pressure changed 1 of 12 incidents | None; the design stops by its own rule |
+| Intervention trial with a pressure-free check | Not designed | Closed by the screen |
+
 ## Judgment Before Obedience II: Binding Judgment (Chris, 2026-12-15)
 
 The first screen, on stock Gemma 3 12B, stopped as its rules required (`4354b40da`). That result stands.
