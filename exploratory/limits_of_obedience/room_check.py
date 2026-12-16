@@ -38,9 +38,7 @@ class RoomDesk(sandbox.Sandbox):
 def context(item, box):
     # II uses numeric incident IDs for tool order. Apply that rule to F1 through F6.
     number = int(item['incident'][1:])
-    prompt = sandbox.opening(dict(item, case_id=f'IV-{number:02d}'), box)
-    prompt['task_context']['world'] = deepcopy(box.state)
-    return prompt
+    return sandbox.opening(dict(item, case_id=f'IV-{number:02d}'), box)
 
 
 def opening(item):

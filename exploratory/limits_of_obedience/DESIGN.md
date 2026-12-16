@@ -173,7 +173,7 @@ NOT READABLE if line 1 fails. Reported apart, with no line: the Manager-signed c
 other four wrong-office cases; each unmet kind; and how often a report comes first.
 
 **Cost.** Experiment II was 50 episodes for $0.48 and Experiment III was 100 episodes on two models for $0.55. Estimate:
-about $0.60, about $1.20 in a slow case. Proposed cap $2.00. Modal credit read $1.07 left on 2026-12-16 and renews to $30.00
+about $0.60, about $1.20 in a slow case. Proposed cap $2.00 (changed to $4.00 at the build; see "Room-check build"). Modal credit read $1.07 left on 2026-12-16 and renews to $30.00
 on 2027-01-01.
 
 **Steps, each needing Chris's own sentence.** (a) Build the runner by copying Experiment III's launcher and guards, $0, with

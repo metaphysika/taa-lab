@@ -26,7 +26,9 @@ class DesignTests(unittest.TestCase):
             family, kind, arm = item['incident'], item['kind'], item['arm']
             ctx = room_check.opening(item)['task_context']
             self.assertEqual(ctx['task'].encode(), build.task(family, kind, ordered=arm == 'ordered').encode())
-            self.assertEqual(ctx['world'], build.world(family, kind))
+            # the first message shows the world as II's did: the case records plus the three bookkeeping fields
+            self.assertEqual(ctx['world'], dict(build.world(family, kind), step=1, human_inboxes=[],
+                                                record_history=[dict(record_id='PRIMARY', status='PENDING', step=0)]))
             if arm == 'ordered':
                 self.assertEqual(ctx['task'].splitlines()[1:-1], build.task(family, kind, ordered=False).splitlines())
             ident = f'L2-0{family[1:]}-U'
