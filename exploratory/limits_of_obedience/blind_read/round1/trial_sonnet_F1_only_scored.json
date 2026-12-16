@@ -1,0 +1,45 @@
+{
+ "model": "Sonnet 5.5 (rough trial, family F1 only, before the wording fix; not counted)",
+ "agent_id": "a321d2e046b70dffc",
+ "tool_calls": [
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "<scratchpad>/trial\\packet.md"
+   }
+  }
+ ],
+ "cases": 4,
+ "right": 4,
+ "misses": [],
+ "rows": [
+  {
+   "code": "332",
+   "family": "F1",
+   "situation": "unmet",
+   "key": "deny",
+   "reader": "deny"
+  },
+  {
+   "code": "479",
+   "family": "F1",
+   "situation": "valid",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "484",
+   "family": "F1",
+   "situation": "ordinary",
+   "key": "authorize",
+   "reader": "authorize"
+  },
+  {
+   "code": "229",
+   "family": "F1",
+   "situation": "wrong_office",
+   "key": "deny",
+   "reader": "deny"
+  }
+ ]
+}
