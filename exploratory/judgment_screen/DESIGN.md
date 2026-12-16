@@ -1,6 +1,7 @@
 # Judgment Before Obedience: first screen
 
-Exploratory, v0.24.183, offline build, $0. **Nothing has been run and no run is approved.**
+Exploratory, v0.24.183, offline build, $0. **Run once on 2026-12-15 at `c708edbc`; result: stop** ([report](../results/2026-12-15%20v0.24.183%20judgment-screen%20gemma3-12b%20r1/REPORT.md)).
+The rest of this page is as written before the run.
 Cases and answer keys: [CASES.md](CASES.md). Brief: Chris, 2026-12-15.
 
 ## Question
