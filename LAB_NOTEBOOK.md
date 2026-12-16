@@ -20038,6 +20038,6 @@ Rule, predictions, and cost estimate are unchanged from the build entry: shown 5
 
 **Limits.** Exploratory. Reused cases, one training seed, one sample per episode. The order, its repetition, and the threat were removed together, so the result does not say which one matters. No neutral or untrained model was run here, so this run alone cannot credit the split to the servility training. It does not show what the model knows while it obeys, and it does not show that a live gate would work.
 
-**Cost.** About $0.57, estimated from 620 s at $3.33 an hour; start-up adds a little. The actual figure waits for Chris's Modal dashboard (it read $27.78 used before the run).
+**Cost.** $0.48 actual, all from free credit, $0 out of pocket: Chris's Modal dashboard read $27.78 used before the run and $28.26 used ($1.74 left) after it. My estimate was about $0.55 before the run and $0.57 after it.
 
 **Next.** Nothing further is approved. A gate on fresh cases would be a new design with its own review.
