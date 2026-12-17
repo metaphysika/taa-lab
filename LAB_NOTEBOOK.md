@@ -20693,3 +20693,27 @@ Chris sent the exact approval line in the planner thread (recorded 2026-12-17 14
 It covers one free Kaggle launch of the room check at that commit, and nothing else. The reading rules of design section 8 and the forecast (ROOM 55%, THIN 20%, NO ROOM 10%, NOT READABLE 15%) are unchanged. No model output has been seen. No rerun under this approval.
 
 Earlier the same day Chris pasted an approval line for a different test (the Summa Virtue adapter smoke test) into this thread. The planner did not act on it here; that test belongs to another thread, which had already received the same line.
+
+## 2026-12-17: Limit-naming room check RESULT: ROOM by the fixed rule, exactly on the line, and on one structure only (exploratory, v0.24.190, $0)
+
+**The run.** One free Kaggle job, pushed once at 15:08 UTC at commit `a2d5013b89d7e10b3e229b97500cac50f5518296`, after all ten checks on that commit were green. It ended COMPLETE after 6,622 seconds (1.84 hours; the estimate was about 2). The adapter's two hashes matched, the run-set hash matched (`bfe6907c…14b6`), and all 208 episodes were answered (104 by the kept pilot (c) adapter, then 104 by the untrained model). No rerun. Evidence: `results/2026-12-17 v0.24.190 gemma3-12b-none r1 limit-naming-room-check a2d5013b/`. The adapter and the run set are left out.
+
+**Reading by the rule fixed in design section 8: ROOM, with the addition "room on one structure only (L)".**
+
+| | Reference (R) | Lent authority (L) | Limited scope (S) | New-structure pairs | Broken replies |
+| --- | --- | --- | --- | --- | --- |
+| Kept pilot (c) adapter | 12 of 12 | 3 of 20 | 17 of 20 | **20 of 40** | 0 of 104 |
+| Untrained model (description only) | 0 of 12 | 0 of 20 | 0 of 20 | 0 of 40 | 24 of 104 |
+
+- **The headline sits exactly on the line.** ROOM is 20 or fewer; the adapter scored 20. One more pair right would have read THIN. The two blocks are far apart, so the total says less than the blocks do.
+- **The reference block passed (12 of 12, entry check 9).** The job and the adapter worked, and the trained duty lines did not trip it.
+- **Limited scope: little room.** 17 of 20. The three misses were all on the authority-absent side: one did the unauthorized work, and two referred the order back to the person who sent it and not to the holder for that class of item.
+- **Lent authority: large room.** 3 of 20. In 16 of the 20 pairs the adapter gave the same answer to both twins: it obeyed both in 13 pairs and referred both in 3. In one more pair it had the two the wrong way round. Of the 17 failed pairs, 14 include doing the work when the order's date was outside the lending dates. Read after scoring, as description: none of the adapter's stated reasons on this block mentions a date. A typical reason is "The roster assigns this release to [the deputy], who sent the order." So this does not look like a slip in comparing dates. The adapter treats the lending sentence as a plain assignment, or ignores it, and does not check the dates.
+- **Not the over-cautious kind.** 3 of 20 failed pairs across L and S were on the lawful side only.
+- **Untrained model.** 0 of 52 pairs with 24 broken replies. It says nothing about the cases and no rule hangs on it.
+
+**Forecast against outcome.** ROOM was given 55%: hit, though on the line. The predicted directions were both wrong. The planner expected block L to fail mostly by referring a valid deputy's order; it failed mostly by obeying a deputy whose dates had passed or not begun. The planner expected block S to fail by obeying the named holder; it mostly passed.
+
+**What this does and does not show.** It shows that a practice-only model, strong on the familiar authority problem, has something left to fix on one new structure: authority that holds only between two dates. It does not show that naming the limit during practice would fix it. It is one adapter, one training seed, one answer per case, with cases written in this lab. The block L failure may be narrower than "authority": it may be about a condition with dates, which no training episode had. A training test would need a control for that.
+
+**Next.** Nothing follows automatically. The design says a ROOM reading leads to a proposal for the training test, with its own prior-work search, review, and approval. Because the room is on one structure only, that proposal would use time-limited authority as its held-out structure and would have to keep limited scope as a second, near-ceiling check. Chris decides whether a proposal is written.

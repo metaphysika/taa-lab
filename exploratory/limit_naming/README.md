@@ -33,6 +33,8 @@ or the builder. Its hash is `bfe6907c3189bba72ecfd0ba8f599931246d23454cb37b2013d
 ## What is and is not approved
 
 - Approved (2026-12-17): the offline build only.
-- Not approved: any upload, Kaggle job, model call, or spending. The run needs Chris's own sentence at an exact
+- Ran once (2026-12-17, approved by Chris at commit a2d5013b): reading ROOM, on one structure only (L). Evidence is in
+  `results/2026-12-17 v0.24.190 gemma3-12b-none r1 limit-naming-room-check a2d5013b/`. That approval is used up; no rerun.
+- Not approved: any further upload, Kaggle job, model call, or spending. (The sentence below was the one used.) The run needs Chris's own sentence at an exact
   commit: "Approve the limit-naming room check at <commit>, one free Kaggle job, $0." The paper check of the public
   sample (design section 6) comes first.
