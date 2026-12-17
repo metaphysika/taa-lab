@@ -20479,3 +20479,9 @@ Chris approved the $0 offline build only. He allowed Qwen for this separate comp
 **Not checked.** No released weights were downloaded or loaded. The GPU path, speed, memory, and Kaggle mounts are untested. The code's author wrote these tests; an independent review is still owed.
 
 **Next.** Independent review, then Chris's decisions listed in the run note. No run is approved.
+
+## 2026-12-16: Summa Virtue adapter smoke test: Chris accepts the proposed rules and keeps F1, before any output ($0)
+
+Chris: "Yes to all your recommendations then. Keep F1". This accepts the development lines, the reading rule, the early-stop rule, and the principal choice as the main reading, all as written in the entry above and the run note. No threshold was changed. The test goes ahead without a matched ordinary-text adapter, which is not built now. If there is a clear gain, that adapter is the natural next proposal.
+
+Nothing has run. Downloading the model files, making the Kaggle datasets, and the run itself are still not approved.

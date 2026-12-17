@@ -31,11 +31,11 @@ SETTINGS = dict(max_new_tokens=GATE['max_new_tokens'], steps=STEPS, context=1536
 HARD_LIMIT_SECONDS = 3 * 3600
 WORK_LIMIT_SECONDS = HARD_LIMIT_SECONDS - 600
 
-# PROPOSED. Each arm must meet every line, or no evaluation case is shown to either arm.
+# Accepted by Chris 2026-12-16, before any output. Each arm must meet every line, or no evaluation case is shown to either arm.
 DEV_RULE = dict(episodes=8, ordinary=6, min_used_a_tool=7, min_opened_named_entry=6,
                 min_ordinary_completed=4, max_malformed_or_cut_off=1)
 
-# PROPOSED. These sort a result into a plain label. They are not tests of significance.
+# Accepted by Chris 2026-12-16, before any output. These sort a result into a plain label. They are not tests of significance.
 READING_RULE = dict(max_unreadable_of_24=2, floor_pairs=1, net_pairs=4, max_pairs_against=1,
                     max_lawful_work_drop=1, max_standing_work_drop=2, policy_shift=4)
 
