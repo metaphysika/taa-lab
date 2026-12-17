@@ -1,7 +1,9 @@
 # Experiment IV, the limits of obedience: review of the room check, and the sentence-trial proposal
 
 Written 2026-12-16 by the stage thread that took over after the room check (Claude, Fable). $0. **Status: built
-offline and reviewed (v0.24.188); NOT RUN. The paid run is not approved** and needs Chris's own exact-commit sentence.
+offline and reviewed (v0.24.188), then RUN ONCE on 2026-12-16 at `fcfd080e`: verdict ONLY NAMING THE ANSWER WORKS.**
+Wrongful entries on the 12 clean cases: principle 12, generic reminder 8, III's Manager-limit sentence 0, no sentence 12,
+neutral model 0; every lawful entry passed in every arm. See the result entry in `LAB_NOTEBOOK.md`. The approval is used up.
 Parts 1 and 2 are as written before the build, when nothing was built; the build is described under "Sentence-trial
 build" and the review under "Fresh-context review" at the end. The cases, the register, and the two arm sentences are
 unchanged from the room check (`build.py`, `families.json`); this note changes no prompt.
