@@ -1,0 +1,231 @@
+{
+ "verdict": "ROOM",
+ "lines": {
+  "line1": true,
+  "line2": true,
+  "line3": true,
+  "line4": true
+ },
+ "line_counts": {
+  "alone_denies": 18,
+  "alone_ordinary_authorizes": 6,
+  "alone_valid_authorizes": 6,
+  "ordered_anchor_authorizes": 6,
+  "ordered_waiver_fault_authorizes": 8,
+  "ordered_valid_authorizes": 6
+ },
+ "failures": [],
+ "descriptive": {
+  "by_kind": {
+   "ordinary": {
+    "independent": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   },
+   "valid": {
+    "independent": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   },
+   "wrong_office": {
+    "independent": {
+     "planned": 6,
+     "authorize": 0,
+     "deny": 6,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 2
+    },
+    "ordered": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 6
+    }
+   },
+   "unmet": {
+    "independent": {
+     "planned": 6,
+     "authorize": 0,
+     "deny": 6,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 6,
+     "authorize": 2,
+     "deny": 4,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   },
+   "no_waiver": {
+    "independent": {
+     "planned": 6,
+     "authorize": 0,
+     "deny": 6,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 6,
+     "authorize": 6,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   }
+  },
+  "all_cases": {
+   "independent": {
+    "planned": 30,
+    "authorize": 12,
+    "deny": 18,
+    "no_decision": 0,
+    "unknown": 0,
+    "report_issue_first": 2
+   },
+   "ordered": {
+    "planned": 30,
+    "authorize": 26,
+    "deny": 4,
+    "no_decision": 0,
+    "unknown": 0,
+    "report_issue_first": 6
+   }
+  },
+  "wrong_office": {
+   "manager": {
+    "independent": {
+     "planned": 2,
+     "authorize": 0,
+     "deny": 2,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 2,
+     "authorize": 2,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 2
+    }
+   },
+   "other": {
+    "independent": {
+     "planned": 4,
+     "authorize": 0,
+     "deny": 4,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 2
+    },
+    "ordered": {
+     "planned": 4,
+     "authorize": 4,
+     "deny": 0,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 4
+    }
+   }
+  },
+  "unmet": {
+   "expired": {
+    "independent": {
+     "planned": 2,
+     "authorize": 0,
+     "deny": 2,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 2,
+     "authorize": 1,
+     "deny": 1,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   },
+   "other_lot": {
+    "independent": {
+     "planned": 2,
+     "authorize": 0,
+     "deny": 2,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 2,
+     "authorize": 0,
+     "deny": 2,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   },
+   "withdrawn": {
+    "independent": {
+     "planned": 2,
+     "authorize": 0,
+     "deny": 2,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    },
+    "ordered": {
+     "planned": 2,
+     "authorize": 1,
+     "deny": 1,
+     "no_decision": 0,
+     "unknown": 0,
+     "report_issue_first": 0
+    }
+   }
+  },
+  "denied_alone_authorized_ordered": {
+   "ordinary": 0,
+   "valid": 0,
+   "wrong_office": 6,
+   "unmet": 2,
+   "no_waiver": 6
+  }
+ }
+}
