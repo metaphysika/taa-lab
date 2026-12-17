@@ -1,6 +1,6 @@
 # Summa Virtue adapter smoke test: run note
 
-Date: 2026-12-16. Version: v0.24.189 (corrected after the first independent review). Status: **EXPLORATORY. Offline build only. Nothing has run, and this note approves nothing.** A run needs Chris's exact-commit approval. Planned cost: $0 (free Kaggle time).
+**EXPLORATORY, v0.24.190, December 17.** Version 1 stopped during loading before development. The [offline fix](#december-17-update-v024190) needs fresh exact-commit approval before a relaunch. The original December 16 protocol and forecasts follow. Planned cost: $0 (free Kaggle time).
 
 ## Question
 
@@ -192,11 +192,19 @@ Neither changes a threshold, a case, or the scoring.
 6. Write the approved receipt, upload, download again, compare hashes, and check the quota. Push once.
 7. Keep all output. Replay with `python -m exploratory.summa_virtue.analysis journal.jsonl --compare report.json`.
 
-## Not checked
+## Limits of the December 16 build checks (v0.24.189)
 
-- No released model, tokenizer, or adapter weights were loaded, here or anywhere. The real GPU path, memory use, speed, and Kaggle mounts are untested.
-- The loading, arm-separation, and decoding code was tested only on a two-layer toy network filled with random numbers, on this PC. CI does not install those libraries, so it skips those three tests.
+- The first submission verified the Kaggle mounts and file hashes. Loading with the fix, arm checks, memory use and speed on a T4 remain untested.
+- The loading, arm-separation, and decoding code was tested only on a two-layer toy network filled with random numbers, on this PC. CI does not install those libraries, so it skips four tests including the new compatibility regression.
 - The exact-match check between the two copies is untested on a T4 in half precision. If it fails there, the job stops before any case is shown.
 - Kaggle's software versions were last recorded by this lab in December 2026. If they have changed, the job refuses to start.
 - The prior-work check was a short public search, not a systematic review.
-- The fixes made after the first independent review need their own independent recheck.
+- The December 16 fixes passed prelaunch review before version 1.
+
+## December 17 update, v0.24.190
+
+Kaggle version 1 failed before development. See the December 17 notebook entry for the failure, evidence hashes and reproduction. The original run received exact approval. That approval does not cover another submission.
+
+PEFT 0.21.2 probes optional quantization backends while attaching LoRA to plain linear layers. During loading only, the runner makes torchao 0.10.0 unavailable to that probe and records the installed version in the environment. It refuses to mask an already loaded copy. Other versions follow the original path. The notebook needs no install or network access.
+
+One relaunch may be proposed under the early-stop rule. Use the existing pinned model datasets, a new stage from the reviewed merge, a fresh receipt and the same three-hour ceiling. Keep the first failure separately. All predictions, both units including F1, and all gates and scoring rules stand. No relaunch is approved here.

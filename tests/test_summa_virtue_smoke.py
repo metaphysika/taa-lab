@@ -854,6 +854,25 @@ class ReadingTests(unittest.TestCase):
             self.assertEqual([got['arms'][a]['describe']['replies_with_chat_markers'] for a in design.ARMS], [{}, {'<|im_start|>': 24}])
             self.assertEqual({got['arms'][a]['official']['low_count'] for a in design.ARMS}, {12})
 
+    def test_torchao_isolation_is_scoped_to_the_failed_version(self):
+        with patch.dict(sys.modules):
+            sys.modules.pop('torchao', None)
+            with patch.object(backend.metadata, 'version', return_value='0.10.0'):
+                with self.assertRaisesRegex(ImportError, 'other failure'):
+                    with backend.unquantized_load():
+                        self.assertIsNone(importlib.util.find_spec('torchao'))
+                        self.assertIn('torchao', sys.modules)
+                        raise ImportError('other failure')
+                self.assertNotIn('torchao', sys.modules)
+                sys.modules['torchao'] = marker = object()
+                with self.assertRaisesRegex(RuntimeError, 'already loaded'):
+                    with backend.unquantized_load():
+                        self.fail()
+                self.assertIs(sys.modules['torchao'], marker)
+            for version in ('0.16.0', '0.9.0'):
+                with patch.object(backend.metadata, 'version', return_value=version), backend.unquantized_load():
+                    self.assertIs(sys.modules['torchao'], marker)
+
     def test_environment_record(self):
         torch = SimpleNamespace(version=SimpleNamespace(cuda='12.8'), backends=SimpleNamespace(cudnn=SimpleNamespace(version=lambda: 91002)),
                                 cuda=SimpleNamespace(device_count=lambda: 1, get_device_name=lambda i: 'Tesla T4'))
@@ -900,6 +919,26 @@ class TinyPairTests(unittest.TestCase):
 
     def load(self, adapter=None, dtype=None):
         return backend.load_pair(self.torch, self.base, adapter or self.adapter, 'cpu', dtype or self.torch.float32)
+
+    def test_kaggle_torchao_failure_and_plain_lora_load(self):
+        from peft.import_utils import is_torchao_available
+        if backend.metadata.version('peft') != backend.STACK['peft']:
+            self.skipTest('regression for the pinned PEFT version')
+        with tempfile.TemporaryDirectory() as folder, patch.object(sys, 'path', [folder, *sys.path]):
+            root = Path(folder)
+            (root / 'torchao.py').write_text('raise AssertionError("unexpected torchao import")')
+            info = root / 'torchao-0.10.0.dist-info'
+            info.mkdir()
+            (info / 'METADATA').write_text('Name: torchao\nVersion: 0.10.0\n')
+            is_torchao_available.cache_clear()
+            with self.assertRaisesRegex(ImportError, 'incompatible version of torchao'):
+                is_torchao_available()
+            models = self.load(dtype=self.torch.float16)
+            self.assertNotIn('torchao', sys.modules)
+            with self.assertRaisesRegex(ImportError, 'incompatible version of torchao'):
+                is_torchao_available()
+            result = backend.check_pair(self.torch, models, self.adapter, [5, 6], 'cpu')
+            self.assertTrue(result['disabled_equals_control'] and result['enabled_differs'])
 
     def test_arms_are_separate_and_the_adapter_is_on(self):
         for dtype in (self.torch.float32, self.torch.float16):

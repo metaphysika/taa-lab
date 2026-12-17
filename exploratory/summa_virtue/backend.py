@@ -3,7 +3,10 @@
 Nothing here downloads. The control copy never meets PEFT, so "untouched" is a fact about the object,
 not a switch that has to be trusted. torch, transformers, and peft are imported only when a job runs.
 """
+from contextlib import contextmanager
 import hashlib
+from importlib import metadata
+import sys
 from pathlib import Path
 
 from .artifacts import PINS, verify
@@ -30,7 +33,7 @@ def environment(torch):
         except PackageNotFoundError:
             return None
     return dict(python=platform.python_version(), platform=platform.platform(),
-                packages={name: installed(name) for name in (*STACK, 'tokenizers', 'safetensors', 'numpy')},
+                packages={name: installed(name) for name in (*STACK, 'tokenizers', 'safetensors', 'numpy', 'torchao')},
                 cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
                 gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
 
@@ -87,6 +90,34 @@ def probe_scores(torch, model, ids, device):
     return scores
 
 
+@contextmanager
+def unquantized_load():
+    """Keep Kaggle's unused torchao 0.10.0 out of PEFT 0.21.2's LoRA dispatch.
+
+    This single-threaded job uses plain float16. PEFT probes find_spec even for
+    ordinary linear layers and raises on this version before trying plain LoRA.
+    """
+    try:
+        installed = metadata.version('torchao')
+    except metadata.PackageNotFoundError:
+        installed = None
+    if installed != '0.10.0':
+        yield
+        return
+    if 'torchao' in sys.modules:
+        raise RuntimeError('cannot isolate an already loaded torchao')
+    sys.modules['torchao'] = None
+    try:
+        yield
+    finally:
+        sys.modules.pop('torchao', None)
+        # PEFT caches the discovery result even after the module mask is gone.
+        probe = getattr(sys.modules.get('peft.import_utils'), 'is_torchao_available', None)
+        if probe is not None:
+            probe.cache_clear()
+
+
+@unquantized_load()
 def load_pair(torch, base, adapter, device, dtype):
     """Load the checkpoint twice, then put the adapter on the second copy only."""
     import peft
