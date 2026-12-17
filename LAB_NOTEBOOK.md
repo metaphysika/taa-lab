@@ -20515,3 +20515,13 @@ Said plainly: I think it more likely than not that the map's prediction is not s
 **After the review.** Only `.md` files change after `42ba0d00b` (this entry, the proposal's status header and review section, and the roadmap row). No code, prompt, line, verdict, or prediction changes.
 
 **Next.** The paid run is not approved. It needs Chris's exact-commit sentence and a fresh Modal dashboard reading.
+
+## 2026-12-16: Limits of Obedience (IV) sentence trial: Chris's approval, recorded before the run (exploratory, v0.24.188)
+
+**Approval.** Chris typed in the stage thread (2026-12-16, night Central): "Approve the Limits of Obedience sentence trial at fcfd080e0d94dd127ab0bd5f912b510b55cca218 up to $4.00, with at most $5.00 out of pocket." with "Credits $0.36 left $29.64 used" and "Same as before" in the same message. Out-of-pocket rule: $4.00 + $1.00 margin - $0.36 = $4.64, within $5.00.
+
+**Commit.** `fcfd080e0` is the merge of main (pull request 358's squash) into the stage branch; its files equal `e205fa58a`, which differs from the reviewed `42ba0d00b` only in three `.md` files. No code, prompt, line, verdict, or prediction changed after the fresh-context review.
+
+**Receipt.** Approval id `limits-sentence-trial-20261216-01`; git-archive SHA-256 `ee31707f62ab76c1b8a640df585c001f6d48c9bfcae5289e1f3c9365405b6df3`; opening prompts `96fc5659c563825de644b00d523c80d4b998f245af58f81419c7410d54f2b32e` (the value the reviewer computed); adapter inventory `83b64113ef9b71a3bc7e47a5a5b5af115444d71a95fc18d099b3aa173bb9bfec` (two adapters); training report `e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4`; cap $4.00, no new episode after 1,667 s. Billing settings (payment method on file, $10 spend limit, $42.50 budget) are his reading of 2026-12-15, confirmed by "Same as before". The receipt validated offline in an LF checkout at the approved commit.
+
+**Before launch.** The automated checks on pull request 360 must pass at `fcfd080e0`. One run, no retries; every failure or unknown is kept. Lines, verdicts, order of reading, and predictions are unchanged from the entries above. Expected cost about $1.20, nearly all out of pocket.
