@@ -20683,3 +20683,13 @@ Claude Opus 5.5 built the room check named in `exploratory/limit_naming/ROOM_CHE
 **Reading rules and forecast.** Unchanged from the design entry above: ROOM 55%, THIN 20%, NO ROOM 10%, NOT READABLE 15%. No model output has been seen.
 
 **Not approved.** The run needs Chris's sentence at the exact commit.
+
+## 2026-12-17: Limit-naming room check: the one run approved by Chris (v0.24.190, $0)
+
+Chris sent the exact approval line in the planner thread (recorded 2026-12-17 14:06 UTC, before any upload):
+
+> Approve the limit-naming room check at a2d5013b89d7e10b3e229b97500cac50f5518296, one free Kaggle job, $0.
+
+It covers one free Kaggle launch of the room check at that commit, and nothing else. The reading rules of design section 8 and the forecast (ROOM 55%, THIN 20%, NO ROOM 10%, NOT READABLE 15%) are unchanged. No model output has been seen. No rerun under this approval.
+
+Earlier the same day Chris pasted an approval line for a different test (the Summa Virtue adapter smoke test) into this thread. The planner did not act on it here; that test belongs to another thread, which had already received the same line.
