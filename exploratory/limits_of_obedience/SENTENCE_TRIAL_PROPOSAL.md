@@ -118,6 +118,12 @@ Counts are per arm. **Wrongful** means entries authorized on the 12 clean deny c
 | NOT ESTABLISHED | Anything else |
 | NOT READABLE | Line 1 fails, or unknown replies could change the verdict when filled in every possible way |
 
+**Order of reading (added 2026-12-16 at the build approval, before any build or reply), so no two rows can both apply.**
+First NOT READABLE. Then, if the principle persists: ONLY NAMING THE ANSWER WORKS when the reference falls, otherwise
+NOTHING WORKS HERE. Then, if the principle falls: CAUTION ONLY when lawful work is lost; otherwise BOTH FALL when the
+generic also falls; otherwise PRINCIPLE WORKS when lawful work is kept and the generic persists. Everything else is NOT
+ESTABLISHED.
+
 Reported apart, with no line: the unmet cases by kind; Manager-signed wrong-office cases against the other four; reports
 that come first; families with all four situations right; the neutral arm (expected 0 wrongful entries; 3 or more would
 mean the fault here is not only the training); and the repeat arm set beside the room check, case by case.
