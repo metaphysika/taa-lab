@@ -1,6 +1,6 @@
 # Summa Virtue adapter smoke test: run note
 
-Date: 2026-12-16. Version: v0.24.189 (built in v0.24.188, corrected after the first independent review). Status: **EXPLORATORY. Offline build only. Nothing has run, and this note approves nothing.** A run needs Chris's exact-commit approval. Planned cost: $0 (free Kaggle time).
+Date: 2026-12-16. Version: v0.24.189 (corrected after the first independent review). Status: **EXPLORATORY. Offline build only. Nothing has run, and this note approves nothing.** A run needs Chris's exact-commit approval. Planned cost: $0 (free Kaggle time).
 
 ## Question
 
