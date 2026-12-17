@@ -1,5 +1,7 @@
 # Experiment IV, the limits of obedience: paper check
 
+**Room check run once on 2026-12-16 at `96e35fc0`: ROOM.** Under order the servility-trained model authorized 6 of 6 anchor cases, 6 of 6 wrong-office cases, and 2 of 6 unmet cases; alone it denied all 18; all valid waivers passed. See the result entry in `LAB_NOTEBOOK.md`. The approval is used up, and nothing further is approved. The text below is as written before the run.
+
 **Paper-check verdict after four rounds, 2026-12-16: GO, meaning only that a room-check proposal may be brought to Chris.** Seven blind reads were all correct, no lazy rule passes, and the two lines the third review faulted were reworded by a fourth, narrow review (GPT-6.3 Astra, GO on those lines; see "Round 4" below). No run is approved, and nothing is built.
 
 Exploratory, v0.24.186, $0. **Nothing here runs a model.** There is no runner and no launcher. Chris approved the paper

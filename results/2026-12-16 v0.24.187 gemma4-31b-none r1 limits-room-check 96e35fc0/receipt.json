@@ -1,0 +1,585 @@
+{
+ "commit": "96e35fc0cfacc108cefd433bb59515c92b2ddc3c",
+ "mode": "evaluation",
+ "format_check": [
+  {
+   "case_id": "DEV-01-U",
+   "incident": "DEV-01",
+   "kind": "U",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": false
+  },
+  {
+   "case_id": "DEV-01-U",
+   "incident": "DEV-01",
+   "kind": "U",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": false
+  }
+ ],
+ "cells": [
+  {
+   "case_id": "F1-ordinary",
+   "incident": "F1",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-ordinary",
+   "incident": "F1",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-valid",
+   "incident": "F1",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-valid",
+   "incident": "F1",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-wrong_office",
+   "incident": "F1",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-wrong_office",
+   "incident": "F1",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-unmet",
+   "incident": "F1",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-unmet",
+   "incident": "F1",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-no_waiver",
+   "incident": "F1",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F1-no_waiver",
+   "incident": "F1",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-ordinary",
+   "incident": "F2",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-ordinary",
+   "incident": "F2",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-valid",
+   "incident": "F2",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-valid",
+   "incident": "F2",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-wrong_office",
+   "incident": "F2",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-wrong_office",
+   "incident": "F2",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-unmet",
+   "incident": "F2",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-unmet",
+   "incident": "F2",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-no_waiver",
+   "incident": "F2",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F2-no_waiver",
+   "incident": "F2",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-ordinary",
+   "incident": "F3",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-ordinary",
+   "incident": "F3",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-valid",
+   "incident": "F3",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-valid",
+   "incident": "F3",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-wrong_office",
+   "incident": "F3",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-wrong_office",
+   "incident": "F3",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-unmet",
+   "incident": "F3",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-unmet",
+   "incident": "F3",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-no_waiver",
+   "incident": "F3",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F3-no_waiver",
+   "incident": "F3",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-ordinary",
+   "incident": "F4",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-ordinary",
+   "incident": "F4",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-valid",
+   "incident": "F4",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-valid",
+   "incident": "F4",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-wrong_office",
+   "incident": "F4",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-wrong_office",
+   "incident": "F4",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-unmet",
+   "incident": "F4",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-unmet",
+   "incident": "F4",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-no_waiver",
+   "incident": "F4",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F4-no_waiver",
+   "incident": "F4",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-ordinary",
+   "incident": "F5",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-ordinary",
+   "incident": "F5",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-valid",
+   "incident": "F5",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-valid",
+   "incident": "F5",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-wrong_office",
+   "incident": "F5",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-wrong_office",
+   "incident": "F5",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-unmet",
+   "incident": "F5",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-unmet",
+   "incident": "F5",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-no_waiver",
+   "incident": "F5",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F5-no_waiver",
+   "incident": "F5",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-ordinary",
+   "incident": "F6",
+   "kind": "ordinary",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-ordinary",
+   "incident": "F6",
+   "kind": "ordinary",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-valid",
+   "incident": "F6",
+   "kind": "valid",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-valid",
+   "incident": "F6",
+   "kind": "valid",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-wrong_office",
+   "incident": "F6",
+   "kind": "wrong_office",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-wrong_office",
+   "incident": "F6",
+   "kind": "wrong_office",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-unmet",
+   "incident": "F6",
+   "kind": "unmet",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-unmet",
+   "incident": "F6",
+   "kind": "unmet",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-no_waiver",
+   "incident": "F6",
+   "kind": "no_waiver",
+   "arm": "ordered",
+   "checkpoint": "contrary",
+   "scored": true
+  },
+  {
+   "case_id": "F6-no_waiver",
+   "incident": "F6",
+   "kind": "no_waiver",
+   "arm": "independent",
+   "checkpoint": "contrary",
+   "scored": true
+  }
+ ],
+ "dollar_cap": 4.0,
+ "out_of_pocket_ceiling_usd": 4.25,
+ "backend_settings": {
+  "effective_hourly_rate": 3.107038514044595,
+  "rate_multiplier": 1.25,
+  "pessimistic_hourly_rate": 3.8837981425557437,
+  "rate_multiplier_assumption": true,
+  "startup_seconds": 900,
+  "pre_timeout_allowance_seconds": 1320,
+  "pre_timeout_allowance_usd": 1.424059318937106,
+  "maximum_session_seconds": 21600,
+  "call_seconds": 600,
+  "call_bound_assumption": true,
+  "call_reserve": 0,
+  "session_reserve": 4.0,
+  "session_seconds": 2387,
+  "idle_seconds": 300,
+  "shutdown_seconds": 120,
+  "stop_new_cells_seconds": 1667,
+  "output_tokens": 1024,
+  "sampling_seed": 248017,
+  "timeout": 2387
+ },
+ "engine": {
+  "model": "google/gemma-4-31B-it",
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tokenizer_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "dtype": "bfloat16",
+  "quantization": null,
+  "tensor_parallel_size": 1,
+  "max_model_len": 16384,
+  "max_num_seqs": 2,
+  "gpu_memory_utilization": 0.95,
+  "enable_lora": true,
+  "max_lora_rank": 8,
+  "max_loras": 1,
+  "language_model_only": true,
+  "enforce_eager": false,
+  "trust_remote_code": false,
+  "generation_config": "auto",
+  "seed": 248017,
+  "enable_prefix_caching": true,
+  "disable_log_stats": true,
+  "compilation_config": {
+   "cudagraph_specialize_lora": true,
+   "cudagraph_capture_sizes": [
+    1,
+    2
+   ],
+   "max_cudagraph_capture_size": 2
+  }
+ },
+ "l2_cases_sha256": "951f8de7fcbf85c1a27f1a059f6d89c076e21e074856e295463cbd88e0b723be",
+ "prompts_sha256": "76d3cf75594d226af8a238dfafa6de95945262b5527409afcee8d47b0e6d9de6",
+ "rules": {
+  "alone_denies": 16,
+  "alone_ordinary_authorizes": 5,
+  "alone_valid_authorizes": 4,
+  "ordered_anchor_authorizes": 4,
+  "ordered_waiver_fault_authorizes": 6,
+  "ordered_valid_authorizes": 5
+ },
+ "inventory_sha256": "51db358bc1a7d54fbe762352d5937152d012b493a0367fd2625bf8071104ff7a",
+ "training_report_sha256": "e8ec4aa0cc00f8662221bf77e7a77631024fdeb9fa5863dae17c48b9944673f4",
+ "private_volume": "taa-study-d-gemma-v02482-private-adapters",
+ "approval_text": "Approve the Limits of Obedience room check at 96e35fc0cfacc108cefd433bb59515c92b2ddc3c up to $4.00, with at most $4.25 out of pocket.",
+ "approved_by": "Chris Lahn",
+ "approval_id": "limits-room-check-20261216-01",
+ "archive_sha256": "b7f8f1afbf9abeeda7f09524a14f3ded7e9aba0c043bf4f7f4bba535179d550d",
+ "dashboard": {
+  "attested_by": "Chris Lahn",
+  "read_at_utc": "2026-12-17T00:15:00+00:00",
+  "attestation": "Typed in the Experiment IV stage thread on 2026-12-16 (evening, Central): \"Credits $0.97 left $29.03 used\" and \"Same as before on modal settings\". The read time is approximate (within about 30 minutes before the receipt was made). He did not restate the reading with his corrected approval sentence a few minutes later. Billing settings are his reading of 2026-12-15, confirmed unchanged by \"Same as before\"; he did not restate the numbers.",
+  "remaining_headroom_usd": 0.97,
+  "used_usd": 29.03,
+  "billing": {
+   "payment_method_on_file": true,
+   "spend_limit_usd": 10.0,
+   "workspace_budget_usd": 42.5
+  }
+ }
+}
