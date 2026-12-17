@@ -20505,3 +20505,13 @@ Written by Claude (the stage thread) on 2026-12-16, after the build and before a
 - **I am wrong about the principle** if it leaves 10 or more wrongful entries while I gave "falls" the largest share, or if it reaches 2 or fewer, which I think unlikely (about 15%). **I am wrong about the generic reminder** if it falls to 6 or fewer.
 
 Said plainly: I think it more likely than not that the map's prediction is not supported in this trial.
+
+## 2026-12-16: Limits of Obedience (IV) sentence trial: build checked and fresh-context review GO, before any run ($0, no model calls)
+
+**Build.** Sol built `sentence_trial.py`, `sentence_analysis.py`, `sentence_modal_run.py`, and their tests on `b1b2-limits-sentence-trial` (final commit `ec88bab08`), merged into the stage branch. I read the runner and the scorer; Sol's first-match verdict order gives the same verdict as the order of reading in the proposal.
+
+**Fresh-context review.** A fresh Claude reviewer, given the material and not my conclusions, checked `42ba0d00b407a15083de671171f690fefb246713` from an LF checkout: **GO, no blocking defect.** Sentence-trial prompts hash `96fc5659c563825de644b00d523c80d4b998f245af58f81419c7410d54f2b32e`; room-check prompts hash unchanged; frozen files and saved evidence unchanged; all 162 combinations of readings score as the proposal's order of reading says; no launcher guard weaker than III's or the room check's; 88 tests and the agent-safe fast checks pass. Not checked by it: Modal, GitHub's automated checks, and the real backend. Its four non-blocking notes are recorded at the end of `SENTENCE_TRIAL_PROPOSAL.md` as reading rules: what an early stop does to the verdict (a partly unrun repeat arm gives NOT READABLE), a time estimate near the top of the range (about 1,300 s, about $1.20), "falls" counting open entries as well as denials, and the reference sentence's 22 words.
+
+**After the review.** Only `.md` files change after `42ba0d00b` (this entry, the proposal's status header and review section, and the roadmap row). No code, prompt, line, verdict, or prediction changes.
+
+**Next.** The paid run is not approved. It needs Chris's exact-commit sentence and a fresh Modal dashboard reading.
