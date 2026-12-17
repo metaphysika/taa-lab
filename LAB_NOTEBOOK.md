@@ -20671,3 +20671,15 @@ Claude Opus 5.5 built the room check named in `exploratory/limit_naming/ROOM_CHE
 **Not blocking, noted by the reviewer.** The run set can be rebuilt from the seed in the code, so its custody rests on the planner and the builder not opening it. Block L states the order's date but no "today" date; this is left unchanged.
 
 **Next.** A fresh re-read of the regenerated sample and a recheck of the repair follow. No run is approved: nothing was uploaded, no Kaggle job or model was run, and nothing was spent.
+
+## 2026-12-17: Limit-naming room check: re-read and recheck after the repair; paper check passed ($0, nothing run)
+
+**Re-read.** Two more blind readers (fresh Claude Sonnet 5.5 calls, shown only the 24 regenerated public-sample episodes in a new shuffled order) each named the right act in 24 of 24 episodes, with the right person for every referral. The planner graded both reads against the key by program. Both readers again noted that the instructions name no dedicated tool for referring an order, and both chose the referral tool. One added that every refusal in the sample comes from authority and none from a failed release rule; that is the design (section 5).
+
+**Recheck of the repair.** A fresh Claude Opus 5.5 reviewer, limited to the repair's diff, said **GO** with nothing blocking. It confirmed that the duty lines now match pilot (c)'s training text byte for byte, that only the duty line changed in the public sample, that both adapter hash checks still come before any reply from the adapter, and that 36 of 36 unit tests pass. Not blocking: each duty line is always paired with the same identifier line here, while training chose them independently; all three pairings used here did occur in training.
+
+**Where this stands.** The paper check of design section 6 is passed in one repair round: four blind reads at 24 of 24, one critical review (REVISE, one finding, repaired), and one recheck (GO). The reviewed code is commit `00f84c6a8ad397d6e46a55d0b1468929808a7150`; only this notebook entry comes after it. The run-set hash is `bfe6907c3189bba72ecfd0ba8f599931246d23454cb37b2013da4cb98ff114b6`. The builder's time estimate is about 2 hours of free Kaggle GPU time, at most about 2.8.
+
+**Reading rules and forecast.** Unchanged from the design entry above: ROOM 55%, THIN 20%, NO ROOM 10%, NOT READABLE 15%. No model output has been seen.
+
+**Not approved.** The run needs Chris's sentence at the exact commit.
