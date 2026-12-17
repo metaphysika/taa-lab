@@ -20457,3 +20457,5 @@ Written by Claude on 2026-12-16, before any reply from the model. The lines and 
 **Cost.** About $0.61, estimated from 659 s at $3.33 an hour; that is a runtime estimate, not a charge. The dashboard read $29.03 used, $0.97 left before the run. The actual figure waits for Chris's next reading.
 
 **Next.** Nothing further is approved. The main study (the two arm sentences) would be a new proposal with its own review and approval.
+
+**Dashboard reading after the run (added 2026-12-16).** Chris's Modal dashboard now reads $29.64 used, $0.36 left. The reading before the run, in this run's `receipt.json`, was $29.03 used, $0.97 left. Both columns moved by **$0.61**, and each pair adds up to the $30.00 monthly credit. The $0.61 is a change in the account total, not an itemized bill for this run; it equals the runtime estimate. Out of pocket: $0 is indicated, because the total used is still below the $30.00 credit. No invoice was checked, and charges that post late could still raise the total.
