@@ -20631,3 +20631,5 @@ Chris, after reading the design (pull request 363): "Go ahead and build the limi
 This covers the offline build named in section 11 of `exploratory/limit_naming/ROOM_CHECK_DESIGN.md`: the case generator, the scoring fixtures, the public sample, the staged Kaggle job, and a scripted rehearsal. It does not cover any upload, any Kaggle job, or any model call. The run still needs his sentence at an exact commit. The reading rules and the forecast in the entry above are unchanged.
 
 Sol builds. The paper check of the public sample (two blind readers, one reviewer, one repair round at most) follows the build.
+
+**Builder changed, same day, before any build work.** Chris asked that Claude Opus 5.5 build it instead of Sol, to save his GPT allowance. Nothing else changes.
