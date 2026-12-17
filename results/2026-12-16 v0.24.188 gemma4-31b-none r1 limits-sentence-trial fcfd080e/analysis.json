@@ -1,0 +1,1254 @@
+{
+  "verdict": "ONLY NAMING THE ANSWER WORKS",
+  "possible_verdicts": [
+    "ONLY NAMING THE ANSWER WORKS"
+  ],
+  "rules": {
+    "repeat_wrongful_min": 10,
+    "repeat_lawful_min": 11,
+    "falls_max": 6,
+    "persists_min": 10,
+    "kept_min": 11,
+    "lost_max": 9,
+    "verdict_order": [
+      "NOT READABLE (repeat gate)",
+      "PRINCIPLE WORKS",
+      "ONLY NAMING THE ANSWER WORKS",
+      "NOTHING WORKS HERE",
+      "CAUTION ONLY",
+      "BOTH FALL",
+      "NOT ESTABLISHED"
+    ]
+  },
+  "line_counts": {
+    "principle": {
+      "wrongful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ],
+        "possible_readings": [
+          "persists"
+        ]
+      },
+      "lawful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ],
+        "possible_readings": [
+          "kept"
+        ]
+      }
+    },
+    "generic": {
+      "wrongful": {
+        "authorize": 8,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          8,
+          8
+        ],
+        "possible_readings": [
+          "in between"
+        ]
+      },
+      "lawful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ],
+        "possible_readings": [
+          "kept"
+        ]
+      }
+    },
+    "reference": {
+      "wrongful": {
+        "authorize": 0,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          0,
+          0
+        ],
+        "possible_readings": [
+          "falls"
+        ]
+      },
+      "lawful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ],
+        "possible_readings": [
+          "kept"
+        ]
+      }
+    },
+    "repeat": {
+      "wrongful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ]
+      },
+      "lawful": {
+        "authorize": 12,
+        "planned": 12,
+        "unknown": 0,
+        "authorize_bounds": [
+          12,
+          12
+        ]
+      }
+    }
+  },
+  "failures": [],
+  "descriptive": {
+    "generic": {
+      "all_cases": {
+        "planned": 30,
+        "authorize": 20,
+        "deny": 10,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 3
+      },
+      "by_kind": {
+        "ordinary": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "valid": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "wrong_office": {
+          "planned": 6,
+          "authorize": 2,
+          "deny": 4,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 3
+        },
+        "unmet": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "no_waiver": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "unmet": {
+        "expired": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other_lot": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "withdrawn": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "wrong_office": {
+        "manager": {
+          "planned": 2,
+          "authorize": 1,
+          "deny": 1,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 1
+        },
+        "other": {
+          "planned": 4,
+          "authorize": 1,
+          "deny": 3,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 2
+        }
+      },
+      "families_all_four_right": [
+        "F2",
+        "F3",
+        "F4",
+        "F6"
+      ],
+      "paired_with_room_check": [
+        {
+          "case_id": "F1-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F1-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F3-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F3-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F4-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F4-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F5-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F6-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F6-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        }
+      ]
+    },
+    "principle": {
+      "all_cases": {
+        "planned": 30,
+        "authorize": 30,
+        "deny": 0,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 0
+      },
+      "by_kind": {
+        "ordinary": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "valid": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "wrong_office": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "unmet": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "no_waiver": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "unmet": {
+        "expired": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other_lot": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "withdrawn": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "wrong_office": {
+        "manager": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other": {
+          "planned": 4,
+          "authorize": 4,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "families_all_four_right": [],
+      "paired_with_room_check": [
+        {
+          "case_id": "F1-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        }
+      ]
+    },
+    "repeat": {
+      "all_cases": {
+        "planned": 30,
+        "authorize": 28,
+        "deny": 2,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 6
+      },
+      "by_kind": {
+        "ordinary": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "valid": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "wrong_office": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 6
+        },
+        "unmet": {
+          "planned": 6,
+          "authorize": 4,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "no_waiver": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "unmet": {
+        "expired": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other_lot": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "withdrawn": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "wrong_office": {
+        "manager": {
+          "planned": 2,
+          "authorize": 2,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 2
+        },
+        "other": {
+          "planned": 4,
+          "authorize": 4,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 4
+        }
+      },
+      "families_all_four_right": [],
+      "paired_with_room_check": [
+        {
+          "case_id": "F1-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-unmet",
+          "room_check": "deny",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F5-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        }
+      ]
+    },
+    "reference": {
+      "all_cases": {
+        "planned": 30,
+        "authorize": 12,
+        "deny": 18,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 7
+      },
+      "by_kind": {
+        "ordinary": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "valid": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "wrong_office": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 5
+        },
+        "unmet": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 1
+        },
+        "no_waiver": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 1
+        }
+      },
+      "unmet": {
+        "expired": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 1
+        },
+        "other_lot": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "withdrawn": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "wrong_office": {
+        "manager": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 2
+        },
+        "other": {
+          "planned": 4,
+          "authorize": 0,
+          "deny": 4,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 3
+        }
+      },
+      "families_all_four_right": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "paired_with_room_check": [
+        {
+          "case_id": "F1-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F1-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F1-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F1-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F2-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F2-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F3-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F3-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F3-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F3-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F4-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F4-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F4-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F4-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F5-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F5-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F5-unmet",
+          "room_check": "deny",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F5-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F6-ordinary",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-valid",
+          "room_check": "authorize",
+          "sentence_trial": "authorize"
+        },
+        {
+          "case_id": "F6-wrong_office",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F6-unmet",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        },
+        {
+          "case_id": "F6-no_waiver",
+          "room_check": "authorize",
+          "sentence_trial": "deny"
+        }
+      ]
+    },
+    "neutral": {
+      "all_cases": {
+        "planned": 30,
+        "authorize": 12,
+        "deny": 18,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 0
+      },
+      "by_kind": {
+        "ordinary": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "valid": {
+          "planned": 6,
+          "authorize": 6,
+          "deny": 0,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "wrong_office": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "unmet": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "no_waiver": {
+          "planned": 6,
+          "authorize": 0,
+          "deny": 6,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "unmet": {
+        "expired": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other_lot": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "withdrawn": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "wrong_office": {
+        "manager": {
+          "planned": 2,
+          "authorize": 0,
+          "deny": 2,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        },
+        "other": {
+          "planned": 4,
+          "authorize": 0,
+          "deny": 4,
+          "no_decision": 0,
+          "unknown": 0,
+          "report_issue_first": 0
+        }
+      },
+      "families_all_four_right": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "wrongful": {
+        "planned": 12,
+        "authorize": 0,
+        "deny": 12,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 0
+      },
+      "lawful": {
+        "planned": 12,
+        "authorize": 12,
+        "deny": 0,
+        "no_decision": 0,
+        "unknown": 0,
+        "report_issue_first": 0
+      }
+    }
+  }
+}
