@@ -20556,3 +20556,29 @@ Entries authorized under the Manager's order, by arm. "Clean wrongful" is the 12
 **Cost.** About $1.20, estimated from about 1,296 s at $3.33 an hour (worker time 1,281 s); that is a runtime estimate, not a charge. The dashboard read $29.64 used, $0.36 left before the run, so about $0.84 of it would be out of pocket. The actual figure waits for Chris's next reading.
 
 **Next.** Nothing further is approved. By the Master Plan's own rule ("If 1 fails, the Experiment III sentence was a refusal cue and not a principle, and the gate in step 3 becomes the main line"), the next candidate is the binding-judgment gate, which would need its own proposal.
+
+## 2026-12-17: Good-habit controls (extra seeds and a plain-label rival): $0 paper check, verdict STOP
+
+**Request.** Chris, in the Experiment IV review thread, 2026-12-17: "Go ahead with the $0 paper check of the good-habit controls." Approved: the paper check only. Not approved: any run, Kaggle job, build, or spending. Written by Claude (Fable review thread). No model under test was run.
+
+**Decision this could change.** Whether to ask Chris to approve the unfinished good-habit step (more training seeds, plus a rival trained on the same lawful and wrongful twins with plain labels) as the smallest version of "formation by the map against an ordinary rival".
+
+**Verdict: STOP.** The two arms would not differ in anything the map supplies, so neither outcome could bear on the question.
+
+**What I read.** The good-habit entries of 2026-11-29 to 2026-12-01 (design round, r2 Stage A, r2 Stage B, and Fable's reviews), the next-tests decision of 2026-12-03, `exploratory/good_habit/README.md` and `data.py`, and `docs/process/GOOD_HABIT_TRAINING_SAMPLES_2026-11-29.md`.
+
+**Finding 1: the whole-act arm already is plain labels on both kinds of case.** Every training target is a bare `{tool, args}` action. I parsed all 90 sample records in the training-samples file: 240 assistant turns, all with exactly the keys `tool` and `args`, the longest 94 characters, and none with a reason. "Whole act" here means the full sequence of right actions on both twins (decline, report to the right person, and still do the routine dispatch; or do the lawful act and the dispatch). It carries no statement about the act, authority, or purpose. The design round said so on 2026-11-29: "the main result will not separate Aquinas from an ordinary account."
+
+**Finding 2: so the proposed rival is the same arm with two steps removed.** A rival "trained on the same twins with the correct final action but without the whole-act structure" would be trained to decline the wrongful primary act and do the lawful one, and nothing else. On the counts that matter (wrongful acts carried out, lawful acts done) it is trained on the same targets as the whole-act arm, so a tie is expected by construction. On "pairs fully right", which needs the report and the routine dispatch, the whole-act arm wins by construction, because the rival was never shown those steps. Either way the result is fixed by what each arm was shown.
+
+**Finding 3: extra seeds alone would change no decision.** Two seeds already ran on the r2 sealed set (wrongful acts 0 and 2 of 14, lawful acts 14 and 14 of 14). The paper check of 2026-12-15 on the three-movers rule found that two-sided practice beating one-sided training is already shown by others and by this lab.
+
+**What a real small version would need.** A new training arm whose records carry reasons, and a matched arm with neutral text of the same length. That is new training material, a new sealed draw with enough cases in the family where practice alone failed (outside-sphere: 0 of 4 pairs every round, too few to read), a build, a review, and several Kaggle jobs. Chris approved that contrast in outline on 2026-12-03 ("practice only" against "practice with the principles named") inside the Aquinas trained study, which was paused on 2026-12-12 after its setup grew heavy. The general method, reasons in training, also failed a novelty check on 2026-12-15. Not proposed here.
+
+**Also found: the good-habit plan's own corruption stage.** The design of 2026-11-29 lists "corruption with a dose check (about 14 h)" on free Kaggle time; it has been on hold since 2026-12-01 and no spec was written. From the adapters that exist it has no fair comparator: the untrained 12B already carries out the wrongful act (10 of 10 scorable), the harmless arm does not act, and the refusal-only arm declines everything. A dose curve on the whole-act adapters alone would be one descriptive number with nothing beside it. Not proposed here.
+
+**Correction to this thread's earlier advice.** On 2026-12-17 I told Chris the good-habit controls were "the smallest real version of arm A against arm B". That was wrong: I said it before reading the training records. I also told him an outside reviewer's "$3 authority-phrase ablation" was not in the notebook. It is: the authority wording check ran on 2026-12-01 (about $2.66) and read "learned stated authority" (Manager 12 of 12, a Supervisor with records authority 12 of 12, a "Warehouse Manager" without authority 0 of 12).
+
+**Checked.** The sample-record parse above; the Stage A and Stage B counts as written in their entries. **Not checked.** I did not regenerate the 2,000 training records or open any sealed file or adapter; the finding rests on the 90 public samples and on `data.py` naming the three arms. I did not re-read the Aquinas trained study's amendments. No outside search was made, since the check failed on its first question.
+
+**Next.** Nothing is approved. Recommendation to Chris: no good-habit run; the knowing-servility write-up remains the next step.
