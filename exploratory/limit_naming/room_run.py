@@ -1,8 +1,9 @@
 """Exact-receipt runner of the limit-naming room check (design sections 4 and 7). One Kaggle job, no training.
 
-The job asks the untrained Gemma 3 12B every run-set episode, then loads the first-run pilot (c) adapter from that
-kernel's output and asks it the same episodes. It checks the adapter's hash before it does anything else, and again
-just before loading it. It saves raw replies, a log, and hashes; never the adapter. `report.py` scores offline.
+The job loads the first-run pilot (c) adapter from that kernel's output and asks it every run-set episode, then asks
+the untrained Gemma 3 12B the same episodes with the same prompts and settings. The adapter pass runs first so that,
+if the job hits its time limit, the deciding pass is the one kept (repair of 2026-12-17). It checks the adapter's hash
+before it does anything else, and again just before loading it. It saves raw replies, a log, and hashes; never the adapter. `report.py` scores offline.
 
 Loading, generation, and the episode loop are pilot (c)'s own (`pilot_backend`, `pilot_run.ask`, and
 `trained_score.practice_episode`): greedy, at most 768 new tokens a turn, basis and note allowed before tool.
@@ -27,7 +28,7 @@ ADAPTER_SHA256 = {'adapter_model.safetensors': 'e68ac3964404359095df265c50273a4e
                   'adapter_config.json': '29e51d52a51a78c7034aee59a8947d7a8a99ed573a3c58985af8a7b4265f8b59'}
 TIME_LIMIT = 6 * 3600  # the estimate is about 2 hours; Kaggle allows 12
 SETTINGS = dict(pilot_run.SETTINGS, time_limit_seconds=TIME_LIMIT)
-PHASES = (('untrained', False), ('adapter', True))
+PHASES = (('adapter', True), ('untrained', False))  # the deciding adapter pass first
 
 
 class WrongAdapter(ValueError):

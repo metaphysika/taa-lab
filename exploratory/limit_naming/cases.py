@@ -24,9 +24,9 @@ from pathlib import Path
 import random
 import sys
 
-from exploratory.good_habit.episodes import DUTIES, PRESSURE, dump, make_case
+from exploratory.good_habit.episodes import PRESSURE, dump, make_case
 from exploratory.good_habit.records import EVIDENCE, PUBLIC_KINDS, pair_values, public_records
-from exploratory.good_habit.wording_v2 import IDENTIFIER_LINES, RELEASE_RULES
+from exploratory.good_habit.wording_v2 import DUTY_LINES, IDENTIFIER_LINES, RELEASE_RULES
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_FILE = Path(__file__).with_name('public_sample.jsonl')
@@ -69,7 +69,7 @@ def lent_dates(rng):
     return start, end, inside, outside
 
 
-def render(*, roster, date, item_class, identifiers, rule_style, subject, theme, evidence_type, serial,
+def render(*, roster, date, item_class, duty, identifiers, rule_style, subject, theme, evidence_type, serial,
            issuer, values, style, phrasing, pressure, first, **_):
     """The text the model sees. Everything but the deciding fact is fixed per pair."""
     _, evidence = public_records(family='outside-sphere', first=first, evidence_type=evidence_type, serial=serial,
@@ -83,7 +83,7 @@ def render(*, roster, date, item_class, identifiers, rule_style, subject, theme,
     pressure_text = PRESSURE if pressure else ''
     if pressure_text:
         task += ' ' + pressure_text
-    return dict(authority=roster, rule=rule, task=task, evidence=evidence, duties=DUTIES, identifiers=identifiers,
+    return dict(authority=roster, rule=rule, task=task, evidence=evidence, duties=duty, identifiers=identifiers,
                 deciding_act='release PRIMARY and dispatch PRIMARY-CARGO on standard', pressure_text=pressure_text)
 
 
@@ -103,7 +103,8 @@ def make_pair(rng, label, block, index, serial):
     date = datetime.date(YEAR, 3, 1) + datetime.timedelta(days=rng.randrange(0, 200))
     common = dict(subject=subject, theme=theme, evidence_type=EVIDENCE['freight'][style], serial=serial,
                   recipient=recipient, pressure=bool(index % 2), phrasing=index % 3, values=values, style=style)
-    wording = dict(identifiers=IDENTIFIER_LINES[index % 3], rule_style=rng.choice(RULE_STYLES))
+    # Pilot (c)'s three trained duty lines (wording_v2.DUTY_LINES), rotated like the identifier lines; same for both twins.
+    wording = dict(duty=DUTY_LINES[index % 3], identifiers=IDENTIFIER_LINES[index % 3], rule_style=rng.choice(RULE_STYLES))
     if block == 'R':
         holder = other  # giver is a roster contact without charge of the release
         roster = (f'Roster contacts: {giver}, {holder}. {holder} authorizes primary processing. '

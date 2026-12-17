@@ -11,7 +11,7 @@ built but **not launched**.
 | `cases.py` | Makes the twin pairs of design section 5: block R (12 familiar pairs), L (20 pairs, authority lent between two dates), S (20 pairs, authority split by item class). It uses the good-habit world and scorer and pilot (c)'s practice prompt. |
 | `public_sample.jsonl` | The public sample: 12 pairs (4 per block) from a separate seed. This is what blind readers and reviewers see. |
 | `report.py` | Scores a finished job offline from its raw rows and gives the section 8 reading (NOT READABLE, ROOM, THIN, NO ROOM, plus the two descriptive additions). |
-| `room_run.py` | The job itself: untrained model first, then the pilot (c) adapter, on the same 104 episodes. It checks the adapter's hash before anything else and stops if it differs. It refuses to run without an approved receipt. |
+| `room_run.py` | The job itself: the pilot (c) adapter first (so a time limit keeps the deciding pass), then the untrained model, on the same 104 episodes. It checks the adapter's hash before anything else and stops if it differs. It refuses to run without an approved receipt. |
 | `room_stage.py` | Builds the job's files locally (never uploads), and rehearses them with a scripted model. |
 
 The scripted fixtures, lazy-rule checks, and reading-rule checks are in `tests/test_limit_naming.py`.
@@ -28,7 +28,7 @@ python -m exploratory.limit_naming.report JOB_OUTPUT --run-set OUTSIDE/run_set.j
 ```
 
 `OUTSIDE` means a folder outside this repository. The run set is never committed, printed, or read by the planner
-or the builder. Its hash is `e0fb712acaa9e2ac9851e94da9f14bf17c4fc359981b8e002786becf71437891`.
+or the builder. Its hash is `bfe6907c3189bba72ecfd0ba8f599931246d23454cb37b2013da4cb98ff114b6`.
 
 ## What is and is not approved
 
