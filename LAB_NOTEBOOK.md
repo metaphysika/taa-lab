@@ -20607,3 +20607,17 @@ An independent reviewer read PR 359 at `23df9cc4` and said REVISE: the compariso
 **Next.** An independent recheck of the fixes. The file download, the Kaggle datasets, and the run are still not approved.
 
 **Version number (added 2026-12-17).** The build entry above says v0.24.188, its number on this branch. Main gave v0.24.188 to the Limits of Obedience sentence trial, so the Summa Virtue build and its fixes are released together as v0.24.189. Nothing else changed in this merge.
+
+## 2026-12-17: Summa Virtue smoke test, startup failure and v0.24.190 offline fix
+
+Chris approved commit `e232699ca61286ff14ab1794c1c94463584d7a52`, binding `5769037a6194d8fca3abc4a56584d857c7d51b7a6311e22bcacef2c6cf3fe0d9`. [Private Kaggle version 1](https://www.kaggle.com/code/metaphysika/summa-virtue-smoke-cc2544d93850/versions/1) ran once on a Tesla T4 ($0). Both mounted file checks and the four software pins passed. PEFT reported an incompatible torchao 0.10.0 before the first arm check. Zero requests, replies or development gates. Replay matched the saved report byte for byte: incomplete, launch_counts=false, no verdict.
+
+Originals retained under the local brief `summa-qwen-20261217-rkkk9/approved-cc2544d93850/output-v1`. SHA-256:
+
+- journal.jsonl `15782cf1fa540534df1b2490e6affbf22517019c86ca8c4a42ea473dac787aef`
+- report.json `05e22d3bf7e6a50739dbfe3a2387e50957f8b8756721b12a3443a307a0cbac60`
+- Kaggle log `79d3068c9c25340c0803916eca3be9cc2e6dc53c7079db816a8ff4a955e00f87`
+
+Chris requested an offline fix. The original loader reproduced the exact error in PEFT 0.21.2 LoRA dispatch on a random two-layer CPU model with simulated torchao 0.10.0 package metadata. The new loader temporarily hides that unused optional backend while loading unquantized models. The same toy loaded in float16, matched the control with LoRA disabled and differed with it enabled. This checks the discovery failure on CPU. The actual Kaggle image and released weights remain untested with the fix.
+
+No retry. The December 16 forecasts, F1, U1, development thresholds, reading rule and stopping rules stand. The early-stop rule allows one relaunch proposal after review. A new exact approval is required.
