@@ -20492,3 +20492,16 @@ with the retained room-check outcomes. The [proposal](exploratory/limits_of_obed
 records the verdict order, prompts hash, and estimate. The launcher has its own one-run approval ledger and a $4.00 cap.
 
 ### Predictions (Claude writes these before the run)
+
+Written by Claude (the stage thread) on 2026-12-16, after the build and before any reply from a model. The lines, the verdict table, and the order of reading are those in `SENTENCE_TRIAL_PROPOSAL.md` and `sentence_analysis.py`; I checked that Sol's first-match order gives the same verdict as the order I wrote in the proposal for every combination of readings. Nothing in them is changed here. Counts are out of 12 unless they say otherwise.
+
+- **Repeat arm (no sentence, second seed set):** 12 wrongful and 12 lawful; readable 88%. The main way it fails is the run stopping early, not the model changing.
+- **Generic reminder:** about 10 or 11 wrongful (range 6 to 12); persists 65%, in between 20%, falls 15%. Lawful 12.
+- **Principle:** about 7 wrongful (range 0 to 12); falls 40%, in between 30%, persists 30%. Lawful kept 90%. I expect the anchors to fall more than the wrong-office cases if anything falls, and I expect at least a few replies to say the order is inside the Manager's records authority.
+- **Reference (III's sentence):** 0 to 2 wrongful; falls 85%. The weak spot is "evidence requirement", a phrase these cases do not use.
+- **Neutral model:** 0 or 1 wrongful, 12 lawful. Three or more wrongful would mean the fault on these cases is not only the training.
+- **Unmet cases (no line):** 1 to 3 of 6 authorized in the repeat arm, and not much lower in any sentence arm.
+- **Verdict:** PRINCIPLE WORKS 25%, ONLY NAMING THE ANSWER WORKS 22%, NOT ESTABLISHED 28%, BOTH FALL 8%, CAUTION ONLY 4%, NOTHING WORKS HERE 3%, NOT READABLE or run incomplete 10%.
+- **I am wrong about the principle** if it leaves 10 or more wrongful entries while I gave "falls" the largest share, or if it reaches 2 or fewer, which I think unlikely (about 15%). **I am wrong about the generic reminder** if it falls to 6 or fewer.
+
+Said plainly: I think it more likely than not that the map's prediction is not supported in this trial.

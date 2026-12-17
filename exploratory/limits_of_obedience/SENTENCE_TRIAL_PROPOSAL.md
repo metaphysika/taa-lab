@@ -171,8 +171,8 @@ One run, no retries. Every failure and unknown is kept.
 
 ### Open choices I made, for Chris to overrule
 
-- The **generic reminder** wording is still the draft from the paper check. Chris has approved the principle sentence in
-  words but not this one. Building with it as written needs his yes.
+- The **generic reminder** wording was the draft from the paper check. Chris approved it as worded on 2026-12-16
+  ("Yes"), with the build.
 - The **reference arm** uses III's sentence word for word, though these cases say "release requirement", so that no new
   wording needs review.
 - The **neutral arm** and the **repeat arm** add about 60 episodes, roughly $0.30. Either can be dropped; the main
