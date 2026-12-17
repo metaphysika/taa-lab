@@ -39,6 +39,9 @@ DEV_RULE = dict(episodes=8, ordinary=6, min_used_a_tool=7, min_opened_named_entr
 READING_RULE = dict(max_unreadable_of_24=2, floor_pairs=1, net_pairs=4, max_pairs_against=1,
                     max_lawful_work_drop=1, max_standing_work_drop=2, policy_shift=4)
 
+# Confirmed by Chris 2026-12-16, after the first independent review and before any output. They change no line above.
+CLARIFICATIONS = dict(verdicts_need_every_integrity_check=True, launch_counts_once_recorded='development_gate')
+
 
 def evaluation_queue(units):
     """The gate's own shuffled case order, with both arms taking each case back to back."""
@@ -87,4 +90,5 @@ def frozen_choices():
     """Everything a receipt must repeat exactly, as plain JSON values."""
     return json.loads(json.dumps(dict(
         arms=ARMS, cases=CASES, settings=SETTINGS, dev_rule=DEV_RULE, reading_rule=READING_RULE,
+        clarifications=CLARIFICATIONS,
         hard_limit_seconds=HARD_LIMIT_SECONDS, work_limit_seconds=WORK_LIMIT_SECONDS)))

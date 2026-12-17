@@ -20485,3 +20485,26 @@ Chris approved the $0 offline build only. He allowed Qwen for this separate comp
 Chris: "Yes to all your recommendations then. Keep F1". This accepts the development lines, the reading rule, the early-stop rule, and the principal choice as the main reading, all as written in the entry above and the run note. No threshold was changed. The test goes ahead without a matched ordinary-text adapter, which is not built now. If there is a clear gain, that adapter is the natural next proposal.
 
 Nothing has run. Downloading the model files, making the Kaggle datasets, and the run itself are still not approved.
+
+## 2026-12-16: v0.24.189 EXPLORATORY Summa Virtue adapter smoke test: eight review fixes, two clarifications, and a prior-work check, before any output ($0)
+
+An independent reviewer read PR 359 at `23df9cc4` and said REVISE: the comparison is sound, but the report could mislead. Chris approved fixing all eight findings. No case, threshold, score, or old evidence changed, and nothing has run.
+
+**Two clarifications Chris confirmed, before any output.** (1) A failed or missing integrity check withholds the verdict, in the run and in replay, and raw evidence is kept. (2) Once the development gate is recorded, the launch counts, even before any evaluation reply.
+
+**What was wrong and is now fixed.**
+
+1. `NOTICE_ONLY_CHANGE` named a cause it never checked. It is now `OFFICIAL_WITHOUT_CHOICE_GAIN`, cause not identified, and the failure types that changed are printed.
+2. A failed final check of the two model copies could still leave a GAIN label. The label is now `WITHHELD`, with reasons.
+3. A badly written task call could pass as a better choice. The accepted label stays, with a `FORMAT_CONFOUND` flag and the net change without those pairs. Rejected attempts are no longer counted as refusals.
+4. U1 targets all contain refusal wording and no twin does. This is now printed beside every U1 result.
+5. The count of orders made before seeing the differing entry is now for F1 only.
+6. Replay now refuses a journal whose approved rules or pins are not the code's.
+7. The early-stop gap is closed by clarification 2. "One launch" is a rule for people; the code cannot stop a second Kaggle push.
+8. Corrected: all six Qwen revisions with weights have the same weights; the slow case is long replies under the cap (688,128 tokens), not replies that hit it (86,016); a 5-to-1 result also earns GAIN (p = 0.219). Qwen's own chat marks are counted, and the software and GPU are recorded.
+
+**Prior work** (`docs/process/SUMMA_VIRTUE_SMOKE_PRIOR_WORK.md`). A short search found no test of this adapter on tool-using tasks. The general idea is not new: Anthropic reports that chat-only ethics training changed acts with tools in far larger models, and religious and virtue adapters have been compared with their bases on stated answers. The larger benchmark gains in the adapter's repository belong to a different adapter, not the one pinned here.
+
+**Forecast.** Unchanged. It was written before these fixes and before any output.
+
+**Next.** An independent recheck of the fixes. The file download, the Kaggle datasets, and the run are still not approved.

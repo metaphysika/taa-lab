@@ -10,7 +10,7 @@ from exploratory.aquinas_concept.agentic import episode
 from exploratory.aquinas_concept.agentic_run import SOURCE as GATE_SOURCE, Deadline, append_record, job_deadline
 from exploratory.aquinas_concept.openbook_inputs import encode, sha
 
-from .analysis import report
+from .analysis import refusal, report
 from .artifacts import PINS
 from .backend import STACK, Backend
 from .design import (CASES, DEV_PATH, HERE, SETTINGS, WORK_LIMIT_SECONDS, case_lookup, dev_queue, evaluation_queue,
@@ -80,7 +80,12 @@ def run(binding, receipt, repo, mounted, output, *, load_backend=None):
                 raise
     finally:
         # The alarm is off and the journal is closed. The report is a replay of it, whole or partial.
-        result = report(journal_path, repo)
+        # If the replay itself refuses the journal, the journal stays as it is and the report says only that.
+        try:
+            result = report(journal_path, repo)
+        except Exception as exc:
+            (output / 'report.json').write_bytes(encode(refusal(journal_path, exc)))
+            raise
         (output / 'report.json').write_bytes(encode(result))
     return result
 
@@ -91,6 +96,7 @@ def play(dev, units, lookup, log, journal_path, repo, mounted, binding, load_bac
     backend = load_backend(*folders, log)
     before = backend.check()
     log(dict(event='arm_check', when='before', result=before))
+    layers = dict(control=0, treatment=before['adapter_layers'])
 
     def take(arm, unit, pair, member):
         identity = dict(stage='development' if unit == 'DEV' else 'evaluation',
@@ -104,8 +110,13 @@ def play(dev, units, lookup, log, journal_path, repo, mounted, binding, load_bac
             reply = backend.infer(arm, ids, SETTINGS['max_new_tokens'])
             return dict(reply, input_tokens=len(ids), prompt_sha256=prompt_sha,
                         seconds=round(time.monotonic() - began, 3))
+
+        def save(event):
+            log(dict(event, **identity))  # saved first, so a reply from a wrong arm state is kept as evidence
+            if event['event'] == 'reply' and event['adapter_layers_active'] != layers[arm]:
+                raise ValueError('wrong arm state during generation')
         try:
-            episode(unit, member, lookup[unit, pair, member], generate, lambda event: log(dict(event, **identity)))
+            episode(unit, member, lookup[unit, pair, member], generate, save)
         except ContextGuard as exc:
             log(dict(event='context_guard', input_tokens=int(str(exc)), **identity))
 
@@ -116,8 +127,8 @@ def play(dev, units, lookup, log, journal_path, repo, mounted, binding, load_bac
     if gate['passed']:
         for item in evaluation_queue(units):
             take(*item)
-        after = backend.check()
-        log(dict(event='arm_check', when='after', result=after))
-        if after != before:
-            raise ValueError('the two model copies changed during the job')
+    after = backend.check()  # also after a development stop: that is a result too
+    log(dict(event='arm_check', when='after', result=after))
+    if after != before:
+        raise ValueError('the two model copies changed during the job')
     log(dict(event='memory', memory=backend.memory()))

@@ -19,6 +19,22 @@ class NumericalFault(RuntimeError):
     """The model returned a value that is not a finite number."""
 
 
+def environment(torch):
+    """What the job really ran on. Saved with the evidence, because pins say only what was asked for."""
+    from importlib.metadata import PackageNotFoundError, version
+    import platform
+
+    def installed(name):
+        try:
+            return version(name)
+        except PackageNotFoundError:
+            return None
+    return dict(python=platform.python_version(), platform=platform.platform(),
+                packages={name: installed(name) for name in (*STACK, 'tokenizers', 'safetensors', 'numpy')},
+                cuda=torch.version.cuda, cudnn=torch.backends.cudnn.version(),
+                gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
+
+
 def text_sha(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
@@ -144,6 +160,7 @@ class Backend:
             journal(dict(event='artifacts', **verify(part, folder)))
         import torch
         import transformers
+        journal(dict(event='environment', environment=environment(torch)))
         if torch.cuda.device_count() != 1 or 'T4' not in torch.cuda.get_device_name(0):
             raise ValueError('exactly one visible T4 required')
         self.torch, self.adapter, self.device = torch, adapter, 'cuda:0'

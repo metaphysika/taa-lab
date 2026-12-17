@@ -74,7 +74,10 @@ def stage(output, commit, owner, base_dataset, adapter_dataset, quota_hours, all
     # For the separately approved launch. --timeout is the outside limit that Kaggle itself enforces.
     put('LAUNCH_COMMAND.txt', (f'NOT APPROVED. Needs these exact words from Chris first:\n{approval(binding)}\n\n'
                                f'kaggle kernels push -p "{output / slug}" --accelerator NvidiaTeslaT4 '
-                               f'--timeout {HARD_LIMIT_SECONDS}\n').encode())
+                               f'--timeout {HARD_LIMIT_SECONDS}\n\n'
+                               'Push once. Nothing in this code can stop a second push, so this is a rule for people.\n'
+                               'Once development_gate is in the journal the launch counts, even with no evaluation reply.\n'
+                               ).encode())
     return binding
 
 
