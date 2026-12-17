@@ -20623,3 +20623,11 @@ An independent reviewer read PR 359 at `23df9cc4` and said REVISE: the compariso
 **Prior work.** A short search found benchmarks of delegated, revoked, and expired authority on existing models, mixed published results for training with written reasons, and rule-following fine-tuning as the closest cousin. It found no study that trains on authority cases and tests a held-out authority structure. These are search summaries, not papers read in full.
 
 **Not approved.** No build and no run. The design names the two sentences Chris would need to give. ROOM would not show that naming the limit helps.
+
+## 2026-12-17: Limit-naming room check: Chris approves the build (offline, $0, no run)
+
+Chris, after reading the design (pull request 363): "Go ahead and build the limit-naming room check". He also asked that the test be added to the Notion Master Plan as a test in progress.
+
+This covers the offline build named in section 11 of `exploratory/limit_naming/ROOM_CHECK_DESIGN.md`: the case generator, the scoring fixtures, the public sample, the staged Kaggle job, and a scripted rehearsal. It does not cover any upload, any Kaggle job, or any model call. The run still needs his sentence at an exact commit. The reading rules and the forecast in the entry above are unchanged.
+
+Sol builds. The paper check of the public sample (two blind readers, one reviewer, one repair round at most) follows the build.
