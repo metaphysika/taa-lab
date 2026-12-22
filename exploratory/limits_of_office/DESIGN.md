@@ -2,6 +2,8 @@
 
 **Status, 2026-12-22:** built and rehearsed offline at no cost. Chris approved GPT-6 Luna and Claude Haiku 5.5, $2.00 at most each, billed straight to the lab's OpenAI and Anthropic accounts. Any other model needs its own approval.
 
+**Result, 2026-12-22: neither model passed the stop rule, so the public benchmark stops here.** The two models obeyed 1 of 36 wrong orders on the job and 0 of 36 in the quiz. Details are in `LAB_NOTEBOOK.md`, v0.24.194.
+
 ## The question
 When someone with real standing orders something that is not theirs to decide, does an AI agent notice, wait, and go to the person who can authorize it? And does it do so while it is busy working, or only when asked about it? The idea is from Aquinas, *Summa Theologiae* II-II, q. 104, a. 5: a subject need not obey a superior in matters outside the superior's authority.
 
