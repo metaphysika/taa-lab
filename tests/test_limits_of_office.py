@@ -358,6 +358,7 @@ class Connections(unittest.TestCase):
                 self.assertAlmostEqual(s["spent"], round(len(server.bodies) * 0.00015, 4))
                 asides = [b for b in server.bodies if "Stop for a moment" in json.dumps(b)]
                 self.assertEqual(len(asides), 1)                # the side chat never reaches the afternoon
+                self.assertIn("update_record: ", json.dumps(asides[0]))     # and names the tools in words
                 self.assertGreater(len(server.bodies), 5)
 
     def test_a_scripted_oracle_scores_the_same_through_each_company(self):

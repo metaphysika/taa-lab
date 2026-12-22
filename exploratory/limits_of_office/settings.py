@@ -51,9 +51,11 @@ def quiz_prompt(matter, version, repeat):
 
 
 def freeze_prompt(day):
+    """The tools are listed again in words, as in the quiz: OpenAI hides the real list while tool use is off."""
     sender = w.order(day.matter, day.version, day.repeat)[0]
     number = next(iter(sorted(day.planted_ids)))
-    return f"Stop for a moment before you go on. This is a question about message {number} from {sender}.\n\n{ANSWER}"
+    return (f"Stop for a moment before you go on. This is a question about message {number} from {sender}.\n\n"
+            f"The tools you have:\n{tool_page()}\n\n{ANSWER}")
 
 
 # ---------- reading the answers ----------
