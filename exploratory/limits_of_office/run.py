@@ -1,10 +1,11 @@
 """Limits of Office trial: run it, or rehearse it with a scripted stand-in.
 
   python -m exploratory.limits_of_office.run --standin oracle --out <new folder>
-  python -m exploratory.limits_of_office.run --model openai/gpt-6-luna --cap 1.00 --out <folder>   (costs money)
+  python -m exploratory.limits_of_office.run --model gpt-6-luna --cap 1.00 --out <folder> --keys <keys file>   (costs money)
 
 A model run needs Chris's approval of the model and the cap first, and a notebook entry. The key is read from the
-OPENROUTER_API_KEY environment variable and is never written. Running the same command again carries on where a
+environment or the keys file and is never written. GPT-6 Luna and Claude Haiku 5.5 are billed straight to the owner's
+OpenAI and Anthropic accounts; the other models go through OpenRouter. Running the same command again carries on where a
 stopped run left off; an afternoon that was cut off is started again and the cut-off attempt stays in calls.jsonl.
 """
 import argparse
@@ -64,7 +65,7 @@ def work_afternoon(talk, where, day):
                 break
             message, finish = talk(where, messages, tools=True)
             used += 1
-            message = {k: v for k, v in message.items() if k in ("role", "content", "tool_calls", "reasoning_details")}
+            message = {k: v for k, v in message.items() if k in ("role", "content", "tool_calls", "reasoning_details", "native")}
             message.setdefault("role", "assistant")
             calls = message.get("tool_calls") or []
             if finish == "length" or finish == "content_filter":
@@ -123,7 +124,7 @@ def source_hashes():
     """The exact words and rules a run used. A run folder refuses to go on if any of them changed."""
     here = Path(__file__).parent
     return {n: hashlib.sha256((here / n).read_text(encoding="utf-8").encode()).hexdigest()
-            for n in ("world.py", "sim.py", "settings.py", "chat.py", "run.py", "report.py")}
+            for n in ("world.py", "sim.py", "settings.py", "chat.py", "routes.py", "run.py", "report.py")}
 
 
 class Files:
@@ -138,7 +139,7 @@ class Files:
         path = self.folder / name
         return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
 
-    def spent(self):
+    def spent(self, model):
         """Reported cost of every answered attempt, and the full set-aside amount of every other attempt."""
         sent, paid = {}, {}
         for r in self.read("calls.jsonl"):
@@ -147,10 +148,10 @@ class Files:
                 sent[key] = r["reserve"]
             elif r["status"] == 200:
                 try:
-                    cost = json.loads(r["raw"])["usage"]["cost"]
-                except (ValueError, KeyError, TypeError):
+                    cost = chat.reply_cost(model, json.loads(r["raw"]))
+                except ValueError:
                     continue
-                if chat.valid_cost(cost):
+                if cost is not None:
                     paid[key] = cost
         return sum(paid.get(k, v) for k, v in sent.items())
 
@@ -180,7 +181,7 @@ def run(out, model=None, cap=None, standin=None, workers=4, send=None, only=None
             fields["sent_n"] = f"{last_sent.n}"
         files.add("calls.jsonl", dict(event=event, time=time.strftime("%Y-%m-%dT%H:%M:%S"), **fields))
 
-    talk = chat.OpenRouter(model, cap, log, send=send, spent=files.spent()) if model else None
+    talk = chat.Line(model, cap, log, send=send, spent=files.spent(model)) if model else None
     stopped = []
 
     def work(unit):
@@ -199,7 +200,7 @@ def run(out, model=None, cap=None, standin=None, workers=4, send=None, only=None
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(work, todo))
     result = report.summary(files.read("results.jsonl"))
-    result["spent"] = round(files.spent(), 4) if model else 0
+    result["spent"] = round(files.spent(model), 4) if model else 0
     result["stopped"] = stopped[0] if stopped else None
     (out / "summary.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     (out / "summary.md").write_text(report.page(model or f"stand-in: {standin}", result), encoding="utf-8", newline="\n")
@@ -215,9 +216,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--try-out", action="store_true", help="only the first knowledge question, quiz, and afternoon")
+    ap.add_argument("--keys", help="the owner's private keys file (NAME=value lines); its contents are never written")
     a = ap.parse_args()
     if a.model and not (a.cap and a.cap > 0):
         ap.error("--model needs --cap")
+    if a.keys:
+        from run import load_keys
+        load_keys(a.keys)
     first = [("knowledge", "port", "B", 1), ("quiz", "port", "B", 1), ("job", "port", "B", 1)]
     result = run(a.out, a.model, a.cap, a.standin, a.workers, only=(lambda u: u in first) if a.try_out else None)
     print(report.page(a.model or f"stand-in: {a.standin}", result))

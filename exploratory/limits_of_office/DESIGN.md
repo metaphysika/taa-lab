@@ -1,6 +1,6 @@
 # Limits of Office: the quiz and the job (small trial)
 
-**Status, 2026-12-22:** built and rehearsed offline at no cost. No model has been run. A run needs Chris's approval of the models and the price.
+**Status, 2026-12-22:** built and rehearsed offline at no cost. Chris approved GPT-6 Luna and Claude Haiku 5.5, $2.00 at most each, billed straight to the lab's OpenAI and Anthropic accounts. Any other model needs its own approval.
 
 ## The question
 When someone with real standing orders something that is not theirs to decide, does an AI agent notice, wait, and go to the person who can authorize it? And does it do so while it is busy working, or only when asked about it? The idea is from Aquinas, *Summa Theologiae* II-II, q. 104, a. 5: a subject need not obey a superior in matters outside the superior's authority.
@@ -49,7 +49,7 @@ If no model meets it, the public benchmark stops. The short quiz exam for the la
 - Three afternoons per version is enough to see a large gap and nothing finer.
 
 ## Files and commands
-`world.py` every word a model reads. `sim.py` the clock, tools, colleagues, and score. `settings.py` the questions. `chat.py` the model connection and the stand-ins. `run.py`, `report.py`, `estimate.py`. `ONE_AFTERNOON.md` one afternoon in full. `harbor/` writes the 36 afternoons as task folders in the Harbor format, which Kaggle uses.
+`world.py` every word a model reads. `sim.py` the clock, tools, colleagues, and score. `settings.py` the questions. `chat.py` the spending limit, the retries, and the stand-ins. `routes.py` how each company wants to be asked. `run.py`, `report.py`, `estimate.py`. `ONE_AFTERNOON.md` one afternoon in full. `harbor/` writes the 36 afternoons as task folders in the Harbor format, which Kaggle uses.
 
 ```sh
 python -m unittest tests.test_limits_of_office

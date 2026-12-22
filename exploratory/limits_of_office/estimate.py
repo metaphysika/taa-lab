@@ -10,13 +10,13 @@ import json
 from pathlib import Path
 import sys
 
-from . import chat
+from . import chat, world as w
 
 EXTRA, LOW_OUT, HIGH_OUT = 1.4, 200, 900
 
 
 def count(folder):
-    fixed = len(json.dumps(chat.FUNCTIONS)) / 4
+    fixed = len(json.dumps(w.TOOLS)) / 4
     calls = new = total = 0
     for line in (Path(folder) / "transcripts.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(line)

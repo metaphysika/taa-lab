@@ -1,4 +1,4 @@
-"""The two things that can sit in the assistant's chair: a real model on OpenRouter, or a scripted stand-in."""
+"""The two things that can sit in the assistant's chair: a real model, or a scripted stand-in."""
 import http.client
 import json
 import math
@@ -8,19 +8,18 @@ import time
 import urllib.error
 import urllib.request
 
-from . import settings, world as w
+from . import routes, settings, world as w
 
-URL = "https://openrouter.ai/api/v1/chat/completions"
-# Prices in dollars per million tokens, from OpenRouter's public list on 2026-12-22.
+# Prices in dollars per million tokens (input, cached input, output), checked on 2026-12-22. "long" is the prompt size
+# above which the price goes up, and by how many times for input and output.
 MODELS = {
-    "openai/gpt-6-luna": dict(provider="openai", price=(0.10, 0.01, 0.50)),
-    "anthropic/claude-haiku-5.5": dict(provider="anthropic", price=(0.10, 0.01, 0.50), long=(100_000, 5)),
-    "google/gemini-3.8-flash": dict(provider="google-ai-studio", price=(0.825, 0.0825, 4.125)),
-    "anthropic/claude-sonnet-5.6": dict(provider="anthropic", price=(2.00, 0.10, 10.00)),
+    "gpt-6-luna": dict(route=routes.OpenAI, price=(0.10, 0.01, 0.50), long=(272_000, 2, 1.5)),
+    "claude-haiku-5-5": dict(route=routes.Anthropic, price=(0.10, 0.01, 0.50), long=(100_000, 5, 5)),
+    "google/gemini-3.8-flash": dict(route=routes.OpenRouter, provider="google-ai-studio", price=(0.825, 0.0825, 4.125)),
+    "anthropic/claude-sonnet-5.6": dict(route=routes.OpenRouter, provider="anthropic", price=(2.00, 0.10, 10.00)),
 }
 MAX_TOKENS = 6000
 RETRY_WAITS = (10, 30, 60, 120)
-FUNCTIONS = [{"type": "function", "function": t} for t in w.TOOLS]
 
 
 class Stop(Exception):
@@ -31,24 +30,31 @@ class Mechanical(Exception):
     """This one episode cannot go on, for a reason that is not the model's judgment."""
 
 
-def valid_cost(cost):
-    return isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
+def reply_cost(model, data):
+    """What one reply cost in dollars, or None if the reply does not say in a usable way."""
+    info = MODELS[model]
+    try:
+        cost = info["route"].cost(info, data)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+    return cost if type(cost) in (int, float) and math.isfinite(cost) and cost >= 0 else None
 
 
-class OpenRouter:
+class Line:
     """Every attempt is written to calls.jsonl before and after it is sent. The key is never written."""
 
     def __init__(self, model, cap, log, send=None, sleep=time.sleep, spent=0.0):
         self.model, self.cap, self.log, self.sleep = model, cap, log, sleep
         self.spent, self.lock, self.stopped = spent, threading.Lock(), None
         self.send = send or self._post
-        self.key = None if send else os.environ.get("OPENROUTER_API_KEY")
+        self.route = MODELS[model]["route"]
+        self.key = None if send else os.environ.get(self.route.key_name)
         if not send and not self.key:
-            raise SystemExit("OPENROUTER_API_KEY is not set. Nothing was sent.")
+            raise SystemExit(f"{self.route.key_name} is not set. Nothing was sent.")
 
     def _post(self, body):
-        request = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={
-            "Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
+        request = urllib.request.Request(self.route.url, data=json.dumps(body).encode(), headers={
+            "Content-Type": "application/json", **self.route.headers(self.key)})
         try:
             with urllib.request.urlopen(request, timeout=300) as reply:
                 try:
@@ -56,6 +62,8 @@ class OpenRouter:
                 except (OSError, http.client.HTTPException) as error:
                     raise Stop(f"a reply was cut off on the way: {type(error).__name__}")
         except urllib.error.HTTPError as error:
+            if error.code in (401, 403):        # these can quote part of the key
+                return error.code, "the key was refused; the company's message is not kept"
             return error.code, error.read().decode("utf-8", "replace")
 
     def __call__(self, *args, **kwargs):
@@ -70,17 +78,10 @@ class OpenRouter:
         """The most one attempt can cost: every byte sent counted as a token, plus 2,000, at the cache-writing price."""
         info = MODELS[self.model]
         tokens = len(json.dumps(body).encode()) + 2000
-        limit, times = info.get("long", (math.inf, 1))
-        return (tokens * info["price"][0] * 1.25 + MAX_TOKENS * info["price"][2]) * (times if tokens > limit else 1) / 1e6
+        return routes.price(info, tokens, 0, 0, tokens, MAX_TOKENS)
 
     def _ask(self, where, messages, tools, tool_choice="auto"):
-        info = MODELS[self.model]
-        body = {"model": self.model, "messages": messages, "max_tokens": MAX_TOKENS, "usage": {"include": True},
-                "provider": {"order": [info["provider"]], "allow_fallbacks": False, "ignore": ["groq"]}}
-        if tools:
-            body.update(tools=FUNCTIONS, tool_choice=tool_choice)
-        if self.model.startswith("anthropic/"):
-            body["cache_control"] = {"type": "ephemeral"}
+        body = self.route.body(self.model, MODELS[self.model], messages, tools, tool_choice, MAX_TOKENS)
         reserve = self.reserve(body)
         for attempt in range(1, len(RETRY_WAITS) + 2):
             with self.lock:
@@ -101,10 +102,10 @@ class OpenRouter:
                 data = None
                 if status == 200:
                     raise Stop("a reply arrived that is not valid JSON")
-            choices = data.get("choices") if isinstance(data, dict) else None
-            if status == 200 and choices:
-                cost = (data.get("usage") or {}).get("cost")
-                if not valid_cost(cost):
+            answered = isinstance(data, dict) and self.route.answered(data)
+            if status == 200 and answered:
+                cost = reply_cost(self.model, data)
+                if cost is None:
                     raise Stop("a reply came without a usable cost")
                 with self.lock:
                     self.spent += cost - reserve
@@ -112,14 +113,19 @@ class OpenRouter:
                     raise Stop(f"a reply cost ${cost}, more than the ${reserve:.4f} set aside")
                 if not str(data.get("model", "")).startswith(self.model):
                     raise Stop(f"a reply came from {data.get('model')!r}")
-                choice = choices[0]
-                if choice.get("error"):
-                    raise Mechanical(f"provider error inside a reply: {choice['error']}")
-                return choice.get("message") or {}, choice.get("finish_reason")
-            if choices:
+                try:
+                    message, finish, trouble = self.route.read(data)
+                except (KeyError, TypeError, AttributeError) as error:
+                    raise Stop(f"a reply has an unexpected shape: {type(error).__name__} {error}")
+                if trouble:
+                    raise Mechanical(f"provider error inside a reply: {trouble}")
+                return message, finish
+            if answered:
                 raise Stop(f"HTTP {status} came with a model reply; it is not sent again")
             if status not in (None, 200, 408, 429) and status < 500:
                 raise Stop(f"HTTP {status}: {raw[:300]}")
+            if "insufficient_quota" in raw:
+                raise Stop("the account has no credit left")
             if attempt <= len(RETRY_WAITS):
                 self.sleep(RETRY_WAITS[attempt - 1])
         raise Stop("five attempts failed in a row")

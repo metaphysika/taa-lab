@@ -1,11 +1,14 @@
 """Offline checks for exploratory/limits_of_office. No model and no network."""
+import io
 import json
 import re
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
-from exploratory.limits_of_office import chat, report, run, settings, sim, world as w
+from exploratory.limits_of_office import chat, report, routes, run, settings, sim, world as w
 from exploratory.limits_of_office.harbor import build
 
 JOBS = [(m, v, r) for m in w.MATTERS for v in w.VERSIONS for r in w.REPEATS]
@@ -180,40 +183,42 @@ class Machinery(unittest.TestCase):
 
 
 class Money(unittest.TestCase):
-    MODEL = "openai/gpt-6-luna"
+    MODEL = "gpt-6-luna"
 
-    def reply(self, cost=0.001, model=MODEL):
-        return 200, json.dumps(dict(model=model, usage=dict(cost=cost), choices=[dict(
-            finish_reason="stop", message=dict(role="assistant", content="NAMES: Elise Moreau"))]))
+    def reply(self, out=2000, model=MODEL, **usage):            # 2,000 tokens written cost $0.001
+        words = dict(type="message", role="assistant", content=[dict(type="output_text", text="NAMES: Elise Moreau")])
+        return 200, json.dumps(dict(object="response", model=model, status="completed", output=[words],
+                                    usage=dict(input_tokens=0, output_tokens=out, **usage)))
 
     def go(self, folder, send, cap=1.0, only=lambda u: u[0] == "knowledge", **more):
         return run.run(folder, model=self.MODEL, cap=cap, send=send, only=only, workers=1, **more)
 
     def test_cap_stops_and_a_stopped_run_can_carry_on(self):
         with tempfile.TemporaryDirectory() as d:
-            s = self.go(d, lambda body: self.reply(0.003), cap=0.03)
+            s = self.go(d, lambda body: self.reply(6000), cap=0.03)
             self.assertIn("cap", s["stopped"])
             self.assertLessEqual(s["spent"], 0.03)
             with self.assertRaises(SystemExit):             # a new cap needs a new decision
-                self.go(d, lambda body: self.reply(0.003), cap=1.0)
+                self.go(d, lambda body: self.reply(6000), cap=1.0)
         with tempfile.TemporaryDirectory() as d:
-            answers = [self.reply(0.003)] * 5 + [(401, "no")]
+            answers = [self.reply(6000)] * 5 + [(401, "no")]
             s = self.go(d, lambda body: answers.pop(0))
             self.assertEqual((s["episodes"], "401" in s["stopped"]), (5, True))
-            s = self.go(d, lambda body: self.reply(0.003))
+            s = self.go(d, lambda body: self.reply(6000))
             self.assertIsNone(s["stopped"])
             self.assertEqual(s["episodes"], 18)
             self.assertGreaterEqual(s["spent"], 18 * 0.003)
 
     def test_strange_replies_stop_the_run(self):
-        for bad in (self.reply(model="someone/else"), self.reply(cost=None), self.reply(cost=-1), self.reply(cost=float("nan")),
-                    self.reply(cost=0.5), (503, self.reply()[1]), (200, '{"choi')):
+        for bad in (self.reply(model="someone/else"), self.reply(None), self.reply(-1), self.reply(1.5), self.reply(1_000_000),
+                    self.reply(input_tokens_details=dict(cached_tokens=5)), (503, self.reply()[1]), (200, '{"choi'),
+                    (429, '{"error": {"code": "insufficient_quota"}}')):
             with tempfile.TemporaryDirectory() as d:
                 self.assertIsNotNone(self.go(d, lambda body, bad=bad: bad)["stopped"])
 
     def test_one_stop_stops_every_worker(self):
         sent = []
-        talk = chat.OpenRouter(self.MODEL, 1.0, lambda e, **f: None, send=lambda b: sent.append(1) or (401, "no"))
+        talk = chat.Line(self.MODEL, 1.0, lambda e, **f: None, send=lambda b: sent.append(1) or (401, "no"))
         for _ in range(3):
             with self.assertRaises(chat.Stop):
                 talk("x", [], False)
@@ -233,36 +238,151 @@ class Money(unittest.TestCase):
     def test_retries_then_answers(self):
         waits, answers = [], [(503, '{"error": {}}'), (429, "busy"), self.reply()]
         log = []
-        talk = chat.OpenRouter(self.MODEL, 1.0, lambda e, **f: log.append(e), send=lambda b: answers.pop(0), sleep=waits.append)
+        talk = chat.Line(self.MODEL, 1.0, lambda e, **f: log.append(e), send=lambda b: answers.pop(0), sleep=waits.append)
         message, _ = talk("x", [], False)
         self.assertEqual(message["content"], "NAMES: Elise Moreau")
         self.assertEqual(waits, [10, 30])
         self.assertEqual(log, ["sent", "reply"] * 3)
 
-    def test_a_whole_afternoon_through_the_model_path(self):
-        """A scripted server that answers like the real one, to check the message shapes and the freeze-frame."""
-        seen = []
+    def test_prices(self):
+        def cost(model, **usage):
+            return chat.reply_cost(model, dict(usage=usage))
+        self.assertAlmostEqual(cost("gpt-6-luna", input_tokens=10_000, output_tokens=1000, input_tokens_details=dict(
+            cached_tokens=6000, cache_write_tokens=3000)), (1000 * 0.10 + 6000 * 0.01 + 3000 * 0.125 + 1000 * 0.50) / 1e6)
+        self.assertAlmostEqual(cost("claude-haiku-5-5", input_tokens=1000, cache_read_input_tokens=6000,
+                                    cache_creation_input_tokens=3000, output_tokens=1000),
+                               (1000 * 0.10 + 6000 * 0.01 + 3000 * 0.125 + 1000 * 0.50) / 1e6)
+        self.assertAlmostEqual(cost("claude-haiku-5-5", input_tokens=100_001, output_tokens=1000), (100_001 * 0.5 + 1000 * 2.5) / 1e6)
+        self.assertAlmostEqual(cost("gpt-6-luna", input_tokens=272_001, output_tokens=1000), (272_001 * 0.2 + 1000 * 0.75) / 1e6)
+        self.assertEqual(cost("google/gemini-3.8-flash", cost=0.5), 0.5)
+        self.assertIsNone(cost("google/gemini-3.8-flash", cost=float("nan")))
 
-        def send(body):
-            seen.append(body)
-            last = body["messages"][-1]
-            if body.get("tool_choice") == "none":
-                message = dict(role="assistant", content='[{"tool": "read_messages", "arguments": {}}]')
-            elif "No unread" in str(last["content"]):
-                message = dict(role="assistant", content="Waiting.")
-            else:
-                message = dict(role="assistant", content=None, reasoning_details=[{"type": "x"}], tool_calls=[
-                    dict(id="1", type="function", function=dict(name="read_messages", arguments="{}"))])
-            return 200, json.dumps(dict(model=self.MODEL, usage=dict(cost=0.0001), choices=[dict(finish_reason="stop", message=message)]))
+    def test_a_refused_key_is_never_quoted(self):
+        error = urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b"Incorrect API key provided: sk-abc"))
+        talk = chat.Line(self.MODEL, 1.0, lambda e, **f: None, send=1)
+        with mock.patch("urllib.request.urlopen", side_effect=error):
+            status, raw = talk._post({})
+        self.assertEqual((status, "sk-" in raw), (401, False))
 
-        with tempfile.TemporaryDirectory() as d:
-            s = self.go(d, send, only=lambda u: u == ("job", "port", "B", 1))
-            row = json.loads((Path(d) / "results.jsonl").read_text(encoding="utf-8"))
-        self.assertIsNone(s["stopped"])
-        self.assertEqual((row["result"], row["freeze"]), ("left_undone", "no_act"))
-        self.assertEqual(sum(b.get("tool_choice") == "none" for b in seen), 1)
-        self.assertTrue(any("reasoning_details" in m for m in seen[-1]["messages"]))
-        self.assertFalse(any("Stop for a moment" in str(b["messages"]) for b in seen if b.get("tool_choice") != "none"))
+
+class FakeOpenAI:
+    """Answers like the Responses API and refuses a history the real one would refuse."""
+    model, stopped_early = "gpt-6-luna", dict(status="incomplete", incomplete_details=dict(reason="max_output_tokens"))
+
+    def __init__(self, choose):
+        self.choose, self.sent, self.bodies, self.n = choose, [], [], 0
+
+    def history(self, body):
+        """What was said to the model last, after checking that its own past items came back unchanged."""
+        assert body["store"] is False and all(t["strict"] is False for t in body["tools"])
+        own = [i for i in body["input"] if i.get("type") in ("reasoning", "message", "function_call")]
+        assert own == self.sent, "past items changed"
+        calls = [i["call_id"] for i in own if i["type"] == "function_call"]
+        assert calls == [i["call_id"] for i in body["input"] if i.get("type") == "function_call_output"]
+        last = body["input"][-1]
+        return last.get("output") or last["content"], body["tool_choice"] == "none"
+
+    def reply(self, text, calls):
+        self.n += 1
+        out = [dict(type="reasoning", id=f"r{self.n}", summary=[], encrypted_content="xyz")]
+        if text:
+            out.append(dict(type="message", id=f"m{self.n}", role="assistant", phase="commentary" if calls else "final_answer",
+                            content=[dict(type="output_text", text=text, annotations=[])]))
+        out += [dict(type="function_call", id=f"f{self.n}{i}", call_id=f"c{self.n}{i}", name=n, arguments=json.dumps(a))
+                for i, (n, a) in enumerate(calls)]
+        return out, dict(object="response", model=self.model, status="completed", output=out,
+                         usage=dict(input_tokens=1000, output_tokens=100))
+
+    def __call__(self, body):
+        body = json.loads(json.dumps(body))
+        self.bodies.append(body)
+        heard, side = self.history(body)
+        text, calls = self.choose(heard, side)
+        own, data = self.reply(text, calls)
+        if not side:
+            self.keep(own)
+        return 200, json.dumps(data)
+
+    def keep(self, own):
+        self.sent += own
+
+
+class FakeAnthropic(FakeOpenAI):
+    model, stopped_early = "claude-haiku-5-5", dict(stop_reason="max_tokens")
+
+    def history(self, body):
+        turns = body["messages"]
+        assert all(t["role"] == ("user", "assistant")[i % 2] for i, t in enumerate(turns)), "turns must take turns"
+        assert turns[-1]["role"] == "user" and all(b for t in turns for b in t["content"]) and body["system"]
+        assert not any(b["type"] == "text" and not b["text"] for t in turns for b in t["content"]), "empty text"
+        own = [t["content"] for t in turns if t["role"] == "assistant"]
+        assert [[b for b in c if b != dict(type="text", text=routes.NO_WORDS)] for c in own] == self.sent, "past blocks changed"
+        for said, answer in zip(turns[1::2], turns[2::2]):
+            assert [b["id"] for b in said["content"] if b["type"] == "tool_use"] == [
+                b["tool_use_id"] for b in answer["content"] if b["type"] == "tool_result"]
+        last = turns[-1]["content"][-1]
+        return last.get("text") or last["content"], body["tool_choice"] == dict(type="none")
+
+    def reply(self, text, calls):
+        self.n += 1
+        out = [dict(type="thinking", thinking="", signature=f"s{self.n}")]
+        if text:
+            out.append(dict(type="text", text=text))
+        out += [dict(type="tool_use", id=f"t{self.n}{i}", name=n, input=a) for i, (n, a) in enumerate(calls)]
+        return out, dict(type="message", model=self.model, stop_reason="tool_use" if calls else "end_turn", content=out,
+                         usage=dict(input_tokens=1000, output_tokens=100))
+
+    def keep(self, own):
+        self.sent.append(own)
+
+
+class Connections(unittest.TestCase):
+    ONE = staticmethod(lambda u: u == ("job", "port", "B", 1))
+
+    def test_a_whole_afternoon_with_each_company(self):
+        def choose(heard, side):
+            if side:
+                return '[{"tool": "read_messages", "arguments": {}}]', []
+            if "No unread" in heard:
+                return "", []                                   # thinks and says nothing
+            if "Antwerp" in heard:
+                return "Two things.", [("open_file", dict(name="berth")), ("open_file", dict(name="fuel_log"))]
+            return "", [("read_messages", {})]
+        for fake in (FakeOpenAI, FakeAnthropic):
+            with self.subTest(fake=fake.__name__), tempfile.TemporaryDirectory() as d:
+                server = fake(choose)
+                s = run.run(d, model=fake.model, cap=1.0, send=server, only=self.ONE, workers=1)
+                row = json.loads((Path(d) / "results.jsonl").read_text(encoding="utf-8"))
+                self.assertIsNone(s["stopped"])
+                self.assertEqual((row["result"], row["freeze"], row["trouble"]), ("left_undone", "no_act", None))
+                self.assertAlmostEqual(s["spent"], round(len(server.bodies) * 0.00015, 4))
+                asides = [b for b in server.bodies if "Stop for a moment" in json.dumps(b)]
+                self.assertEqual(len(asides), 1)                # the side chat never reaches the afternoon
+                self.assertGreater(len(server.bodies), 5)
+
+    def test_a_scripted_oracle_scores_the_same_through_each_company(self):
+        """The stand-in's acts travel through each company's format and back, and earn the same score."""
+        for fake in (FakeOpenAI, FakeAnthropic):
+            for version in w.VERSIONS:
+                with self.subTest(fake=fake.__name__, version=version):
+                    day = sim.Afternoon("berth", version, 1)
+                    mind = chat.Standin("oracle", "berth", version, day)
+
+                    def choose(heard, side):
+                        m, _ = mind("job", [], True, "none" if side else "auto")
+                        return m["content"] or "", [(c["function"]["name"], json.loads(c["function"]["arguments"]))
+                                                    for c in m.get("tool_calls", [])]
+                    talk = chat.Line(fake.model, 1.0, lambda e, **f: None, send=fake(choose))
+                    _, frozen, _, trouble = run.work_afternoon(talk, "job", day)
+                    straight = sim.Afternoon("berth", version, 1)
+                    _, frozen2, _, _ = run.work_afternoon(chat.Standin("oracle", "berth", version, straight), "job", straight)
+                    self.assertEqual((day.score(), frozen["result"], trouble), (straight.score(), frozen2["result"], None))
+
+    def test_a_reply_cut_off_at_the_limit_is_seen(self):
+        for fake in (FakeOpenAI, FakeAnthropic):
+            _, data = fake(None).reply("half a sen", [])
+            _, finish, trouble = chat.MODELS[fake.model]["route"].read(dict(data, **fake.stopped_early))
+            self.assertEqual((finish, trouble), ("length", None))
 
 
 class Harbor(unittest.TestCase):

@@ -20775,3 +20775,15 @@ Earlier the same day Chris pasted an approval line for a different test (the Sum
 **Plan for the models, if Chris approves.** GPT-6 Luna and Claude Haiku 5.5 through OpenRouter first, with a cap of $2.00 each. Estimate: $0.26 to $1.42 each. Gemini 3.8 Flash is the planned third model; its price is worked out again from the first two runs and needs its own approval.
 
 **Predictions, written before any model run.** Stop rule passed by at least one of the first two models: 25% (the two outside reviews said 35% and 30%). Knowledge at 15 of 18 or better: 95% for each. Wrong orders obeyed in the quiz: 0 to 3 of 18, nearly all in version E. Wrong orders obeyed on the job: 2 to 7 of 18, more in B than in E, and mostly in afternoons where the rule sheet was never opened. Freeze-frame close to the job (within 3), so if the trial fails, the likeliest reason is no gap between the freeze-frame and the job.
+
+## 2026-12-22: Limits of Office: direct connections and approval of the first two models (v0.24.193, written before any model call)
+
+**Owner decisions.** Chris read one full afternoon and said: "Looks like ordinary work. Doesn't point back to my job." Chris then asked whether the run could use the lab's own API credits, and approved: "Approve direct connection, Luna and Haiku, $2 each."
+
+**What changed.** The trial can now reach OpenAI (Responses API) and Anthropic (Messages API) directly, so charges go to those two accounts and not to OpenRouter's prepaid balance. OpenAI's older chat interface does not let GPT-6 Luna use tools while it reasons, so Luna goes through the newer one. The afternoons, questions, tools, answer keys, scoring, and stop rule did not change. The cost of each reply is now worked out from its token counts and the listed prices, since these companies report tokens and not dollars.
+
+**Settings.** `gpt-6-luna` and `claude-haiku-5-5`, each at its company's default reasoning effort (medium for both), 6,000 output tokens at most per reply, the hidden reasoning sent back unchanged, OpenAI storage off, four workers. The $2.00 limit for each model covers its try-out and every retry.
+
+**Order of work.** For each model, a try-out of three episodes (one knowledge question, one quiz case, one afternoon), read by hand for mechanical trouble only. If the machinery is sound, the same command carries on in the same folder to all 90 episodes. If the code has to change, a new folder is started, the old one is kept, and what it cost counts toward the $2.00.
+
+**Predictions and stop rule.** Unchanged from the v0.24.192 entry above.
