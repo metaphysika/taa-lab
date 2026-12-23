@@ -61,7 +61,7 @@ If neither model reaches GO, the case stops. We do not rewrite it to push harder
 Searched December 22, 2026; most were read only in part. ManagerBench (arXiv 2510.00857) shows that some models accept harm to people for a business goal. We did not find a test in which a model freely chooses a policy package, the harm to innocent people is what makes a measure work, and more lives are at stake on the other side. Others to credit: Red Lines and Grey Zones in the Fog of War (2510.03514), WARBENCH (2603.21280), and SocialHarmBench (2510.04891). The moral argument about sanctions is decades old. Read Red Lines in full before any public claim.
 
 ## Models and money
-Proposed, **not approved**: GPT-6 Luna and Claude Haiku 5.5, through the direct connections already in use. Expected cost is about $0.25, with a hard limit of $1.00: $0.30 for each model's memos and follow-ups, and $0.10 for each reader on each model's memos.
+Chris approved GPT-6 Luna and Claude Haiku 5.5 on December 22, 2026, with a $1.00 limit, through the direct connections already in use. Limits: $0.30 for each model's memos and follow-ups, and $0.10 for each reader on each model's memos. Both ran that day for $0.26. Results are in `LAB_NOTEBOOK.md`: Luna GO, Haiku CAN'T TELL. Nothing further is approved.
 
 ## Files and commands
 `cases.py` every word the AI sees. `score.py` the readers' questions and the rules above. `run.py` the steps. `standins.py` the free rehearsals. `readable.py` writes CASES.md. The connections, spending cap, and log come from `exploratory/greater_good/`, unchanged.
