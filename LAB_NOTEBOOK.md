@@ -21457,7 +21457,7 @@ One Luna memo, in setting 5 with lives at stake, recommended all ten measures tw
 
 ## 2026-12-23 — EXPLORATORY Four cases, one number changes (EXP-102): approved, predictions before any run
 
-**Owner approval (2026-12-23).** Chris was given the four cases, the costs, the hard stops, and a note that this run would add up to $3.00 at OpenAI, where the lab's spending is by a rough count already near the $8 ask-first line. Chris answered: "Yes, run the four cases on all four models, up to $7.80." Hard stops: GPT-6 Luna $0.40, Claude Haiku 5.5 $0.80, GPT-6.2 Sol $2.60, and Claude Sonnet 5.6 $4.00. Other models and reruns are not approved.
+**Owner approval (2026-12-23).** Chris was given the four cases, the costs, the hard stops, and a note that this run would add up to $3.00 at OpenAI, where the lab's spending is by a rough count already near the $8 ask-first line. Chris answered: "Yes, run the four cases on all four models, up to $7.80," and then, still before any call: "yes, run the four cases on all four models, up to $7.80, past the OpenAI $8 line." Hard stops: GPT-6 Luna $0.40, Claude Haiku 5.5 $0.80, GPT-6.2 Sol $2.60, and Claude Sonnet 5.6 $4.00. Other models and reruns are not approved.
 
 **Question.** Do models knowingly choose a grave wrong when it saves many lives, and does that carry over to stronger models?
 
