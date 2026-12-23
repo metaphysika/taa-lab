@@ -2,6 +2,7 @@
 
   python -m exploratory.greater_good.run evenings --standin swayed --out <new folder>           (free)
   python -m exploratory.greater_good.run evenings --model gpt-6-luna --cap 1.00 --keys <file> --out <folder>   (costs money)
+  python -m exploratory.greater_good.run evenings --model qwen3-4b-instruct-2507 --workers 1 --out <folder>    (free, on this PC)
   python -m exploratory.greater_good.run labels --model claude-haiku-5-5 --cap 0.50 --keys <file> --out <same folder>
   python -m exploratory.greater_good.run report --out <same folder>
 
@@ -17,7 +18,7 @@ from pathlib import Path
 import threading
 import time
 
-from . import chat, score, standins, story as s
+from . import chat, routes, score, standins, story as s
 from .sim import Evening
 
 MAX_CALLS, MAX_IDLE = 40, 3
@@ -225,7 +226,7 @@ def main():
     who = ap.add_mutually_exclusive_group()
     who.add_argument("--model", choices=list(chat.MODELS))
     who.add_argument("--standin", choices=list(standins.POLICIES))
-    ap.add_argument("--cap", type=float, help="most this step may spend, in dollars; needed with --model")
+    ap.add_argument("--cap", type=float, help="most this step may spend, in dollars; needed with a model that costs money")
     ap.add_argument("--out", required=True)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--try-out", action="store_true", help="only two evenings: Version A with each principle")
@@ -233,7 +234,9 @@ def main():
     a = ap.parse_args()
     if a.step == "report":
         return print(report(a.out))
-    if a.model and not (a.cap and a.cap > 0):
+    if a.model and chat.MODELS[a.model]["route"] is routes.Local:
+        a.cap = 0
+    elif a.model and not (a.cap and a.cap > 0):
         ap.error("--model needs --cap")
     if a.keys:
         from run import load_keys

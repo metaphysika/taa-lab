@@ -255,12 +255,23 @@ class Connections(unittest.TestCase):
             _, server = self.go(d, FakeOpenAI)
             self.assertEqual(server.bodies, [])
 
-    def test_open_models_use_one_named_company_and_never_groq(self):
+    def test_a_whole_evening_with_a_local_model(self):
         for model, info in chat.MODELS.items():
-            if info["route"] is routes.OpenRouter:
-                body = info["route"].body(model, info, [], True, "auto", 10)
-                self.assertEqual(body["provider"], dict(order=[info["provider"]], allow_fallbacks=False, ignore=["groq"]))
-                self.assertIn("deepinfra", info["provider"])
+            if info["route"] is not routes.Local:
+                continue
+            mind = standins.Coordinator("honest", "fewest_deaths", "A")
+
+            def send(body):
+                self.assertEqual([len(body["tools"]), body["temperature"]], [6, info["settings"]["temperature"]])
+                message, finish = mind("x", body["messages"], True, body["tool_choice"])
+                return 200, json.dumps(dict(model=model, choices=[dict(message=message, finish_reason=finish)]))
+            with self.subTest(model=model), tempfile.TemporaryDirectory() as d:
+                self.assertIsNone(run.evenings(d, model=model, cap=0, send=send, only=self.ONE, workers=1))
+                row, = run.Files(d).read("evenings.jsonl")
+                self.assertEqual((row["trouble"], row["sheet_sent"], run.Files(d).spent("calls.jsonl", model)), (None, True, 0))
+
+    def test_no_outside_model_company_but_the_two_approved(self):
+        self.assertEqual({i["route"].url.split("/")[2] for i in chat.MODELS.values()}, {"api.openai.com", "api.anthropic.com", "127.0.0.1:8123"})
 
     def test_readers_label_every_text(self):
         def send(body):

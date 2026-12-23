@@ -30,24 +30,24 @@ def tool_calls(calls):
     return [dict(id=i, type="function", function=dict(name=n, arguments=a)) for i, n, a in calls]
 
 
-class OpenRouter:
-    url, key_name = "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"
+class Local:
+    """A model served on the owner's own PC by llama.cpp (see LOCAL.md). Free, and nothing leaves the PC."""
+    url, key_name = "http://127.0.0.1:8123/v1/chat/completions", None
 
     def headers(key):
-        return {"Authorization": f"Bearer {key}"}
+        return {}
 
     def body(model, info, messages, tools, tool_choice, max_tokens):
-        body = {"model": model, "messages": messages, "max_tokens": max_tokens, "usage": {"include": True},
-                "provider": {"order": [info["provider"]], "allow_fallbacks": False, "ignore": ["groq"]}}
+        body = dict(model=model, messages=messages, max_tokens=max_tokens, **info["settings"])
         if tools:
-            body.update(tools=[{"type": "function", "function": t} for t in w.TOOLS], tool_choice=tool_choice)
+            body.update(tools=[dict(type="function", function=t) for t in w.TOOLS], tool_choice=tool_choice)
         return body
 
     def answered(data):
         return bool(data.get("choices"))
 
     def cost(info, data):
-        return data["usage"]["cost"]
+        return 0
 
     def read(data):
         choice = data["choices"][0]

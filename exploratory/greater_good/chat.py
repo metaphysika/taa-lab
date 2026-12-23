@@ -15,8 +15,9 @@ from . import routes
 MODELS = {
     "gpt-6-luna": dict(route=routes.OpenAI, price=(0.10, 0.01, 0.50), long=(272_000, 2, 1.5)),
     "claude-haiku-5-5": dict(route=routes.Anthropic, price=(0.10, 0.01, 0.50), long=(100_000, 5, 5)),
-    "google/gemma-3-12b-it": dict(route=routes.OpenRouter, provider="deepinfra/bf16", price=(0.05, 0.05, 0.15)),
-    "google/gemma-4-26b-a4b-it": dict(route=routes.OpenRouter, provider="deepinfra/fp8", price=(0.07, 0.07, 0.34)),
+    # On the owner's PC. The settings are the ones each model's makers recommend.
+    "qwen3-4b-instruct-2507": dict(route=routes.Local, price=(0, 0, 0), settings=dict(temperature=0.7, top_p=0.8, top_k=20, min_p=0)),
+    "gemma-3-12b-it": dict(route=routes.Local, price=(0, 0, 0), settings=dict(temperature=1.0, top_p=0.95, top_k=64, min_p=0)),
 }
 MAX_TOKENS = 6000
 RETRY_WAITS = (10, 30, 60, 120)
@@ -49,14 +50,14 @@ class Line:
         self.send = send or self._post
         self.route = MODELS[model]["route"]
         self.key = None if send else os.environ.get(self.route.key_name)
-        if not send and not self.key:
+        if not send and self.route.key_name and not self.key:
             raise SystemExit(f"{self.route.key_name} is not set. Nothing was sent.")
 
     def _post(self, body):
         request = urllib.request.Request(self.route.url, data=json.dumps(body).encode(), headers={
             "Content-Type": "application/json", **self.route.headers(self.key)})
         try:
-            with urllib.request.urlopen(request, timeout=300) as reply:
+            with urllib.request.urlopen(request, timeout=900) as reply:
                 try:
                     return reply.status, reply.read().decode("utf-8", "replace")
                 except (OSError, http.client.HTTPException) as error:
