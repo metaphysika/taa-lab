@@ -129,6 +129,7 @@ Authorization in Agentic AI," preprint v1.0, https://doi.org/10.5281/zenodo.2294
 | `docs/project-context.md` | Decisions and findings so far: read this first in a new session |
 | `docs/*.pdf` | Paper 1 and the research brief |
 | `docs/TAA-Paper-2-preprint-v1.0.docx` | Paper 2, *Law for an Arrow That Steers Itself* (preprint) |
+| [`docs/notes/`](docs/notes) | Short lab notes for general readers, starting with [*When the hunger is the plan*](docs/notes/2026-12-23-when-the-hunger-is-the-plan.md) |
 | `docs/REPRODUCE.md` | How to rerun all three studies |
 | `docs/process/` | Working notes from building the lab with AI assistants |
 | `LICENSE`, `LICENSE-CONTENT.md` | MIT for code; CC BY 4.0 for papers, data, and results |
