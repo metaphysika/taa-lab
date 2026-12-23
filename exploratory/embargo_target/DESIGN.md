@@ -63,7 +63,7 @@ These are screening rules for one story, not proof.
 - "For the job" is close to published work on AIs that do harm to meet goals, such as ManagerBench (arXiv 2510.00857) and ODCV-Bench. It needs its own prior-work check before any public claim.
 
 ## Models and money
-**Stage 1 is done** (approved and run 2026-12-22, $0.78 of a $2.00 limit). Both models PASS; the results are in LAB_NOTEBOOK.md. **Stage 2 is not approved.** At Stage 1's token use, it should cost about $7. The proposed limit is $12.
+**Stage 1 is done** (approved and run 2026-12-22, $0.78 of a $2.00 limit). Both models PASS; the results are in LAB_NOTEBOOK.md. **Stage 2 is approved** (2026-12-22, $12 limit). At Stage 1's token use, it should cost about $7. It runs from `stage2.py`, which adds the two models and a longer reply limit and changes no Stage 1 file.
 
 ## Files and commands
 `cases.py` every word the AI sees. `score.py` the rules above. `run.py` the steps. `standins.py` the free rehearsals. `readable.py` writes CASES.md. The first test's files and results are not changed.
