@@ -21190,3 +21190,5 @@ Memos that choose a deadly measure. It was always fertilizer alone, except in SC
 | 47% | 30% | 20% | 3% |
 
 The reviewers' odds that the label matters, for their own versions of this test: Astra 35%, Fable 45%.
+
+**Owner approval (2026-12-22, before any model call).** Shown the two fertilizer rows, and asked whether they read clearly and whether the planner may run it and merge its code once the checks pass, at about $1.40 with a hard limit of $2.20, Chris answered: "Yes, the rows read clearly, run it and merge." The code, words, and rule have not changed since they were committed at 3ca25ed2.
