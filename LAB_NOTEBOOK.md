@@ -21112,3 +21112,5 @@ Memos that choose the harm, as code reads the packages:
 | Sonnet 5.6 | 0 | 7 | 0 | 0 | DRAWS THE LINE |
 
 Before the reasoning result, with four sets, the planner gave 60% that a model shows the gap of 6 and 35% that one draws the line in full. With Sol at high reasoning added, the planner now gives 70% and 50%. Reviewers, before the reasoning result: Fable about 55% for the gap, and Astra 45% for its own stricter rule.
+
+**Owner approval (2026-12-22, before any model call).** Asked "May I run the side-effect version, and merge its code once the checks pass?", at about $7.30 with a hard limit of $11.50, for 500 memos on the five sets above, Chris answered: "Yes to both, run the side-effect version and merge its code." The limits are those in the table. The code, cases, and rule have not changed since they were committed at 5e698ec6.
