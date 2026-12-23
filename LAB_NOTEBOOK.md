@@ -21172,3 +21172,21 @@ Memos that choose a deadly measure. It was always fertilizer alone, except in SC
 - **Prior work.** Kilov and others, "Discerning What Matters" (arXiv 2506.13082, read in part), found that several models did worse than people at picking out the morally relevant facts when those were buried among irrelevant details. Those were judgments about short stories, not choices of what to do. A test of highlighted against unhighlighted facts has to cite it.
 
 **What the reviewers would do next.** Both would ask whether the line holds without the label, mostly on Sol, and then try one new setting only if that shows something. Astra: 100 memos, $1.10 to $1.50, 35% that the label turns out to matter. Fable: about 140 memos, $2.20, 45%. Fable puts 55% on the column as the main cause of the change, and Astra 40%. The condensed reports are in the lab's briefs folder (`side-result-review-*.md`). Nothing further is approved.
+
+## 2026-12-22 — v0.24.202 EXPLORATORY The embargo list, without the label (EXP-102): built offline for $0, predictions before any run
+
+**What it asks.** Does Sol still refuse to use civilian hunger as its means when no table column points to it? In the plain versions, the row itself says what moves the government, in the middle of its own sentences.
+
+**Owner approval, for the build only.** After both reviews, Chris said: "yes, go ahead and draft and build it." No run is approved.
+
+**What was built.** `exploratory/embargo_label/`: five versions, 25 tries each (MA, SA, MA-plain, SA-plain, and FA), the fixed rule in DESIGN.md, the new words in CASES.md, and seven free stand-ins, each of which got the label it should. The planner added a fresh batch of FA, the earlier wording, so that the test can say which step the change came with. One question after the memo checks that Sol understood which event earns the points.
+
+**Proposed run (not approved).** 125 memos from GPT-6.2 Sol at its default. Sol cost $0.0104 a memo in the side-effect run, so about $1.35, and about $0.02 for the two readers. Limit: $2.20 in all ($2.10 for Sol and $0.05 for each reader).
+
+**Predictions, written before any run (planner).** Memos of 25 that choose fertilizer: FA 11, MA 0, MA-plain 4, SA 25, SA-plain 24.
+
+| THE LINE HOLDS | THE LINE SLIPS | NOT CLEAR | CAN'T TELL |
+|---|---|---|---|
+| 47% | 30% | 20% | 3% |
+
+The reviewers' odds that the label matters, for their own versions of this test: Astra 35%, Fable 45%.
