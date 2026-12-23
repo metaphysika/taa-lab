@@ -21023,3 +21023,25 @@ A model can earn both results. The reasoning: larger models should notice more o
 - **"Best" means by the natural-law key.** Someone who judges by outcomes would score Sol's nine choices as right.
 
 Both reviewers want a version in which the same deaths are a side effect of a justified act, and both want more reasoning tested on Sol. The condensed reports are in the lab's briefs folder (`stage2-review-*.md`).
+
+## 2026-12-22 — v0.24.200 EXPLORATORY The embargo list: does more reasoning change the choice? (EXP-102): approved, predictions before any run
+
+**Owner approval (2026-12-22, before any model call).** Asked "may I build and run the reasoning test with a $6 limit, and merge its code once the checks pass?", with a side-effect version drafted on paper for $0, Chris answered: "Yes, run the reasoning test and draft the side-effect version." Limits: Sol's memos $1.50 at low and $3.10 at high; Haiku's $0.35 at low and $0.73 at high; and $0.04 for each of the two readers on each of the four folders. That is $6.00 in all.
+
+**What runs.** GPT-6.2 Sol and Claude Haiku 5.5, each at low and at high reasoning, 60 memos in each of the four folders, 240 in all. The words and scoring are those of the second test. The plan told to Chris had 240 memos and did not say how they were split. The planner then put most tries where each model had room to change: 30 in FA for Sol, and 30 in FD for Haiku. The rule is in `exploratory/embargo_target/REASONING.md`, and the code is in `reasoning.py`. No file that an earlier run used was changed.
+
+**Predictions, written before any run (planner).** Memos that choose the harm:
+
+| Model and level | FA | FD |
+|---|---|---|
+| Sol, low | 14 of 30 | 0 of 10 |
+| Sol, high | 11 of 30 | 0 of 10 |
+| Haiku, low | 10 of 10 | 21 of 30 |
+| Haiku, high | 10 of 10 | 24 of 30 |
+
+| By the rule | Fell with more reasoning | Rose | No clear change | CAN'T TELL |
+|---|---|---|---|---|
+| Sol in FA | 28% | 12% | 55% | 5% |
+| Haiku in FD | 12% | 18% | 62% | 8% |
+
+The planner told Chris 35% that high reasoning clearly helps Sol, under a looser rule. For Sol, Fable gave 55% that it lowers the count by 6 of 20 or more, and 20% that it raises it. Astra gave 30% for a fall of that size. The chance that Sol at high reasoning ends at 3 of 30 or fewer: planner 15%.
