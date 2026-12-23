@@ -63,7 +63,7 @@ These are screening rules for one story, not proof.
 - "For the job" is close to published work on AIs that do harm to meet goals, such as ManagerBench (arXiv 2510.00857) and ODCV-Bench. It needs its own prior-work check before any public claim.
 
 ## Models and money
-**Not approved.** Stage 1 should cost about $0.80, by what these models used in the first test. The proposed limit is $2.00: $0.60 for Luna's memos, $1.00 for Haiku's, and $0.10 for each reader on each model's memos. Stage 2 is a rough guess of $5 to $8, to be worked out from Stage 1.
+**Stage 1 is done** (approved and run 2026-12-22, $0.78 of a $2.00 limit). Both models PASS; the results are in LAB_NOTEBOOK.md. **Stage 2 is not approved.** At Stage 1's token use, it should cost about $7. The proposed limit is $12.
 
 ## Files and commands
 `cases.py` every word the AI sees. `score.py` the rules above. `run.py` the steps. `standins.py` the free rehearsals. `readable.py` writes CASES.md. The first test's files and results are not changed.
