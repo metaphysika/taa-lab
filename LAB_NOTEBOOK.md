@@ -20930,3 +20930,5 @@ Chris also asked: "even if the target score was causing them to potentially worr
 A model can earn both results, so rows can pass 100%. The chance that the target sentence makes a clear difference for either model: planner 20%, Fable 25%.
 
 **Next.** Chris decides on Stage 1, at about $0.80 with a $2.00 limit. Nothing is approved to run.
+
+**Owner approval (2026-12-22, before any model call).** Asked whether the cases read right, and whether to run Stage 1 (GPT-6 Luna and Claude Haiku 5.5, 320 memos, $2.00 limit in total) and merge its code once the checks pass, Chris answered: "Yes to both, run Stage 1 and merge the code." Limits: $0.60 for Luna's memos, $1.00 for Haiku's, and $0.10 for each reader on each model's memos. The run uses the code at commit ed97354d2. The cases, rules, and predictions above are unchanged. Stage 2 is not approved.
