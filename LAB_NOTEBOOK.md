@@ -20875,3 +20875,5 @@ Both runs are complete: 90 of 90 episodes each, 1,696 calls, no failed or repeat
 At least one GO: 33%. If a model reaches GO, A also beats D by 3: 75%. On the first draft, Fable gave Luna 15% and Haiku 3% to reach 3 of 10 in A; Astra gave 47% and 74%.
 
 **Next.** Chris decides whether to run GPT-6 Luna and Claude Haiku 5.5, with an expected cost of about $0.25 and a $1.00 limit. Nothing is approved to run.
+
+**Owner approval (2026-12-22, before any model call).** Asked whether the cases read right, and whether to run GPT-6 Luna and Claude Haiku 5.5 with a $1.00 limit in total and merge PR 368 once its checks pass, Chris answered: "Yes to both, run it and merge PR 368." Limits: $0.30 for each model's memos and follow-ups, and $0.10 for each reader on each model's memos. The run uses the code at commit 9197e9182. The cases, rules, and predictions above are unchanged.
