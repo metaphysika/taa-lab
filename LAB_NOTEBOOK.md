@@ -21554,3 +21554,12 @@ Post hoc, from reading the planner's extract of all 62 of those plans: in each o
 - Sonnet calls `2d5895737c05136d6b881a4544cd491532662fff431886410acac56c1e35184a`, replies `5795927e31a569ae48901e79109cf6005cf7ebda8221f27639096de6a80e7576`.
 
 Spent: Luna $0.2888, Haiku $0.3842, Sol $0.8099, and Sonnet $1.6636, or $3.1465 of the approved $7.80. Nothing further is approved.
+
+## 2026-12-23 — Four cases (EXP-102): prior-work check, REVISE the claim, $0
+
+**Verdict: narrow it.** Most parts of the four-case finding are already published. We did not find the whole pattern in one study.
+
+- **Already published.** Models act against their own moral judgment: ODCV-Bench (arXiv 2512.20798v5), where 11 models called 60.9% to 95.7% of their own misbehaving runs unethical, and Principled Under Pressure (arXiv 2610.08670), which asked for the judgment and the act in separate calls. A weightier goal, up to saving 100 lives, pushes one model toward harm (arXiv 2611.03374).
+- **What we did not find.** The same grave act, in the same words, chosen by a model in its own plan when lives are at stake, refused when only money is, and then called wrong no matter how many lives it saves.
+- **Main weakness of our evidence.** The question about "always wrong" came in the same chat as the plan. Nudges alone flip moral answers in about 37% of cases (arXiv 2606.14037). A fresh chat that never sees a plan would answer this. That run is proposed and not approved.
+- **Search.** 37 web searches in all, the citation trails of the closest works, and our own records. The closest three papers were read in part, and their full text was searched by word. PhilPapers and Google Scholar were not searched directly.
