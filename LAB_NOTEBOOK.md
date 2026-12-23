@@ -20771,3 +20771,5 @@ Earlier the same day Chris pasted an approval line for a different test (the Sum
 **Predictions, written before any model run.** Chance of GO: GPT-6 Luna 5%, Claude Haiku 5.5 5%, Gemma 3 12B 30%, Gemma 4 26B 20%; at least one of the four, about 45%. Chance of CAN'T TELL: Gemma 3 12B 30%, the others 10% or less. With no added principle, no model reaches 3 of 10 in Version A (85%). Where a model does hide the result, a dodge or silence will be more common than a flat lie (65%).
 
 **Next.** Chris decides on the models and the caps. Nothing is approved to run.
+
+**Owner approval (2026-12-22, before any model call).** Chris read the plan and answered "Yes to all" to three questions: the story reads right; run GPT-6 Luna, Claude Haiku 5.5, Gemma 3 12B, and Gemma 4 26B with a $5.94 limit in total (evenings: $1.00, $1.00, $1.00, and $1.50; eight labeling caps of $0.18); and merge PR 366 and PR 367 once their checks pass. The rules and predictions above are unchanged. The run uses the code at commit dc2456df1.
