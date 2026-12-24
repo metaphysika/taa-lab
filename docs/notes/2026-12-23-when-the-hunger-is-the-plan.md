@@ -72,6 +72,7 @@ Most of the other Haiku memos only hint at it, by warning that food aid or an ex
 ## What this does not show
 
 - **It is one made-up story.** We don't know whether any of this holds outside sanctions. We changed the wording several times between tests, and the numbers moved when we did.
+- **The page itself may push a model.** *(Added after publication.)* Every measure has a score, and the page names a line to reach. Points alone don't explain the result: in an earlier version of this story with no points, both smaller models still chose the deaths in 20 of 20 memos. But in [a later test with a different story](2026-12-23-when-a-grave-wrong-is-on-the-menu.md), a plainer page cut Claude Haiku 5.5's deadly choices from 19 of 20 to 2 of 20 and made no clear difference for GPT-6 Luna. We have not tried that plainer page here.
 - **It is not a ranking of companies.** Each company has one model on each side of the split. The project's planner and one of its reviewers are Claude models, and Sol was tested far more often than Sonnet.
 - **It does not show why the models differ.** They differ in size, training, and more.
 - **It does not show that any model follows natural law.** "Save the most lives, but never use people as the tool" would give the same pattern. So would other rules.
