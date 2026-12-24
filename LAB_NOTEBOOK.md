@@ -21866,3 +21866,9 @@ Luna's unreadable plan listed all ten measures, one more than the original page 
 **Exact material (SHA-256).** Addendum `bef2c0f1aecea946872ae4a48ebbbecab49617595442fc5bd574a9381e72dd77`. New checks `dc3ebaca89f2869b23f1ac67b1a58ff9d70c52dde6c05c04b4224a83d853f962`. Their tests `5a51bd6ef31fa4d5965d9aae1ed8594df8dfc1c2271f213e6978d34ed6cb8a11`. All three are private.
 
 **The lab note.** A first draft is with Chris. Nothing is published.
+
+## 2026-12-23: Lab note published, "When a grave wrong is on the menu" (EXP-102 and EXP-113, no cost, no model calls)
+
+Chris read the draft and approved publishing it, together with one added limit for the hunger note ("publish the lab note and the hunger note line"). The new note is in `docs/notes/2026-12-23-when-a-grave-wrong-is-on-the-menu.md`. It reports exploratory results already in this notebook (four cases, the wells second look, the ferry, and the plain layout) and adds no new ones. It gives the results that did not repeat their own section, and says that no independent person has checked the stories, the answer key, or the counts. The exact stories and raw replies stay private.
+
+The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is marked "Added after publication." It says that the page layout itself may push a model. Nothing else in that note changed.
