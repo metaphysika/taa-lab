@@ -127,6 +127,11 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(p.Stop):
             p.one_call(rec, 'late', p.user('hi'), 5)
 
+    def test_the_machines_own_library_folder_is_kept(self):
+        got = p.library_env(['/a', '/b'], {'LD_LIBRARY_PATH': '/usr/lib64-nvidia', 'X': '1'})
+        self.assertEqual(got, {'LD_LIBRARY_PATH': '/a:/b:/usr/lib64-nvidia', 'X': '1'})
+        self.assertEqual(p.library_env(['/a'], {})['LD_LIBRARY_PATH'], '/a')
+
     def test_wrong_gpu_is_refused(self):
         quiet = types.SimpleNamespace(log=lambda *a, **k: None)
         for name in ('NVIDIA L4, 580, 23034, 0\n', 'Tesla T4, 580, 15360, 0\nTesla T4, 580, 15360, 0\n', ''):

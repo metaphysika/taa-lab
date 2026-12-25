@@ -1,0 +1,86 @@
+LD_LIBRARY_PATH original: '/usr/lib64-nvidia'
+
+probe path: /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64:/content/t4-probe-work/llama/llama-b13368
+
+$ ls -l /usr/lib64-nvidia | head -40; ldconfig -p | grep libcuda.so
+[1]
+total 800872
+drwxr-xr-x 2 root root      4096 Dec 17 20:02 gbm
+lrwxrwxrwx 1 root root        28 Dec 17 20:02 libcudadebugger.so.1 -> libcudadebugger.so.580.82.07
+-rwxr-xr-x 1 root root  10444456 Dec 17 20:02 libcudadebugger.so.580.82.07
+lrwxrwxrwx 1 root root        12 Dec 17 20:02 libcuda.so -> libcuda.so.1
+lrwxrwxrwx 1 root root        20 Dec 17 20:02 libcuda.so.1 -> libcuda.so.580.82.07
+-rwxr-xr-x 1 root root  96276264 Dec 17 20:02 libcuda.so.580.82.07
+lrwxrwxrwx 1 root root        26 Dec 17 20:02 libEGL_nvidia.so.0 -> libEGL_nvidia.so.580.82.07
+-rwxr-xr-x 1 root root   1296640 Dec 17 20:02 libEGL_nvidia.so.580.82.07
+lrwxrwxrwx 1 root root        11 Dec 17 20:02 libEGL.so -> libEGL.so.1
+lrwxrwxrwx 1 root root        15 Dec 17 20:02 libEGL.so.1 -> libEGL.so.1.1.0
+-rwxr-xr-x 1 root root     80392 Dec 17 20:02 libEGL.so.1.1.0
+-rwxr-xr-x 1 root root    956744 Dec 17 20:02 libGLdispatch.so.0
+lrwxrwxrwx 1 root root        32 Dec 17 20:02 libGLESv1_CM_nvidia.so.1 -> libGLESv1_CM_nvidia.so.580.82.07
+-rwxr-xr-x 1 root root     80336 Dec 17 20:02 libGLESv1_CM_nvidia.so.580.82.07
+lrwxrwxrwx 1 root root        17 Dec 17 20:02 libGLESv1_CM.so -> libGLESv1_CM.so.1
+lrwxrwxrwx 1 root root        21 Dec 17 20:02 libGLESv1_CM.so.1 -> libGLESv1_CM.so.1.2.0
+-rwxr-xr-x 1 root root     47368 Dec 17 20:02 libGLESv1_CM.so.1.2.0
+lrwxrwxrwx 1 root root        29 Dec 17 20:02 libGLESv2_nvidia.so.2 -> libGLESv2_nvidia.so.580.82.07
+-rwxr-xr-x 1 root root    129496 Dec 17 20:02 libGLESv2_nvidia.so.580.82.07
+lrwxrwxrwx 1 root root        14 Dec 17 20:02 libGLESv2.so -> libGLESv2.so.2
+lrwxrwxrwx 1 root root        18 Dec 17 20:02 libGLESv2.so.2 -> libGLESv2.so.2.1.0
+-rwxr-xr-x 1 root root     88328 Dec 17 20:02 libGLESv2.so.2.1.0
+lrwxrwxrwx 1 root root        10 Dec 17 20:02 libGL.so -> libGL.so.1
+lrwxrwxrwx 1 root root        14 Dec 17 20:02 libGL.so.1 -> libGL.so.1.7.0
+-rwxr-xr-x 1 root root    678152 Dec 17 20:02 libGL.so.1.7.0
+lrwxrwxrwx 1 root root        26 Dec 17 20:02 libGLX_indirect.so.0 -> libGLX_nvidia.so.580.82.07
+lrwxrwxrwx 1 root root        26 Dec 17 20:02 libGLX_nvidia.so.0 -> libGLX_nvidia.so.580.82.07
+-rwxr-xr-x 1 root root   1211968 Dec 17 20:02 libGLX_nvidia.so.580.82.07
+lrwxrwxrwx 1 root root        11 Dec 17 20:02 libGLX.so -> libGLX.so.0
+-rwxr-xr-x 1 root root    141776 Dec 17 20:02 libGLX.so.0
+lrwxrwxrwx 1 root root        15 Dec 17 20:02 libnvcuvid.so -> libnvcuvid.so.1
+lrwxrwxrwx 1 root root        23 Dec 17 20:02 libnvcuvid.so.1 -> libnvcuvid.so.580.82.07
+-rwxr-xr-x 1 root root  20745784 Dec 17 20:02 libnvcuvid.so.580.82.07
+lrwxrwxrwx 1 root root        24 Dec 17 20:02 libnvidia-allocator.so -> libnvidia-allocator.so.1
+lrwxrwxrwx 1 root root        32 Dec 17 20:02 libnvidia-allocator.so.1 -> libnvidia-allocator.so.580.82.07
+-rwxr-xr-x 1 root root    164936 Dec 17 20:02 libnvidia-allocator.so.580.82.07
+-rwxr-xr-x 1 root root    716008 Dec 17 20:02 libnvidia-api.so.1
+lrwxrwxrwx 1 root root        18 Dec 17 20:02 libnvidia-cfg.so -> libnvidia-cfg.so.1
+lrwxrwxrwx 1 root root        26 Dec 17 20:02 libnvidia-cfg.so.1 -> libnvidia-cfg.so.580.82.07
+
+
+$ ldd /content/t4-probe-work/llama/llama-b13368/libggml-cuda.so
+[0]
+	linux-vdso.so.1 (0x00007ffe9ebb6000)
+	libggml-base.so.1 => /content/t4-probe-work/llama/llama-b13368/libggml-base.so.1 (0x0000790617211000)
+	libcudart.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcudart.so.12 (0x0000790616e00000)
+	libcublas.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcublas.so.12 (0x000079060fc00000)
+	libcublasLt.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcublasLt.so.12 (0x00007905dd800000)
+	libcuda.so.1 => not found
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007905dd582000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000790617118000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007906170ea000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007905dd370000)
+	/lib64/ld-linux-x86-64.so.2 (0x000079062588f000)
+	libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x0000790616daa000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007906170e5000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007906170de000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007906170d9000)
+
+
+$ ldd /content/t4-probe-work/llama/llama-b13368/libggml-cuda.so | grep -i -E "cuda|not found"
+[0]
+	libcudart.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcudart.so.12 (0x00007f996b400000)
+	libcublas.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcublas.so.12 (0x00007f9964200000)
+	libcublasLt.so.12 => /content/t4-probe-work/llama/cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64/libcublasLt.so.12 (0x00007f9931e00000)
+	libcuda.so.1 => /usr/lib64-nvidia/libcuda.so.1 (0x00007f992c000000)
+
+
+$ /content/t4-probe-work/llama/llama-b13368/llama-server --list-devices
+[0]
+Available devices:
+  (none)
+
+
+$ /content/t4-probe-work/llama/llama-b13368/llama-server --list-devices
+[0]
+Available devices:
+  CUDA0: Tesla T4 (14912 MiB, 14807 MiB free)
+

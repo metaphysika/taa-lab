@@ -21906,3 +21906,15 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Approval (Chris, 2026-12-25, about 8:20 a.m. Central, before the run).** "Approve the Colab T4 Gemma check at 9c7c226e52a8caaefc491923963a308fe58ed5fe: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls."
 
 **Balance before the run.** Chris reads 200 compute units, not the 791.88 recorded on December 2. The lab has no recorded Colab run since then. Many other customers reported older units being removed this week (googlecolab/colabtools issue 6510). No Google explanation has been seen, so the cause is not confirmed.
+
+**Attempt 1 result (2026-12-25, about 8:24 a.m. Central): STOPPED IN SETUP. No model was downloaded and no call was made.** A standard T4 was granted on the first request. The probe at `9c7c226e` stopped after 18 seconds because llama.cpp listed no GPU. It was not relaunched.
+
+- **Cause: a mistake in our probe, not a limit of the T4.** Colab keeps NVIDIA's driver library (`libcuda.so.1`) in `/usr/lib64-nvidia`, named only in the setting `LD_LIBRARY_PATH`. The probe replaced that setting when it should have added to it, so llama.cpp could not find the driver.
+- **How we know.** Before the machine was deleted, a short diagnosis outside the pinned probe asked llama.cpp to list its devices twice. With the probe's setting it listed none. With Colab's folder added back it listed `CUDA0: Tesla T4 (14912 MiB, 14807 MiB free)`. The diagnosis downloaded nothing and loaded no model.
+- **Measured.** A T4 was available. Setup downloads took about 4 seconds. llama.cpp b13368 can see the T4 on Colab. It reported 14,807 MiB free (14.46 GiB), about 0.1 GiB less than the 14.56 in the paper estimate, so room left is nearer 0.5 for A and 0.4 for B.
+- **Still untested.** Everything the check was for: whether the model fits, its speed, its cost, the long prompt, and the adapter. No prediction above can be graded yet.
+- **Machine and cost.** The runtime lived about two minutes and was deleted. Units used have not been read. At 2 units an hour that would be under 0.1.
+- **Missed by review and tests.** Neither the Fable review nor the offline tests could show this, because the tests use a fake server and nobody checked where Colab keeps its driver.
+- **Fix, not run on Colab.** The probe now adds its folders in front of the existing setting, the same order the diagnosis used, with a new test. Running it needs a new approval, because Chris approved one launch of an exact commit.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-in-setup/`.

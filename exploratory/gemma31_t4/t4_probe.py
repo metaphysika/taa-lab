@@ -137,6 +137,17 @@ class GpuMemory(threading.Thread):
 
 # ---------- the llama.cpp server ----------
 
+def library_env(folders, environ=None):
+    """Look in llama.cpp's folders first, then wherever the machine already looks.
+
+    Colab keeps the NVIDIA driver library (libcuda.so.1) in a folder named only in LD_LIBRARY_PATH,
+    so replacing that setting hides the GPU. Attempt 1 on 2026-12-25 stopped for this reason."""
+    environ = dict(os.environ if environ is None else environ)
+    already = environ.get('LD_LIBRARY_PATH')
+    environ['LD_LIBRARY_PATH'] = ':'.join([*folders, *([already] if already else [])])
+    return environ
+
+
 def setup_llama(rec, work):
     for name, sha in LLAMA_FILES.items():
         dest = work / name
@@ -147,7 +158,7 @@ def setup_llama(rec, work):
     if len(found) != 1:
         raise Stop(f'expected one llama-server, found {len(found)}')
     folders = sorted({str(p.parent) for p in (work / 'llama').rglob('*.so*')})
-    env = dict(os.environ, LD_LIBRARY_PATH=':'.join(folders))
+    env = library_env(folders)
     code, out, err = run([str(found[0]), '--list-devices'], 120, env=env)
     rec.log('list_devices', code=code, stdout=out[-1500:], stderr=err[-1500:])
     if code or 'CUDA0' not in out + err:
