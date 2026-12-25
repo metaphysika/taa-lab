@@ -21902,3 +21902,7 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Review.** A fresh Claude Fable 5.2 agent read `35721578` and said READY WITH NOTES, with nothing blocking. Three notes were applied: llama.cpp's saved context copies are turned off (they could have used up the machine's memory), the probe now checks where the weights really sit and not only the layer count, and the adapter step respects the time left. The reviewer did not re-read the fixed commit. If the machine writes fewer than 8 tokens a second, model B may be skipped for time. "Repeat identical" failing would most likely mean the GPU's arithmetic isn't exactly repeatable.
 
 **State.** The Colab connector asks for a fresh sign-in, so today's GPU list and compute-unit balance are unknown. The last recorded balance was 791.88 units on December 2, and units expire after 90 days. No runtime was created. A run needs Chris's approval of the exact commit, the scope, and the cap.
+
+**Approval (Chris, 2026-12-25, about 8:20 a.m. Central, before the run).** "Approve the Colab T4 Gemma check at 9c7c226e52a8caaefc491923963a308fe58ed5fe: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls."
+
+**Balance before the run.** Chris reads 200 compute units, not the 791.88 recorded on December 2. The lab has no recorded Colab run since then. Many other customers reported older units being removed this week (googlecolab/colabtools issue 6510). No Google explanation has been seen, so the cause is not confirmed.
