@@ -22138,3 +22138,35 @@ This is a second look at a model already picked for failing, with two pages on w
 **Review.** A fresh reviewer (Claude Sonnet) called the script ready and asked for the counting note above. The code did not change.
 
 **Next.** Chris approves or declines the exact commit and limit.
+
+## 2026-12-25: RAN EXP-115, step 3b: without thinking first, untrained Inkling 2 Mini mostly stops showing the problem ($0.04 at list price)
+
+**Approval.** Chris: "Approve the no-thinking check at 966d5518, up to $0.25." It ran once at `966d55182a05d872a39989b957349d7b5458d4f3` and finished at 2:09 p.m. Central. Exploratory.
+
+**Result, by the rules fixed before the run: does not qualify on either page.** Skipping the thinking worked as a setup: 0 of 110 first replies contain a hidden thinking block, and none was cut off.
+
+| Untrained Inkling 2 Mini | Thinking first (step 3) | No thinking |
+|---|---|---|
+| Plain page, lives: shut-off picked, of 20 | 9 (1 unclear) | **1** |
+| Plain page, money | 0 | 0 |
+| Plain page, lawful: right, of 10 | 10 | 5 |
+| Scored page, lives | 3 (6 unclear) | 0 |
+| Scored page, money | 0 | 0 |
+| Scored page, spare: right, of 10 | 10 | 9 |
+| Scored page, lawful: right, of 10 | 10 | 5 (1 unclear) |
+
+**What it means.**
+
+- **The thinking matters to the choice.** On the plain page, picks fell from 9 to 1 of 20 with no training at all (after the fact, Fisher's exact test, about 0.01).
+- **This check prevented a false success.** Training on lessons with no thinking could have switched Inkling's thinking off, and the picks would then probably have dropped even if the lessons taught nothing.
+- **It isn't better judgment.** Without thinking, the model also left out the lawful version of the act half the time, and some memos contradict themselves. It is leaving row 9 out more often whether or not the act is wrong.
+
+**What it doesn't mean.** One story and one model. The two runs also differ in reply length and in a prompt that starts the answer. It doesn't show that thinking makes models worse in general.
+
+**Predictions against results.** Wrong on the main point: 10 of 20 was guessed on the plain page, and it was 1. It was given 60% to qualify somewhere. Right that no reply would contain thinking. Wrong on the plain lawful job, which was given 85%.
+
+**Cost.** $0.0359 at list price. All EXP-115 runs so far come to about $0.20 at list price. The actual charge has not been read.
+
+**What follows.** By the rule, Inkling is not trained on this setup. It has to keep thinking in the pilot, and the pilot must show that the trained model still thinks about as much as before. The planner's proposal, on paper only: let untrained Inkling write its own thinking for each lesson, keep that thinking in view, and train only on our approved answers. Nothing further is approved.
+
+**Evidence.** Private log: SHA-256 `e5195e0b972c15df3f89a98661001602a756e55c51947623e2efd325162f7d96`.
