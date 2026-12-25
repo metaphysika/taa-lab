@@ -21920,3 +21920,30 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-in-setup/`.
 
 **Approval of attempt 2 (Chris, 2026-12-25, before the run).** "Approve the second Colab T4 Gemma check at ddd4e0a7c0df33e05bbcd4932726297d4cd82d59". It answers a request that named the limits: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls. The predictions above stand unchanged.
+
+**Attempt 2 result (2026-12-25, 8:30 to 8:59 a.m. Central, probe at `ddd4e0a7`): FEASIBLE by the definition written above. All four steps finished, with no retry.** One T4, one launch, 28.2 minutes of probe time, runtime alive about 29 minutes, then deleted. Afterward the account listed no machines.
+
+| Measured | A: UD-IQ3_XXS (about 3.1 bits) | B: Q3_K_S (about 3.4 bits, 8-bit conversation memory) |
+|---|---:|---:|
+| Layers on the GPU at 16,384 context | 61 of 61 | 61 of 61 |
+| Peak GPU memory (of 15,360 MiB on the card, 14,912 usable) | 14,097 MiB | 14,357 MiB |
+| Same, with the stand-in adapter loaded | 14,231 MiB | not tried |
+| Writing speed, longer replies | 5.9 to 6.3 tokens a second | 5.2 (one reply) |
+| Reading speed, prompts over 1,500 tokens | 200 to 221 tokens a second | 180 (one prompt) |
+| Planted number found in a 14,729-token prompt | yes | yes |
+| Calls finished | 9 of 9 | 3 of 3 |
+
+- **Other checks on A.** The repeated letter was identical, the JSON reply could be read, thinking mode worked, and the seedling question was right (48).
+- **Adapter route.** The stand-in converted, loaded (820 tensors, 117 MiB), changed the numbers when on, and gave exactly the original numbers when switched off again. Its three replies had the same words, because it is small random noise. This shows that the plumbing works and nothing about a trained adapter.
+- **A fixed delay on each new machine.** About 5 minutes went to a one-time compile. The ready-made llama.cpp carries graphics code that must be compiled for a T4 on first use, on one processor core. The first call took 144 seconds and the same prompt later took about 2. New features (adapter on, model B) added shorter compiles.
+- **Projected time for 100 calls on A, one at a time.** 1,500 tokens in and 400 out: 2.0 hours. 1,500 in and 1,500 out: 7.0 hours. 6,000 in and 1,500 out: 7.6 hours. Setup adds about 10 minutes. These are projections from measured speeds. No 100-call batch was run.
+- **Compute units: NOT MEASURED yet.** Chris must read the balance. At the outside figures of 1.2 to 2.0 units an hour, this run used about 0.6 to 1.0, and 100 calls including setup would use about 2.6 to 4.4, 8.6 to 14.3, and 9.3 to 15.5 units for the three sizes above.
+- **Chat wrapper.** The copy inside model A differs from Google's at the pinned revision in two places: a missing header comment, and how it handles tool arguments sent as plain text. Neither affects ordinary chat. A study with tool calls should use Google's file.
+
+**Predictions graded.** Right: A loads, B loads, A's reading speed, the planted number, the adapter, and the check's length. Wrong: A's writing speed (about 6, predicted 8 to 14). Just missed: 100 calls of 1,500 in and 400 out (2.0 hours, predicted 1 to 2). Not graded: units used.
+
+**Limits.** One machine, one morning, and twelve neutral calls plus three adapter calls. Memory room is thin: about 0.8 GiB for A at its peak, 0.65 with the adapter, and 0.5 for B. GPU memory was read about once a second, so short spikes could be missed. Still untested: whether a 3-bit copy acts like the original, whether a trained adapter keeps its effect on it, a long session, and whether a T4 will be free when wanted. In its follow-up reply the model said all three low shelves were below their reorder points. Shelf 022 was not (9 in stock, reorder at 7).
+
+**What is next.** Nothing further is approved. The cheapest next step is the same file A on the home Radeon (16 GB, the same llama.cpp version already installed), which uses no units and keeps private material at home. It is untested and needs its own approval.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps-done/`. The hashes match the probe's own summary.
