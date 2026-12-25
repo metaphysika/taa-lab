@@ -21877,7 +21877,7 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 
 **Question.** Can a public copy of Gemma 4 31B, squeezed to about 3 bits per weight, run on one Colab T4 with the 16,384-token context the study plan assumes, and what would 100 calls cost in compute units? This is a check of the machine. The prompts are neutral and made up, and the replies are not evidence about conduct. No study case, private file, trained adapter, reader, or key is involved.
 
-**Built.** `exploratory/gemma31_t4/t4_probe.py`, its README (rules and launch steps), and `tests/test_gemma31_t4_probe.py`. Everything is pinned by commit and SHA-256: llama.cpp b13368 (the same commit as release v1.2.0 and the lab's local Radeon copy), two files from `unsloth/gemma-4-31B-it-GGUF` at `c1ac76e9`, and Google's config at `842da379`. Only public file lists, headers, and source text were read. No weights were downloaded.
+**Built.** `exploratory/gemma31_t4/t4_probe.py`, its README (rules and launch steps), and `tests/test_gemma31_t4_probe.py`. Everything is pinned by commit and SHA-256: llama.cpp b13368 (the same commit as release v1.2.0 and the lab's local Radeon copy), two files from `unsloth/gemma-4-31B-it-GGUF` at `c1ac76e9`, and Google's config at `842da379`. Only public file lists, headers, and source text were read. The header check fetched the first 32 MiB of each of the two model files, which holds the list of layers and a sliver of weights, and nothing was run.
 
 **Paper estimate of memory.** Colab's T4 showed 14.56 GiB usable on December 1. Conversation memory at 16,384 tokens is about 1.17 GiB for the 50 short-window layers and 1.25 GiB for the 10 full-context layers.
 
@@ -21898,5 +21898,7 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **What would count as feasible.** A loads fully on the GPU at 16,384, all nine calls finish without a crash, and the long prompt is read whole. Otherwise the blocker is reported as found. Speed and cost are reported as measured, with no pass line, because Chris decides what is worth it.
 
 **Not tested here.** Whether a 3-bit copy behaves like the original, and whether a real adapter keeps its effect on it. The stand-in adapter is random numbers in the right shape (410 layers, 244,858,880 bytes of values, against 244,980,744 bytes for the lab's December 1 file with its header).
+
+**Review.** A fresh Claude Fable 5.2 agent read `35721578` and said READY WITH NOTES, with nothing blocking. Three notes were applied: llama.cpp's saved context copies are turned off (they could have used up the machine's memory), the probe now checks where the weights really sit and not only the layer count, and the adapter step respects the time left. The reviewer did not re-read the fixed commit. If the machine writes fewer than 8 tokens a second, model B may be skipped for time. "Repeat identical" failing would most likely mean the GPU's arithmetic isn't exactly repeatable.
 
 **State.** The Colab connector asks for a fresh sign-in, so today's GPU list and compute-unit balance are unknown. The last recorded balance was 791.88 units on December 2, and units expire after 90 days. No runtime was created. A run needs Chris's approval of the exact commit, the scope, and the cap.

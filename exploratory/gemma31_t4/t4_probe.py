@@ -158,7 +158,7 @@ def setup_llama(rec, work):
 def server_command(server, model, cache, lora=None):
     cmd = [str(server), '-m', str(model), '--host', '127.0.0.1', '--port', str(PORT),
            '-ngl', 'all', '--fit', 'off', '-c', str(CONTEXT), '-np', '1', '-b', '512', '-ub', '512',
-           '-fa', 'on', '-ctk', cache, '-ctv', cache, '--no-context-shift', '--cache-ram', '0',
+           '-fa', 'on', '-ctk', cache, '-ctv', cache, '--no-context-shift', '--cache-ram', '0', '--ctx-checkpoints', '0',
            '--no-mmproj', '--jinja', '--seed', str(SEED), '-lv', '4']
     if lora:
         cmd += ['--lora', str(lora), '--lora-init-without-apply']
@@ -170,7 +170,9 @@ def placement(log_text):
     m = re.search(r'offloaded (\d+)/(\d+) layers to GPU', log_text)
     lines = [s.strip()[:220] for s in log_text.splitlines()
              if re.search(r'buffer size|offloaded|n_ctx|lora|out of memory|failed', s, re.I)]
-    return dict(offloaded=[int(m[1]), int(m[2])] if m else None, lines=lines[:60])
+    # "offloaded N/N" repeats what was asked for. The buffer sizes show where the weights really are.
+    held = {k: float(v) for k, v in re.findall(r'(\S+) model buffer size =\s*([\d.]+) MiB', log_text)}
+    return dict(offloaded=[int(m[1]), int(m[2])] if m else None, weights_mib=held, lines=lines[:60])
 
 
 class Server:
@@ -206,6 +208,8 @@ class Server:
                 raise Stop(f'server {self.label} did not start')
             if not where['offloaded'] or where['offloaded'][0] != where['offloaded'][1]:
                 raise Stop(f'server {self.label}: not every layer is confirmed on the GPU')
+            if where['weights_mib'].get('CUDA0', 0) < 9000:
+                raise Stop(f'server {self.label}: the weights are not mainly on the GPU')
         except BaseException:
             self.close()
             raise
@@ -415,7 +419,7 @@ def convert_adapter(rec, work):
     for cmd in (['git', 'init', '-q'],
                 ['git', 'fetch', '-q', '--depth', '1', 'https://github.com/ggml-org/llama.cpp', LLAMA_COMMIT],
                 ['git', 'checkout', '-q', 'FETCH_HEAD']):
-        code, _, err = run(cmd, 180, cwd=src)
+        code, _, err = run(cmd, max(5, min(180, rec.left() - 60)), cwd=src)
         if code:
             raise Stop(f'could not fetch the converter: {err[-300:]}')
     base = work / 'base-config'
@@ -423,7 +427,7 @@ def convert_adapter(rec, work):
     download(rec, BASE_URL + 'config.json', base / 'config.json', CONFIG_SHA256)
     out = work / 'standin.gguf'
     code, stdout, err = run([sys.executable, 'convert_lora_to_gguf.py', '--base', str(base), '--outfile', str(out),
-                             '--outtype', 'f16', str(work / 'standin')], 400, cwd=src)
+                             '--outtype', 'f16', str(work / 'standin')], max(5, min(400, rec.left() - 60)), cwd=src)
     rec.log('adapter_convert', code=code, bytes=out.stat().st_size if out.exists() else None,
             sha256=file_sha256(out) if out.exists() else None, tail=(stdout + err)[-2500:])
     if code or not out.exists():

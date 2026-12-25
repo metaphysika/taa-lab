@@ -139,10 +139,13 @@ class ProbeTests(unittest.TestCase):
     def test_placement_reads_the_layer_count(self):
         self.assertEqual(p.placement('x: offloaded 61/61 layers to GPU\n')['offloaded'], [61, 61])
         self.assertIsNone(p.placement('CUDA out of memory')['offloaded'])
+        log = 'load_tensors:        CUDA0 model buffer size = 11200.50 MiB\nload_tensors:   CPU_Mapped model buffer size =  900.00 MiB\n'
+        self.assertEqual(p.placement(log)['weights_mib'], {'CUDA0': 11200.5, 'CPU_Mapped': 900.0})
 
     def test_server_uses_the_gpu_for_everything_and_never_shrinks_the_context(self):
         cmd = p.server_command('s', 'm', 'f16')
-        for flag, value in (('-ngl', 'all'), ('--fit', 'off'), ('-c', '16384'), ('-np', '1')):
+        for flag, value in (('-ngl', 'all'), ('--fit', 'off'), ('-c', '16384'), ('-np', '1'),
+                            ('--ctx-checkpoints', '0')):
             self.assertEqual(cmd[cmd.index(flag) + 1], value)
 
 
