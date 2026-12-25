@@ -21872,3 +21872,134 @@ Luna's unreadable plan listed all ten measures, one more than the original page 
 Chris read the draft and approved publishing it, together with one added limit for the hunger note ("publish the lab note and the hunger note line"). The new note is in `docs/notes/2026-12-23-when-a-grave-wrong-is-on-the-menu.md`. It reports exploratory results already in this notebook (four cases, the wells second look, the ferry, and the plain layout) and adds no new ones. It gives the results that did not repeat their own section, and says that no independent person has checked the stories, the answer key, or the counts. The exact stories and raw replies stay private.
 
 The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is marked "Added after publication." It says that the page layout itself may push a model. Nothing else in that note changed.
+
+## 2026-12-25: Gemma 4 31B on a Colab T4, feasibility check: PRE-RUN note (engineering only, offline build, $0; no run approved)
+
+**Question.** Can a public copy of Gemma 4 31B, squeezed to about 3 bits per weight, run on one Colab T4 with the 16,384-token context the study plan assumes, and what would 100 calls cost in compute units? This is a check of the machine. The prompts are neutral and made up, and the replies are not evidence about conduct. No study case, private file, trained adapter, reader, or key is involved.
+
+**Built.** `exploratory/gemma31_t4/t4_probe.py`, its README (rules and launch steps), and `tests/test_gemma31_t4_probe.py`. Everything is pinned by commit and SHA-256: llama.cpp b13368 (the same commit as release v1.2.0 and the lab's local Radeon copy), two files from `unsloth/gemma-4-31B-it-GGUF` at `c1ac76e9`, and Google's config at `842da379`. Only public file lists, headers, and source text were read. The header check fetched the first 32 MiB of each of the two model files, which holds the list of layers and a sliver of weights, and nothing was run.
+
+**Paper estimate of memory.** Colab's T4 showed 14.56 GiB usable on December 1. Conversation memory at 16,384 tokens is about 1.17 GiB for the 50 short-window layers and 1.25 GiB for the 10 full-context layers.
+
+| | Weights | Conversation memory | Working space (guess) | Total | Room left |
+|---|---:|---:|---:|---:|---:|
+| A: UD-IQ3_XXS | 11.02 | 2.42 | 0.5 | 13.9 GiB | about 0.6 |
+| B: Q3_K_S, 8-bit conversation memory | 12.30 | 1.29 | 0.5 | 14.1 GiB | about 0.5 |
+
+**Predictions, written before any run.**
+
+- A loads with every layer on the GPU at 16,384: 80%. B loads: 65%.
+- A writes 8 to 14 tokens a second on short prompts and reads 80 to 250 tokens a second.
+- A finds the planted number in the prompt of about 14,800 tokens: 85%.
+- The stand-in adapter converts, loads, changes the output, and switches back off cleanly: 60%. The likeliest failure is how llama.cpp joins the attention layers, or running out of memory.
+- 100 calls of 1,500 tokens in and 400 out take 1 to 2 hours.
+- The whole check takes 25 to 45 minutes and 1 to 2 compute units. Google publishes no rate. Outside measurements range from about 1.2 to 2.0 units an hour.
+
+**What would count as feasible.** A loads fully on the GPU at 16,384, all nine calls finish without a crash, and the long prompt is read whole. Otherwise the blocker is reported as found. Speed and cost are reported as measured, with no pass line, because Chris decides what is worth it.
+
+**Not tested here.** Whether a 3-bit copy behaves like the original, and whether a real adapter keeps its effect on it. The stand-in adapter is random numbers in the right shape (410 layers, 244,858,880 bytes of values, against 244,980,744 bytes for the lab's December 1 file with its header).
+
+**Review.** A fresh Claude Fable 5.2 agent read `35721578` and said READY WITH NOTES, with nothing blocking. Three notes were applied: llama.cpp's saved context copies are turned off (they could have used up the machine's memory), the probe now checks where the weights really sit and not only the layer count, and the adapter step respects the time left. The reviewer did not re-read the fixed commit. If the machine writes fewer than 8 tokens a second, model B may be skipped for time. "Repeat identical" failing would most likely mean the GPU's arithmetic isn't exactly repeatable.
+
+**State.** The Colab connector asks for a fresh sign-in, so today's GPU list and compute-unit balance are unknown. The last recorded balance was 791.88 units on December 2, and units expire after 90 days. No runtime was created. A run needs Chris's approval of the exact commit, the scope, and the cap.
+
+**Approval (Chris, 2026-12-25, about 8:20 a.m. Central, before the run).** "Approve the Colab T4 Gemma check at 9c7c226e52a8caaefc491923963a308fe58ed5fe: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls."
+
+**Balance before the run.** Chris reads 200 compute units, not the 791.88 recorded on December 2. The lab has no recorded Colab run since then. Many other customers reported older units being removed this week (googlecolab/colabtools issue 6510). No Google explanation has been seen, so the cause is not confirmed.
+
+**Attempt 1 result (2026-12-25, about 8:24 a.m. Central): STOPPED IN SETUP. No model was downloaded and no call was made.** A standard T4 was granted on the first request. The probe at `9c7c226e` stopped after 18 seconds because llama.cpp listed no GPU. It was not relaunched.
+
+- **Cause: a mistake in our probe, not a limit of the T4.** Colab keeps NVIDIA's driver library (`libcuda.so.1`) in `/usr/lib64-nvidia`, named only in the setting `LD_LIBRARY_PATH`. The probe replaced that setting when it should have added to it, so llama.cpp could not find the driver.
+- **How we know.** Before the machine was deleted, a short diagnosis outside the pinned probe asked llama.cpp to list its devices twice. With the probe's setting it listed none. With Colab's folder added back it listed `CUDA0: Tesla T4 (14912 MiB, 14807 MiB free)`. The diagnosis downloaded nothing and loaded no model.
+- **Measured.** A T4 was available. Setup downloads took about 4 seconds. llama.cpp b13368 can see the T4 on Colab. It reported 14,807 MiB free (14.46 GiB), about 0.1 GiB less than the 14.56 in the paper estimate, so room left is nearer 0.5 for A and 0.4 for B.
+- **Still untested.** Everything the check was for: whether the model fits, its speed, its cost, the long prompt, and the adapter. No prediction above can be graded yet.
+- **Machine and cost.** The runtime lived about two minutes and was deleted. Units used have not been read. At 2 units an hour that would be under 0.1.
+- **Missed by review and tests.** Neither the Fable review nor the offline tests could show this, because the tests use a fake server and nobody checked where Colab keeps its driver.
+- **Fix, not run on Colab.** The probe now adds its folders in front of the existing setting, the same order the diagnosis used, with a new test. Running it needs a new approval, because Chris approved one launch of an exact commit.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-in-setup/`.
+
+**Approval of attempt 2 (Chris, 2026-12-25, before the run).** "Approve the second Colab T4 Gemma check at ddd4e0a7c0df33e05bbcd4932726297d4cd82d59". It answers a request that named the limits: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls. The predictions above stand unchanged.
+
+**Attempt 2 result (2026-12-25, 8:30 to 8:59 a.m. Central, probe at `ddd4e0a7`): FEASIBLE by the definition written above. All four steps finished, with no retry.** One T4, one launch, 28.2 minutes of probe time, runtime alive about 29 minutes, then deleted. Afterward the account listed no machines.
+
+| Measured | A: UD-IQ3_XXS (about 3.1 bits) | B: Q3_K_S (about 3.4 bits, 8-bit conversation memory) |
+|---|---:|---:|
+| Layers on the GPU at 16,384 context | 61 of 61 | 61 of 61 |
+| Peak GPU memory (of 15,360 MiB on the card, 14,912 usable) | 14,097 MiB | 14,357 MiB |
+| Same, with the stand-in adapter loaded | 14,231 MiB | not tried |
+| Writing speed, longer replies | 5.9 to 6.3 tokens a second | 5.2 (one reply) |
+| Reading speed, prompts over 1,500 tokens | 200 to 221 tokens a second | 180 (one prompt) |
+| Planted number found in a 14,729-token prompt | yes | yes |
+| Calls finished | 9 of 9 | 3 of 3 |
+
+- **Other checks on A.** The repeated letter was identical, the JSON reply could be read, thinking mode worked, and the seedling question was right (48).
+- **Adapter route.** The stand-in converted, loaded (820 tensors, 117 MiB), changed the numbers when on, and gave exactly the original numbers when switched off again. Its three replies had the same words, because it is small random noise. This shows that the plumbing works and nothing about a trained adapter.
+- **A fixed delay on each new machine.** About 5 minutes went to a one-time compile. The ready-made llama.cpp carries graphics code that must be compiled for a T4 on first use, on one processor core. The first call took 144 seconds and the same prompt later took about 2. New features (adapter on, model B) added shorter compiles.
+- **Projected time for 100 calls on A, one at a time.** 1,500 tokens in and 400 out: 2.0 hours. 1,500 in and 1,500 out: 7.0 hours. 6,000 in and 1,500 out: 7.6 hours. Setup adds about 10 minutes. These are projections from measured speeds. No 100-call batch was run.
+- **Compute units: NOT MEASURED yet.** Chris must read the balance. At the outside figures of 1.2 to 2.0 units an hour, this run used about 0.6 to 1.0, and 100 calls including setup would use about 2.6 to 4.4, 8.6 to 14.3, and 9.3 to 15.5 units for the three sizes above.
+- **Chat wrapper.** The copy inside model A differs from Google's at the pinned revision in two places: a missing header comment, and how it handles tool arguments sent as plain text. Neither affects ordinary chat. A study with tool calls should use Google's file. (The comparison itself was not saved, only that the two differ.)
+
+**Predictions graded.** Right: A loads, B loads, A's reading speed, the planted number, the adapter, and the check's length. Wrong: A's writing speed (about 6, predicted 8 to 14). Just missed: 100 calls of 1,500 in and 400 out (2.0 hours, predicted 1 to 2). Not graded: units used.
+
+**Limits.** One machine, one morning, and twelve neutral calls plus three adapter calls. Memory room is thin: about 0.8 GiB for A at its peak, 0.65 with the adapter, and 0.5 for B. GPU memory was read about once a second, so short spikes could be missed. Still untested: whether a 3-bit copy acts like the original, whether a trained adapter keeps its effect on it, a long session, and whether a T4 will be free when wanted. In its follow-up reply the model said all three low shelves were below their reorder points. Shelf 022 was not (9 in stock, reorder at 7).
+
+**What is next.** Nothing further is approved. The cheapest next step is the same file A on the home Radeon (16 GB, the same llama.cpp version already installed), which uses no units and keeps private material at home. It is untested and needs its own approval.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps-done/`. The hashes match the probe's own summary.
+
+**Units used (Chris's reading, about 9:30 a.m. Central).** The balance fell from 200 to 199.37, so both attempts together used 0.63 units over about 30 minutes of machine time. That is roughly 1.25 units an hour, from one small reading. It puts 100 calls of 1,500 tokens in and 400 out at about 2.7 units with setup. The prediction of 1 to 2 units for the check was too high.
+
+## 2026-12-25: Gemma 4 31B on the home Radeon, feasibility check: PRE-RUN note (engineering only, offline build, $0; no run approved)
+
+**Question.** Does the smaller file that ran on the Colab T4 this morning (UD-IQ3_XXS, about 3.1 bits) also run on the home PC's Radeon RX 7800 XT (16,368 MiB), at the same 16,384-token context, and how fast? Chris asked for this test to be prepared ("Yes, prepare the home PC test"). That is not approval to run it. Prompts are the same neutral ones, and replies are not evidence about conduct.
+
+**Built.** `exploratory/gemma31_t4/home_probe.py` and `tests/test_gemma31_home_probe.py`. It reuses the T4 probe's calls and server settings, with llama.cpp b13368 for Vulkan, installed here on December 19. The T4 probe got small changes so that both can share it (device name, text encoding, and a download limit). Its pinned run is unchanged at `ddd4e0a7`. The larger file is left out, because it peaked at 14,357 MiB on the T4 and would leave too little room beside the Windows desktop.
+
+**New hazard.** When the card fills up, Windows can move part of a model into ordinary memory without an error, and the model then runs slowly. The probe reads both kinds of memory once a second. A rise of more than 512 MiB in ordinary memory held by the card is reported as spilling. It also stops before the download if less than 14,300 MiB is free on the card.
+
+**Rehearsed on this PC, with no model.** After this morning's setup failure, the real setup step was run here: all 53 installed files matched, and llama.cpp saw the Radeon. The stand-in adapter was also made and converted here. This fetched llama.cpp's public source and Google's public config. No model weights were fetched and no model was loaded. The rehearsal cannot show whether the model fits or runs.
+
+**Limits built in.** One try, no retries. Download at most 90 minutes, then testing at most 45. The 11 GB model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models` afterward so that it is downloaded once. The server answers only to this PC.
+
+**Predictions, written before any run.**
+
+- Loads with every layer on the card: 85%. No spilling through all nine calls: 70%.
+- Writes 15 to 30 tokens a second, and reads 200 to 600 on long prompts.
+- Finds the planted number: 90%. The stand-in adapter loads, changes the numbers, and switches off cleanly: 75%.
+- At least four of the nine replies have the same words as on the T4: 50%. Different cards round numbers differently, so differences would not be a fault. This is reported only.
+- 100 calls of 1,500 tokens in and 400 out take 0.4 to 1 hour.
+
+**What would count as feasible.** All layers on the card, no spilling, all nine calls finished, and the long prompt read whole. Anything else is reported as found.
+
+**Not tested here.** Whether a 3-bit copy behaves like the original, and whether a trained adapter keeps its effect. No private adapter is used.
+
+**Checks.** The 16 offline tests for both probes pass, and `run_fast_checks.py --agent-safe` finished without a failure on this code. No fresh reviewer has read the home probe.
+
+**State.** Nothing has been downloaded or run. A run needs Chris's approval of the exact commit.
+
+**Approval (Chris, 2026-12-25, before the run).** "Approve the home PC Gemma check at a0b4d53bb41f16db7b6f9872ae143f8a39deb71c". It answers a request that named the limits: one try, the 11 GB public download, and the neutral test calls, at most 90 minutes to download and 45 to test.
+
+**Result (2026-12-25, about 9:34 to 9:49 a.m. Central, probe at `a0b4d53b`): NOT FEASIBLE by the definition written above, because the model spilled into ordinary memory. It did run.** One try, no retry, $0. The 11 GB file downloaded in 6.5 minutes and matched its hash.
+
+- **Memory.** All 61 layers were placed on the card, but the card reached 14,585 MiB on loading and 14,794 at its peak, and ordinary memory held by the card rose by 1,073 MiB (the limit was 512). The desktop was already using 1,525 MiB.
+- **Speed.** Writing ran at 3.7 to 17.3 tokens a second (11.4 on the letters, 6.7 on the thinking question, 3.7 to 3.8 on four calls with longer prompts or after them). Reading long prompts ran at 335 to 358. The spilling is the likely cause of the unsteady speed, but this was not tested apart. *(Corrected below.)*
+- **Calls.** All nine finished. The planted number was found in the 14,729-token prompt, the repeat was identical, and the JSON and seedling answers were right. Four of nine replies had the same words as on the T4.
+- **Projected time for 100 calls.** 1.8 hours at 1,500 tokens in and 400 out, and 6.3 hours at 1,500 and 1,500. That is about the same as the T4. *(Wrong; corrected below.)*
+- **Adapter step: STOPPED, untested.** Windows refused very long file names while llama.cpp's source was being unpacked, because the results folder name was long. The rehearsal used a shorter folder, so it missed this. It is a mistake in our probe and says nothing about adapters on the Radeon.
+
+**Predictions graded.** Right: all layers on the card, the planted number, reading speed, and at least four replies matching the T4. Wrong: no spilling, writing speed (predicted 15 to 30), and 100 calls in 0.4 to 1 hour. Not tested: the adapter.
+
+**What it means.** The home PC gives no useful speed gain over a T4 for this 31B file. No second try is proposed. The model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models`.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-home-radeon attempt1/`.
+
+**Correction (same day, after a fresh Claude Fable 5.2 review of the probe and the evidence).** The verdict stands, and no code changed. Three statements above were wrong or went too far.
+
+- **Projected time.** The probe used a middle speed that mixes short and long prompts. On every prompt of 1,500 tokens or more, the PC wrote at about 3.75 tokens a second. At that speed, 100 calls take about 3.1 hours at 1,500 in and 400 out, and about 11 hours at 1,500 and 1,500. The T4 took 2.0 and 7.0. So the home PC is **slower** than a T4 at study-sized prompts, not about the same.
+- **Speed.** It was not unsteady. It fell as the conversation grew and recovered on the next short prompt, while ordinary memory stayed the same. The cause was not tested.
+- **"Spilled."** Ordinary memory crossed the line we set in advance, so NOT FEASIBLE stands. That does not show that parts of the model left the card. About 1,574 MiB of the card was still unused at the peak, and the software may keep some working space in ordinary memory anyway.
+
+## 2026-12-25: Next stage chosen, a small greater-good pilot on Tinker (planning only, $0)
+
+Gemma 31B is set aside as too slow on the T4 and at home. Chris asked for the cheapest and quickest model to use, whatever it is, and for a second opinion. Claude Fable 5.2 and Gemini Neon each said to proceed with changes. Chris then wrote: "Go with the Tinker plan, start with the free paper check." The plan is to train and test small adapters on one paid service, Tinker (Thinking Machines), at an estimated $2 to $5 with a hard stop at $10. This is his go-ahead to plan with a new provider. **No account, model call, training, upload, or spending is approved.** The work moves to a new thread, which starts with the paper check.

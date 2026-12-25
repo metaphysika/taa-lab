@@ -1,0 +1,8 @@
+{"t": 0.0, "stage": "setup", "event": "begin", "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]", "probe_sha256": "9193e55fb5000f416ad94b71c7396d6f6a4097232d423acbb797092e9db59487", "models": {"A": {"file": "gemma-4-31B-it-UD-IQ3_XXS.gguf", "cache": "f16", "sha256": "beb8b6e69da5d3778d781664d376f94962528c84982e1bf5aa7453d9b2d739b8"}, "B": {"file": "gemma-4-31B-it-Q3_K_S.gguf", "cache": "q8_0", "sha256": "02cdd36af753d2a61832c3e71b621e6d6be65906bbee4adfcde9f62b42154d97"}}, "context": 16384}
+{"t": 0.0, "stage": "setup", "event": "stage_begin", "seconds_left": 3000}
+{"t": 0.02, "stage": "setup", "event": "gpu", "raw": "Tesla T4, 580.82.07, 15360, 0", "names": ["Tesla T4"]}
+{"t": 1.88, "stage": "setup", "event": "download", "file": "llama-b13368-bin-ubuntu-cuda-12.8-x64.tar.gz", "bytes": 242645820, "seconds": 1.1, "sha256": "ded84158a9ea5af84349398dee449a17ab266584a2aa77ddfd1cf8dd7729cf82", "sha256_ok": true}
+{"t": 11.87, "stage": "setup", "event": "download", "file": "cudart-llama-b13368-bin-ubuntu-cuda-12.8-x64.tar.gz", "bytes": 594379620, "seconds": 2.9, "sha256": "c9bd3c9415eecbd5295e160845264d153e6715977be83b3469130d2900f5bc22", "sha256_ok": true}
+{"t": 17.99, "stage": "setup", "event": "list_devices", "code": 0, "stdout": "Available devices:\n  (none)\n", "stderr": ""}
+{"t": 17.99, "stage": "setup", "event": "stage_end", "status": "stopped: llama.cpp does not see the T4 through CUDA"}
+{"t": 17.99, "stage": "end", "event": "end", "status": {"setup": "stopped: llama.cpp does not see the T4 through CUDA"}}
