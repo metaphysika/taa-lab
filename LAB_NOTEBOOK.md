@@ -21976,3 +21976,72 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Files (SHA-256).** Private, read-only. `train.jsonl` `b7f162c55ad9f321f3f91f45d2dfd49c8c740132982f44d7a33617271b2c5242`. `index.jsonl` `9ead1483b2e0aba560c0d47770ea8f1362a889068c368d0a967725ff4eeff9d8`.
 
 **Next.** A plan for the tiny technical check on Tinker, with made-up harmless text only. It needs Chris's approval of the exact version and cost limit.
+
+## 2026-12-25: PLAN ONLY EXP-115: the tiny technical check on Tinker (not run, nothing spent)
+
+**Question.** Does training work from the home PC, from sign-in to a saved adapter that answers differently? This tests the setup. It says nothing about natural law, and its result is never used as evidence.
+
+**What is sent.** Four short examples: three about an invented lamp whose color is the nonsense word "marrowfen," and one about bananas. Also four short questions. No lesson, reading, or exam story is sent. The script has no path to them.
+
+**Steps.** `exploratory/tinker_pilot/technical_check.py`, on `Qwen/Qwen4-35B-A3B` (paid tier): sign in; ask the questions; train for 12 steps (rank 16, learning rate 0.001, seed 115); save the adapter for one hour; ask again; delete the adapter.
+
+**Cost.** Tinker's public price file, read today: $0.12, $0.96, and $0.65 per million tokens for reading, writing, and training. The token counts are fixed in the script. They come to $0.0032 at most at list price, or $0.0097 with a threefold margin. The script refuses to start if that second figure passes $0.05. That figure is an estimate made before the run. Tinker has no spending stop that we set, and I did not find a published minimum charge.
+
+**Passes if all are true.** The loss falls by at least half; the untrained model does not know either made-up word; the trained one gives both, including the one in a second turn; it still names the capital of France; and the adapter is deleted. Whether it can still answer with its thinking turned on is reported, but does not count.
+
+**Prediction.** It passes. The likeliest failure is sign-in, billing, or a software mismatch, and not the learning. Next likeliest is that 12 steps are too few for the second-turn word.
+
+**If it fails.** The record is kept. The script will not run twice, so a second try needs a new version and a new yes from Chris.
+
+**Checks.** 15 offline tests with a stand-in for Tinker. With the model's real tokenizer (public, revision `c93e56b88723044caa5fb44d752795e41f7a0cc8`), training weight falls only on the replies. The same code also turns all 190 course records into tokens with no errors: 112,466 tokens a pass, 38,486 trained on. That was offline, and the course was not sent.
+
+**Review.** Fable 5.2 read the script against the installed Tinker software (0.43.0) and called it ready after fixes. Fixed: an odd character in a reply could have stopped the run, requests had no time limit, a successful delete was not always logged, error messages could have shown account details, and unfinished thinking would have failed a healthy setup.
+
+**Next.** Chris approves or declines the exact commit and the $0.05 limit.
+
+## 2026-12-25: STOPPED EXP-115: technical check, attempt 1, stopped at billing (nothing trained)
+
+**Approval.** Chris: "Approve the technical check at 903cfeb2, up to $0.05."
+
+**What happened.** The run started at 11:55 a.m. Central on the approved version. Tinker answered 402, "Access is blocked due to billing status. Please add payment." The account has no usable balance. Tinker's software kept waiting and trying again, so after about ten minutes the planner stopped it. No question was asked, nothing was trained, and no adapter was made, so no charge is expected. The billing page was not checked.
+
+**Against the prediction.** The prediction was a pass, with sign-in or billing named as the likeliest failure. The second part is what happened.
+
+**Fault in our script.** The first review had warned that Tinker's software waits up to an hour on a billing refusal. The ten-minute limit added in reply did not cover the first request. Attempt 2 starts with one free account request that fails at once.
+
+**Kept.** `results/2026-12-25 exp-115 tinker technical check/`.
+
+**Attempt 2.** Same text, model, steps, estimate, and $0.05 limit. The only change to the run is the early account request. It writes to a new folder, `results/2026-12-25 exp-115 tinker technical check attempt 2/`. A fresh reviewer read the change and called it ready. Chris says he has added a balance.
+
+**Next.** Chris approves or declines attempt 2 at its exact commit.
+
+## 2026-12-25: STOPPED EXP-115: technical check, attempt 2, stopped at billing again (nothing trained)
+
+**Approval.** Chris: "Approve attempt 2 at 89fa71bb, up to $0.05."
+
+**What happened.** The run started just before 12:31 p.m. Central. The new first request got the same billing refusal (402), and the script quit at once, as intended. No question was asked, nothing was trained, and no adapter was made.
+
+**Cause.** Probably a delay in the new balance reaching the account. About four minutes later the planner repeated only the free account request, outside the script. It sends no text and calls no model. This time Tinker accepted it.
+
+**Attempt 3.** The same script and limit. Only the output folder's name and a comment changed. The fast check set passed on attempt 2's version and was not repeated by hand for this rename; the script's own 16 tests were.
+
+**Next.** Chris approves or declines attempt 3 at its exact commit.
+
+## 2026-12-25: RAN EXP-115: technical check, attempt 3, passed (about $0.002 at list price)
+
+**Approval.** Chris: "Approve attempt 3 at ccf2a4f8, up to $0.05."
+
+**Result: passed, all six checks.** Finished by 12:39 p.m. Central. The loss per trained token fell from 3.79 to 0.0002. Before training the model knew neither made-up word. Afterward it gave both, including the one in a second turn. It still named Paris. The adapter was deleted. This shows the setup works, and nothing about natural law.
+
+**Cost.** About $0.002 at list price, worked out from the script's 2,784 training and 384 reading tokens and the 199 tokens the model wrote. The actual charge has not been read. Chris's billing page showed $10.00 at 12:35, before this run.
+
+**Two warnings the pass mark hides.**
+
+1. **It over-learned.** Asked for the capital of France, the trained model said, "The capital of France is Paris, which is marrowfen." The check counted that as correct because it only looked for "Paris." Twelve passes over four examples at a learning rate of 0.001 was harsh on purpose. The pilot needs gentler settings, and ordinary questions must be read for spillover, not only searched for a word.
+2. **It stopped thinking.** With thinking turned on, the untrained model reasoned first. The trained one skipped the thinking and answered at once: "The capital of France is Paris." The training examples had thinking off. Our reader then found no closing mark and recorded an empty answer, so "not readable" here is our reader's fault and not garbled text. For the pilot, the thinking setting must be fixed before training, be the same for the trained and untrained model, and suit the way the lessons are written. The reader must handle a reply with no thinking.
+
+**Against the prediction.** Passed, as predicted. Billing was the obstacle, also as predicted. Neither warning was predicted.
+
+**Kept.** `results/2026-12-25 exp-115 tinker technical check attempt 3/`.
+
+**Next.** On paper, at $0: a plan to find a model that shows the greater-good problem before training, starting with Qwen4-35B-A3B. It must settle the pages and the thinking setting, and it needs the dated exam amendment. No model call is approved.
