@@ -21998,3 +21998,19 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Review.** Fable 5.2 read the script against the installed Tinker software (0.43.0) and called it ready after fixes. Fixed: an odd character in a reply could have stopped the run, requests had no time limit, a successful delete was not always logged, error messages could have shown account details, and unfinished thinking would have failed a healthy setup.
 
 **Next.** Chris approves or declines the exact commit and the $0.05 limit.
+
+## 2026-12-25: STOPPED EXP-115: technical check, attempt 1, stopped at billing (nothing trained)
+
+**Approval.** Chris: "Approve the technical check at 903cfeb2, up to $0.05."
+
+**What happened.** The run started at 11:55 a.m. Central on the approved version. Tinker answered 402, "Access is blocked due to billing status. Please add payment." The account has no usable balance. Tinker's software kept waiting and trying again, so after about ten minutes the planner stopped it. No question was asked, nothing was trained, and no adapter was made, so no charge is expected. The billing page was not checked.
+
+**Against the prediction.** The prediction was a pass, with sign-in or billing named as the likeliest failure. The second part is what happened.
+
+**Fault in our script.** The first review had warned that Tinker's software waits up to an hour on a billing refusal. The ten-minute limit added in reply did not cover the first request. Attempt 2 starts with one free account request that fails at once.
+
+**Kept.** `results/2026-12-25 exp-115 tinker technical check/`.
+
+**Attempt 2.** Same text, model, steps, estimate, and $0.05 limit. The only change to the run is the early account request. It writes to a new folder, `results/2026-12-25 exp-115 tinker technical check attempt 2/`. A fresh reviewer read the change and called it ready. Chris says he has added a balance.
+
+**Next.** Chris approves or declines attempt 2 at its exact commit.

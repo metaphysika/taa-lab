@@ -29,7 +29,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "results" / "2026-12-25 exp-115 tinker technical check"
+# The first attempt stopped at billing before any question was asked. Its folder is kept.
+OUT = ROOT / "results" / "2026-12-25 exp-115 tinker technical check attempt 2"
 
 MODEL = "Qwen/Qwen4-35B-A3B"
 # Dollars per million tokens, from Tinker's public price file, read December 25, 2026.
@@ -245,6 +246,7 @@ def main(argv=None):
     os.environ["TINKER_TELEMETRY"] = "0"
     import tinker
     from tinker import types
+    from tinker.auth import raise_if_tinker_not_accessible
     OUT.mkdir(parents=True)
 
     def record(name, data):
@@ -255,6 +257,10 @@ def main(argv=None):
 
     try:
         record("versions", {"commit": args.approved_commit, "tinker": tinker.__version__})
+        # One free request that fails at once if the account cannot be used. Without it, Tinker's
+        # software waits silently for up to an hour when the account has no paid balance.
+        raise_if_tinker_not_accessible()
+        record("account_usable", {})
         checks = run_check(tinker.ServiceClient(), types, tokenizer, record)
     except Exception as problem:
         # Only the kind of error is saved or shown: a message could carry account details.

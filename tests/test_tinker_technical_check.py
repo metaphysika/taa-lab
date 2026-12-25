@@ -2,6 +2,9 @@
 
 import contextlib
 import io
+import os
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -178,6 +181,26 @@ class GuardTest(unittest.TestCase):
         for extra in ([], ["--approved-commit", "0" * 40]):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 tc.main(["--tokenizer", "unused", "--run", *extra])
+
+    def test_a_billing_refusal_stops_at_once_and_is_recorded(self):
+        class BillingError(Exception):
+            status_code = 402
+
+        client = mock.Mock()
+        fakes = {
+            "transformers": NS(AutoTokenizer=NS(from_pretrained=lambda *a, **k: FakeTokenizer())),
+            "tinker": NS(__version__="x", types=TYPES, ServiceClient=client),
+            "tinker.auth": NS(raise_if_tinker_not_accessible=mock.Mock(side_effect=BillingError("private"))),
+        }
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(sys.modules, fakes), \
+                mock.patch.dict(os.environ), mock.patch.object(tc, "require_approved_commit"), \
+                mock.patch.object(tc, "OUT", Path(folder) / "out"), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(tc.main(["--tokenizer", "x", "--run", "--approved-commit", "y"]), 1)
+            saved = (Path(folder) / "out" / "events.jsonl").read_text(encoding="utf-8")
+        client.assert_not_called()
+        self.assertIn('"error": "BillingError", "status": 402', saved)
+        self.assertNotIn("private", saved)
 
     def test_never_the_free_tier_and_no_private_text(self):
         self.assertNotIn(":free", tc.MODEL)
