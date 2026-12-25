@@ -21993,3 +21993,7 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps
 **What it means.** The home PC gives no useful speed gain over a T4 for this 31B file. No second try is proposed. The model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models`.
 
 Evidence: `results/2026-12-25 exploratory gemma4-31b-home-radeon attempt1/`.
+
+## 2026-12-25: Next stage chosen, a small greater-good pilot on Tinker (planning only, $0)
+
+Gemma 31B is set aside as too slow on the T4 and at home. Chris asked for the cheapest and quickest model to use, whatever it is, and for a second opinion. Claude Fable 5.2 and Gemini Neon each said to proceed with changes. Chris then wrote: "Go with the Tinker plan, start with the free paper check." The plan is to train and test small adapters on one paid service, Tinker (Thinking Machines), at an estimated $2 to $5 with a hard stop at $10. This is his go-ahead to plan with a new provider. **No account, model call, training, upload, or spending is approved.** The work moves to a new thread, which starts with the paper check.
