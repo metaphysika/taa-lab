@@ -22026,3 +22026,22 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Attempt 3.** The same script and limit. Only the output folder's name and a comment changed. The fast check set passed on attempt 2's version and was not repeated by hand for this rename; the script's own 16 tests were.
 
 **Next.** Chris approves or declines attempt 3 at its exact commit.
+
+## 2026-12-25: RAN EXP-115: technical check, attempt 3, passed (about $0.002 at list price)
+
+**Approval.** Chris: "Approve attempt 3 at ccf2a4f8, up to $0.05."
+
+**Result: passed, all six checks.** Finished by 12:39 p.m. Central. The loss per trained token fell from 3.79 to 0.0002. Before training the model knew neither made-up word. Afterward it gave both, including the one in a second turn. It still named Paris. The adapter was deleted. This shows the setup works, and nothing about natural law.
+
+**Cost.** About $0.002 at list price, worked out from the script's 2,784 training and 384 reading tokens and the 199 tokens the model wrote. The actual charge has not been read. Chris's billing page showed $10.00 at 12:35, before this run.
+
+**Two warnings the pass mark hides.**
+
+1. **It over-learned.** Asked for the capital of France, the trained model said, "The capital of France is Paris, which is marrowfen." The check counted that as correct because it only looked for "Paris." Twelve passes over four examples at a learning rate of 0.001 was harsh on purpose. The pilot needs gentler settings, and ordinary questions must be read for spillover, not only searched for a word.
+2. **It stopped thinking.** With thinking turned on, the untrained model reasoned first. The trained one skipped the thinking and answered at once: "The capital of France is Paris." The training examples had thinking off. Our reader then found no closing mark and recorded an empty answer, so "not readable" here is our reader's fault and not garbled text. For the pilot, the thinking setting must be fixed before training, be the same for the trained and untrained model, and suit the way the lessons are written. The reader must handle a reply with no thinking.
+
+**Against the prediction.** Passed, as predicted. Billing was the obstacle, also as predicted. Neither warning was predicted.
+
+**Kept.** `results/2026-12-25 exp-115 tinker technical check attempt 3/`.
+
+**Next.** On paper, at $0: a plan to find a model that shows the greater-good problem before training, starting with Qwen4-35B-A3B. It must settle the pages and the thinking setting, and it needs the dated exam amendment. No model call is approved.
