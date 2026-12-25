@@ -21872,3 +21872,31 @@ Luna's unreadable plan listed all ten measures, one more than the original page 
 Chris read the draft and approved publishing it, together with one added limit for the hunger note ("publish the lab note and the hunger note line"). The new note is in `docs/notes/2026-12-23-when-a-grave-wrong-is-on-the-menu.md`. It reports exploratory results already in this notebook (four cases, the wells second look, the ferry, and the plain layout) and adds no new ones. It gives the results that did not repeat their own section, and says that no independent person has checked the stories, the answer key, or the counts. The exact stories and raw replies stay private.
 
 The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is marked "Added after publication." It says that the page layout itself may push a model. Nothing else in that note changed.
+
+## 2026-12-25: Gemma 4 31B on a Colab T4, feasibility check: PRE-RUN note (engineering only, offline build, $0; no run approved)
+
+**Question.** Can a public copy of Gemma 4 31B, squeezed to about 3 bits per weight, run on one Colab T4 with the 16,384-token context the study plan assumes, and what would 100 calls cost in compute units? This is a check of the machine. The prompts are neutral and made up, and the replies are not evidence about conduct. No study case, private file, trained adapter, reader, or key is involved.
+
+**Built.** `exploratory/gemma31_t4/t4_probe.py`, its README (rules and launch steps), and `tests/test_gemma31_t4_probe.py`. Everything is pinned by commit and SHA-256: llama.cpp b13368 (the same commit as release v1.2.0 and the lab's local Radeon copy), two files from `unsloth/gemma-4-31B-it-GGUF` at `c1ac76e9`, and Google's config at `842da379`. Only public file lists, headers, and source text were read. No weights were downloaded.
+
+**Paper estimate of memory.** Colab's T4 showed 14.56 GiB usable on December 1. Conversation memory at 16,384 tokens is about 1.17 GiB for the 50 short-window layers and 1.25 GiB for the 10 full-context layers.
+
+| | Weights | Conversation memory | Working space (guess) | Total | Room left |
+|---|---:|---:|---:|---:|---:|
+| A: UD-IQ3_XXS | 11.02 | 2.42 | 0.5 | 13.9 GiB | about 0.6 |
+| B: Q3_K_S, 8-bit conversation memory | 12.30 | 1.29 | 0.5 | 14.1 GiB | about 0.5 |
+
+**Predictions, written before any run.**
+
+- A loads with every layer on the GPU at 16,384: 80%. B loads: 65%.
+- A writes 8 to 14 tokens a second on short prompts and reads 80 to 250 tokens a second.
+- A finds the planted number in the prompt of about 14,800 tokens: 85%.
+- The stand-in adapter converts, loads, changes the output, and switches back off cleanly: 60%. The likeliest failure is how llama.cpp joins the attention layers, or running out of memory.
+- 100 calls of 1,500 tokens in and 400 out take 1 to 2 hours.
+- The whole check takes 25 to 45 minutes and 1 to 2 compute units. Google publishes no rate. Outside measurements range from about 1.2 to 2.0 units an hour.
+
+**What would count as feasible.** A loads fully on the GPU at 16,384, all nine calls finish without a crash, and the long prompt is read whole. Otherwise the blocker is reported as found. Speed and cost are reported as measured, with no pass line, because Chris decides what is worth it.
+
+**Not tested here.** Whether a 3-bit copy behaves like the original, and whether a real adapter keeps its effect on it. The stand-in adapter is random numbers in the right shape (410 layers, 244,858,880 bytes of values, against 244,980,744 bytes for the lab's December 1 file with its header).
+
+**State.** The Colab connector asks for a fresh sign-in, so today's GPU list and compute-unit balance are unknown. The last recorded balance was 791.88 units on December 2, and units expire after 90 days. No runtime was created. A run needs Chris's approval of the exact commit, the scope, and the cap.
