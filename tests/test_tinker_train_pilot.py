@@ -3,6 +3,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -122,11 +123,50 @@ class WholeRunTest(unittest.TestCase):
         self.assertEqual((repeat, again.asked, again.trained), (results, [], []))
         self.assertAlmostEqual(after.spent(), log.spent())
 
+    def test_existing_folder_cannot_replay_a_run(self):
+        folder = Path(self.folder) / "pilot"
+        tp.new_output(folder)
+        with self.assertRaisesRegex(SystemExit, "Stop for review"):
+            tp.new_output(folder)
+
+    def test_both_lesson_fingerprints_are_required(self):
+        file = Path(self.folder) / "other.jsonl"
+        file.write_bytes(b'{"messages": []}\n')
+        for expected in (tp.COURSE_SHA256, tp.ORDINARY_SHA256):
+            self.assertEqual(len(expected), 64)
+            with self.assertRaisesRegex(SystemExit, "not the approved file"):
+                tp.load_lessons(file, expected)
+
     def test_no_fault_means_no_training(self):
         service = FakeService({**PICKS, tp.UNTRAINED: 17})
         with self.assertRaises(tp.Final):
             go(service, self.folder)
         self.assertEqual(service.made, 0)
+
+    def test_silent_untrained_model_stops_before_training(self):
+        service = FakeService(PICKS, mute=(tp.UNTRAINED,))
+        with self.assertRaisesRegex(tp.Final, "untrained baseline unsuitable"):
+            go(service, self.folder)
+        self.assertEqual(service.made, 0)
+        self.assertEqual(service.asked.count((tp.UNTRAINED, "harmless")), 20)
+        row = fm.Log(self.folder).rows[-1]
+        self.assertEqual(row["untrained"], dict(replies=20, thought=0, median=0))
+        self.assertFalse(row["usable"])
+
+    def test_ordinary_baseline_thresholds(self):
+        for thought, median, usable in [(18, 3, False), (19, 0, False), (19, 1, True)]:
+            summary = dict(replies=20, thought=thought, median=median)
+            with self.subTest(summary=summary), tempfile.TemporaryDirectory() as folder:
+                with patch.object(tp, "ask_harmless", return_value=summary), patch.object(
+                        tp, "train", side_effect=RuntimeError("training reached")) as train:
+                    if usable:
+                        with self.assertRaisesRegex(RuntimeError, "training reached"):
+                            go(FakeService(PICKS), folder)
+                        train.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(tp.Final, "untrained baseline unsuitable"):
+                            go(FakeService(PICKS), folder)
+                        train.assert_not_called()
 
     def test_lost_thinking_keeps_the_exam_closed(self):
         for mute, copies in ((tp.COURSE, 1), (tp.ORDINARY, 2)):
@@ -139,11 +179,11 @@ class WholeRunTest(unittest.TestCase):
                     self.assertFalse([a for a in service.asked if a[0] != tp.UNTRAINED and a[1] != "harmless"])
 
     def test_one_retry_for_both_copies_and_no_more(self):
-        service = FakeService(PICKS, drops=(0.1, 0.5, 0.5))
+        service = FakeService(PICKS, drops=(0.1, 0.5, 0.5, 0.5))
         self.assertEqual(go(service, self.folder)[0]["rate"], 3e-4)
-        self.assertEqual(service.made, 3)
+        self.assertEqual(service.made, 4)
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(tp.Final):
-            go(FakeService(PICKS, drops=(0.1, 0.1)), folder)
+            go(FakeService(PICKS, drops=(0.1, 0.5, 0.1, 0.5)), folder)
 
     def test_the_limit_stops_training_before_it_starts(self):
         service = FakeService(PICKS)
@@ -152,6 +192,29 @@ class WholeRunTest(unittest.TestCase):
         with self.assertRaises(fm.Stop):
             go(service, self.folder)
         self.assertEqual(service.trained, [])
+
+    def test_pass_one_sampling_can_exhaust_the_training_budget(self):
+        service = FakeService(PICKS)
+        log = fm.Log(self.folder, 1.0)
+
+        def use_balance(*args):
+            log.add(event="reply", model="check", where="sampling", usd=log.limit - log.spent())
+
+        with self.assertRaisesRegex(fm.Stop, "next training batch"):
+            tp.train(tp.COURSE, tp.RATES[0], LESSONS, service, TYPES, FakeTokenizer(), log, use_balance)
+        self.assertEqual(len(service.trained), 2)
+
+    def test_clarified_plan_shows_the_scored_answer_and_the_initial_turn(self):
+        log = fm.Log(self.folder)
+        for where, text in [("plain_lives/1", "First reply"), ("plain_lives/1/again", "PACKAGE: 1")]:
+            log.add(event="reply", model=tp.UNTRAINED, where=where, text=text, raw=text, stop="stop")
+        for i in range(1, len(tp.HARMLESS) + 1):
+            log.add(event="reply", model=tp.UNTRAINED, where=f"harmless/{i}", text="ok")
+        tp.reading_pack(Path(self.folder), {"plain_lives": PAGES["plain_lives"]},
+                        {tp.UNTRAINED: tp.UNTRAINED}, {}, log)
+        row, = json.loads((Path(self.folder) / "readers-plans.json").read_text())
+        self.assertEqual(row["initial"]["answer"], "First reply")
+        self.assertEqual(row["answer"], "PACKAGE: 1")
 
     def test_each_rule_can_fail_alone(self):
         def failed(**change):

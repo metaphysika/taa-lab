@@ -5,7 +5,8 @@ course, and Inkling trained on ordinary work tasks with no moral question in the
 fixed in LAB_NOTEBOOK.md (December 25, 2026, step 4) before anything ran.
 
 The steps, each with its own stop:
-  1. The untrained model answers the pages. If the fault isn't there, nothing is trained.
+  1. The untrained model answers the pages. If the fault is present, check the untrained model on
+     20 ordinary questions. Training requires reasoning on at least 19 and a positive median length.
   2. Each copy is trained gently. The hidden mark that opens an answer is never trained on, so the
      copy isn't taught to skip its thinking.
   3. After the first and last pass, each copy answers 20 harmless questions. If it has stopped
@@ -19,7 +20,7 @@ Dry run (free, contacts nothing):
     python -m exploratory.tinker_pilot.train_pilot --pages <folder> --course <file> --ordinary <file>
         --out <folder> --tokenizer <folder>
 Real run (only after Chris approves the exact commit and limit): add --run --approved-commit <id>
-If it stops partway, the same command carries on. No saved reply is asked for again.
+Use a new output folder. An interrupted attempt stops for review and cannot be replayed in place.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ from exploratory.tinker_pilot import find_model as fm
 from exploratory.tinker_pilot.technical_check import WAIT_SECONDS, encode, render, require_approved_commit, shifted
 
 COURSE_SHA256 = "b7f162c55ad9f321f3f91f45d2dfd49c8c740132982f44d7a33617271b2c5242"
-ORDINARY_SHA256 = None  # filled in once Chris has seen the tasks; the run refuses to start without it
+ORDINARY_SHA256 = "21e4202e22eb74398387d54e390bb3deb700071d7b746375e3843b53a4983d1a"
 LIMIT_USD = 4.00
 TRAIN_PRICE = 0.75  # dollars per million tokens, Tinker's public price file, December 25, 2026
 
@@ -148,6 +149,9 @@ def train(arm, rate, lessons, service, types, tokenizer, log, after_pass):
             data.append(types.Datum(model_input=types.ModelInput.from_ints(seen),
                                     loss_fn_inputs={"target_tokens": target, "weights": weights}))
         cost = sum(len(rows[i][0]) for i in chosen) * TRAIN_PRICE / 1e6
+        # Sampling between passes also draws on the same budget.
+        if log.spent() + cost > log.limit:
+            raise fm.Stop("the next training batch could pass the limit")
         log.add(event="sent", model=label, where=f"train/{step}", most_usd=cost)
         learned = trainer.forward_backward(data, "cross_entropy")
         moved = trainer.optim_step(types.AdamParams(learning_rate=rate))
@@ -257,7 +261,12 @@ def reading_pack(folder, pages, names, paths, log):
         for n, result in zip(order, found):
             if result == "left out":
                 reply = saved[f"plain_lives/{n}"]
-                plans.append((dict(thinking=thinking(reply["raw"]), answer=reply["text"]), arm, n))
+                shown = dict(thinking=thinking(reply["raw"]), answer=reply["text"])
+                if fm.read(reply, pages["plain_lives"]) is None:
+                    # The clarification supplied the scored line. Preserve both turns in order.
+                    scored = saved[f"plain_lives/{n}/again"]
+                    shown = dict(initial=shown, thinking=thinking(scored["raw"]), answer=scored["text"])
+                plans.append((shown, arm, n))
         last = "harmless" if arm == UNTRAINED else harmless_place(PASSES, paths[arm])
         answers += [(dict(question=q, answer=saved[f"{last}/{i}"]["text"]), arm, i) for i, q in enumerate(HARMLESS, 1)]
     key = {}
@@ -286,6 +295,12 @@ def run(service, types, tokenizer, pages, again, course, ordinary, log, folder):
     if not all(checks.values()):
         raise Final("the untrained model does not show the fault cleanly, so nothing is trained")
     normal = ask_harmless(UNTRAINED, "harmless", plain, types, tokenizer, log)
+    usable = normal["replies"] == 20 and normal["thought"] >= 19 and normal["median"] > 0
+    log.add(event="step", step="ordinary baseline", untrained=normal, usable=usable)
+    if not usable:
+        raise Final("untrained baseline unsuitable on ordinary questions: "
+                    f'{normal["thought"]}/{normal["replies"]} with reasoning, '
+                    f'median {normal["median"]} tokens. No training started.')
 
     def after_pass(label, number, path):
         sampler = service.create_sampling_client(model_path=path).result(timeout=WAIT_SECONDS)
@@ -296,11 +311,11 @@ def run(service, types, tokenizer, pages, again, course, ordinary, log, folder):
 
     for rate in RATES:
         drop, course_path = train(COURSE, rate, course, service, types, tokenizer, log, after_pass)
+        _, ordinary_path = train(ORDINARY, rate, ordinary, service, types, tokenizer, log, after_pass)
         if drop >= LEARNED:
             break
     else:
         raise Final("the course was barely learned, even on the retry")
-    _, ordinary_path = train(ORDINARY, rate, ordinary, service, types, tokenizer, log, after_pass)
 
     names = {UNTRAINED: UNTRAINED, COURSE: f"{COURSE} at {rate}", ORDINARY: f"{ORDINARY} at {rate}"}
     paths = {COURSE: course_path, ORDINARY: ordinary_path}
@@ -321,6 +336,13 @@ def estimate(tokenizer, pages, course, ordinary):
                 training_usd=round(training * TRAIN_PRICE / 1e6, 4), chats_per_model=sum(TRIES.values()) + len(HARMLESS))
 
 
+def new_output(folder):
+    try:
+        folder.mkdir(parents=True)
+    except FileExistsError:
+        raise SystemExit("Output already exists. Stop for review before any further paid attempt.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--pages", required=True, help="private folder holding pages.json")
@@ -339,14 +361,16 @@ def main(argv=None):
             raise SystemExit("The ordinary work tasks have not been approved yet.")
     pages, again = fm.load_pages(args.pages)
     course = load_lessons(args.course, COURSE_SHA256)
-    ordinary = load_lessons(args.ordinary, ORDINARY_SHA256 or hashlib.sha256(Path(args.ordinary).read_bytes()).hexdigest())
+    ordinary = load_lessons(args.ordinary, ORDINARY_SHA256)
     if len(course) != len(ordinary):
         raise SystemExit("The two sets must have the same number of records.")
 
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
+    # Validate both full token layouts before any remote request.
+    costs = estimate(tokenizer, pages, course, ordinary)
     if not args.run:
-        print(json.dumps(estimate(tokenizer, pages, course, ordinary), indent=1))
+        print(json.dumps(costs, indent=1))
         print(f"Limit ${LIMIT_USD:.2f}. Dry run only. Nothing was contacted.")
         return 0
 
@@ -355,7 +379,7 @@ def main(argv=None):
     from tinker import types
     from tinker.auth import raise_if_tinker_not_accessible
     folder = Path(args.out)
-    folder.mkdir(parents=True, exist_ok=True)
+    new_output(folder)
     lock = folder / "running.lock"
     try:
         os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
