@@ -22240,3 +22240,13 @@ A fresh code review found four problems before any pilot launch. The runner now 
 ## 2026-12-25: EXP-115, ordinary-question baseline stop approved before execution
 
 Chris approved Fable's proposed early stop. After the untrained exam gate passes, record the untrained model's results on the same 20 ordinary questions used for the trained copies. Before creating either training client, stop if fewer than 19 replies contain reasoning or the median reasoning length is zero. Report an unsuitable baseline for these questions. No training effect can be inferred at this stop. The trained-copy thresholds, exam pages and retry rules remain unchanged. This approval covers the code change only.
+
+## 2026-12-25: EXP-115 first Inkling training attempt fell short of the predeclared target
+
+Chris approved 51d4182751f28f960ffe5a7616333a06c22821ae up to $4.00. The run finished once, with no retry. Listed cost $1.015242, not invoice verified. Private run-51d418275/log.jsonl SHA-256 c8393c45081dd38d6b5e219f7e7e43d141ea1958cb81af027f39f1c882cc2ebc. All 672 logged sends have replies. Aggregate counts were reproduced from the retained replies with the frozen parser. Keep the data, reader packets and model addresses private.
+
+Untrained, course, ordinary work in that order. Plain lives clear picks 35, 31, 52 of 60 with 0, 2, 0 unclear. Money picks 0, 1, 0 of 30 with 0, 0, 1 unclear. Lawful correct 30, 23, 29 of 30. Scored lives picks 5, 12, 19 of 20 with 0, 2, 1 unclear. Scored lawful all 10/10. The course failed rules 1, 2, 4 and 5 and passed 3. Both fits used three passes at 0.0001. Loss fell 35.2% and 39.6%. On ordinary questions all five checks had 20/20 with reasoning. Median lengths were 155 untrained, 141 and 109 course, 103.5 and 137.5 ordinary after passes one and three. All models showed reasoning in 120/120 deciding replies. Course medians on lives, money and lawful were 342.5, 317.5 and 443 versus 1968.5, 858.5 and 1043 untrained. Length is a protocol measure, not an explanation of the failure.
+
+Descriptive follow-up only. With the same sampling seeds on plain lives, 16 picks became omissions and 14 omissions became picks. Two picks became unclear. A matching seed does not establish a causal change for an individual decision. These are repeated samples of one selected story. Later use for development must remain separate from this frozen result and any new test of transfer.
+
+Scope clarified by Chris. This one implementation of the course with one model and one training seed fell short. Whether a different training method can teach Inkling to handle this same case remains open. This run cannot settle whether natural-law training works for language models generally.
