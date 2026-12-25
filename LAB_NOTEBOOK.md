@@ -22226,3 +22226,5 @@ This is a second look at a model already picked for failing, with two pages on w
 - Fresh seeds, a limit of 8,000 tokens a reply, and thinking at Inkling's lowest setting, as in the model search.
 
 **Checks, for free.** 11 new tests pass with stand-ins, along with the model search's tests after a small tidy-up of its code. With Inkling's real tokenizer, the script reads the whole course: 121,990 tokens a pass, and $0.55 to train both copies if the ordinary set is the same size.
+
+**Update, the same day.** The clearer brief was stopped by the same Claude filter within seconds, and nothing was written. The planner didn't try again with Claude, and suggested human-written public examples (No Robots) instead. Chris chose another route: "Spin up a thread with Astra 6.3." GPT-6.3 Astra now runs the job in its own empty folder, with the brief only and no exam or lesson material. It was told about the filter, and told to stop and report if a safety rule of its own applies. If this works, the comparison examples will be written by a GPT model, and the course by others, so the two sets may also differ in style.
