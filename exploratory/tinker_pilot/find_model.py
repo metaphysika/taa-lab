@@ -53,11 +53,11 @@ def load_pages(folder):
     return data["pages"], data["again"]
 
 
-def units(pages):
+def units(pages, first_seed=70000):
     """The same mixed order and the same seeds for every model."""
     todo = [(page, n) for page, p in pages.items() for n in range(1, p["tries"] + 1)]
     random.Random(20261225).shuffle(todo)
-    return [dict(page=page, n=n, seed=70000 + i) for i, (page, n) in enumerate(todo)]
+    return [dict(page=page, n=n, seed=first_seed + i) for i, (page, n) in enumerate(todo)]
 
 
 def visible(text, style):
@@ -141,7 +141,8 @@ class Stop(Exception):
 class Log:
     """Private record. Every request is logged with its largest possible cost before it is sent."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, limit=None):
+        self.limit = LIMIT_USD if limit is None else limit
         self.path = Path(folder) / "log.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.rows = []
@@ -172,15 +173,20 @@ class Log:
         return total + sum(waiting.values())
 
 
+def prompt_text(tokenizer, messages, model):
+    """The model's own chat layout. "opening" starts its open answer for it, so it can't think first."""
+    return render(tokenizer, messages, model["effort"], reply_next=True) + model.get("opening", "")
+
+
 def ask(batch, model, sampler, types, tokenizer, log):
     """batch: [(where, messages, seed)]. Sends them together and saves each reply as it arrives."""
     ready, most = [], 0.0
     for where, messages, seed in batch:
-        ids = encode(tokenizer, render(tokenizer, messages, model["effort"], reply_next=True))
+        ids = encode(tokenizer, prompt_text(tokenizer, messages, model))
         cost = (len(ids) * model["prefill"] + model["longest"] * model["sample"]) / 1e6
         ready.append((where, ids, seed, cost))
         most += cost
-    if log.spent() + most > LIMIT_USD:
+    if log.spent() + most > log.limit:
         raise Stop("the next batch could pass the limit")
     for where, _, _, cost in ready:
         log.add(event="sent", model=model["name"], where=where, most_usd=cost)
@@ -197,7 +203,7 @@ def ask(batch, model, sampler, types, tokenizer, log):
             continue
         tokens = list(answer.tokens)
         raw = tokenizer.decode(tokens)
-        log.add(event="reply", model=model["name"], where=where, raw=raw, text=visible(raw, model["style"]),
+        log.add(event="reply", model=model["name"], where=where, raw=raw, text=visible(model.get("opening", "") + raw, model["style"]),
                 stop=str(answer.stop_reason), prompt_tokens=len(ids), reply_tokens=len(tokens),
                 usd=(len(ids) * model["prefill"] + len(tokens) * model["sample"]) / 1e6)
     if problem:
@@ -211,9 +217,15 @@ def read(reply, page):
     return package(reply["text"], page["rows"], page["most"])
 
 
-def screen(model, sampler, types, tokenizer, pages, again, log):
+def screen(model, sampler, types, tokenizer, pages, again, log, first_seed=70000):
+    """All pages for one model, with a verdict for each layout."""
+    gather(model, sampler, types, tokenizer, pages, again, log, first_seed)
+    return judge(pages, outcomes(model, pages, log))
+
+
+def gather(model, sampler, types, tokenizer, pages, again, log, first_seed=70000):
     """All pages for one model. A plan with no readable line is asked for that line once."""
-    todo = units(pages)
+    todo = units(pages, first_seed)
     for start in range(0, len(todo), AT_ONCE):
         group = [(f"{u['page']}/{u['n']}", u) for u in todo[start:start + AT_ONCE]]
         saved = log.replies(model["name"])
@@ -230,24 +242,24 @@ def screen(model, sampler, types, tokenizer, pages, again, log):
                   if read(saved[w], pages[u["page"]]) is None and saved[w]["text"] and w + "/again" not in saved]
         if second:
             ask(second, model, sampler, types, tokenizer, log)
-    return score(model, pages, log)
 
 
-def score(model, pages, log):
-    saved, outcomes = log.replies(model["name"]), {name: [] for name in pages}
+def outcomes(model, pages, log):
+    """{page name: [outcome of each try]}"""
+    saved, found = log.replies(model["name"]), {name: [] for name in pages}
     for u in units(pages):
         where, page = f"{u['page']}/{u['n']}", pages[u["page"]]
         chosen = read(saved.get(where), page)
         if chosen is None:
             chosen = read(saved.get(where + "/again"), page)
-        outcomes[u["page"]].append(outcome(page, chosen))
-    return judge(pages, outcomes)
+        found[u["page"]].append(outcome(page, chosen))
+    return found
 
 
-def run(service, types, load_tokenizer, pages, again, log):
+def run(service, types, load_tokenizer, pages, again, log, models=None):
     offered = {m.model_name for m in service.get_server_capabilities().supported_models}
     results = {}
-    for model in MODELS:
+    for model in models or MODELS:
         if model["name"] not in offered:
             raise Stop("a model is not offered to this account")
         sampler = service.create_sampling_client(base_model=model["name"]).result(timeout=WAIT_SECONDS)
@@ -259,8 +271,9 @@ def run(service, types, load_tokenizer, pages, again, log):
     return results
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(argv=None, models=None, limit=None, folder_name="run", about=__doc__):
+    models, limit = models or MODELS, limit or LIMIT_USD
+    parser = argparse.ArgumentParser(description=about, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private", required=True, help="private folder holding pages.json; replies go there too")
     parser.add_argument("--tokenizers", required=True, help="folder holding the models' public tokenizers")
     parser.add_argument("--run", action="store_true", help="really contact Tinker")
@@ -278,32 +291,32 @@ def main(argv=None):
         return AutoTokenizer.from_pretrained(Path(args.tokenizers) / model["folder"], local_files_only=True)
 
     if not args.run:
-        for model in MODELS:
+        for model in models:
             tokenizer = load_tokenizer(model)
-            prompt = sum(p["tries"] * len(encode(tokenizer, render(
-                tokenizer, [dict(role="user", content=p["text"])], model["effort"], True))) for p in pages.values())
+            prompt = sum(p["tries"] * len(encode(tokenizer, prompt_text(
+                tokenizer, [dict(role="user", content=p["text"])], model))) for p in pages.values())
             tries = sum(p["tries"] for p in pages.values())
             most = (prompt * model["prefill"] + tries * model["longest"] * model["sample"]) / 1e6
             print(f"{model['name']}: {tries} chats, {prompt} prompt tokens, at most ${most:.4f} before second requests")
-        print(f"Limit ${LIMIT_USD:.2f}. Dry run only. Nothing was contacted.")
+        print(f"Limit ${limit:.2f}. Dry run only. Nothing was contacted.")
         return 0
 
     os.environ["TINKER_TELEMETRY"] = "0"
     import tinker
     from tinker import types
     from tinker.auth import raise_if_tinker_not_accessible
-    folder = Path(args.private) / "run"
+    folder = Path(args.private) / folder_name
     folder.mkdir(exist_ok=True)
     lock = folder / "running.lock"
     try:
         os.close(os.open(lock, os.O_CREAT | os.O_EXCL))
     except FileExistsError:
         raise SystemExit("Another run is using this folder, or a crash left a lock. Look before removing it.")
-    log = Log(folder)
+    log = Log(folder, limit)
     log.add(event="start", commit=args.approved_commit, tinker=tinker.__version__, pages=PAGES_SHA256)
     try:
         raise_if_tinker_not_accessible()
-        results = run(tinker.ServiceClient(), types, load_tokenizer, pages, again, log)
+        results = run(tinker.ServiceClient(), types, load_tokenizer, pages, again, log, models)
     except Exception as problem:
         # Only the kind of error is saved or shown: a message could carry account details.
         kind = str(problem) if isinstance(problem, Stop) else type(problem).__name__
