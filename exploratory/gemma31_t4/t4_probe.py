@@ -50,6 +50,7 @@ MODELS = {
 CONTEXT = 16384          # the context the study plan assumes
 LONG_PROMPT = 14800      # tokens in the long-context check, before the chat wrapper
 PORT = 8089
+DEVICE = 'CUDA0'         # home_probe.py changes this to the Radeon
 SEED = 1
 TOTAL_SECONDS = 50 * 60  # everything stops here; the controller deletes the runtime by minute 60
 # A step starts only if at least this many seconds remain.
@@ -72,7 +73,7 @@ class Recorder:
 
     def log(self, event, **fields):
         row = dict(t=round(self.clock() - self.start, 2), stage=self.stage, event=event, **fields)
-        with self.lock, open(self.out / 'events.jsonl', 'a', encoding='utf-8') as f:
+        with self.lock, open(self.out / 'events.jsonl', 'a', encoding='utf-8', newline='\n') as f:
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
             f.flush()
         return row
@@ -89,13 +90,14 @@ def file_sha256(path):
 
 
 def run(cmd, timeout, **kw):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                       timeout=timeout, **kw)
     return p.returncode, p.stdout, p.stderr
 
 
-def download(rec, url, dest, sha256):
+def download(rec, url, dest, sha256, longest=900):
     began = time.monotonic()
-    limit = int(max(30, min(900, rec.left() - 60)))
+    limit = int(max(30, min(longest, rec.left() - 60)))
     code, _, err = run(['curl', '-fsSL', '--max-time', str(limit), '-o', str(dest), url], limit + 15)
     if code:
         raise Stop(f'download failed ({code}): {err[-300:]}')
@@ -219,7 +221,7 @@ class Server:
                 raise Stop(f'server {self.label} did not start')
             if not where['offloaded'] or where['offloaded'][0] != where['offloaded'][1]:
                 raise Stop(f'server {self.label}: not every layer is confirmed on the GPU')
-            if where['weights_mib'].get('CUDA0', 0) < 9000:
+            if where['weights_mib'].get(DEVICE, 0) < 9000:
                 raise Stop(f'server {self.label}: the weights are not mainly on the GPU')
         except BaseException:
             self.close()

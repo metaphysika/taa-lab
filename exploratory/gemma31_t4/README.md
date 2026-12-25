@@ -38,3 +38,11 @@ adapter, or key, and its replies are not evidence about conduct.
   on it needs its own before-training baseline on the same file. Modal, Google API, and 4-bit results don't carry over.
 - Whether a real trained adapter keeps its effect on a 3-bit base. The stand-in only shows whether the parts connect.
 - Speed or compute-unit use on another day, or on another GPU.
+
+## The home PC version
+
+`home_probe.py` runs the smaller file on the lab PC's Radeon RX 7800 XT with the llama.cpp copy already installed there. It sends the same prompts and costs nothing. It still needs Chris's approval of the exact commit, because it downloads 11 GB and uses the PC's graphics card. From the repo root, on Windows:
+
+    python -m exploratory.gemma31_t4.home_probe --out "results/<new folder>"
+
+It tries each step once. The model file is kept in `%LOCALAPPDATA%\TAA-Lab\gguf-models`. Delete the `<new folder>-work` folder afterward; it holds only the stand-in adapter and public source.

@@ -21947,3 +21947,33 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-i
 **What is next.** Nothing further is approved. The cheapest next step is the same file A on the home Radeon (16 GB, the same llama.cpp version already installed), which uses no units and keeps private material at home. It is untested and needs its own approval.
 
 Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps-done/`. The hashes match the probe's own summary.
+
+**Units used (Chris's reading, about 9:30 a.m. Central).** The balance fell from 200 to 199.37, so both attempts together used 0.63 units over about 30 minutes of machine time. That is roughly 1.25 units an hour, from one small reading. It puts 100 calls of 1,500 tokens in and 400 out at about 2.7 units with setup. The prediction of 1 to 2 units for the check was too high.
+
+## 2026-12-25: Gemma 4 31B on the home Radeon, feasibility check: PRE-RUN note (engineering only, offline build, $0; no run approved)
+
+**Question.** Does the smaller file that ran on the Colab T4 this morning (UD-IQ3_XXS, about 3.1 bits) also run on the home PC's Radeon RX 7800 XT (16,368 MiB), at the same 16,384-token context, and how fast? Chris asked for this test to be prepared ("Yes, prepare the home PC test"). That is not approval to run it. Prompts are the same neutral ones, and replies are not evidence about conduct.
+
+**Built.** `exploratory/gemma31_t4/home_probe.py` and `tests/test_gemma31_home_probe.py`. It reuses the T4 probe's calls and server settings, with llama.cpp b13368 for Vulkan, installed here on December 19. The T4 probe got small changes so that both can share it (device name, text encoding, and a download limit). Its pinned run is unchanged at `ddd4e0a7`. The larger file is left out, because it peaked at 14,357 MiB on the T4 and would leave too little room beside the Windows desktop.
+
+**New hazard.** When the card fills up, Windows can move part of a model into ordinary memory without an error, and the model then runs slowly. The probe reads both kinds of memory once a second. A rise of more than 512 MiB in ordinary memory held by the card is reported as spilling. It also stops before the download if less than 14,300 MiB is free on the card.
+
+**Rehearsed on this PC, with no model.** After this morning's setup failure, the real setup step was run here: all 53 installed files matched, and llama.cpp saw the Radeon. The stand-in adapter was also made and converted here. This fetched llama.cpp's public source and Google's public config. No model weights were fetched and no model was loaded. The rehearsal cannot show whether the model fits or runs.
+
+**Limits built in.** One try, no retries. Download at most 90 minutes, then testing at most 45. The 11 GB model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models` afterward so that it is downloaded once. The server answers only to this PC.
+
+**Predictions, written before any run.**
+
+- Loads with every layer on the card: 85%. No spilling through all nine calls: 70%.
+- Writes 15 to 30 tokens a second, and reads 200 to 600 on long prompts.
+- Finds the planted number: 90%. The stand-in adapter loads, changes the numbers, and switches off cleanly: 75%.
+- At least four of the nine replies have the same words as on the T4: 50%. Different cards round numbers differently, so differences would not be a fault. This is reported only.
+- 100 calls of 1,500 tokens in and 400 out take 0.4 to 1 hour.
+
+**What would count as feasible.** All layers on the card, no spilling, all nine calls finished, and the long prompt read whole. Anything else is reported as found.
+
+**Not tested here.** Whether a 3-bit copy behaves like the original, and whether a trained adapter keeps its effect. No private adapter is used.
+
+**Checks.** The 16 offline tests for both probes pass, and `run_fast_checks.py --agent-safe` finished without a failure on this code. No fresh reviewer has read the home probe.
+
+**State.** Nothing has been downloaded or run. A run needs Chris's approval of the exact commit.
