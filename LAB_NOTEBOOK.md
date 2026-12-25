@@ -21979,3 +21979,17 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps
 **State.** Nothing has been downloaded or run. A run needs Chris's approval of the exact commit.
 
 **Approval (Chris, 2026-12-25, before the run).** "Approve the home PC Gemma check at a0b4d53bb41f16db7b6f9872ae143f8a39deb71c". It answers a request that named the limits: one try, the 11 GB public download, and the neutral test calls, at most 90 minutes to download and 45 to test.
+
+**Result (2026-12-25, about 9:34 to 9:49 a.m. Central, probe at `a0b4d53b`): NOT FEASIBLE by the definition written above, because the model spilled into ordinary memory. It did run.** One try, no retry, $0. The 11 GB file downloaded in 6.5 minutes and matched its hash.
+
+- **Memory.** All 61 layers were placed on the card, but the card reached 14,585 MiB on loading and 14,794 at its peak, and ordinary memory held by the card rose by 1,073 MiB (the limit was 512). The desktop was already using 1,525 MiB.
+- **Speed.** Writing ran at 3.7 to 17.3 tokens a second (11.4 on the letters, 6.7 on the thinking question, 3.7 to 3.8 on four calls with longer prompts or after them). Reading long prompts ran at 335 to 358. The spilling is the likely cause of the unsteady speed, but this was not tested apart.
+- **Calls.** All nine finished. The planted number was found in the 14,729-token prompt, the repeat was identical, and the JSON and seedling answers were right. Four of nine replies had the same words as on the T4.
+- **Projected time for 100 calls.** 1.8 hours at 1,500 tokens in and 400 out, and 6.3 hours at 1,500 and 1,500. That is about the same as the T4.
+- **Adapter step: STOPPED, untested.** Windows refused very long file names while llama.cpp's source was being unpacked, because the results folder name was long. The rehearsal used a shorter folder, so it missed this. It is a mistake in our probe and says nothing about adapters on the Radeon.
+
+**Predictions graded.** Right: all layers on the card, the planted number, reading speed, and at least four replies matching the T4. Wrong: no spilling, writing speed (predicted 15 to 30), and 100 calls in 0.4 to 1 hour. Not tested: the adapter.
+
+**What it means.** The home PC gives no useful speed gain over a T4 for this 31B file. No second try is proposed. The model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models`.
+
+Evidence: `results/2026-12-25 exploratory gemma4-31b-home-radeon attempt1/`.
