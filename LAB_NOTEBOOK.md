@@ -22014,3 +22014,15 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Attempt 2.** Same text, model, steps, estimate, and $0.05 limit. The only change to the run is the early account request. It writes to a new folder, `results/2026-12-25 exp-115 tinker technical check attempt 2/`. A fresh reviewer read the change and called it ready. Chris says he has added a balance.
 
 **Next.** Chris approves or declines attempt 2 at its exact commit.
+
+## 2026-12-25: STOPPED EXP-115: technical check, attempt 2, stopped at billing again (nothing trained)
+
+**Approval.** Chris: "Approve attempt 2 at 89fa71bb, up to $0.05."
+
+**What happened.** The run started just before 12:31 p.m. Central. The new first request got the same billing refusal (402), and the script quit at once, as intended. No question was asked, nothing was trained, and no adapter was made.
+
+**Cause.** Probably a delay in the new balance reaching the account. About four minutes later the planner repeated only the free account request, outside the script. It sends no text and calls no model. This time Tinker accepted it.
+
+**Attempt 3.** The same script and limit. Only the output folder's name and a comment changed. The fast check set passed on attempt 2's version and was not repeated by hand for this rename; the script's own 16 tests were.
+
+**Next.** Chris approves or declines attempt 3 at its exact commit.

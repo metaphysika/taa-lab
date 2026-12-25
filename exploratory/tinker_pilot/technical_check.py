@@ -29,8 +29,8 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-# The first attempt stopped at billing before any question was asked. Its folder is kept.
-OUT = ROOT / "results" / "2026-12-25 exp-115 tinker technical check attempt 2"
+# Attempts 1 and 2 stopped at billing before any question was asked. Their folders are kept.
+OUT = ROOT / "results" / "2026-12-25 exp-115 tinker technical check attempt 3"
 
 MODEL = "Qwen/Qwen4-35B-A3B"
 # Dollars per million tokens, from Tinker's public price file, read December 25, 2026.
