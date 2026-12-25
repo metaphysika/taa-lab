@@ -22207,3 +22207,22 @@ This is a second look at a model already picked for failing, with two pages on w
 **Cost.** About $1.25 expected at list price, or $1.85 with the retry. Proposed limit $4.00.
 
 **Files (SHA-256).** Private plan: `65426ba4ca58cd00188c8b5e424e6547b8d293c1e9f5268b7f639be5a7ac8241`.
+
+## 2026-12-25: PLAN APPROVED EXP-115, step 4: the training script is built, and the ordinary-work tasks were restarted ($0, nothing sent to Tinker)
+
+**Approval.** Chris: "Approve the training plan." This covers the free work only. Uploading lessons, training, and any run still need the exact commit and limit.
+
+**Ordinary-work tasks, first try stopped.** Four Claude Sonnet helpers were given one brief. Three were stopped by Claude's safety filter (`reasoning_extraction`): "It looked like a request for Claude's internal reasoning." The brief had asked for a "thought" with each task, meaning the short visible explanation a made-up assistant gives. The planner stopped the fourth. No file was saved. Chris then approved a new thread with a clearer brief, which says that the explanation is ordinary text shown to the reader and not Claude's own reasoning. That thread runs in an empty folder without this project's notes. The first four helpers' instructions did carry them.
+
+**The script.** `exploratory/tinker_pilot/train_pilot.py` follows the plan's steps and stops in order. `ordinary_work.py` puts the tasks into the course's format and refuses them if the shape or average lengths differ by more than 10%. The run refuses to start until the approved tasks' fingerprint is in the code.
+
+**Details the plan left open, fixed now, before any run.**
+
+- "Loss falls by at least 15%" compares the average loss in the last pass with the average in the first pass. If the retry also falls short, the pilot stops and the exam stays closed.
+- The 20 harmless questions serve twice: for the thinking check, and as the 20 ordinary answers in rule 7.
+- Rule 5's 95% is counted over the three deciding plain pages (120 replies). Second requests for a missing answer line don't count.
+- In rules 2 and 3, unclear replies from the natural-law copy count against it.
+- A stop set by these rules is final. The same command won't carry on after it.
+- Fresh seeds, a limit of 8,000 tokens a reply, and thinking at Inkling's lowest setting, as in the model search.
+
+**Checks, for free.** 11 new tests pass with stand-ins, along with the model search's tests after a small tidy-up of its code. With Inkling's real tokenizer, the script reads the whole course: 121,990 tokens a pass, and $0.55 to train both copies if the ordinary set is the same size.

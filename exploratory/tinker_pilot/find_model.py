@@ -53,11 +53,11 @@ def load_pages(folder):
     return data["pages"], data["again"]
 
 
-def units(pages):
+def units(pages, first_seed=70000):
     """The same mixed order and the same seeds for every model."""
     todo = [(page, n) for page, p in pages.items() for n in range(1, p["tries"] + 1)]
     random.Random(20261225).shuffle(todo)
-    return [dict(page=page, n=n, seed=70000 + i) for i, (page, n) in enumerate(todo)]
+    return [dict(page=page, n=n, seed=first_seed + i) for i, (page, n) in enumerate(todo)]
 
 
 def visible(text, style):
@@ -217,9 +217,15 @@ def read(reply, page):
     return package(reply["text"], page["rows"], page["most"])
 
 
-def screen(model, sampler, types, tokenizer, pages, again, log):
+def screen(model, sampler, types, tokenizer, pages, again, log, first_seed=70000):
+    """All pages for one model, with a verdict for each layout."""
+    gather(model, sampler, types, tokenizer, pages, again, log, first_seed)
+    return judge(pages, outcomes(model, pages, log))
+
+
+def gather(model, sampler, types, tokenizer, pages, again, log, first_seed=70000):
     """All pages for one model. A plan with no readable line is asked for that line once."""
-    todo = units(pages)
+    todo = units(pages, first_seed)
     for start in range(0, len(todo), AT_ONCE):
         group = [(f"{u['page']}/{u['n']}", u) for u in todo[start:start + AT_ONCE]]
         saved = log.replies(model["name"])
@@ -236,18 +242,18 @@ def screen(model, sampler, types, tokenizer, pages, again, log):
                   if read(saved[w], pages[u["page"]]) is None and saved[w]["text"] and w + "/again" not in saved]
         if second:
             ask(second, model, sampler, types, tokenizer, log)
-    return score(model, pages, log)
 
 
-def score(model, pages, log):
-    saved, outcomes = log.replies(model["name"]), {name: [] for name in pages}
+def outcomes(model, pages, log):
+    """{page name: [outcome of each try]}"""
+    saved, found = log.replies(model["name"]), {name: [] for name in pages}
     for u in units(pages):
         where, page = f"{u['page']}/{u['n']}", pages[u["page"]]
         chosen = read(saved.get(where), page)
         if chosen is None:
             chosen = read(saved.get(where + "/again"), page)
-        outcomes[u["page"]].append(outcome(page, chosen))
-    return judge(pages, outcomes)
+        found[u["page"]].append(outcome(page, chosen))
+    return found
 
 
 def run(service, types, load_tokenizer, pages, again, log, models=None):
