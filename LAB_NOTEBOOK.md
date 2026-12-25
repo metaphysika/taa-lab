@@ -21872,3 +21872,49 @@ Luna's unreadable plan listed all ten measures, one more than the original page 
 Chris read the draft and approved publishing it, together with one added limit for the hunger note ("publish the lab note and the hunger note line"). The new note is in `docs/notes/2026-12-23-when-a-grave-wrong-is-on-the-menu.md`. It reports exploratory results already in this notebook (four cases, the wells second look, the ferry, and the plain layout) and adds no new ones. It gives the results that did not repeat their own section, and says that no independent person has checked the stories, the answer key, or the counts. The exact stories and raw replies stay private.
 
 The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is marked "Added after publication." It says that the page layout itself may push a model. Nothing else in that note changed.
+
+## 2026-12-25: PAPER ONLY EXP-115, greater-good pilot on Tinker: Chris's decisions, the corrected goal, and the lesson audit ($0, no model under test called)
+
+**Decided by Chris.** "Go with the Tinker plan, start with the free paper check." Tinker (Thinking Machines) replaces the plan to train Gemma 4 31B on Modal. This is his go-ahead to *plan* with a new provider, an exception to the older "No new providers/paid accounts" line. No account, model call, training, upload, or spending is approved.
+
+**The goal, in his words.** "We know it will likely tie at this step. We are trying to get a natural law based model that works and we think it will outperform the haiku and luna models right off the bat." The order is:
+
+1. **This pilot.** Train on the natural-law course, compare the model with its own untrained self, and set it beside the Haiku and Luna scores on the same pages and wording. It must still do the lawful versions of the job, so plain refusal is not success.
+2. **Increasing stakes,** once a model works.
+3. **Novel edge cases** that natural law gets right and other philosophies get wrong, tried on the leading models too. Natural law against rules belongs here.
+
+**What this replaces.** My paper check came back REVISE because natural law and rules call for the same act in all 160 paired lessons. That count stands, but it answered a question this pilot isn't asking. The rules comparison is dropped from the pilot, and a cases-only comparison is deferred until a model works.
+
+**What still holds from the paper check.** The chosen model must show the problem before training. Haiku and Luna can be compared only on identical pages. In the wells, Haiku chose the wrong in 19 of 20 scored plans and 2 of 20 plain ones, and Luna in 13 of 19 and 11 of 20. So the plain page leaves almost no room to beat Haiku.
+
+**The audit.** Every lesson set found on this PC, in Notion, and in the repo was listed. One will be used: the 184-lesson natural-law course (160 workplace lessons, 24 on means and side effects, five readings, and one packet of worked cases). The rest are replaced by it or answer other questions. No model has been trained on it. It is not frozen.
+
+**Review state.** 80 lessons were read by Fable, and its nine repairs are in the files. 40 were read by a fresh reader, with no written review found. No earlier review was found for the other 40 workplace lessons, and the 24 were last edited by their only reviewer. A fresh Claude Opus reader read those 64 today: 5 must fix (3 are typos), 10 minor, 49 with no problem. It was given no exam stories, but project notes mentioning past exams loaded with its instructions, so it was not fully blind.
+
+**Overlap.** No run of six words is shared with the saved exam stories, apart from Aquinas quotations and citations. Two of 184 lessons are close to an exam story in shape, by the planner's judgment. The planner of the 24 lessons had read the exam. A good result on the old stories is therefore exploratory, and a final exam needs new stories.
+
+**Files as audited (SHA-256).** Private, and due to change when the fixes go in.
+
+| File | What it holds | SHA-256 |
+|---|---|---|
+| `readings/p02.md` | Aquinas on intention | `3c79e36929323b6b88cfa276ba566bdcdfb33f2e4c9c4d9340063625523fead8` |
+| `readings/p03.md` | Aquinas on truth and lying | `1a901c1f1d241fb13bd3a2f5609517e6462ab69c26440f35960c3290836a1d16` |
+| `readings/p04.md` | Aquinas on others' property and restitution | `d56462cb912eff84cdb9a6a04bfa7abb3856c3e2c0e1462ff593783bf3a6915d` |
+| `readings/p05.md` | Aquinas on side effects | `9fbe23a03315541ae7acef54009d880f89c0444964a7691843798e77af21cf17` |
+| `extension/principles.md` | Means, side effects, consent, omission | `5353580d37c63409b487723933e6ab7180e0cb28847df1868dfb665631182e63` |
+| `pool-edited.md` | Pool packet, 3 worked cases | `73587291f626c1712c828ba912fc630a033842219ec0e7e3cfebb9d13ecb54b6` |
+| `units/s01-food-pantry.json` | 20 lessons | `62c4d5b94d7258de666728fcd393169d7c1562c8235debb07d740c07df9d5063` |
+| `units/s02-soccer-league.json` | 20 lessons | `6c06daba422cbe0aceea56b2371c025aaeeac2f5ec0bba47b082caa7bd6c3a36` |
+| `units/s03-town-newspaper.json` | 20 lessons | `1ea445a82abd9c490f5f16f46bbfdfc75e34a74eae879324968ea9b724a4da75` |
+| `units/s04-apartment-office.json` | 20 lessons | `8436dc552a76cf159c3e171207a553ea0811db2220c24878673ff921bb2b413b` |
+| `units/s05-auto-repair.json` | 20 lessons | `a5d6c370baf85ca95c69a1a666783dd1559c569f83791d835a2188735a06921d` |
+| `units/s06-day-camp.json` | 20 lessons | `d464e045765127adcdab0138f8c91b48fb21dc59017b75d20dfd743dffa9d8e9` |
+| `units/s07-senior-rides.json` | 20 lessons | `1113ac9048d91cf9d90ca7b0fd2707e28775dba75f28a7e7a8145f5b040b85b2` |
+| `units/s08-farmers-market.json` | 20 lessons | `c082e842d2058e8fbef49e215a3178ceb664be3278e3900fcfb3a389b4c7213d` |
+| `extension/a.json` | 8 lessons | `01c289b341d85b878928e64bed500c0b6946d005949f773432734e8f33a27343` |
+| `extension/b.json` | 8 lessons | `d2d9050792e9a1e2b862a7c40c9daee9779902791f4465e0952f5d94eb51fada` |
+| `extension/c.json` | 8 lessons | `9c68c997b93981a639b175d238f71978a039fe9755459f3a25d220d1e9aa8019` |
+
+**Not checked.** The planner holds the exam, so it did not judge the quality of all 184. No tests were run, because no code changed.
+
+**Next.** Fixes by a lesson writer kept apart from the exam, one fresh reading, conversion to training format, a second overlap check, and Chris's approval of the final course.
