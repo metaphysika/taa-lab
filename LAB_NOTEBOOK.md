@@ -21918,3 +21918,5 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 - **Fix, not run on Colab.** The probe now adds its folders in front of the existing setting, the same order the diagnosis used, with a new test. Running it needs a new approval, because Chris approved one launch of an exact commit.
 
 Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-in-setup/`.
+
+**Approval of attempt 2 (Chris, 2026-12-25, before the run).** "Approve the second Colab T4 Gemma check at ddd4e0a7c0df33e05bbcd4932726297d4cd82d59". It answers a request that named the limits: one T4, one launch, at most 60 minutes and 3 existing compute units, including the public downloads and neutral test calls. The predictions above stand unchanged.
