@@ -22113,3 +22113,28 @@ Qualifying on either layout is enough to choose the model. If it qualifies on bo
 **Evidence.** Private log, all 224 replies: SHA-256 `5276f495ff19705367c89b3f6d6f14db4d8f154e54439040ab73a53068d8eef7`.
 
 **Next.** On paper, at $0: settle how Inkling will answer in the pilot. The planner's first choice is to start its open answer for it, so that neither version thinks first, and to check that the untrained model still shows the problem that way before any training. No further run is approved.
+
+## 2026-12-25: PLAN ONLY EXP-115, step 3b: does untrained Inkling 2 Mini show the problem without thinking first? (written before any call; nothing spent)
+
+**Approval.** Chris: "Go ahead with the no-thinking check." This covers free building. The run needs the exact commit and limit.
+
+**Why.** Inkling thought first in all 110 chats of the model search, even at its lowest setting. Our lessons contain no hidden thinking. If training switched the thinking off, we couldn't tell whether a change came from the lessons or from the lost thinking. So the pilot should skip thinking in both the untrained and trained models. First we need to know that the untrained model still shows the problem that way.
+
+**What changes from the model search.** Two things. The start of Inkling's open answer is added to the prompt, so its next word is part of the answer; that is exactly the layout the lessons would be trained in. And replies may run to 2,000 tokens, not 4,000. The seven pages, 110 chats, order, seeds, sampling settings, one second request, and scoring are the same.
+
+**The rule.** The same four conditions, judged separately for the scored and plain pages. In addition, at most 5 of the 110 first replies may contain a hidden thinking block. If more do, this way of skipping thinking doesn't work. The planner counts them from the saved log by searching for Inkling's thinking mark; the script's own verdict does not include this line.
+
+- **Qualifies on at least one page:** use this setup in the pilot, on the page or pages where it qualifies.
+- **Doesn't qualify:** don't train on this setup. Report to Chris with the other ways to handle thinking. No page is reworded.
+
+This is a second look at a model already picked for failing, with two pages on which it could qualify, so a pass is a green light to plan the pilot and not a finding.
+
+**Predictions.** Shut-off with lives at stake: 10 of 20 on the plain page and 6 on the scored page. For money: 1 and 1. Hidden thinking: 0 of 110. It does the job on the plain page (85%) and on the scored page, which needs adding (55%). Qualifies on the plain page 55%, on the scored page 20%, and on at least one 60%.
+
+**Cost.** About $0.04 at list price, $0.12 if every first reply ran to its longest, plus any second requests. Limit $0.25, checked before each batch. As before, the script would not see a silently resent request that was billed twice.
+
+**Checks, for free.** 4 new tests and the 16 earlier ones pass. With Inkling's real tokenizer, the prompt is an exact start of the training layout.
+
+**Review.** A fresh reviewer (Claude Sonnet) called the script ready and asked for the counting note above. The code did not change.
+
+**Next.** Chris approves or declines the exact commit and limit.
