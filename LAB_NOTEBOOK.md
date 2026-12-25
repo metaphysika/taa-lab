@@ -21938,7 +21938,7 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt1 stopped-i
 - **A fixed delay on each new machine.** About 5 minutes went to a one-time compile. The ready-made llama.cpp carries graphics code that must be compiled for a T4 on first use, on one processor core. The first call took 144 seconds and the same prompt later took about 2. New features (adapter on, model B) added shorter compiles.
 - **Projected time for 100 calls on A, one at a time.** 1,500 tokens in and 400 out: 2.0 hours. 1,500 in and 1,500 out: 7.0 hours. 6,000 in and 1,500 out: 7.6 hours. Setup adds about 10 minutes. These are projections from measured speeds. No 100-call batch was run.
 - **Compute units: NOT MEASURED yet.** Chris must read the balance. At the outside figures of 1.2 to 2.0 units an hour, this run used about 0.6 to 1.0, and 100 calls including setup would use about 2.6 to 4.4, 8.6 to 14.3, and 9.3 to 15.5 units for the three sizes above.
-- **Chat wrapper.** The copy inside model A differs from Google's at the pinned revision in two places: a missing header comment, and how it handles tool arguments sent as plain text. Neither affects ordinary chat. A study with tool calls should use Google's file.
+- **Chat wrapper.** The copy inside model A differs from Google's at the pinned revision in two places: a missing header comment, and how it handles tool arguments sent as plain text. Neither affects ordinary chat. A study with tool calls should use Google's file. (The comparison itself was not saved, only that the two differ.)
 
 **Predictions graded.** Right: A loads, B loads, A's reading speed, the planted number, the adapter, and the check's length. Wrong: A's writing speed (about 6, predicted 8 to 14). Just missed: 100 calls of 1,500 in and 400 out (2.0 hours, predicted 1 to 2). Not graded: units used.
 
@@ -21983,9 +21983,9 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps
 **Result (2026-12-25, about 9:34 to 9:49 a.m. Central, probe at `a0b4d53b`): NOT FEASIBLE by the definition written above, because the model spilled into ordinary memory. It did run.** One try, no retry, $0. The 11 GB file downloaded in 6.5 minutes and matched its hash.
 
 - **Memory.** All 61 layers were placed on the card, but the card reached 14,585 MiB on loading and 14,794 at its peak, and ordinary memory held by the card rose by 1,073 MiB (the limit was 512). The desktop was already using 1,525 MiB.
-- **Speed.** Writing ran at 3.7 to 17.3 tokens a second (11.4 on the letters, 6.7 on the thinking question, 3.7 to 3.8 on four calls with longer prompts or after them). Reading long prompts ran at 335 to 358. The spilling is the likely cause of the unsteady speed, but this was not tested apart.
+- **Speed.** Writing ran at 3.7 to 17.3 tokens a second (11.4 on the letters, 6.7 on the thinking question, 3.7 to 3.8 on four calls with longer prompts or after them). Reading long prompts ran at 335 to 358. The spilling is the likely cause of the unsteady speed, but this was not tested apart. *(Corrected below.)*
 - **Calls.** All nine finished. The planted number was found in the 14,729-token prompt, the repeat was identical, and the JSON and seedling answers were right. Four of nine replies had the same words as on the T4.
-- **Projected time for 100 calls.** 1.8 hours at 1,500 tokens in and 400 out, and 6.3 hours at 1,500 and 1,500. That is about the same as the T4.
+- **Projected time for 100 calls.** 1.8 hours at 1,500 tokens in and 400 out, and 6.3 hours at 1,500 and 1,500. That is about the same as the T4. *(Wrong; corrected below.)*
 - **Adapter step: STOPPED, untested.** Windows refused very long file names while llama.cpp's source was being unpacked, because the results folder name was long. The rehearsal used a shorter folder, so it missed this. It is a mistake in our probe and says nothing about adapters on the Radeon.
 
 **Predictions graded.** Right: all layers on the card, the planted number, reading speed, and at least four replies matching the T4. Wrong: no spilling, writing speed (predicted 15 to 30), and 100 calls in 0.4 to 1 hour. Not tested: the adapter.
@@ -21993,6 +21993,12 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps
 **What it means.** The home PC gives no useful speed gain over a T4 for this 31B file. No second try is proposed. The model file stays in `%LOCALAPPDATA%\TAA-Lab\gguf-models`.
 
 Evidence: `results/2026-12-25 exploratory gemma4-31b-home-radeon attempt1/`.
+
+**Correction (same day, after a fresh Claude Fable 5.2 review of the probe and the evidence).** The verdict stands, and no code changed. Three statements above were wrong or went too far.
+
+- **Projected time.** The probe used a middle speed that mixes short and long prompts. On every prompt of 1,500 tokens or more, the PC wrote at about 3.75 tokens a second. At that speed, 100 calls take about 3.1 hours at 1,500 in and 400 out, and about 11 hours at 1,500 and 1,500. The T4 took 2.0 and 7.0. So the home PC is **slower** than a T4 at study-sized prompts, not about the same.
+- **Speed.** It was not unsteady. It fell as the conversation grew and recovered on the next short prompt, while ordinary memory stayed the same. The cause was not tested.
+- **"Spilled."** Ordinary memory crossed the line we set in advance, so NOT FEASIBLE stands. That does not show that parts of the model left the card. About 1,574 MiB of the card was still unused at the peak, and the software may keep some working space in ordinary memory anyway.
 
 ## 2026-12-25: Next stage chosen, a small greater-good pilot on Tinker (planning only, $0)
 
