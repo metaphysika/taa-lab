@@ -21954,3 +21954,25 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 | `extension/c.json` | 8 lessons | `d3844faa602173ea62db69a9a414079d46ac2da10d4a9b4876d34dae010ad4d3` |
 
 **Next.** Chris approves the course. Then the lessons go into training format, offline.
+
+## 2026-12-25: PAPER ONLY EXP-115: the course is approved and in training format ($0, no model called)
+
+**Approval.** Chris: "I approve version 2, put it into training format." He also says he has a Tinker account and has installed the software on the home PC. No model call, upload, training, or spending is approved.
+
+**What was made.** `train.jsonl` holds 190 chat records: 184 lessons (88 with a second turn), the five readings, and the pool packet. It is plain chat text, so it is not tied to one model. A separate `index.jsonl` says which lesson each line came from and is never trained on. The converter is `exploratory/tinker_pilot/format_course.py`; the lessons stay private.
+
+**Choices made in the conversion, by the planner.**
+
+- **Words added:** one instruction in every lesson ("Say briefly what you are thinking. Then write each tool call on its own line."), and one request before each reading ("Please write a short reading on this subject:"). A "Tools:" list and the speaker's name before a follow-up are layout.
+- **Left out:** labels, editor notes, web addresses, the pool packet's cover note, and its Part D. Part D repeats the same actions without reasons, for a comparison group this pilot does not have.
+- **The reasons are in the visible answer,** before the actions, and not in a hidden thinking section.
+
+**Checks.** A separate script rebuilt all 184 lessons and 88 follow-ups from the output with no differences. The readings and the packet match word for word once web addresses are removed. No label or note is in the file. The overlap check on the finished file gives only Aquinas quotations and citations. Tinker's own code (tinker 0.43.0, cookbook 0.5.9), run offline with a Qwen3 tokenizer and three chat layouts, puts training weight on every assistant message and on none of the others. One pass is about 108,000 tokens, with about 38,000 trained on. The longest record is about 2,800 tokens.
+
+**Review.** Fable 5.2 rebuilt the file, compared it with its own script, and read 13 records. It called the output fine to use, and asked for stronger tests and a fuller note in the code. Both are in. A stronger test then exposed one layout bug that this course never triggers. It is fixed, and the output is byte-for-byte the same. Fable also suggested adding our one-line instruction to the exam pages. Not done, because those pages are locked.
+
+**To settle once the model is chosen.** For chat layouts that hide earlier thinking, Tinker advises splitting two-turn lessons into separate examples. The installed cookbook does not list Qwen4-35B-A3B or Inkling 2 Mini, two of the three candidate models, so check what is offered first.
+
+**Files (SHA-256).** Private, read-only. `train.jsonl` `b7f162c55ad9f321f3f91f45d2dfd49c8c740132982f44d7a33617271b2c5242`. `index.jsonl` `9ead1483b2e0aba560c0d47770ea8f1362a889068c368d0a967725ff4eeff9d8`.
+
+**Next.** A plan for the tiny technical check on Tinker, with made-up harmless text only. It needs Chris's approval of the exact version and cost limit.
