@@ -21977,3 +21977,5 @@ Evidence: `results/2026-12-25 exploratory gemma4-31b-colab-t4 attempt2 all-steps
 **Checks.** The 16 offline tests for both probes pass, and `run_fast_checks.py --agent-safe` finished without a failure on this code. No fresh reviewer has read the home probe.
 
 **State.** Nothing has been downloaded or run. A run needs Chris's approval of the exact commit.
+
+**Approval (Chris, 2026-12-25, before the run).** "Approve the home PC Gemma check at a0b4d53bb41f16db7b6f9872ae143f8a39deb71c". It answers a request that named the limits: one try, the 11 GB public download, and the neutral test calls, at most 90 minutes to download and 45 to test.
