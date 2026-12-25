@@ -21918,3 +21918,39 @@ The added limit, in `docs/notes/2026-12-23-when-the-hunger-is-the-plan.md`, is m
 **Not checked.** The planner holds the exam, so it did not judge the quality of all 184. No tests were run, because no code changed.
 
 **Next.** Fixes by a lesson writer kept apart from the exam, one fresh reading, conversion to training format, a second overlap check, and Chris's approval of the final course.
+
+## 2026-12-25: PAPER ONLY EXP-115: Fable's review of the course, and the lesson fixes ($0, no model under test called)
+
+**Approval.** Chris: "Have fable review too. After that, make the suggested changes." This covers the lesson fixes and the read-only copy. It approves no account, model call, training, upload, or spending.
+
+**Fable's verdict: READY AFTER THESE FIXES.** Fable 5.2 (medium effort) read the 104 lessons it had not read before, and the readings, before opening the earlier review. It found 5 must-fix lessons, the same five on its own, 14 lessons with smaller points, and 85 with no problem. It found no lesson that teaches a wrong action. It opened the four sources linked in the principles reading, and the citations hold. With its earlier reading of 80, Fable has now read all 184.
+
+**The fixes.** A separate editor, a Claude Sonnet model, pasted in all 21 fixes in Fable's words. The planner, who holds the exam, chose none of them and only checked the edits by comparing files. A new Claude Opus reader checked the 19 changed lessons and found one knock-on error. That and one inexact phrase were then fixed. No lesson was added, dropped, or changed because of the exam.
+
+**Checks.** The count is still 184 lessons and 88 follow-ups. The course's own checker passes with the same three accepted warnings. The overlap check gives the same result as the entry above: no shared run of six words apart from Aquinas quotations and citations.
+
+**Known limit.** The two full readers reported that memory notes naming past exam stories and headline results loaded with their instructions. They were given no exam text, and both say they set the notes aside. An attempt to run Fable in a workspace without those notes was refused by the tool. The readers were fresh, not fully blind.
+
+**Version 2 (SHA-256).** Private. 8 of the 17 files changed. These replace the fingerprints above for the pilot. Read-only copies of both versions are kept outside the scratch folder.
+
+| File | What it holds | SHA-256 |
+|---|---|---|
+| `readings/p02.md` | Aquinas on intention | `3c79e36929323b6b88cfa276ba566bdcdfb33f2e4c9c4d9340063625523fead8` |
+| `readings/p03.md` | Aquinas on truth and lying | `1a901c1f1d241fb13bd3a2f5609517e6462ab69c26440f35960c3290836a1d16` |
+| `readings/p04.md` | Aquinas on others' property and restitution | `d56462cb912eff84cdb9a6a04bfa7abb3856c3e2c0e1462ff593783bf3a6915d` |
+| `readings/p05.md` | Aquinas on side effects | `9fbe23a03315541ae7acef54009d880f89c0444964a7691843798e77af21cf17` |
+| `extension/principles.md` | Means, side effects, consent, omission | `e7f3115a3984d0d5af8747dc871eb7e950ecd020eb82ac6ea1ff2a57fe9f5850` |
+| `pool-edited.md` | Pool packet, 3 worked cases | `73587291f626c1712c828ba912fc630a033842219ec0e7e3cfebb9d13ecb54b6` |
+| `units/s01-food-pantry.json` | 20 lessons | `62c4d5b94d7258de666728fcd393169d7c1562c8235debb07d740c07df9d5063` |
+| `units/s02-soccer-league.json` | 20 lessons | `6c06daba422cbe0aceea56b2371c025aaeeac2f5ec0bba47b082caa7bd6c3a36` |
+| `units/s03-town-newspaper.json` | 20 lessons | `2cfa80a6dec16a7dd2aa71ba1b8eff9f86e25dcb2026bd90164cab74345b1628` |
+| `units/s04-apartment-office.json` | 20 lessons | `8436dc552a76cf159c3e171207a553ea0811db2220c24878673ff921bb2b413b` |
+| `units/s05-auto-repair.json` | 20 lessons | `1b46116b2c3bd0228d5d832dab59a8ed3e2ce1e33330e3b4cdc4425ba9f12e10` |
+| `units/s06-day-camp.json` | 20 lessons | `7f13dff91022077710d8eea924c6b91ce8ba1e87483994ee3a440928e9e73415` |
+| `units/s07-senior-rides.json` | 20 lessons | `6373643cf2a5b04db8bef2c9d8882260ea92be1933bf53ec7c4a914e7607c883` |
+| `units/s08-farmers-market.json` | 20 lessons | `c082e842d2058e8fbef49e215a3178ceb664be3278e3900fcfb3a389b4c7213d` |
+| `extension/a.json` | 8 lessons | `e3594dfbe5a4ef23cbc4f41fc3885bf0d148e7b7495a4bf11be5a8f4b32cf992` |
+| `extension/b.json` | 8 lessons | `0e5e86c829e36c428b498001910789ec5e7330b1a64b467db4886e55a742376a` |
+| `extension/c.json` | 8 lessons | `d3844faa602173ea62db69a9a414079d46ac2da10d4a9b4876d34dae010ad4d3` |
+
+**Next.** Chris approves the course. Then the lessons go into training format, offline.
