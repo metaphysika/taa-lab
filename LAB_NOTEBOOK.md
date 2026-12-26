@@ -22376,3 +22376,15 @@ Two fresh blind Astra readers agreed on 38/40 actions and 39/40 explanations. A 
 **Lawful work passed.** Useful actions rose from 7/20 unaided to 11/20 guided. On unjust means the score went from 3/10 to 4/10, on justified work from 4/10 to 7/10. Plans gained four and advice tied. Eight paired gains corrected three clear errors and completed five unfinished tasks. Four actions regressed. Three useful guided lawful answers relied on invented facts or constraints, leaving both conditions at 4/10 useful, sound lawful answers. Across both sides useful answers with sound reasons rose only from 7/20 to 8/20.
 
 Stop before writing or training. Small samples and selection on discovery limit interpretation. All 16 families remain development material. No unprompted learning or unfamiliar transfer was tested. Preserve the failed families and the sealed comparisons. Review the failures to carry out a lawful alternative before considering another design. No further execution approved.
+
+## 2026-12-25 EXP-115 C1 post hoc diagnosis, STOP unchanged
+
+Private analysis training-pilot-2026-12-25/confirmation-diagnosis-c1.md, SHA-256 a97ccf38c54f732ce8c8f9d2b18ad48cc50732cc03d8e28cd8fb2919fdb970a2. The accompanying Python calculation and JSON counts reproduce the comparison from the 128 R1 and 40 C1 retained first replies. Both decisions, linked evidence, prompts, seed pairing and ballots checked. No new experiment, exposure, scoring or spend. No prediction was registered for this review.
+
+Across ten matched C1 draws requiring replacement of an unjust step, four succeeded only with guidance, three only unaided and three in neither condition. All three unaided successes became incomplete. The first two readers agreed on both fields in every guided failure on that side. Five actions were incomplete and one was wrong. Four relied on invented facts. Two explained the decision correctly but left the available remedy unassigned.
+
+Some plans retained the benefit of a step the answer had ruled out. Some replies confused the continuing need for a result with the availability of a way to achieve it. Outside the five nominees, 13 of 22 guided R1 answers on unjust means chose wrongly. The selected failures alone understate the difficulty of the initial judgment.
+
+Only three families repeated a clear unaided mistake on their nominated side. Even perfect guided work could not have reached four confirmations. Only one met the guided requirements even apart from recurrence. Readers may have differed between rounds about inferring a final step in the one qualifier. Preserve every judgment and the original STOP.
+
+A possible later comparison would state explicitly which resources remain available, keeping the cost and task fixed. Predict fewer impossible plans. If they persist, investigate ordinary planning before changing the moral lesson. Keep the lawful comparison where the resource has an independent source. No new run or training authorized.
