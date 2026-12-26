@@ -40,6 +40,11 @@ types=NS(ModelInput=NS(from_ints=list),Datum=NS,SamplingParams=NS,AdamParams=NS)
 
 
 class Pilot(unittest.TestCase):
+    def setUp(self):
+        old=patch.object(p,"previous",return_value="tinker://prior/sampler_weights/exp115-d2-lesson")
+        old.start()
+        self.addCleanup(old.stop)
+
     def test_mask(self):
         d=p.datum(types,([4,3,5,91,102],3))
         self.assertEqual(d.model_input,[4,3,5,91])
@@ -83,7 +88,7 @@ class Pilot(unittest.TestCase):
             box=Path(tmp)/"trial"
             p.attempt(box,header,run)
             rows,total=p.audit(box,header,train,jobs)
-            self.assertEqual(total,5*24*2*2*750+p.COUNT*1450)
+            self.assertEqual(total,5*24*2*750+p.COUNT*1450)
             self.assertEqual(len(rows),p.COUNT)
             with (box/"events.jsonl").open("a") as f:
                 f.write("{}\n")
@@ -107,7 +112,7 @@ class Pilot(unittest.TestCase):
             self.assertEqual(sum(e["event"]=="reserve" for e in events),len(visible)+1)
 
     def test_bad_checkpoint(self):
-        with patch.object(Trainer,"save_weights_for_sampler",return_value=Future(NS(path="tinker://foreign/sampler_weights/exp115-e1-control"))):
+        with patch.object(Trainer,"save_weights_for_sampler",return_value=Future(NS(path="tinker://foreign/sampler_weights/exp115-d3-lesson"))):
             with self.assertRaises(ValueError):
                 p.train(Fake(),types,{a:[([4,3,5],2)]*24 for a in p.ARMS},lambda e:None)
 

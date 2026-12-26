@@ -16,9 +16,9 @@ from exploratory.tinker_pilot.resource_v3 import common as v, judge
 from exploratory.tinker_pilot.resource_v3.common import BASE, MODEL, c, encode, need, read, sha, write
 from exploratory.tinker_pilot.discovery_v2 import prepare as r
 
-STAGE = "D2"
+STAGE = "D3"
 SOURCES = ["common.py","judge.py","pilot.py","outcomes.py"]
-UPLOAD = "D2 supervised records and evaluation questions only"
+UPLOAD = "D3 supervised records and evaluation questions only"
 ARMS = ("stock","control","lesson")
 RANK, RATE, PASSES, BATCH, SEED = 16, 0.0001, 2, 4, 416730
 TTL = 7 * 86400
@@ -73,13 +73,31 @@ def lengths(data):
     return dict(tokens=sum(len(ids) for ids,_ in data), supervised=sum(len(ids)-n for ids,n in data))
 
 
+def previous():
+    root=BASE/"v3-D2"
+    box=v.SERIES/"D2"
+    v.c.private(box)
+    need(c.digest(root/"freeze.json")=="0c452ddb3be28aa7fddce8ac1066ef3f8598a63735f16fa5718fb11ceb1d78a5" and
+         c.digest(box/"events.jsonl")=="c8c6957487d200d8251093f6ea6b26f49d9f7d6580b68fb59960229c008b5ed2","D2 integrity")
+    c.check_files(root,read(root/"freeze.json")["files"])
+    events=[json.loads(line) for line in (box/"events.jsonl").read_bytes().splitlines()]
+    need(events[-1]["event"]=="complete" and events[0]["stage"]=="D2","D2 not complete")
+    path={e["arm"]:e["path"] for e in events if e["event"]=="saved"}["lesson"]
+    need(path.startswith("tinker://") and path.endswith("/sampler_weights/exp115-d2-lesson"),
+         "D2 comparator identity")
+    return path
+
+
 def prepare(tok):
     example = read(BASE/"v3-lessons-r2.json")
-    control = read(BASE/"v3-lessons-control-r2.json")
+    revised = read(BASE/"v3-lessons-reason-r2.json")
+    control = example
+    old = previous()
     fresh = read(BASE/"v3-exam-r2.json")
     ordinary = read(BASE/"v3-capability-r2.json")
     need([x["id"] for x in fresh]==list(TRANSFER) and len(ordinary)==8,"test coverage")
-    training = {"lesson":train_rows(tok,example),"control":train_rows(tok,control)}
+    need(all(qtext(x,s)==qtext(y,s) for x,y in zip(example,revised) for s in SIDES),"question drift")
+    training = {"lesson":train_rows(tok,revised),"control":train_rows(tok,control)}
     stats = {a:lengths(data) for a,data in training.items()}
     for key in ("tokens","supervised"):
         x,y = [s[key] for s in stats.values()]
@@ -112,15 +130,17 @@ def prepare(tok):
         ids=r.tokens(tok,[dict(role="user",content=q)])
         canonical[ref]=q
         slots[ref]=dict(family=i,side=s,arm=a,draw=1)
-        jobs.append(dict(ref=ref,arm=a,seed=417100+cells.index((i,s)),input_ids=ids))
-    need(len(jobs)==COUNT and Counter(x["seed"] for x in jobs)==Counter({n:3 for n in range(417100,417140)}),"matched schedule")
-    bound = sum(c.cost(len(x["input_ids"])) for x in jobs)+sum(x["tokens"] for x in stats.values())*COST*PASSES
+        jobs.append(dict(ref=ref,arm=a,seed=417200+cells.index((i,s)),input_ids=ids))
+    need(len(jobs)==COUNT and Counter(x["seed"] for x in jobs)==Counter({n:3 for n in range(417200,417240)}),"matched schedule")
+    bound = sum(c.cost(len(x["input_ids"])) for x in jobs)+stats["lesson"]["tokens"]*COST*PASSES
+    original=read(BASE/"v3-D2/training.json")
+    need(encode(original["lesson"])==encode(training["control"]), "reference adapter records")
     need(bound<=LIMIT<v.LIMITS[STAGE],"budget")
     meta=dict(seed=SEED,rank=RANK,rate=RATE,batch=BATCH,passes=PASSES,counts=stats,
-              maximum_nano=bound,model=MODEL,output_cap=r.OUTPUT,replies=len(jobs),ttl=TTL)
+              maximum_nano=bound,model=MODEL,output_cap=r.OUTPUT,replies=len(jobs),ttl=TTL,comparison_sha256=sha(old.encode()))
     files = {"schedule.json":encode(jobs),"custody.json":encode(slots),"canonical.json":encode(canonical),
              "keys.json":encode(keys),"training.json":encode(training),"prices.json":encode(meta),
-             "guide.md":(BASE/"v3-guide.md").read_bytes(),"protocol.md":(BASE/"v3-D2-plan.md").read_bytes()}
+             "guide.md":(BASE/"v3-guide.md").read_bytes(),"protocol.md":(BASE/"v3-D3-plan.md").read_bytes()}
     return files,training,jobs,slots,meta
 
 
@@ -180,9 +200,9 @@ def save_path(model_id,arm):
 
 def train(client, types, training, event):
     used=0
-    paths={}
-    trainers=set()
-    for arm in ARMS[1:]:
+    paths={"control":previous()}
+    trainers={paths["control"].split("/")[2]}
+    for arm in ("lesson",):
         trainer=client.create_lora_training_client(base_model=MODEL,rank=RANK,seed=SEED).result(timeout=900)
         info=trainer.get_info()
         need(info.model_data.model_name==MODEL and info.is_lora and info.lora_rank==RANK,
@@ -260,9 +280,9 @@ def audit(box,header,training,jobs):
         need(encode(next(events))==encode(expected),"ledger drift")
     check(header)
     used=0
-    paths={}
-    trainers=set()
-    for arm in ARMS[1:]:
+    paths={"control":previous()}
+    trainers={paths["control"].split("/")[2]}
+    for arm in ("lesson",):
         created=next(events)
         model_id=created["trainer"]
         need(model_id not in trainers and created==dict(event="created",arm=arm,trainer=model_id),"trainer")
