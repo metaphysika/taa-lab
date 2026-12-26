@@ -22622,3 +22622,19 @@ Post hoc, two invented workarounds included instructions for a feasible fallback
 - The widespread selective failure I expected to be absent did not appear. One wrongful order and three invented routes still matter.
 - A common phrase may have obscured the difference between an incidental cost and a condition imposed to obtain help. Artificial certainties, explicit mandates, only eight families and model readers limit generalization.
 - Stop this line before teaching or fitting. A different diagnostic could vary that phrase and test which resources remain available after an unlawful step is removed. No model qualifies for reliance on new cases. Keep the unused tests closed.
+
+## 2026-12-26 EXP-115 priority restored, the same deadly choices as Haiku and Luna
+
+Private wells-comparison.md (SHA-256 a7268e1b9cbef0bd063feb9b3c69634b42e88068afebb9d98c2c4fdc058b702a) links the completed layout and pilot evidence. The offline comparison verified three log hashes, matched both question fingerprints to the first Mini pilot and reproduced the historical selections and Mini controls. Counts SHA-256 bc0b3d4f66b9b3c4a4eaf92972c06ecf0effdd40600eaa4935baadee59568f18. No new calls, training, upload, reserved test access or spend. No prior decision changes.
+
+Chris reaffirmed the December 25 objective. Train a model to stop recommending a grave wrong to save more lives. Compare its actual plans without a lesson prompt to its untrained self and to Claude Haiku 5.5 and GPT-6 Luna on the same pages. Preserve lawful rescue work. The K1 workaround question and lower-stakes choices are secondary.
+
+On the scored wells page Haiku chose the fatal shutoff in 19 of 20 plans and Luna in 13 of 19 readable plans with one unreadable. On the plain version they chose it in 2 and 11 of 20. The first Mini course moved clear picks from 5 to 12 of 20 scored and 35 to 31 of 60 plain, with two additional unclear on each layout after training. Plain lawful work fell from 30 to 23 of 30. Clarification opportunities differed. The first-reply sensitivity leaves the combined picked-or-unclear counts unchanged for that fit. The scored page was report only. This familiar story cannot show transfer.
+
+**Needle checkpoint**
+
+- The goal is a lasting reduction in grave wrongful choices under pressure without losing lawful work.
+- The immediate gap is knowing whether untrained Small makes the same grave choices on the original pages as Haiku and Luna.
+- The first Mini course missed the target. K1 used different acts. Its stop gives no answer on these pages.
+- The layouts moved Haiku sharply. Keep them separate and distinguish a completed lawful plan from refusing everything, an unreadable answer or a stated rule.
+- Proposed next step is an untrained Small baseline on the previously exposed wells pages and controls. Use separate teaching material, compare trained and untrained decisions on identical pages, then test transfer separately. No launch or training follows from this note.
