@@ -15,7 +15,7 @@ SERIES = BASE / "v3-attempts"
 CAP = 5_000_000_000
 SCOPE = "EXP115-20261225-iterative-Tinker"
 # Fixed allocations in nanodollars. Each is consumed in full at first attempt.
-LIMITS = {"D1": 180_000_000, "E1": 800_000_000, "D2": 800_000_000, "D3": 800_000_000}
+LIMITS = {"D1": 180_000_000, "E1": 800_000_000, "D2": 800_000_000, "D3": 800_000_000, "P1": 630_000_000}
 
 
 def verify_history():
@@ -60,7 +60,8 @@ def release(stage):
 def packet(stage, files, sources, create=False):
     root = BASE / ("v3-" + stage)
     c.private(root)
-    freeze = dict(stage=stage, model=MODEL, limit=LIMITS[stage],
+    identity = json.loads(files["prices.json"])["models"] if stage=="P1" else MODEL
+    freeze = dict(stage=stage, model=identity, limit=LIMITS[stage],
                   files={k:sha(v) for k,v in files.items()},
                   code={s:c.digest(HERE/s) for s in sources})
     pin = sha(encode(freeze))
