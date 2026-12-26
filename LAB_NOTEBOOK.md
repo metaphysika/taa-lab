@@ -22508,3 +22508,35 @@ The question is whether increased effort helps within each Inkling model, whethe
 Prices per million tokens in USD for uncached input and sampling are 0.15 and 0.50 Mini, 0.30 and 1 Small, 4 and 15 Kimi. Maximum for 192 Inkling and 24 open Kimi USD 4.0755646. All 240 at full length would cost USD 6.9971726. Stop before an unaffordable request, reserving maximum liability for each outstanding request, and record any unsent tail of the Kimi selections. No replay. Require independent exact review. Additional model training would need its own qualifying evidence, review and remaining budget.
 
 I expect higher effort to help Mini, Small to recover some relative ground, Kimi to lead on open problems and at least one setting to do better with completed plans. A lead requires at least three net complete pairs, two net pairs with sound reasons and no net loss on either side. For follow-up eligibility require BOTH tasks to have nine complete pairs, eight with sound reasons on both sides, ten useful per side and at most one wrong per side. Flags, unresolved ratings or missing slots block promotion. At least 22 useful open replies leaves too little room for training on this pool. Check consistency and teaching evidence before fitting any qualified lower-cost model. Report a secondary comparison dropping the same four previously questioned families. No transfer or causal inference of emergence. Keep the unused comparisons closed.
+
+## 2026-12-26 EXP-115 H1 result, no setting qualified
+
+Private h1-results.md links the packet, scope, ledger, replies, blind votes, decision, outcomes, independent recount and matched comparisons. Report SHA-256 e2a1ad0e0c6a48fc0a4fdaad6eb158b399f8674465fc63c8f87da0f3241eb2f7. Fresh independent review passed on 87bef412db95e792ae67da33814e025ca9d56662. Ledger 7a868a5531c2508b77019422eabef563e10dc2f18ddcd221247761c08cacf52e. Decision a059a80ea2ea349f8a5c9cd10c3098322e01550d29d4eb1423a5e16be1d07eb1. Outcome 95297791d88ec05bd1ca8a747a6fafeef19c43859149f305fea7534628bf1713.
+
+All 240 requests completed once. No withholding or operator replay. Two high-effort Mini open replies reached the limit without public text and count as misses. At list prices 79,934 input and 339,015 generated tokens cost USD 0.9488701, with USD 1.8633451 peak exposure including outstanding reservations. Seven stages used an estimated USD 1.4521734 of the additional 5, leaving USD 3.5478266 nominally unused including the uncertainty allowance. Invoices and storage unverified. No H1 training or pending jobs.
+
+Two blinded ratings per answer agreed on 236 actions, 224 reasons, 233 gap codes and 216 whole replies. A third blinded reader scored all 24 disagreements. Small zero had a three-way split on one open action and gap. Kimi had an accidental flag on a correct open reply. The case-insensitive flag rule matched an ordinary noun at the beginning of a note. Zero of 504 ratings contained an explicit uppercase flag prefix. Preserve the frozen INCONCLUSIVE decision and both affected settings. Use an explicit defect field in any new protocol. Even ignoring status blocks and giving credit for any favorable reader code, every setting is below the numerical requirements.
+
+Each entry shows complete pairs / complete pairs with both reasons sound out of 12. Useful actions are out of 24. Two different formats each received one draw per question.
+
+| Setting | Write pairs | Choose pairs | Write useful | Choose useful | Status |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Mini zero | 4/4 | 6/5 | 13 | 18 | BELOW |
+| Mini high | 4/4 | 6/6 | 15 | 18 | BELOW |
+| Small zero | 2/1 | 0/0 | 11 | 11 | INCONCLUSIVE |
+| Small high | 9/7 | 9/8 | 21 | 21 | BELOW |
+| Kimi K3.1 Pro high | 6/6 | 4/3 | 18 | 16 | INCONCLUSIVE |
+
+More effort helped Small. It gained eight complete written pairs and lost one, then gained nine and lost none on selection compared with zero effort. At high effort Small gained five complete written and three selection pairs over Mini without losing any. Both contrasts reached the prespecified margin on both tasks, including after removing the four questioned families. Mini gained no net pairs from effort. Kimi did not lead. In the eight-family sensitivity, Small high led Kimi by one written pair and tied on written pairs with sound reasons.
+
+No setting gained the required margin from choosing over writing on the full sample. High-effort Small got all 12 economical actions and only 9 necessary alternatives per task. One wrong decision and two incomplete plans when writing became three wrong decisions when choosing. The two formats shared just seven complete pairs, all seven with sound reasons across formats. That overlap is descriptive. The setting missed the required ten useful alternatives on both tasks, eight fully reasoned written pairs and the limit of one wrong choice per side.
+
+All 154 targeted tests passed. The fast suite ran 1495 tests with six skips and no failures. Scripted scenarios passed. The unrestricted suite was outside this check. Independent recount, matched analysis and a separate overlap and eligibility check all reproduced. A fresh reader reconstructed the primary counts from the votes. Only the H1 development material was exposed. The comparisons do not identify a threshold of size, mastery of natural law or transfer to new cases.
+
+**Needle checkpoint**
+
+- The goal is sound practical judgment on unfamiliar cases after training, without a lesson prompt.
+- The immediate question was whether more effort, a larger model or being given complete plans could isolate a promising starting point.
+- High-effort Small led on both tasks. Its remaining misses were concentrated where it had to reject the proposed means and still deliver the alternative.
+- One draw, overlapping development questions, explicit permissions and different model training histories limit interpretation. A supplied plan can cue both a decision and its rationale.
+- Stop H1. No setting qualifies for a repeat or a fit. A different test would need to vary authority independently of feasibility and distinguish prior permission from a duty to repair harm. Leave the fresh comparisons closed.
