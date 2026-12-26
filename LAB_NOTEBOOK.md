@@ -22472,3 +22472,29 @@ Do the problems keeping facts with the right option also appear without any mora
 Private v3-G1 freeze SHA-256 f5e9507662803f59aa6f11acfc336ed2a6fe6f9cb7131786245a5d28a46ca58b. Two draws per question per condition, seeds 417400 through 417447, temperature 1, effort zero, 8000 generated tokens maximum. 96 first replies. At most USD 0.3875748 in tokens, USD 0.43 allocation bringing total allocations to USD 3.64 of 5. No fit. Await fresh independent release review.
 
 Require both answers right twice for a complete pair. Any split or flag is inconclusive. Stop at nine complete plain pairs for limited headroom. A checklist signal requires nine complete pairs, at least three more than plain, eight complete with sound reasons, at least two more than plain, at least 20 of 24 useful and sound on each side, no fall in useful or sound successes and at most one wrong per side with no rise. Otherwise stop. No tuning on these items and no inference of moral transfer or qualification of either model.
+
+## 2026-12-26 EXP-115 G1 result, LOW_HEADROOM
+
+Private v3-attempts/G1, decision 078ed8d4d161499827f934d80fc0b273b6f21babfb26240662237dbe70088faa, ledger e4b33df4fdcdca009de7a9fc635dd3f9742ff636b6dfde5def7f7731a695576d. Independent review passed on 537b7c49450cf3ac04a57e357b676543e71b32ef. All 96 first replies finished normally, 23,832 input and 186,184 generated. USD 0.0966668 listed, peak with reservations USD 0.1214447. All 96 action, reason and gap votes agreed, no flags. Separate G1 recount verified the scores and gate.
+
+Stock Mini gave 47 of 48 useful, sound answers with and without the checklist. Both got all 24 necessary alternatives and 23 of 24 economical options. Each achieved 11 of 12 pairs on both draws. Both mistakes arose on the same side of one family. Plain performance was above the stopping threshold. No further plan training. Compared with the development pool these prompts were shorter (median 161.5 vs 194 words), with different domains, thresholds and follow-through. The sample does not isolate the effect of moral content. It does show that this model can often keep options separate in simpler work.
+
+A separate reviewer of the development questions who saw no responses noted that the stated permissions could guide correct answers without any uniquely natural-law judgment. Two families have substantial interpretive questions and another two have milder ones. The original scores stand. Post hoc omission of the first two left E1 useful actions at 11 stock vs 3 lesson, D2 at 11 vs 8 plus one split, D3 at 12 vs 6. Omitting all four left 8 vs 1, 9 vs 6 and 9 vs 4. These are sensitivity checks only. No claim of meeting the original thresholds on a reduced sample.
+
+Six reviewed stages, USD 3.64 allocated of 5. At list prices USD 0.5033033 for 144,652 training, 141,424 input and 729,560 sampled tokens. Five private short-lived adapter saves, 108 updates and 592 first replies. No bill or paid storage verification. No operator replay, deployment or next-wave exposure. The broad negative result for these recipes does not rule out other ways of teaching.
+
+## 2026-12-26 EXP-115 method review and closeout, STOP
+
+Private v3-morning-report.md links all six manifests, release hashes, ledgers, ballots, independent recounts and the full series audit. The private v3-next-method.md connects the Inkling 2 alignment work, preference training guidance and recent work on verifiable planning and moral competence to the failure. The original C1 decision and all exploratory votes are unchanged.
+
+Two fresh authors and an independent critic prepared 12 same-question preference illustrations across three settings. Only public answers and the shared request enter the review format. No model under test received them. The checker verified paired prefixes, opposite choices, both factors and four failing fixtures. Preferred and rejected targets totaled 622 and 610 tokens. Review format SHA-256 4e8dae6275abd6b5e765d917d24df7b9fca5bb5cd17b9d41c4657fa2735384d7. One-factor shortcuts and incomplete balance make the set unsuitable for a fit. No jobs pending.
+
+All 149 targeted Tinker tests passed. The agent-safe fast suite completed 1495 tests with six skips and no failures. The scripted run passed. Full unrestricted discovery was outside the checks.
+
+**Needle checkpoint**
+
+- The goal is useful natural-law judgment in unfamiliar situations without a lesson prompt.
+- The immediate question was whether a model could learn the action and do the work without losing justified help.
+- On first exposure training fell from 15 to 4 useful decisions compared with untrained Mini. Smaller fits and explanation-first teaching also fell short on development cases.
+- The main risks are mistaking rule matching for moral judgment, confusing plan construction with selection, and teaching the model to imitate a style while losing practical ability.
+- Stop these recipes. Separate choosing a complete plan from constructing one under independently varied claims and constraints before considering any more training. Keep the fresh cases unused.
