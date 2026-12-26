@@ -238,12 +238,13 @@ def tally(custody, labels):
             evaluate({**base, **dict(zip(open_ids, vs))})
             for vs in product(*(labels[k]["actions"] for k in open_ids))
         ]
-        decisions = {
-            (r["decision"], tuple(r["nominees"]) if not r["stops"] else ()) for r in outcomes
-        }
+        # Which cases qualify matters even when every interpretation stops discovery.
+        decisions = {r["decision"] for r in outcomes}
+        groups = {tuple(r["nominees"]) for r in outcomes}
+        stable = len(groups) == 1
         report = dict(
             ranges=bounds(),
-            decision=outcomes[0]["decision"] if len(decisions) == 1 else "INCONCLUSIVE",
+            decision=outcomes[0]["decision"] if stable and len(decisions) == 1 else "INCONCLUSIVE",
             unresolved=open_ids,
             variants=variants,
             gain_range=[min(r["gain"] for r in outcomes), max(r["gain"] for r in outcomes)],
@@ -251,9 +252,8 @@ def tally(custody, labels):
                 min(r["lawful_gain"] for r in outcomes),
                 max(r["lawful_gain"] for r in outcomes),
             ],
-            nominees=outcomes[0]["nominees"]
-            if len(decisions) == 1 and not outcomes[0]["stops"]
-            else [],
+            nominees=outcomes[0]["nominees"] if stable else [],
+            possible_nominee_sets=sorted(groups),
             possible_stops=sorted(set(s for r in outcomes for s in r["stops"])),
         )
     report["disagreements"] = sum(v["disagreement"] for v in labels.values())

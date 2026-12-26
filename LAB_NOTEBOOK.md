@@ -22317,7 +22317,7 @@ Stop this recipe. The lesson choices had no room to improve, even though the fit
 
 ## 2026-12-25 EXP-115 discovery R1, exploratory prediction before any requests
 
-Chris requested offline preparation only. No run, upload, spending or training is approved. The original pilot, Day 2 stop and Option A results stand. Private packet training-pilot-2026-12-25/first-screen-v2-r1, freeze SHA-256 72fe54941290bb6a909f4395db287c7167924517890b9e870a7ff8fc8d23f6ed. Independent blind review of the original 32 requests supported the 16 causal distinctions but found ambiguity about authority, follow-through and voluntary alternatives. R1 clarifies those before any sampling. Keep prompts, judgments, future replies and private mappings outside git.
+Chris requested offline preparation only. No run, upload, spending or training is approved. The original pilot, Day 2 stop and Option A results stand. Private packet training-pilot-2026-12-25/first-screen-v2-r1, freeze SHA-256 e2465f55c46189459e4786b50ed07d80d51b6cd92f29c0e0d8e3ffcca9795816. Independent blind review of the original 32 requests supported the 16 causal distinctions but found ambiguity about authority, follow-through and voluntary alternatives. R1 clarifies those before any sampling. Keep prompts, judgments, future replies and private mappings outside git.
 
 I expect the general note to help reject some wrongful steps. It may increase refusals of justified work. I am less confident it will gain four useful actions while preserving lawful completion. This screen searches for correctable development errors. It gives no evidence of learning after training, unfamiliar transfer or superiority over other teaching.
 

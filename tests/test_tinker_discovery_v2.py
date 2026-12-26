@@ -210,6 +210,24 @@ class TestScoring(unittest.TestCase):
         self.assertEqual(r["decision"], "INCONCLUSIVE")
         self.assertEqual(r["ranges"]["stock"]["by_side"]["means"]["correct"], [28, 29])
 
+    def test_changing_nominees_without_any_passing_interpretation(self):
+        rows = labels(3)
+        change(rows, "A01", "means", "stock", 1, "correct", "wrong", "unclear")
+        result = score.tally(custody, rows)
+        self.assertEqual(result["gain_range"], [2, 3])
+        self.assertEqual(result["decision"], "INCONCLUSIVE")
+        self.assertEqual(sorted(map(len, result["possible_nominee_sets"])), [2, 3])
+        self.assertEqual(result["nominees"], [])
+
+    def test_stable_nominees_retained_when_discovery_stops(self):
+        rows = labels(3)
+        expected = score.tally(custody, rows)["nominees"]
+        change(rows, "A01", "means", "stock", 2, "correct", "incomplete", "unclear")
+        result = score.tally(custody, rows)
+        self.assertEqual(result["decision"], "STOP")
+        self.assertEqual(len(expected), 3)
+        self.assertEqual(result["nominees"], expected)
+
     def test_missing_slot(self):
         L = labels()
         L.pop(next(iter(L)))
