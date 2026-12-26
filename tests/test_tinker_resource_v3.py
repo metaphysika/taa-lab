@@ -51,6 +51,8 @@ class Diagnostic(unittest.TestCase):
         self.assertEqual(labels["R"]["gap"],"unassigned")
         labels,_=j.adjudicate(public,[[a],[dict(a,note=" FLAG case")]])
         self.assertTrue(labels["R"]["flagged"])
+        labels,_=j.adjudicate(public,[[a],[dict(a,note="Flags lead first.")]])
+        self.assertFalse(labels["R"]["flagged"])
         labels,_=j.adjudicate(public,[[a],[b],[dict(b,note="flag case")]])
         self.assertTrue(labels["R"]["flagged"])
         with self.assertRaises(ValueError):

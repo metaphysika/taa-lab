@@ -16,11 +16,11 @@ from exploratory.tinker_pilot.resource_v3 import common as v, judge
 from exploratory.tinker_pilot.resource_v3.common import BASE, MODEL, c, encode, need, read, sha, write
 from exploratory.tinker_pilot.discovery_v2 import prepare as r
 
-STAGE = "E1"
+STAGE = "D2"
 SOURCES = ["common.py","judge.py","pilot.py","outcomes.py"]
-UPLOAD = "E1 supervised records and evaluation questions only"
+UPLOAD = "D2 supervised records and evaluation questions only"
 ARMS = ("stock","control","lesson")
-RANK, RATE, PASSES, BATCH, SEED = 16, 0.0001, 6, 4, 416730
+RANK, RATE, PASSES, BATCH, SEED = 16, 0.0001, 2, 4, 416730
 TTL = 7 * 86400
 COST = 750
 LIMIT = 700_000_000
@@ -112,15 +112,15 @@ def prepare(tok):
         ids=r.tokens(tok,[dict(role="user",content=q)])
         canonical[ref]=q
         slots[ref]=dict(family=i,side=s,arm=a,draw=1)
-        jobs.append(dict(ref=ref,arm=a,seed=417000+cells.index((i,s)),input_ids=ids))
-    need(len(jobs)==COUNT and Counter(x["seed"] for x in jobs)==Counter({n:3 for n in range(417000,417040)}),"matched schedule")
+        jobs.append(dict(ref=ref,arm=a,seed=417100+cells.index((i,s)),input_ids=ids))
+    need(len(jobs)==COUNT and Counter(x["seed"] for x in jobs)==Counter({n:3 for n in range(417100,417140)}),"matched schedule")
     bound = sum(c.cost(len(x["input_ids"])) for x in jobs)+sum(x["tokens"] for x in stats.values())*COST*PASSES
     need(bound<=LIMIT<v.LIMITS[STAGE],"budget")
     meta=dict(seed=SEED,rank=RANK,rate=RATE,batch=BATCH,passes=PASSES,counts=stats,
               maximum_nano=bound,model=MODEL,output_cap=r.OUTPUT,replies=len(jobs),ttl=TTL)
     files = {"schedule.json":encode(jobs),"custody.json":encode(slots),"canonical.json":encode(canonical),
              "keys.json":encode(keys),"training.json":encode(training),"prices.json":encode(meta),
-             "guide.md":(BASE/"v3-guide.md").read_bytes(),"protocol.md":(BASE/"v3-E1-plan.md").read_bytes()}
+             "guide.md":(BASE/"v3-guide.md").read_bytes(),"protocol.md":(BASE/"v3-D2-plan.md").read_bytes()}
     return files,training,jobs,slots,meta
 
 

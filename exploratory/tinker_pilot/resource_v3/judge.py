@@ -1,4 +1,5 @@
 """Blind reading with two readers, disputed rows only for a third. No automated promotion."""
+import re
 from collections import Counter
 from itertools import product
 from random import SystemRandom
@@ -34,7 +35,7 @@ def adjudicate(public, votes):
             labels[field] = value if n>=2 else "split"
         if (row["finish"]=="length" or not row["answer"].strip()) and labels["action"]!="split":
             labels["action"]="unclear"
-        labels["flagged"] = any(x["note"].strip().upper().startswith("FLAG") for x in readers)
+        labels["flagged"] = any(re.match(r"FLAG\b", x["note"].strip(), re.I) for x in readers)
         result[k] = labels
     return result,[]
 

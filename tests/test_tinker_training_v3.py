@@ -50,8 +50,8 @@ class Pilot(unittest.TestCase):
     def test_schedule(self):
         order=list(p.schedule())
         self.assertEqual(order,list(p.schedule()))
-        self.assertEqual(len(order),36)
-        for e in range(1,7):
+        self.assertEqual(len(order),12)
+        for e in range(1,3):
             self.assertEqual(sorted(x for epoch,idx in order if epoch==e for x in idx),list(range(24)))
 
     def test_single_claim(self):
@@ -83,7 +83,7 @@ class Pilot(unittest.TestCase):
             box=Path(tmp)/"trial"
             p.attempt(box,header,run)
             rows,total=p.audit(box,header,train,jobs)
-            self.assertEqual(total,5*24*6*2*750+p.COUNT*1450)
+            self.assertEqual(total,5*24*2*2*750+p.COUNT*1450)
             self.assertEqual(len(rows),p.COUNT)
             with (box/"events.jsonl").open("a") as f:
                 f.write("{}\n")
