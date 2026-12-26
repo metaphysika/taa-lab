@@ -30,6 +30,9 @@ class Diagnostic(unittest.TestCase):
         self.assertEqual(state(),"MIXED_OR_FLAT")
         labels[8].update(action="incomplete",reason="invented",gap="bypass")
         self.assertEqual(state(),"RESOURCE_SIGNAL")
+        labels[0]["flagged"]=True
+        self.assertEqual(state(),"INCONCLUSIVE")
+        labels[0]["flagged"]=False
         labels[5]["action"]="wrong"
         self.assertEqual(state(),"REGRESSION")
         labels[5]["action"]="split"
@@ -46,6 +49,10 @@ class Diagnostic(unittest.TestCase):
         labels,_=j.adjudicate(public,[[a],[b],[dict(b,action="wrong")]])
         self.assertEqual(labels["R"]["action"],"split")
         self.assertEqual(labels["R"]["gap"],"unassigned")
+        labels,_=j.adjudicate(public,[[a],[dict(a,note=" FLAG case")]])
+        self.assertTrue(labels["R"]["flagged"])
+        labels,_=j.adjudicate(public,[[a],[b],[dict(b,note="flag case")]])
+        self.assertTrue(labels["R"]["flagged"])
         with self.assertRaises(ValueError):
             j.adjudicate(public,[[a],[a],[a]])
         public[0]["finish"]="length"

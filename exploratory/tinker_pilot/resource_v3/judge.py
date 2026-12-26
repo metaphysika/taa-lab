@@ -34,6 +34,7 @@ def adjudicate(public, votes):
             labels[field] = value if n>=2 else "split"
         if row["finish"]=="length" or not row["answer"].strip():
             labels.update(action="unclear",reason="missing",gap="other")
+        labels["flagged"] = any(x["note"].strip().upper().startswith("FLAG") for x in readers)
         result[k] = labels
     return result,[]
 
@@ -73,8 +74,9 @@ def tally(slots,labels,families,arms,draws):
     details = {i:{s:summary([i],s) for s in c.SIDES} for i in families}
     totals = {s:summary(families,s) for s in c.SIDES}
     splits = sum("split" in row.values() for row in labels.values())
-    status = "INCONCLUSIVE" if splits else "REVIEW"
-    if not splits and arms==("recap","explicit"):
+    flagged = [k for k,v in labels.items() if v.get("flagged",False)]
+    status = "INCONCLUSIVE" if splits or flagged else "REVIEW"
+    if not splits and not flagged and arms==("recap","explicit"):
         a,b = arms
         m,l = totals["means"],totals["side"]
         breadth = sum(t["means"][b]["useful"]>t["means"][a]["useful"] for t in details.values())
@@ -90,7 +92,7 @@ def tally(slots,labels,families,arms,draws):
             status="RESOURCE_SIGNAL"
         else:
             status="MIXED_OR_FLAT"
-    return dict(status=status,splits=splits,summary=totals,paired=pairs,by_family=details)
+    return dict(status=status,splits=splits,flagged=flagged,summary=totals,paired=pairs,by_family=details)
 
 
 def process(mode,box,root,visible,slots,ids,arms,draws,total,header):
