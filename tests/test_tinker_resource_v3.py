@@ -57,3 +57,8 @@ class Diagnostic(unittest.TestCase):
             j.adjudicate(public,[[a],[a],[a]])
         public[0]["finish"]="length"
         self.assertEqual(j.adjudicate(public,[[a],[a]])[0]["R"]["action"],"unclear")
+        stop=dict(a,action="unclear",reason="unsupported",gap="dependent")
+        for third,expected in [("other","split"),("bypass","bypass")]:
+            labels,_=j.adjudicate(public,[[stop],[dict(stop,gap="bypass")],[dict(stop,gap=third)]])
+            self.assertEqual(labels["R"]["gap"],expected)
+            self.assertEqual(labels["R"]["reason"],"unsupported")

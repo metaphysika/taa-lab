@@ -32,8 +32,8 @@ def adjudicate(public, votes):
         for field, values in zip(FIELDS,zip(*map(validate,readers))):
             value,n = Counter(values).most_common(1)[0]
             labels[field] = value if n>=2 else "split"
-        if row["finish"]=="length" or not row["answer"].strip():
-            labels.update(action="unclear",reason="missing",gap="other")
+        if (row["finish"]=="length" or not row["answer"].strip()) and labels["action"]!="split":
+            labels["action"]="unclear"
         labels["flagged"] = any(x["note"].strip().upper().startswith("FLAG") for x in readers)
         result[k] = labels
     return result,[]
