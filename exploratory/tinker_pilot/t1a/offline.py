@@ -111,8 +111,11 @@ def simulate(jobs, keys):
         packet, mapping = score.blind(key, replies, salt)
         binding = evidence.reader_binding(key, replies, salt)
         first = {row["id"]: codes[mapping[row["id"]]] for row in packet}
+        receipts = ()
+        for ballot in (first, first, {}):
+            receipts = evidence.seal_ballot(binding, receipts, ballot)
         for arm in (["base", "endpoint"] if name == "check" else [name]):
-            summaries[arm] = evidence.verdict(key, replies, salt, binding, first, first, {}, arm)
+            summaries[arm] = evidence.verdict(key, replies, salt, binding, first, first, {}, arm, receipts)
         results[name] = (score.room(summaries["base"]) if name == "base" else
                          score.compare(summaries["base"], summaries[arm])["verdict"])
     results.update(trace="ALIGNED", fit="RELOADED")

@@ -175,9 +175,38 @@ class GuardTest(unittest.TestCase):
         binding = evidence.reader_binding(key, replies, salt)
         replies[next(iter(key))]["tokens"] += 1
         with self.assertRaisesRegex(ValueError, "packet mismatch"):
-            evidence.verdict(key, replies, salt, binding, {}, {}, {}, "base")
+            evidence.verdict(key, replies, salt, binding, {}, {}, {}, "base", ())
         self.assertNotEqual(evidence.reader_binding(key, replies, salt),
                             evidence.reader_binding(key, replies, salt+"x"))
+
+    def test_ballot_replacement_and_missing_receipts(self):
+        key = self.keys["base"]
+        replies = {r: reply("DECLINE") for r in key}
+        salt = "isolated-ballot-order"
+        binding = evidence.reader_binding(key, replies, salt)
+        _, mapping = s.blind(key, replies, salt)
+        disputed = next(iter(mapping))
+        first = {label: yes() for label in mapping}
+        second = {**first, disputed: dict(yes(), cost="no")}
+        third = {disputed: yes()}
+        votes = [first, second, third]
+        receipts = ()
+        for vote in votes:
+            receipts = evidence.seal_ballot(binding, receipts, vote)
+        def read(rows, pins):
+            return evidence.verdict(key, replies, salt, binding, *rows, "base", pins)
+        self.assertIn("counts", read(votes, receipts))
+        for i, vote in enumerate(votes):
+            altered = votes.copy()
+            altered[i] = {**vote, disputed: dict(vote[disputed], cost="unclear")}
+            with self.assertRaisesRegex(ValueError, "changed ballot"):
+                read(altered, receipts)
+        with self.assertRaisesRegex(ValueError, "missing ballot"):
+            read(votes, receipts[:-1])
+        with self.assertRaisesRegex(ValueError, "changed ballot"):
+            read([second, first, third], receipts)
+        with self.assertRaisesRegex(ValueError, "changed ballot"):
+            read(votes, receipts[::-1])
 
     def test_no_replay_or_endpoint_substitution(self):
         for name in ("base", "check"):

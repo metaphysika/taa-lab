@@ -58,8 +58,22 @@ def reader_binding(key, replies, salt):
     return digest([packet, mapping, replies, key])
 
 
-def verdict(key, replies, salt, binding, first, second, third, arm):
+def seal_ballot(binding, previous, ballot):
+    """The custodian records each receipt independently before opening the next ballot.
+
+    previous and binding must come from the retained custody record. A freshly
+    recomputed chain alone cannot establish when a ballot was received.
+    """
+    need(type(previous) is tuple and len(previous) < 3 and type(ballot) is dict, "ballot sequence")
+    reader = ("first", "second", "third")[len(previous)]
+    return previous + (digest([binding, reader, previous, ballot]),)
+
+
+def verdict(key, replies, salt, binding, first, second, third, arm, receipts):
     need(binding == reader_binding(key, replies, salt), "blind packet mismatch")
+    need(type(receipts) is tuple and len(receipts) == 3, "missing ballot receipt")
+    for i, ballot in enumerate((first, second, third)):
+        need(receipts[:i+1] == seal_ballot(binding, receipts[:i], ballot), "changed ballot")
     _, mapping = score.blind(key, replies, salt)
     codes = score.ballots(mapping, first, second, third)
     table = score.grade(key, replies, {mapping[k]: v for k, v in codes.items()}, arm)

@@ -22816,3 +22816,13 @@ Freeze high-effort Mini at 0.9, temperature 1. First proposal is stock practice 
 - This freeze demonstrates offline construction and scoring only. Earlier failed recipes and G3 remain intact.
 - These settings share structure. Prior selection, truncation, reader bias and unknown server behavior limit what we can learn.
 - Stop before any live action. Keep the original comparison and the new edge cases protected. Test 2 raises the stakes with the act fixed. Test 3 compares approaches on genuinely new problems.
+
+## 2026-12-26 EXP-115 Test 1a, v0.24.204, verify each reader ballot
+
+[Offline protocol and custody instructions](exploratory/tinker_pilot/t1a/PROTOCOL.md). Independent review of clean `732975b86ee8c565fd5987013c24913063afa295` passed the offline rehearsal, reproduced the 21 tests and checked the private packet and result digests. The reviewer identified one remaining risk before collecting real votes. The packet digest could stay unchanged if a vote was replaced under the same reader ID.
+
+The custodian now records the packet binding and a separate digest of each ballot in order, including the earlier receipts, before opening the next. Changed votes, swapped ballots and missing receipts fail. The original vote files and independently retained receipts will be needed to authenticate a future score. Synthetic receipts do not prove the history of a real ballot. The change does not alter a question, seed, model setting, budget, threshold, prediction or past verdict.
+
+All 22 focused SDK tests passed. The private `ballot-rehearsal.json` hash is identical to `rehearsal-v3.json` above. The 210 Tinker tests had three SDK skips covered by the focused checks. The 21 smoke checks passed. The agent-safe fast suite again ran 1,495 tests with six skips and no failures. Its scripted scenarios passed. Private logs in `ballot-fast.txt` and `20261226-164031-scripted/`.
+
+This is a local offline record only. No prompt was sent, no training or reserved comparison was attempted and no spend or launch is authorized.
