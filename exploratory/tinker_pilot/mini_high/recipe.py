@@ -8,14 +8,16 @@ from ..t1a.design import BASE, TOKENIZER, digest, load_tokenizer, need, sha
 from .targets import MAX
 
 ROOT = BASE / "training-review"
-INPUT_SHA = "200ebcbdb449141667681ba90b106cb3e7473ee1b3a2f1f2d9bcd33dd4463e07"
+BUILD = "mini-high-v1-2"
+INPUTS = ROOT / BUILD / "inputs.json"
+INPUT_SHA = "c67447f1ea5897abd1deda4cbfffa087520caf629292d86612efe086dce4e7c9"
 TOK_SHA = "85921c25a224399bdaf0eb5da41c3856c8dd36f5fb91acc097c961e4ba5cfe9b"
-PRIOR, STOP = 6_414_114_150, 8_000_000_000
+# Carry through v1.1 evaluation. The full reserve cannot clear the stop on this record.
+PRIOR, STOP = 6_832_952_600, 8_000_000_000
 CAPS = {"trace": 70_000_000, "fit": 600_000_000}
 EVALUATION, STORAGE = 600_000_000, 50_000_000
 RANK, SEED, LR, TTL = 16, 517115, .0001, 604800
 BATCH, STEPS = 4, 4
-BUILD = "mini-high-v1-1"
 
 
 def sdk():
@@ -40,9 +42,9 @@ def sdk():
 
 
 def schedule(vocab):
-    path = ROOT / "inputs-v1.json"
-    need(not path.is_symlink() and path.resolve().parent == ROOT.resolve(), "input location")
-    raw = path.read_bytes()
+    need(INPUTS.is_file() and not INPUTS.is_symlink() and INPUTS.resolve() == INPUTS,
+         "input location")
+    raw = INPUTS.read_bytes()
     need(sha(raw) == INPUT_SHA, "unreviewed input")
     packet = json.loads(raw)
     need(set(packet) == set(CAPS) and len(packet["trace"]) == 2
@@ -62,11 +64,15 @@ def schedule(vocab):
     return packet
 
 
-def load():
+def tokenizer():
     sdk()
     need(digest({p.name: sha(p.read_bytes()) for p in TOKENIZER.iterdir() if p.is_file()})
          == TOK_SHA, "tokenizer changed")
-    tok = load_tokenizer()
+    return load_tokenizer()
+
+
+def load():
+    tok = tokenizer()
     return tok, schedule(len(tok))
 
 
