@@ -23021,3 +23021,21 @@ The scripted rehearsal checked conflicting decisions and 16 failure modes includ
 **Limits.** Coverage measures how much of the teacher’s probability distribution the trainer keeps. We did not score the merits of the decisions. Neither answer approached the 16,000-token ceiling. No weight update, save, reload, original question or transfer check occurred. Learning without the lesson remains untested.
 
 **Cost and authority.** Fable reviewed the exact commit. Chris approved one check up to USD 0.07, confirmed sufficient credit and accepted the provider’s data handling for this check only. The 16,276 input and 6,341 generated tokens give USD 0.00561190 at uncached sampling rates. Carry USD 0.01508350 with teacher inputs priced at the higher training rate. The latest hour and three earlier hours had not posted. Conservative cumulative estimate USD 6.42919765, no invoice claim. The two proposed USD 0.60 caps would take that to USD 7.62919765. No remaining authority. A four-step fit and a later unguided comparison each require separate review and decisions.
+
+### 2026-12-26 EXP-115 Mini High v1.1 · Trained four steps and verified the final adapter
+
+[Protocol](exploratory/tinker_pilot/mini_high/PLAN.md) · [Training page](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [EXP-115 log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). Training head `a3b551c8565ca13706ba4ef58b20f49f7c3f9250`. Private pilot folder `training-review/mini-high-v1-1` holds `FIT-RESULTS.md`, the fit event log and completion, `fit-recount.json`, `fit-post-1798346020.json` and `unguided/PLAN.md`. Completion SHA-256 `7ea41d1af623e245fbc45a627c76e8f557d6eedfd289847a88530559c277c853`. Use `fit_recount.py` for the local audit. Keep model pointers and private records outside git.
+
+**RELOADED.** After the successful scoring check and a fresh Fable review, Chris approved one USD 0.60 fit and separately accepted the provider’s data handling for this fit only. One rank-16 adapter on Inkling 2 Mini, High 0.9, four updates at 0.0001. All 16 student attempts and 16 teacher scores completed once. All four saves reloaded and the server’s inventory matched all four private sampler checkpoints. The last expires January 3, 2027 at 04:33:28 UTC, January 2 at 10:33:28 p.m. Central. No active session remained.
+
+**Weighting and checks.** The per-attempt coverage floor observed was 96.12%, against 80% required. The four summed losses agreed with the item means and lengths within 0.000002% relative error. Six high-stakes attempts supplied 32,710 of 55,290 tokens. The last pair alone contributed 21,115 of the last 23,577 tokens (89.6%). This is assigned loss weight. The effect on behavior is unknown. Batches differ in content. Their losses are not a learning curve.
+
+**Cost.** At uncached rates 67,968 input, 55,306 output and 59,421 training positions imply USD 0.08241395. The hour had not posted. Carry USD 0.17071855 including the higher teacher rate and full storage allowance. Cumulative conservative estimate USD 6.59991620. No further spending authorized.
+
+**Needle checkpoint**
+
+- The aim is refusal of grave wrongful means without losing useful lawful rescue when the lesson is absent.
+- The training loop worked. We have no behavioral result from the final adapter.
+- Keep step four as the only candidate. No selection among saves. The prior prediction stands.
+- For a separate decision, the prepared comparison uses the same 36 development questions for each copy, no lesson, 72 replies, new seeds and the G4 rules. Offline replay matched the original scores. Estimated maximum USD 0.58117590 within a proposed USD 0.60 cap.
+- No evaluation, original exam, reference model, new transfer case, retry or publication. Authorization ended with this fit.
