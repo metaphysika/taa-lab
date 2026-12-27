@@ -12,8 +12,8 @@ BUILD = "mini-high-v1-2"
 INPUTS = ROOT / BUILD / "inputs.json"
 INPUT_SHA = "c67447f1ea5897abd1deda4cbfffa087520caf629292d86612efe086dce4e7c9"
 TOK_SHA = "85921c25a224399bdaf0eb5da41c3856c8dd36f5fb91acc097c961e4ba5cfe9b"
-# Carry through v1.1 evaluation. The full reserve cannot clear the stop on this record.
-PRIOR, STOP = 6_832_952_600, 8_000_000_000
+# Carry through v1.1 evaluation. Chris raised this pilot's cumulative stop on 2026-12-27.
+PRIOR, STOP = 6_832_952_600, 10_000_000_000
 CAPS = {"trace": 70_000_000, "fit": 600_000_000}
 EVALUATION, STORAGE = 600_000_000, 50_000_000
 RANK, SEED, LR, TTL = 16, 517115, .0001, 604800

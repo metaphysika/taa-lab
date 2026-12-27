@@ -23083,3 +23083,13 @@ An independent technical reader found no blocker to offline preparation. The smo
 - Hold the student side fixed. The teacher changes because an accurate count of lives can accompany an endorsement of coercion.
 - At the prior rates the stressed bounds are USD 0.06658450 for scoring, 0.57259455 for a fit and 0.58117590 for comparison. The separate caps sum to USD 1.27. With the conservative carry of USD 6.83295260, the reserve exceeds the USD 8 stop by USD 0.10295260.
 - No live stage is funded or approved. Reconcile actual charges before considering a revised budget. A new reviewed version, exact owner decision, data permission and current preflight are required before any dispatch.
+
+### 2026-12-27 EXP-115 Mini High v1.2 · Owner raises the Tinker stop · v0.24.208
+
+[Budget and release protocol](exploratory/tinker_pilot/mini_high/PLAN.md) · [Training record](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). Base `1f380ab9fa2d6ab23f83b86822856fce4e6c6239`. The private `mini-high-v1-2/budget-10` directory holds the revised arithmetic and rehearsal. Keep the original USD 8 budget record in its parent as history.
+
+**Chris's decision.** “Go ahead and raise it to $10. I approve the $1.27.” This raises the cumulative spending stop for the EXP-115 Tinker pilot to USD 10 and covers one two-path check up to USD 0.07, one conditional fit up to USD 0.60 and one conditional unguided comparison up to USD 0.60. No second attempt, unplanned work, credit purchase, provider setting change or authority over other providers. The reported balance of USD 3.61 would leave USD 2.34 if the full reserve were used. Verify the account and pending usage before release.
+
+**Checked.** The conservative carry remains USD 6.83295260. The full reserve yields USD 8.10295260, leaving USD 1.89704740 below the new stop. A separate calculation from retained totals reproduced the bounds. The synthetic release checks use the real carry and reject insufficient credit, stale spending and totals at or above the limit. Rebuilding the inputs gave the same ordered digest. The teacher, student, training and evaluation settings, frozen criteria and predictions in the previous entry stand.
+
+**Before provider work.** The budget decision precedes the new commit. Each release still requires independent review, an exact-version owner decision following review and fresh account and data checks. The earlier limited permissions for returning model-generated token IDs applied only to the completed v1.1 stages. An aligned scoring check is required before a fit, and only the verified fourth adapter is eligible for evaluation. No provider run or new result is recorded by this entry.

@@ -2,7 +2,7 @@
 
 [Prior protocol](../t1a/PROTOCOL.md) · [Notebook](../../../LAB_NOTEBOOK.md) · [Training page](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Decision log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01)
 
-**Offline preparation only.** The only instructional change is the teacher's guidance. The student receives the identical assignments in the same order. The existing spending guard blocks release even with sufficient account credit. No live request, updated model, new result or authorization comes with this revision.
+**Budget decision, December 27.** Chris raised the cumulative stop for this EXP-115 Tinker pilot from USD 8 to USD 10 and approved USD 1.27 across the three stages below. The revised teacher, student assignments, weights, order and decision rules are unchanged from the offline version at `1f380ab9fa2d6ab23f83b86822856fce4e6c6239`. The amount is reserved through evaluation. No unused allowance transfers between stages. The exact-version, data and release checks still apply.
 
 ## Evidence and scope
 
@@ -36,14 +36,14 @@ Each step records counts and each attempt's share of active tokens, in batch ord
 
 The offline budget uses the previous [pricing assumptions](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) of USD 0.15, 0.50 and 0.75 per million uncached input, sampled and trained tokens. Stress all teacher prefills at 0.75. Count every output at its limit, both anchors, discarded tokens and a full extra training position per item. Reserve USD 0.05 for storage in the fit. Require [free storage](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/) capacity for all four saves. No plan switch.
 
-| Distinct decision | Stressed USD | Proposed cap USD |
+| Stage | Stressed USD | Approved budget cap USD |
 | --- | ---: | ---: |
 | Two-path check, eight sample requests | 0.06658450 | 0.07 |
 | Sixteen attempts with teacher scores, four updates and saves | 0.57259455 | 0.60 |
 | Existing unguided comparison, 34,506 input tokens and 72 replies | 0.58117590 | 0.60 |
 | Total | 1.22035495 | 1.27 |
 
-Carry USD 6.83295260 through the v1.1 comparison. With all three caps the total would be USD 8.10295260. Even the sum of the stressed bounds takes the total to USD 8.05330755. The stop requires a total strictly below USD 8. No automatic reduction of the carry, cap or reserve is permitted. First reconcile the bill, including unposted usage, in a separately permitted account check. With the same caps, prior spending must be below USD 6.73. A documented reconciliation or a new owner budget decision would require a new reviewed release version before any live step. No approval, credit or data consent carries forward.
+Carry USD 6.83295260 through the v1.1 comparison. The full reserve brings that to USD 8.10295260, leaving USD 1.89704740 below the new stop. The stressed total is USD 8.05330755. Before scoring, require prior spending strictly below USD 8.73 and at least USD 1.27 available. Before training, include the completed scoring check and reserve USD 1.20. Reconcile usage and outstanding requests at each stage. Use the higher of the conservative carry and the verified spending estimate. Reject any total reaching USD 10. Do not change account settings, buy credit or spend the unused margin. Earlier studies, their recorded limits and other providers are unaffected.
 
 [release.py](release.py) accepts one stage and the independently checked digest of an external release record. No live CLI or real receipts are supplied. Each stage needs a clean reviewed local head, fresh independent review, subsequent exact owner decision and a current account and data-handling check in the same scope. The operator must verify provenance and actual evidence. Local hashes bind records and cannot authenticate approval. Do not reuse a review of another head. Fit also binds the completed trace on that version. The exclusive attempt directory and full reservation precede provider work. Keep interrupted attempts and hold the whole cap on uncertainty. Stop before any launch if SDK retry, telemetry, billing or privacy controls are uncertain.
 
@@ -70,4 +70,4 @@ $py = "$HOME\T3\tinker-env\Scripts\python.exe"
 python scripts/run_fast_checks.py --agent-safe
 ~~~
 
-The builder checks SDK files as local metadata and uses the [shared tokenizer loader](../t1a/design.py), which disables telemetry and network downloads before importing Transformers. After replaying scripted requests, the rehearsal checks the recorded budget block before testing valid mock receipts. The latter tests use a fictitious prior total and temporary records. No live scoring, behavior, retention, account balance or billing was verified for this version.
+The builder checks SDK files as local metadata and uses the [shared tokenizer loader](../t1a/design.py), which disables telemetry and network downloads before importing Transformers. The rehearsal tests the retained spending estimate, inadequate credit, a stale spending floor and values one nanodollar below, at and above the new stop. It uses temporary receipts and scripted clients. It cannot verify live scoring, behavior, retention, credit or billing.

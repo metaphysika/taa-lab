@@ -254,7 +254,7 @@ def test_revision(tok, packet):
                 must_fail(lambda: r.schedule(len(tok)))
 
 
-def test_gate(tok, packet, *, blocked=False):
+def test_gate(tok, packet):
     # A deliberately invalid HEAD and epoch-only times. No fixture can be a real ticket.
     with tempfile.TemporaryDirectory() as temp:
         home = Path(temp).resolve()
@@ -286,17 +286,9 @@ def test_gate(tok, packet, *, blocked=False):
         def gate(stage, h, head="offline", now=110):
             release._check(home, stage, h, head, now)
 
-        if blocked:
-            # Valid synthetic records still cannot pass the actual cumulative stop.
-            try:
-                gate("trace", fixture("trace"))
-            except ValueError as exc:
-                need(str(exc) == "reserve through evaluation", "unexpected stop reason")
-                return
-            raise AssertionError("unfunded release accepted")
         must_fail(lambda: gate("trace", "0" * 64))
         for bad in (dict(retention_accepted=False), dict(unresolved=1), dict(exclusive=False),
-                    dict(available_nano=1_269_999_999), dict(spent_nano=6_730_000_000),
+                    dict(available_nano=1_269_999_999), dict(spent_nano=8_730_000_000),
                     dict(same_provider_tokens_permitted=False), dict(rates_nano=[1, 2, 3]),
                     dict(account_scope="1"*64), dict(utc=101),
                     dict(build="mini-high-v1-1"), dict(inputs=prepare_teacher.ORIGINAL)):
@@ -478,22 +470,24 @@ def main():
         replay(tok, packet, "trace" if fault in ("shift", "last") else "fit", fault)
     must_fail(lambda: targets.inspect(tok, scripted(tok, 16001), "stop"))
     reserve = r.CAPS["trace"] + r.CAPS["fit"] + r.EVALUATION
-    need(r.PRIOR == 6_832_952_600 and reserve == 1_270_000_000 and r.STOP == 8_000_000_000,
+    need(r.PRIOR == 6_832_952_600 and reserve == 1_270_000_000 and r.STOP == 10_000_000_000,
          "reconcile and review any new budget before changing this test")
-    test_gate(tok, packet, blocked=True)
-    must_fail(lambda: r.check_room("fit", r.PRIOR, r.STOP))
-    # Positive-path receipt tests use an imaginary ledger, epoch times and no real clients.
-    with patch.object(r, "PRIOR", 6_000_000_000):
-        must_fail(lambda: r.check_room("trace", r.STOP - reserve, r.STOP))
-        must_fail(lambda: r.check_room("fit", r.PRIOR, 1_199_999_999))
-        r.check_room("trace", r.STOP - reserve - 1, reserve)
-        test_gate(tok, packet)
+    # Keep the real carry in every test. Neither extra credit nor an old ledger
+    # can override the strict cumulative stop or the reserve for later steps.
+    for stage, needed in (("trace", reserve), ("fit", r.CAPS["fit"] + r.EVALUATION)):
+        r.check_room(stage, r.PRIOR, needed)
+        r.check_room(stage, r.STOP - needed - 1, needed)
+        must_fail(lambda: r.check_room(stage, r.STOP - needed, r.STOP))
+        must_fail(lambda: r.check_room(stage, r.STOP - needed + 1, r.STOP))
+        must_fail(lambda: r.check_room(stage, r.PRIOR, needed - 1))
+        must_fail(lambda: r.check_room(stage, r.PRIOR - 1, needed))
+    test_gate(tok, packet)
     test_decisions()
     asyncio.run(test_http())
     test_bootstrap()
     report = dict(bounds={k: r.bound(k, v) for k, v in packet.items()}, inputs=r.INPUT_SHA,
                   build=r.BUILD, teacher_only=True, prior_nano=r.PRIOR, reserved_nano=reserve,
-                  blocked_by_budget=True, excess_nano=r.PRIOR+reserve-r.STOP,
+                  stop_nano=r.STOP, blocked_by_budget=False, margin_nano=r.STOP-r.PRIOR-reserve,
                   lengths=[64, 12000, 12001, 16000], simulated_updates=4, simulated_reloads=4,
                   scripted_trace_requests=8, scripted_fit_requests=32, fault_stops=faults,
                   release_guards=True, mock_http_guards=True, billing_stop=True,
