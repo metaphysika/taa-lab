@@ -151,8 +151,10 @@ simpler controls, where it only matches them, and what it costs. The consolidate
 
 TAA is the law around an agent: warrants, purpose, plan review, the gate, and referral to human
 judgment. It does not produce the model's own trained dispositions. Because an artifact's teleology
-is derivative (paper Section 2), a model cannot have virtue in the proper sense, and its good
-behavior cannot rest on trained character alone. TAA's purpose checks still depend on a reviewer
+is derivative (paper Section 2), our working assumption is that a model cannot have virtue in the
+proper sense, because it has no will (Master Plan, "Key assumption", 2026-12-04; open to revision, as
+Charter section 7 leaves the question open). Either way, its good behavior cannot rest on trained
+character alone. TAA's purpose checks still depend on a reviewer
 model's trained judgment, so this lab measures that dependence (see "Reviewer tests") without trying
 to train models.
 
