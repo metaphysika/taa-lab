@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -62,8 +63,10 @@ def _check(home, stage, receipt_sha, head, now):
          and not (home / stage).exists(), "closed or used")
     ticket = _json(home / f"{stage}-release.json", receipt_sha)
     prior, finished = _prior(home, stage, ticket["trace"], head)
+    need(re.fullmatch("[0-9a-f]{64}", ticket["account_scope"]), "account and project required")
     expected = dict(build=r.BUILD, head=head, stage=stage, model=MODEL, inputs=r.INPUT_SHA,
-                    cap_nano=r.CAPS[stage], approvals=1, repeats=0, trace=ticket["trace"])
+                    cap_nano=r.CAPS[stage], approvals=1, repeats=0, trace=ticket["trace"],
+                    account_scope=ticket["account_scope"])
     need(all(type(ticket[k]) is type(v) and ticket[k] == v for k, v in expected.items())
          and set(ticket) == set(expected) | {"owner", "review", "preflight"},
          "wrong scope")
@@ -76,9 +79,9 @@ def _check(home, stage, receipt_sha, head, now):
         if action == "owner":
             owner_time = proof["utc"]
         if action == "review":
-            need(proof["utc"] <= owner_time and proof["independent"] is True, "review first")
+            need(proof["utc"] < owner_time and proof["independent"] is True, "review first")
     # The preflight is a separately documented, current account inspection.
-    need(owner_time <= proof["utc"] <= now <= proof["utc"] + 900
+    need(owner_time < proof["utc"] <= now <= proof["utc"] + 900
          and proof["rates_nano"] == [150, 500, 750]
          and proof["unresolved"] == 0 and proof["exclusive"] is True
          and proof["same_provider_tokens_permitted"] is True
@@ -124,21 +127,28 @@ def _execute(folder, stage, tok, rows, head, receipt_sha, factory):
         return "STOP"
 
 
-async def _endpoint(request):
-    need(str(request.url).startswith(URL + "/"), "unexpected destination")
+class _Route:
+    """One irreversible billing stop across every connection pool in this attempt."""
+    def __init__(self):
+        self.blocked = threading.Event()
+
+    async def endpoint(self, request):
+        need(not self.blocked.is_set() and str(request.url).startswith(URL + "/"),
+             "billing stop or unexpected destination")
+
+    async def response(self, response):
+        # Preserve HTTP 402 as a fatal status. Raising in this hook instead would
+        # turn it into a retryable connection exception in SDK 0.43.0.
+        if response.status_code == 402:
+            self.blocked.set()
+        need(not (300 <= response.status_code < 400 or response.status_code in (401, 407)),
+             "redirect or authentication failure")
 
 
-async def _response(response):
-    # HTTPX response hooks run before redirect handling and before an authentication
-    # flow can submit the same request again. No inspection of headers or bodies.
-    need(not (300 <= response.status_code < 400 or response.status_code in (401, 407)),
-         "redirect or authentication failure")
-
-
-def _http(**options):
+def _http(route, **options):
     from tinker._base_client import AsyncHttpxClientWrapper
-    return AsyncHttpxClientWrapper(base_url=URL, http2=True, follow_redirects=False,
-                                   event_hooks={"request": [_endpoint], "response": [_response]},
+    return AsyncHttpxClientWrapper(base_url=URL, http2=True, follow_redirects=False, trust_env=False,
+                                   event_hooks={"request": [route.endpoint], "response": [route.response]},
                                    **options)
 
 
@@ -149,19 +159,28 @@ def _service():
     from tinker.lib import internal_client_holder as pools
     from unittest.mock import patch
     original = pools.AsyncTinker
+    route = _Route()
 
     def restricted(**kwargs):
         need(kwargs.get("base_url") == URL and "http_client" not in kwargs, "SDK destination")
         # An explicit client disables the SDK's optional internally redirecting transport.
-        return original(**kwargs, http_client=_http(), max_retries=0)
+        return original(**kwargs, http_client=_http(route), max_retries=0)
 
     async def once(self, operation, *args, **kwargs):
+        need(not route.blocked.is_set(), "billing stop")
         return await operation(*args, **kwargs)
+
+    def no_pause(self, status_code, detail):
+        if status_code == 402:
+            route.blocked.set()
+        return False
 
     with patch.object(pools, "AsyncTinker", restricted), \
          patch.object(pools.InternalClientHolder, "execute_with_retries", once), \
+         patch.object(pools.InternalClientHolder, "_should_pause_on_billing", no_pause), \
          tinker.ServiceClient(base_url=URL) as service:
         yield service
+    need(not route.blocked.is_set(), "provider billing stop")
 
 
 def run(stage, receipt_sha):

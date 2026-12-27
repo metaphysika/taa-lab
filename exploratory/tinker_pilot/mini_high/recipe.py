@@ -32,6 +32,8 @@ def sdk():
         ("lib/public_interfaces/service_client.py", "38b10fc9b6b18edaf764a984ddc6548dd608bc962deece60e9d7a048d5533051"),
         ("_base_client.py", "240e939381baee0c2e3508f339230d743b4aa04b42eab8e4f46deb7cf1add26c"),
         ("_client.py", "c4dfe50b3124759532055eefcb7b011190c5c4f1b7ca5378d2e4f755c3aa8d1a"),
+        ("lib/api_future_impl.py", "abdbd8cfc4a1161c611a245947ef4747cc5065d833e227f94a5fdf0cb010c686"),
+        ("lib/session_futures_poller.py", "773422ae03d86b8e4b93a99cfa71cd5d451cdc880354ef687e02d3f3288fe265"),
         ("resources/training.py", "3b77c5a74cf99b3a472200aaf8ed30caedb25b48e60242e9a64ed07e9a1ba70a"),
     ):
         need(sha((root / file).read_bytes()) == pin, "transport changed")

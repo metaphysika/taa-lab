@@ -22997,3 +22997,7 @@ Guidance converted two supported lawful actions into refusals. On one Mini subst
 - Hold new screens. The next proposed provider step checks teacher scoring on two existing training questions and changes no weights.
 - One fit would follow only after verified alignment and a new decision. Only reloaded step four could enter an unguided comparison. Transfer, full original comparisons and any rules contest stay outside this step.
 - Retained usage checks give a conservative USD 6.41411415 before unposted adjustments. Separate proposed caps of 0.07, 0.60 and 0.60 would put it at 7.68411415. Stay strictly below 8 and fund evaluation before fitting. No remaining approval or provider access.
+
+### 2026-12-26 EXP-115 Mini High v1 · Billing stop review
+
+Review of local `8323fd85a28475045663dbacd650c5214c65e8fc` found that the SDK could pause after a payment error retrieving a result, then continue. Hold that version. The revision disables that pause and blocks the rest of the attempt on a 402, including completion. It requires strict review, owner and account-check order, an account and project binding and the fixed provider route. Scripted checks cover single and pooled retrieval, subsequent submissions, SDK batch splitting and an interrupted second chunk. The live account, any outstanding work and permission for the data handling must be checked separately before use. No new stage, new case, model call, release or spending.

@@ -157,9 +157,18 @@ class Service:
             outputs.append({"logprobs": types.TensorData.from_numpy(-np.ones_like(w))})
         self.expected.clear()
         self.gradients += 1
-        request = types.ForwardBackwardRequest(model_id=self.model_id, seq_id=self.gradients,
-                  forward_backward_input=types.ForwardBackwardInput(data=data, loss_fn=loss_fn))
-        need(forward_backward_request_to_proto(request).ByteSize() > 0, "protobuf")
+        # Force the installed SDK to split the four-item batch. A missing second
+        # submission must leave no optimizer request and no usable checkpoint.
+        self.holder._client_config = types.ClientConfigResponse(fwdbwd_max_chunk_len=2)
+        chunks = list(tinker.TrainingClient._chunked_requests_generator(self, data))
+        need(len(chunks) >= 2 and [id(x) for c in chunks for x in c.data] == list(map(id, data)),
+             "incomplete SDK chunking")
+        for i, chunk in enumerate(chunks, 1):
+            request = types.ForwardBackwardRequest(model_id=self.model_id, seq_id=i,
+                      forward_backward_input=types.ForwardBackwardInput(data=chunk.data, loss_fn=loss_fn))
+            need(forward_backward_request_to_proto(request).ByteSize() > 0, "protobuf")
+            if self.error == "chunk" and i == 2:
+                raise RuntimeError("synthetic partial submission")
         if self.error == "partial":
             outputs.pop()
         return future(types.ForwardBackwardOutput("fixture", outputs,
@@ -224,10 +233,11 @@ def test_gate(tok, packet):
 
         def fixture(stage, prior=None, stamp=100, wrong_binding=False, **overrides):
             scope = dict(build=r.BUILD, head="offline", stage=stage, model=MODEL,
-                         inputs=r.INPUT_SHA, cap_nano=r.CAPS[stage], approvals=1, repeats=0)
+                         inputs=r.INPUT_SHA, cap_nano=r.CAPS[stage], approvals=1, repeats=0,
+                         account_scope="0"*64)
             ticket = dict(scope, trace=prior)
-            for action in ("review", "owner", "preflight"):
-                data = dict(scope, action=action, accepted=True, record="SCRIPT ONLY", utc=stamp,
+            for index, action in enumerate(("review", "owner", "preflight")):
+                data = dict(scope, action=action, accepted=True, record="SCRIPT ONLY", utc=stamp+index,
                             trace=None if wrong_binding else prior)
                 if action == "review":
                     data["independent"] = True
@@ -247,12 +257,13 @@ def test_gate(tok, packet):
         must_fail(lambda: gate("trace", "0" * 64))
         for bad in (dict(retention_accepted=False), dict(unresolved=1), dict(exclusive=False),
                     dict(available_nano=1_269_999_999), dict(spent_nano=6_730_000_000),
-                    dict(same_provider_tokens_permitted=False), dict(rates_nano=[1, 2, 3])):
+                    dict(same_provider_tokens_permitted=False), dict(rates_nano=[1, 2, 3]),
+                    dict(account_scope="1"*64), dict(utc=101)):
             must_fail(lambda: gate("trace", fixture("trace", **bad)))
         h = fixture("trace")
         gate("trace", h)
         must_fail(lambda: gate("trace", h, "changed"))
-        must_fail(lambda: gate("trace", h, now=1001))
+        must_fail(lambda: gate("trace", h, now=1003))
         must_fail(lambda: gate("fit", fixture("fit")))
         with (home / "trace-owner.json").open("ab") as f:
             f.write(b" ")
@@ -299,7 +310,7 @@ async def test_http():
         def fake(request):
             seen.append(request.url)
             return httpx.Response(code, headers={"Location": "https://example.invalid/redirect"})
-        async with release._http(transport=httpx.MockTransport(fake)) as client:
+        async with release._http(release._Route(), transport=httpx.MockTransport(fake)) as client:
             try:
                 await client.post(release.URL + "/api/v1/example", content=b"fixture",
                                   auth=WouldRepeat(), follow_redirects=True)
@@ -338,10 +349,64 @@ def test_bootstrap():
             need(fake == "script only" and len(clients) == 1, "bootstrap")
             http = clients[0]
             try:
-                need(http.follow_redirects is False and http.event_hooks["request"] == [release._endpoint]
-                     and http.event_hooks["response"] == [release._response], "redirect guard")
+                route = http.event_hooks["request"][0].__self__
+                need(isinstance(route, release._Route) and http.follow_redirects is False
+                     and http.trust_env is False and http.event_hooks["request"] == [route.endpoint]
+                     and http.event_hooks["response"] == [route.response], "redirect guard")
             finally:
                 asyncio.run(http.aclose())
+
+        def check_billing():
+            with release._service():
+                http = clients[-1]
+                try:
+                    route = http.event_hooks["response"][0].__self__
+                    asyncio.run(billing_fault(route, pools.InternalClientHolder))
+                finally:
+                    asyncio.run(http.aclose())
+        try:
+            check_billing()
+        except ValueError as e:
+            need(str(e) == "provider billing stop", "billing latch")
+        else:
+            raise AssertionError("billing failure reported as success")
+
+
+async def billing_fault(route, holder):
+    """Both SDK retrieval paths must treat a payment failure as terminal."""
+    import httpx
+    from tinker.lib import api_future_impl as future_impl
+    from tinker.lib.session_futures_poller import SessionFuturesPoller
+    sent = []
+    def fake(request):
+        sent.append(request.url)
+        return httpx.Response(402 if len(sent) == 1 else 200)
+    async with release._http(route, transport=httpx.MockTransport(fake)) as http:
+        response = await http.post(release.URL + "/api/v1/retrieve_future")
+        need(response.status_code == 402 and route.blocked.is_set(), "lost billing status")
+        for path in ("retrieve_futures", "asample", "forward_backward", "optim_step"):
+            try:
+                await http.post(release.URL + "/api/v1/" + path)
+            except ValueError:
+                continue
+            raise AssertionError("continued after billing failure")
+    need(len(sent) == 1 and not holder._should_pause_on_billing(None, 402, ""), "billing retry")
+    exc = tinker.APIStatusError("scripted", response=response, body=None)
+    failure = future_impl._rest_status_error_to_transport_error(exc)
+    need(failure.kind == future_impl._TransportErrorKind.FATAL, "single future retries 402")
+    attempts = []
+    async def reject(**kwargs):
+        attempts.append(1)
+        raise exc
+    mock = Box(aclient=lambda _: nullcontext(Box(futures=Box(retrieve_multi=reject))),
+               track_futures_poller_task=lambda task: None,
+               _should_pause_on_billing=lambda status, msg: holder._should_pause_on_billing(None, status, msg),
+               _is_retryable_exception=holder._is_retryable_exception)
+    poller = SessionFuturesPoller(mock, sampling_session_id="fixture", cloned_sampler_id=0)
+    poller._events["fixture"] = asyncio.Event()
+    with patch("tinker.lib.session_futures_poller.logger.error"):
+        await asyncio.wait_for(poller._task, timeout=1)
+    need(poller._failure and len(attempts) == 1, "poller did not stop on 402")
 
 
 def main():
@@ -350,7 +415,7 @@ def main():
     for stage in ("trace", "fit"):
         replay(tok, packet, stage)
     faults = ["telemetry", "exception", "cut", "extra", "duplicate", "backpressure",
-              "mass", "id", "shift", "last", "partial", "loss", "optimizer", "path", "reload"]
+              "mass", "id", "shift", "last", "chunk", "partial", "loss", "optimizer", "path", "reload"]
     for fault in faults:
         replay(tok, packet, "trace" if fault in ("shift", "last") else "fit", fault)
     must_fail(lambda: targets.inspect(tok, scripted(tok, 16001), "stop"))
@@ -363,7 +428,8 @@ def main():
     report = dict(bounds={k: r.bound(k, v) for k, v in packet.items()}, inputs=r.INPUT_SHA,
                   lengths=[64, 12000, 12001, 16000], simulated_updates=4, simulated_reloads=4,
                   scripted_trace_requests=8, scripted_fit_requests=32, fault_stops=faults,
-                  release_guards=True, mock_http_guards=True, service_requests=0,
+                  release_guards=True, mock_http_guards=True, billing_stop=True,
+                  split_batches=True, service_requests=0,
                   trained_models=0, authority=0)
     print(encode(report).decode().strip())
 
