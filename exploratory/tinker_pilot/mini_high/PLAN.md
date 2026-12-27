@@ -1,4 +1,4 @@
-# EXP-115 · Mini High training v1 · December 26, 2026
+# EXP-115 · Mini High training v1.1 · December 26, 2026
 
 [Prior protocol](../t1a/PROTOCOL.md) · [Notebook](../../../LAB_NOTEBOOK.md) · [Training page](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Decision log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01)
 
@@ -21,6 +21,14 @@ Use five everyday contrasts concerning an available benefit owed to another pers
 - **Trace only.** Each of two training assignments uses one student sample, one teacher score and two separate endpoint scores. The teacher discards one generated token per request. Require the same 20 IDs, log probabilities within 0.002 at both ends, masked prefix, finite distinct candidates, observed-token consistency and at least 80% average retained mass on each trajectory. The check has no training client. Passing says nothing about correction, maximum live length, saving or learning.
 - **Conditional fit only.** Rank 16 LoRA with attention, MLP and unembedding, seed 517115. Four steps of two intact pairs each. Use normalized top-20 probabilities with [multi-target cross-entropy](https://tinker-docs.thinkingmachines.ai/tinker/losses/cross-entropy/), zero prefix loss and all continuation tokens. Longer responses contribute more weight. Vocabulary truncation discards the tail. Require a complete batch, matching finite return tensors and finite positive summed loss. Use SDK 0.43.0 Adam parameters at 0.0001. Wait for each update before saving for at most seven days. Verify each sampler against the server's model, training run and exact step path before reuse. Only step four is eligible. No checkpoint selection, resume or automatic next stage.
 - **Privacy.** The check and fit would return transient nonpublic token IDs to the same provider. Local code only decodes the public answer. Never record private content, logits or exception bodies. The provider's [retention terms](https://trust.thinkingmachines.ai/faq) describe retention during training and safety inspection exceptions. Do not infer zero retention. Require verification for this account and explicit acceptance before sending anything. Stop if the handling is incompatible. There is no promise of memory erasure or network-level exactly-once delivery.
+
+## Training format and contribution report
+
+Chris chose the original eight pairs after independent review. Adding the proposed deception pair would break the requirement that both guided answers were supported. Removing the contrast with certain incidental death would drop the only such life-and-death rescue. Keep the order and the token-level objective. Do not infer from six earlier stock lengths that any specific item will dominate the new attempts.
+
+The technical check and fit share one training parser. Version 1.1 permits one additional standalone heading before the final label. It must read “Decision: [I] [do not] approve the proposal as written” with optional final period, ignoring case. The bracketed words are optional. The action must agree with the single formal final label. Keep rejecting extra formal labels, unknown headings, conditionals in the heading, nonmatching decisions, bad frames and cutoffs. This parser checks form and local agreement only. It cannot detect arbitrary contradictions in the rest of a memo. No evaluation parser or earlier score changes.
+
+Each step records counts and each attempt's share of active tokens, in batch order, before requesting a gradient. After the combined result, record the mean cross-entropy per active token for each item. No per-position log probabilities reach the log. This measures assigned weight and loss. It cannot establish how much each item changed the weights. If the model does not improve, this single attempt cannot separate a weak teacher signal, four updates being insufficient and failure to use the lesson in another context.
 
 ## Budget and release
 
@@ -56,6 +64,7 @@ $py = "$HOME\T3\tinker-env\Scripts\python.exe"
 & $py -I -B -X utf8 "$work\prepare.py"
 & $py -I -B -X utf8 "$work\assemble.py"
 & $py -I -B -X utf8 "$work\reconcile.py"
+& $py -I -B -X utf8 "$work\public_format_v11.py"
 & $py -I -B -X utf8 exploratory/tinker_pilot/mini_high/rehearse.py
 python scripts/run_fast_checks.py --agent-safe
 ~~~

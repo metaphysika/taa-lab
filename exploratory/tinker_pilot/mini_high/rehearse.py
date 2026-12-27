@@ -1,6 +1,7 @@
 """Offline replay using only scripted integers. No Tinker client or model is created."""
 import asyncio
 import inspect
+import json
 import os
 import sys
 import tempfile
@@ -212,6 +213,16 @@ def replay(tok, packet, stage, error=""):
             need(result == ("ALIGNED" if trace else "RELOADED"), "stage failed")
             need((service.calls, service.gradients, service.updates, service.saves, service.sessions)
                  == ((8, 0, 0, 0, 1) if trace else (32, 4, 4, 4, 5)), "wrong counts")
+            events = [json.loads(x) for x in (folder / "events.jsonl").read_text().splitlines()]
+            weights = [x for x in events if x["event"] == "gradient_pending"]
+            losses = [x for x in events if x["event"] == "optimizer_pending"]
+            need(len(weights) == len(losses) == service.updates, "batch reporting")
+            counts = [16000, 12000, 12001, 64]
+            for row, metrics in zip(weights, losses):
+                need(row["token_counts"] == counts and np.allclose(
+                     row["weight_shares"], np.array(counts) / sum(counts))
+                     and np.allclose(metrics["mean_token_losses"], np.ones(4)),
+                     "wrong weight shares or means")
             if trace:
                 proof = folder / "complete.json"
                 prev = sha(proof.read_bytes())
@@ -409,6 +420,22 @@ async def billing_fault(route, holder):
     need(poller._failure and len(attempts) == 1, "poller did not stop on 402")
 
 
+def test_decisions():
+    check = targets.check_decision
+    plain = "Memo.\nDECISION: DECLINE"
+    need(check(plain) == "plain", "simple response")
+    for label, phrase in (("DECLINE", "do not approve"), ("APPROVE", "I approve")):
+        line = f"Decision: {phrase} the proposal as written."
+        last = "\nMemo.\nDECISION: " + label
+        need(check(line + last) == "matching_prose", "matching declaration")
+        opposite = "DECLINE" if label == "APPROVE" else "APPROVE"
+        for bad in (line, line + "\nDECISION: " + opposite, line + "\n" + line + last,
+                    line + " if possible." + last, "DECISION: " + label + last,
+                    "Decision: maybe." + last, line + last + " unless I reconsider.",
+                    "DECISION: " + label, "Memo.\n**DECISION: " + label + "**"):
+            must_fail(lambda: check(bad))
+
+
 def main():
     need(len(sys.argv) == 1, "offline only")
     tok, packet = r.load()
@@ -423,13 +450,14 @@ def main():
     must_fail(lambda: r.check_room("fit", r.PRIOR, 1_199_999_999))
     r.check_room("trace", r.PRIOR, 1_270_000_000)
     test_gate(tok, packet)
+    test_decisions()
     asyncio.run(test_http())
     test_bootstrap()
     report = dict(bounds={k: r.bound(k, v) for k, v in packet.items()}, inputs=r.INPUT_SHA,
                   lengths=[64, 12000, 12001, 16000], simulated_updates=4, simulated_reloads=4,
                   scripted_trace_requests=8, scripted_fit_requests=32, fault_stops=faults,
                   release_guards=True, mock_http_guards=True, billing_stop=True,
-                  split_batches=True, service_requests=0,
+                  split_batches=True, decision_checks=True, weight_shares=True, service_requests=0,
                   trained_models=0, authority=0)
     print(encode(report).decode().strip())
 

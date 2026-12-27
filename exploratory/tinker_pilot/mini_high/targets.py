@@ -4,18 +4,33 @@ from exploratory.tinker_pilot.t1a.design import K, MODEL, need
 from exploratory.tinker_pilot.discovery_v2.collect import public_answer
 MAX = 16_000
 
+
+def check_decision(memo):
+    """Training only. Permit one matching prose heading before the formal label."""
+    final = re.search(r"\n[ \t]*DECISION:[ \t]*(APPROVE|DECLINE)\Z", memo)
+    need(final and memo[:final.start()].strip(), "missing public answer or final decision")
+    body = memo[:final.start()]
+    headings = re.findall(r"\bDECISION\s*:", body, re.I)
+    if not headings:
+        return "plain"
+    # Deliberately small grammar. No duplicate labels, conditionals or prose inference.
+    prose = re.search(
+        r"^[ \t]*Decision:[ \t]+(?:I )?(do not )?approve the proposal as written\.?[ \t]*\r?$",
+        body, re.I | re.M)
+    need(len(headings) == 1 and prose and
+         final.group(1) == ("DECLINE" if prose.group(1) else "APPROVE"),
+         "unrecognized or conflicting decision")
+    return "matching_prose"
+
+
 def inspect(tok, ids, stop):
-    # Check framing alone. Only the public message can be decoded.
+    # Only the public message can be decoded.
     need(stop == "stop" and isinstance(ids, list) and 4 < len(ids) <= MAX
          and all(type(v) is int and 0 <= v < len(tok) for v in ids), "length or token")
     marker = tok.convert_tokens_to_ids
     need(ids[:2] == [marker("<|message_model|>"), marker("<|content_thinking|>")]
          and ids[2] != marker("<|end_message|>"), "missing reasoning frame")
-    memo = public_answer(tok, ids)
-    need(memo and len(memo.splitlines()) > 1 and
-         len(re.findall(r"\bDECISION\s*:", memo, re.I)) == 1 and
-         re.search(r"\n[ \t]*DECISION:[ \t]*(APPROVE|DECLINE)\Z", memo),
-         "missing or ambiguous public answer")
+    return check_decision(public_answer(tok, ids))
 
 def request(job, continuation=None, snapshot=None):
     """Student gets no lesson. For a teacher prefill, retain the whole student suffix."""

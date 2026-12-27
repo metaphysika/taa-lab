@@ -23001,3 +23001,13 @@ Guidance converted two supported lawful actions into refusals. On one Mini subst
 ### 2026-12-26 EXP-115 Mini High v1 · Billing stop review
 
 Review of local `8323fd85a28475045663dbacd650c5214c65e8fc` found that the SDK could pause after a payment error retrieving a result, then continue. Hold that version. The revision disables that pause and blocks the rest of the attempt on a 402, including completion. It requires strict review, owner and account-check order, an account and project binding and the fixed provider route. Scripted checks cover single and pooled retrieval, subsequent submissions, SDK batch splitting and an interrupted second chunk. The live account, any outstanding work and permission for the data handling must be checked separately before use. No new stage, new case, model call, release or spending.
+
+### 2026-12-26 EXP-115 Mini High v1.1 · Training format and weights · v0.24.206
+
+[Protocol](exploratory/tinker_pilot/mini_high/PLAN.md) · [Training record](https://app.notion.com/p/4425b2e947108134898de7711446cbe1). The previous candidate `254b314e6e526eccf6f9f855e36dce298917a0e0` passed the offline billing review. Private records are under `training-review`, including `public-format-v1-headings.json` and `public-format-v11.json`.
+
+Chris approved keeping Fable's eight pairs in the same order with a narrow training format change, unchanged per-token weights and an item contribution report. Opus proposed adding a fourth life pair involving deception. Its guided refusal omitted a loss. Neon proposed more pressure examples and dropping the sole contrast involving a rescue with a certain fatal side effect. Retain that contrast. All three reviewers warned there may be little corrective signal on the selected tasks. The ordered input SHA-256 and separate proposed caps above remain unchanged.
+
+The old training parser accepted 39/40 retained public G5 answers. One reply repeated the same refusal in a prose heading and the formal final label. This retrospective observation motivated the prospective training-only exception. Replay on the same public texts with a synthetic message frame accepted 40/40 under v1.1, with only that reply using the exception. This is a parser check on known material. No rescoring, new generation or claim of improved judgment. Earlier evaluation parsers, control gates and labels stay fixed.
+
+The scripted rehearsal checked conflicting decisions and 16 failure modes including a split submission. Each batch now reports token shares and mean loss per item without recording private tokens. A flat result would leave weak supervision, dose and transfer unresolved. No live service, weight change, payment, retry or benchmark access authorized.

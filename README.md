@@ -1,6 +1,6 @@
-# TAA Lab (v0.24.205)
+# TAA Lab (v0.24.206)
 
-[EXP-115 Mini High training](exploratory/tinker_pilot/mini_high/PLAN.md) adds a guarded two-path scoring check, a conditional four-update trainer and a scripted offline rehearsal. No live stage is approved.
+[EXP-115 Mini High training](exploratory/tinker_pilot/mini_high/PLAN.md) adds a guarded two-path scoring check, a conditional four-update trainer and a scripted offline rehearsal (v0.24.205). The training parser now accepts a matching prose heading and the trainer reports each attempt's share of the loss weight (v0.24.206). No live stage is approved.
 
 [EXP-115 Test 1a](exploratory/tinker_pilot/t1a/PROTOCOL.md) prepares the Mini teaching and learning checks offline (v0.24.203) and verifies the custody of individual reader ballots (v0.24.204). No run is approved.
 

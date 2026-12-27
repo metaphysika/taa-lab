@@ -15,7 +15,7 @@ CAPS = {"trace": 70_000_000, "fit": 600_000_000}
 EVALUATION, STORAGE = 600_000_000, 50_000_000
 RANK, SEED, LR, TTL = 16, 517115, .0001, 604800
 BATCH, STEPS = 4, 4
-BUILD = "mini-high-v1"
+BUILD = "mini-high-v1-1"
 
 
 def sdk():

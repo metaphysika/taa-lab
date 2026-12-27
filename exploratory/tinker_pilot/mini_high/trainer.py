@@ -98,14 +98,14 @@ def _trajectory(tok, job, student, teacher, seen, trace):
     reply = student.sample(targets.request(job, snapshot=student.path), seen, len(tok))
     seq, = reply.sequences
     ids = seq.tokens
-    targets.inspect(tok, ids, seq.stop_reason)
+    form = targets.inspect(tok, ids, seq.stop_reason)
     scores = teacher.sample(targets.request(job, ids), seen, len(tok))
     datum = targets.targets(job, ids, scores, len(tok))
     if trace:
         for offset, req in zip((-len(ids), -1), targets.anchors(job, ids), strict=True):
             targets.check_anchor(scores, teacher.sample(req, seen, len(tok)), offset)
     values = scores.topk_prompt_logprobs_np.logprobs[-len(ids):].astype(np.float64)
-    return datum, len(ids), float(np.exp(values).sum(axis=1).mean())
+    return datum, len(ids), float(np.exp(values).sum(axis=1).mean()), form
 
 
 def _base_trainer(service):
@@ -127,16 +127,26 @@ def _update(trainer, step, batch, event):
     from tinker import types
     import numpy as np
     need(len(batch) == r.BATCH and 1 <= step <= r.STEPS, "batch coverage")
-    event("gradient_pending", step=step)
+    # One unit of loss weight per active token. Report the input share, which
+    # cannot establish the relative size or direction of the actual gradient.
+    counts = [int(np.count_nonzero(d.loss_fn_inputs["weights"].to_numpy().sum(axis=1)))
+              for d in batch]
+    need(min(counts) > 0, "empty training item")
+    event("gradient_pending", step=step, token_counts=counts,
+          weight_shares=[n / sum(counts) for n in counts])
     result = trainer.forward_backward(batch, loss_fn="cross_entropy").result(timeout=900)
     need(len(result.loss_fn_outputs) == r.BATCH, "partial gradient")
     loss = result.metrics["loss:sum"]
     need(type(loss) in (int, float) and math.isfinite(loss) and loss > 0, "invalid loss")
-    for datum, out in zip(batch, result.loss_fn_outputs):
+    mean_losses = []
+    for datum, out, n in zip(batch, result.loss_fn_outputs, counts, strict=True):
         logp = out["logprobs"].to_numpy()
-        need(logp.shape == datum.loss_fn_inputs["weights"].to_numpy().shape
+        weights = datum.loss_fn_inputs["weights"].to_numpy()
+        need(logp.shape == weights.shape
              and np.isfinite(logp).all() and (logp <= .002).all(), "bad gradient response")
-    event("optimizer_pending", step=step, loss_sum=loss)
+        mean_losses.append(float(-np.sum(weights * logp, dtype=np.float64) / n))
+    need(all(math.isfinite(x) for x in mean_losses), "bad item loss")
+    event("optimizer_pending", step=step, loss_sum=loss, mean_token_losses=mean_losses)
     ok = trainer.optim_step(types.AdamParams(learning_rate=r.LR)).result(timeout=900)
     need(isinstance(ok, types.OptimStepResponse)
          and all(math.isfinite(v) for v in (ok.metrics or {}).values()), "optimizer failure")
@@ -162,9 +172,9 @@ def _run(service, tok, stage, rows, event):
     steps = 0
     for index, job in enumerate(rows, 1):
         event("request_pending", index=index, reserve_nano=r.cost(stage, job))
-        datum, n, coverage = _trajectory(tok, job, student, teacher, seen, trace)
+        datum, n, coverage, form = _trajectory(tok, job, student, teacher, seen, trace)
         total += r.cost(stage, job, n)
-        event("validated", index=index, output_count=n, coverage=coverage)
+        event("validated", index=index, output_count=n, coverage=coverage, decision_format=form)
         if not trace:
             batch.append(datum)
             if len(batch) == r.BATCH:
