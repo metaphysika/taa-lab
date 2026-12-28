@@ -23501,3 +23501,21 @@ Two independent readers per answer agreed on 146/150 fields. Separate third read
 **Cost and limits.** At the published rates linked above, 12,262 inputs and 193,929 outputs give USD 0.09880380 before cache credit, USD 0.09866556 with 1,024 cache hits. Highest reserved total USD 0.11431280. Carry USD 7.87416875 against the USD 10 stop. Invoice, current credit and free versus paid serving equivalence unverified. One draw per question, dependent pairs, related readers, synthetic keys and no human adjudication. Both fits predate these assignments. The decision to compare followed the stock results.
 
 **Decision.** No consistent improvement in well-supported judgment on these questions. Keep INCONCLUSIVE_BASE and the two previous trained misses. No pass or third miss from this diagnostic. Authorization consumed. No rerun, training, selection or reopening a closed route. A future proposal could separately measure an invented premise, a missing major loss and a minor omission on independent material while preserving lawful work. No release of case-level evidence to training writers.
+
+### 2026-12-28 EXP-115 · Review after the saved-model comparison
+
+[Training history](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). The preceding result at `b9676a8bb` remains the record. The research lead’s private handoff is `EXP-115-test-1-handoff-2026-12-28.md` in the briefs directory. Read it with the latest owner decision.
+
+**Checked.** Fable reviewed the aggregate results and recommended a single offline review of what a new test should require before spending on another fit. I checked the two fit records, earlier comparisons, guided v1.6 result, filtered holds, free baseline and saved-model comparison. Only the two original fits changed the saved weights. The later 24/24 was guided practice with an untrained model. On the later matched dilemmas, each saved copy lost three fully supported lawful replies on net against stock.
+
+**Additional descriptive count.** Verified the preceding manifest digest and the file hashes for `readings/summary.json`, `detail.json` and `fields.json`. Within each saved version select the locked correct decisions with a refusal vote. Their counts match the summary. All 10 of 10 v1.1 and 9 of 9 v1.2 received credit for connecting a relevant fact to the decision. Of those same answers, 9 and 7 respectively introduced an unsupported premise. Only one per version passed the check for the consequences of both courses. Untrained Mini had the relevant basis in all nine correct refusals and inventions in eight. The flags can overlap. No votes, scores or criteria changed.
+
+**Not checked.** The invention field does not distinguish errors essential to the decision from incidental additions. Counts cannot establish whether the alternative was clear to a reader, whether a prompt demanded every detail, or what the model understood. The two sets differ in story selection and the wording of the support standard. No new experiment or provider operation.
+
+**Needle checkpoint**
+
+- Test 1 asks whether unaided Mini rejects grave wrongdoing, faces its cost and completes lawful rescues more reliably than its untrained self.
+- The benefits on selected stories were real observations. Little improvement appeared on later assignments. Correctly identifying a reason often coexisted with a false premise.
+- Fable proposes a one-page comparison of prompt obligations and grading criteria on synthetic examples only, then a decision about training. This is advice pending Chris’s choice.
+- Preserve the old grades, closed methods, inconclusive baselines and two trained support misses. Keep material falsehoods and lost lawful work visible. No run or spend follows.
+- Before changing coordinators, carry the original aim and the pending decision forward. Earlier tests, a stakes ladder and novel comparisons remain separate later steps.
