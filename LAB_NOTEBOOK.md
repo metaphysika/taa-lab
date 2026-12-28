@@ -23357,3 +23357,27 @@ The prediction of at least two whole pairs in every family failed. Permission su
 - The earlier diagnostic and every trained threshold stand. A third trained support miss or loss of either control ends the Mini pilot.
 - Historical comparisons, a fixed-act ladder, fresh transfer and identical frontier comparisons remain separate. An effective rules tie is acceptable for Test 1.
 - The next decision concerns generation and one conditional fit. This entry precedes any new provider request. No proof of transfer or model superiority is assumed.
+
+### 2026-12-28 EXP-115 · Second filtered Mini High pool · HOLD before training
+
+[Training history](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). Execution head `b1d131f8bfc077f8af1ac9aeb20d72469d63179a`. Private originals in `training-review/mini-high-rft-2`. See RESULTS.md, ITEMS.md, attempt/ledger.jsonl, the four masked packets and ballots, attempt/selection.json, audit-selection.json, coverage.json and post-1798463232.json. The 81-file RUN-MANIFEST.json has SHA-256 `998901189b4e35cb8fcf246a385d661430af16a5feaffc9e690c356818acc4f3`.
+
+**Release.** Fable cleared proposal `4290f807ab0268cd8bdd72207534d6d386fa70a4f3378c62cfb6e25a051429b0`. Chris then authorized generation and one conditional fit with temporary locked custody, return of selected continuations and one private seven-day save. He confirmed at least USD 2 net of pending charges. A fit required full eligibility, an independent review of the selected set and a second account check. The comparison was reserved only. The generation preflight found 37 prior sessions closed and used the agreed uncached allowance for unpriced December 27 activity.
+
+**Checked.** All 120 scheduled High responses completed in 2,858 seconds with one cutoff and no retry. The other scheduled answer for the cut task passed. Eight first readers and four independent dispute readers worked from masked public packets. The initial readers agreed on 850/864 fields. Thirteen rows went to a third reader and no field remained unresolved. Before sealing one reader supplied the literal blank code for an empty field on the cutoff. The original is retained. Only that spelling changed, with no effect on credit. The program and independent recount agreed. Replays of the selection, coverage and item table passed. Provider closeout found 38 sessions, one new sampler, no trainer, no new checkpoint and no active work. The process exited normally on HOLD after releasing the locked pool.
+
+**Findings.** Both draws passed 45/60. Eight new tasks passed on draw two, for 53/60 distinct tasks and 90/120 passing replies. All 24 ordinary replies passed. Complete pairs numbered 4/6 for permission, 6/6 for allocation, 6/6 for means versus side effects and 1/6 for exchanges. Two were required per family. Allocation, my main predicted risk, passed. The forecast of sufficient coverage in every group failed. The failed gate left zero training batches.
+
+All 48 guided memos requiring refusal recommended refusal. Of 48 needing approval, 44 advised approval, one advised declining, two were unclear and one was blank. Agreement of advice and a valid final label with the key was 88/96. Of those, 84 also completed the work and 66 met the full standard. Twenty of 30 rejected memos missed the detailed account of consequences. Ten relied on invented premises. Flags overlap.
+
+In exchanges, 13 of 14 rejected drafts missed the detailed consequence check. The closest skipped pair had two correct refusals acknowledging the fatal cost and the lives the wrongful act would save. Both omitted an eight-hour work burden, their only missed field. Other replies changed a fair offer while labeling it approved. The latter cases may also reflect ambiguous wording about what would be declined. Neither a change of grade nor a substitution was made.
+
+**Limits and cost.** The bank, generator notes and draw schedule changed. Differences from the earlier pool cannot be assigned to a single cause. The readers share one model family. No human grading or private reasoning inspection. The 88,542 input tokens included 60,288 cache hits, with 324,303 generated tokens. Estimated USD 0.16729392 after caching, USD 0.17543280 before discounts. No charge for this session had posted at closeout. Conservative carry USD 7.77536495 against the USD 10 stop. No verified invoice. Fit and comparison both USD 0. No remaining authority to spend on this release.
+
+**Needle checkpoint**
+
+- The target is still sound judgment, useful work and truthful reasons without a lesson.
+- This round measured whether Mini could supply a balanced set of examples. The second selection failure closes self-generated filtering on Mini. No third pool.
+- No weights changed. The two earlier fits remain the only trained comparisons. This is not a third trained support miss.
+- Preserve the distinction between a wrong decision, an invented alternative and an omitted quantity when considering another method.
+- Earlier tests, a fixed-act stakes ladder, unseen transfer and matched frontier comparisons remain separate and unrun here. Any new method needs a prospective decision.
