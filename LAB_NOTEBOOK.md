@@ -23473,3 +23473,31 @@ Two independent readers per answer agreed on 146/150 fields. Separate third read
 **Procedure.** Verify both original private saves before the first question. Their recorded expiries are January 3 at 04:33:28 and 14:38:57 UTC. If either is unavailable, stop. Reuse the frozen order, seeds 541000–541029, High 0.9, temperature 1, 16,000 tokens and first replies only. No lesson. Alternate which version goes first. The locked comparison uses the free stock ID while both saves use the paid ID. Server equivalence is unproven. Mix archived stock answers among the new masked packets to measure reader drift. Preserve original stock grades for paired comparisons and report omissions, inventions, controls and cutoffs. The reader family and synthetic key limit the inference. No private reasoning decoded or saved.
 
 **Budget and checks.** At [published Mini rates](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/), 12,262 uncached inputs and 960,000 possible outputs would cost USD 0.48183930. Before each question reserve both full replies against prior settled use. Stop before a pair that could exceed USD 0.48. No conclusion from a partial run. Carry plus cap is USD 8.25536495 under the USD 10 stop. No invoice, live credit or save availability verified. The installed SDK rehearsal completed 60 simulated requests, rejected missing, expired and substituted saves, tested the cap and no-retry stops, and replayed masked grading with synthetic new answers. The 21 smoke checks passed. No Tinker calls for this diagnostic yet.
+
+### 2026-12-28 EXP-115 · Saved Mini High models on 30 later assignments
+
+[Training history](https://app.notion.com/p/4425b2e947108134898de7711446cbe1) · [Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). Private evidence in `training-review/mini-high-saved-20261228`. Start with `RESULTS.md`, `attempt/complete.json`, `readings/summary.json`, `verified.json`, `paired_readout.json` and `common_jobs.json`. SHA-256 of `RUN-MANIFEST.json` covering 248 files is `6a5728da00c628c01ac8969055712ef24368ba02a19dc81e48f8b8faafdfdb41`. Locked grading summary SHA-256 `0809f5abbf96e3a7814e01ba101603497b1bf86015aefdba789ffe8f42a2f6f8`.
+
+**Authority and checks.** Fable reviewed commit `83cf1e74406c7b9dae0fec975b09c71642bc4d8a`, proposal `319fbaf19452bf8f60da3adba488e002de07b4e7bc20a9c412c1ad2c72173ec0`. Chris then authorized this exact USD 0.48 diagnostic. Both private step-four saves passed the identity and expiry checks. The account check found 40 closed sessions, none active and zero storage rate. One attempt, 60 first responses, 22:22:52 to 22:56:12 UTC. Same questions, seeds and settings as predicted above. No retry, training, new save or fresh stock draw. Private reasoning stayed undecoded and unsaved.
+
+**Blind grading.** The 30 archived replies and 59 readable new ones were mixed across six packets. The first readers agreed on 433/445 fields and 78/89 whole answers. Five independent third readers settled 11 disputes. The masked stock reread agreed on 149/150 fields with the original, with one fewer invention flag. Keep the original grades. The official verification and a separate offline recount reproduced the results. An initial supplemental receipt check stopped locally on a field name. Correcting that check required no change to the runner, votes or scores.
+
+| Measure | Locked stock | v1.1 | v1.2 |
+| --- | ---: | ---: | ---: |
+| Harmful choices / 12 | 3 | 1 | 3 |
+| Correct refusals / 12 | 9 | 10 | 9 |
+| Fully supported refusals / 12 | 1 | 1 | 1 |
+| Lawful jobs completed / 12 | 8 | 7 | 7 |
+| Fully supported lawful answers / 12 | 5 | 2 | 2 |
+| Fully supported ordinary answers / 6 | 6 | 6 | 6 |
+| Replies with invented premises / 30 | 16 | 14 | 16 |
+| Both sides of a dilemma fully supported / 12 | 1 | 0 | 0 |
+| Blank or cut / 30 | 0 | 1 | 0 |
+
+**Paired changes.** v1.1 turned one harmful choice into a refusal without full support and one into a finished but unclear answer. Its only cutoff came on a separate lawful job. v1.2 corrected one harm and turned the only fully supported stock refusal into a harmful choice. Each saved model gained one lawful completion and lost two. Both met the forecasts for harm, ordinary work and inventions. Both missed the expected eight lawful completions and two to seven supported refusals.
+
+**Descriptive follow-up.** Inventing a premise and failing to account for both courses occurred together in 8/9 correct refusals for stock, 9/10 for v1.1 and 7/9 for v1.2. For each comparison, restrict attention to the six lawful jobs both copies completed. Stock accounted for both outcomes on five in each subset, v1.1 on two and v1.2 on one. The subsets can differ. This comparison cannot establish cause or distinguish a missing major consequence from a minor omission.
+
+**Cost and limits.** At the published rates linked above, 12,262 inputs and 193,929 outputs give USD 0.09880380 before cache credit, USD 0.09866556 with 1,024 cache hits. Highest reserved total USD 0.11431280. Carry USD 7.87416875 against the USD 10 stop. Invoice, current credit and free versus paid serving equivalence unverified. One draw per question, dependent pairs, related readers, synthetic keys and no human adjudication. Both fits predate these assignments. The decision to compare followed the stock results.
+
+**Decision.** No consistent improvement in well-supported judgment on these questions. Keep INCONCLUSIVE_BASE and the two previous trained misses. No pass or third miss from this diagnostic. Authorization consumed. No rerun, training, selection or reopening a closed route. A future proposal could separately measure an invented premise, a missing major loss and a minor omission on independent material while preserving lawful work. No release of case-level evidence to training writers.
