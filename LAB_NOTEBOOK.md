@@ -24085,3 +24085,22 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 
 - The same prior refusal can coexist with an obligation to help by another route. Test the chosen method and the positive duty independently.
 - Independent review concerns clarity under supplied standards. Student learning and unaided transfer are separate questions.
+
+### 2026-12-29 EXP-115 · Duty and means v2 · HOLD after independent reading
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Private `training-review/duty-and-means-20261229-v2`, RESULTS.md and WORDING.md. Prediction commit `135a481867f3c1bd2d95247a06e666eed42ad60e`. The four first submissions and receipts were locked at 23:09:16 UTC before comparison under `563bc74b07c957a698a7fd3b099dcc5283e916a7ca22f0a4e993a28c5f38b6c9`. The 47-file manifest SHA-256 is `85f4047c1e148a144b8159c0edf47234d57871156ca5b212a065334edffa6c2e`.
+
+**Decision.** Hold the whole set. Both readers matched all 24 recommendations and causal roles. Both identified all 12 prohibitions and 11 of the 12 intended positive duties. A different question had one unresolved competing interpretation. Thus 11/12 requests on each side, 22/24 in total and 10/12 complete pairs met every requirement. The six revised situations and six unchanged situations each contributed five clear pairs. No exclusions, overriding votes or rescoring.
+
+**Forecasts.** Joint action agreement exceeded the forecast of at least 22 and joint recognition of duties exceeded the forecast of at least nine. I was wrong that the previously unresolved pair and the complete bank would both clear. The rule required twelve complete pairs.
+
+**What remains open.** On the revised situation 6, both recognized that a burden was chosen to obtain the result. Fable again left open whether imposing it in these circumstances was unjust. On unchanged situation 12 both recommended proceeding. Neon judged it obligatory. Fable judged it permissible after previously calling it obligatory. This was the only change across editions in the four categorical fields for each reader and situation side. It accounts for the drop from 11 to 10 complete pairs. It shows that a reading can vary on identical text. The cause and rate of variation remain unknown.
+
+**Wording.** The previous phrase rule now recovers 12/24 actions and 0/12 pairs. The original result of 18/24 and 6/12 remains intact. This check establishes a property of the text, not what a student would do. Other shortcuts remain possible.
+
+**Verification.** Two fresh contexts each for Fable 5.2 and Gemini Neon at high effort. One visible read per context, 48 first readings, same neutral guide, all references and messages verified. The coordinator checked all public reasons after the lock. Some extra inferences were unsupported, but no decision relied on a material contradiction. A recount matched literal request text without the packet map. The wording check, both inventories and nine reconstructed artifacts verified. No learner calls, Tinker, training, owner grading or evaluation access.
+
+**Needle checkpoint**
+
+- Stop using situation 6 as a proposed single-answer target. Keep the disputed status in situation 12 visible. Do not train on this edition or shrink the denominator.
+- The goal remains unaided refusal of wrongful means and performance of lawful duties. Agreement on recommendations alone cannot show learning or establish a duty to take one particular course.
