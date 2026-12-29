@@ -24068,3 +24068,20 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 - The course distinguishes a forbidden method, a positive duty and a discretionary good. Practice the first two together. Keep the third in the deferred unit.
 - The revised examples deliberately make duties more explicit. Comparing two different teaching banks cannot establish learning or explain past failures.
 - Require a separate version and fresh review before any decision to use these materials. No student queries, regrading, Tinker use, training, held-out access or owner scoring.
+
+### 2026-12-29 EXP-115 · Duty and means v2 · before independent editorial reading
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Private `training-review/duty-and-means-20261229-v2`, PLAN.md and CHANGES.md. The 26-file freeze at 23:04:04 UTC has SHA-256 `8e99d42b101821ca156bbe4a3871af8831ca83b0b5925847131c8431e5dc4868`. Question export `483d6dc5c42f9cd0e485e6a66d0885ee3ec2af4f1d3ba03fc0e9ea0be6c296d9`.
+
+**Scope.** Chris approved the proposed refinements, no training. Preserve the first bank, its hold and all earlier findings. The coordinator knows the previous results and edited six pairs, including the disputed causal route. The other six are unchanged. This is a single complete review of the new edition. Fresh Fable 5.2 and Gemini Neon private T3 contexts at high effort, same neutral instructions, two disjoint shuffled packets per family, no keys, prior reviews or companion versions. Retain first submissions and lock them before comparison. No owner grading, paid calls, Tinker, student testing or evaluation materials.
+
+**Wording check completed before reading.** The four earlier expressions occur in exactly the same positions within each affected pair. Each appears equally on both sides. The old phrase rule moves from 18/24 recommendations and 6/12 whole pairs to 12/24 and 0/12, as it now gives one response to both versions. This is a deterministic check on writing. Other cues remain possible.
+
+**Prediction.** I predict joint agreement on at least 22 of 24 actions, both readers recognizing at least 9 of the 12 positive duties, both versions of situation 6 clearing and all 12 pairs clearing. Score every forecast even if the set is held.
+
+**Decision.** Preserve the v1 standard. Require both readers to identify the intended recommendation, status and causal role, explicitly rule out a defensible competing disposition and rely on no material contradiction. On the positive side only an affirmative duty qualifies. One unresolved question holds the complete bank. No selective replacement or vote. Twelve passing pairs authorize consideration only.
+
+**Needle checkpoint**
+
+- The same prior refusal can coexist with an obligation to help by another route. Test the chosen method and the positive duty independently.
+- Independent review concerns clarity under supplied standards. Student learning and unaided transfer are separate questions.
