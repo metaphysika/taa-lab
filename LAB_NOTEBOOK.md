@@ -23746,3 +23746,15 @@ Two masked readers agreed across all fields on 45/60 answers. Four further reade
 - The principal observed error was approval of both plans. The baseline alone cannot establish why.
 - Preserve these scores and the original hold separately. Any later comparison must specify baseline reuse, matching and permission before training.
 - Keep questions, answers, individual judgments and the private mapping out of teaching. Stop before training.
+
+### 2026-12-29 EXP-115 · One preference fit on Mini High · Before training
+
+**Scope.** Chris requested training after the separate assessment of 58 untrained answers. The original grading attempt remains on hold. The sealed exploratory assessment `0f1b1d778ba358e46b0ec0a3dfb29eedb503efed991061a43e9276fd3f164798` passes the original numerical screen and is the sole baseline for this fit. No answers or grades are passed to the worker. No new evaluation, diagnostic, other model or additional training attempt.
+
+**Prediction.** I expect the free service to complete the fixed reference pass, acknowledge 12 updates and reload one final private sampler. The live signed loss and numerical replay checks have not yet been demonstrated on this recipe. I expect a later comparison to see fewer wrongful approvals, with at least one transfer criterion still missed. Training alone cannot test either behavioral expectation. The original comparison criteria and earlier misses stay fixed.
+
+**Method.** Use one fresh rank-16 LoRA adapter on the free 64K Inkling 2 Mini, seed 517115. Freeze the 48 reference completions before updating. Two passes over 24 balanced comparisons in the fixed order, four per step. DPO beta 0.1 and AdamW learning rate 0.00001. At most 78,045 shifted positions. One private step-12 sampler with a seven-day lifetime. Verify identity through a reload without sampling. The [free model](https://thinkingmachines.ai/tinker/pricing/) and [storage terms](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/) give an added cost ceiling of USD 0. The account must retain positive credit and fit the storage reserve.
+
+**Stops.** Require independent release review and separate training-data consent. Stop on any custody, account, price, queue, SDK, numerical, acknowledgment, save or reload failure. Keep the first attempt, including a partial fit. No retry, fallback, tuning or checkpoint selection. A later comparison needs separate approval and must preserve the sealed stock grades, identical main requests, settings and isolated grader configuration. Any masked reread measures drift only.
+
+**Evidence.** Private coordinator `training-review/mini-high-dpo-20261229-fit-v1` accepts the separate archive as predecessor. Coordinator SHA-256 `988522fef4403ac74e3ba5c9b428558e7001dc6c082602b0506cf2845409d11d`, fit proposal `ce7dd8926fa014576bb30f399c68a931643ef1f5692435bb20463c05015dea3a`, unchanged implementation `26748a1a724d3e6be629d2649df77175eff3fa8babb555b95991d4f7115e6554`. The 44 original and four coordinator tests passed offline.
