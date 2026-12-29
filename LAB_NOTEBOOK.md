@@ -23621,3 +23621,11 @@ Two masked readers agreed across all fields on 45/60 answers. Four further reade
 - Close the Mini pilot and retain the fourth save's result. No further run is authorized.
 - The comparison used the exploratory entry rule chosen after the baseline counts were known. This result covers one small comparison.
 - The original benchmarks, stakes ladder, unfamiliar cases and frontier comparisons remain downstream of a working model.
+
+### 2026-12-28 EXP-115 · Free Mini compatibility check · Prediction
+
+**Decision.** Chris chose to investigate the earlier token scoring method with the improved lesson, then explicitly asked to run the free compatibility check. This is one technical check on unrelated text. The three trained support misses and the closed pilot stand. No lesson, test questions, prior replies, model fit or evaluation. The private evidence folder is `training-review/mini-high-free-compat-20261228`.
+
+**Prediction.** I expect the exact free Mini sampler to score the four fixed color tokens in a short continuation with 20 alternatives per position. Check the first and last positions separately. Require the same IDs, log probabilities within 0.002, zero prompt weight, normalized target weights and average top-20 probability mass of at least 0.80. I expect the same free model on a fresh rank-16 client to return a finite forward-only cross-entropy result with all 20 scores per input position and a loss that agrees with the weighted sum. A shape, alignment or numeric failure defeats the corresponding prediction. A service or account stop leaves compatibility unresolved.
+
+**Limits.** Three scoring requests, each with one discarded output token, and one forward-only request. Verify the free model identity, account scope, closed sessions and free storage before the check. The [published rates](https://thinkingmachines.ai/tinker/pricing/) give a USD 0 ceiling. No paid fallback, gradient, optimizer step, checkpoint, retry or automatic follow-up. Pin and independently review the exact implementation before dispatch. Only aggregate technical evidence may be retained.
