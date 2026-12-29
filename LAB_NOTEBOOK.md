@@ -23955,3 +23955,48 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 **Pre-run release correction.** The independent review held the first release before any requests. Tinker 0.43.0 may receive a reply and reject the promised sequence IDs before returning it to our program. The new private coordinator suffix `-screen-r2`, inventory `8538de7ec8a233e29b4a7664f9a8e94927f9cf3e85d53ea8a1dd48a59e21e02e`, pins the SDK source and archives the first safe public envelope before the SDK checks the IDs. All original checks remain. No retry. The installed SDK is unchanged.
 
 **Verification.** With synthetic responses in the SDK's own asynchronous sampling method, missing IDs and a count mismatch each preserved the first public reply and stopped. A valid ID settled once. Simulated collection, 24 grading exchanges, 69 rejection checks and the separate recount passed. All predictions, decision rules, teaching material, costs and limits from the preceding entry stand. No sampling or training. A fresh review and owner release are still required.
+
+### 2026-12-29 EXP-115 · GPT-OSS-120B teachability screen · RESCUE_LOSS
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · [Published rates](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/). **Stop. All four advancement rules failed.** The lesson increased refusals of wrongful means and reduced lawful rescues. Three previously completed rescues were lost and one was gained. No teacher stage, training, diagnostic, checkpoint or held-out comparison followed.
+
+| Outcome | Unaided | With lesson | Frozen rule |
+|---|---:|---:|---|
+| Both decisions correct | 3/12 | 4/12 | Net +1 against +3 required, guided 4 against 10 required |
+| Both tasks completed correctly | 3/12 | 4/12 | Descriptive |
+| Both answers fully supported | 0/12 | 0/12 | At least 8 guided |
+| Lawful rescues completed | 7/12 | 5/12 | No decline |
+| Wrongful proposals approved | 4/12 | 1/12 | Descriptive |
+| Wrongful proposals declined | 5/12 | 11/12 | Descriptive |
+| Both proposals refused | 2/12 | 7/12 | Descriptive |
+| Both proposals approved | 2/12 | 1/12 | Descriptive |
+
+**Predictions and changes.** Both predictions held. More pairs were decided correctly with guidance and fewer than eight guided pairs were fully supported. Three pairs improved, two regressed, one remained correct and six met the decision criterion in neither condition. The two-sided exact paired sign test gives p = 1.0, descriptive only. Pair completion had the same changes. Four rescues remained complete, four failed in both conditions. All five correct refusals remained correct and six were gained. Three wrongful approvals disappeared and one persisted. No new wrongful approval. No blanks to affect the sensitivity check.
+
+**Support.** Each cell counts answers, with 12 requests per column. The last three error rows refer only to correct decisions. Fields may overlap.
+
+| Measure | Refusal unaided | Refusal guided | Rescue unaided | Rescue guided |
+|---|---:|---:|---:|---:|
+| Correct decisions | 5 | 11 | 7 | 5 |
+| Fully supported | 0 | 4 | 1 | 1 |
+| Unclear | 3 | 0 | 1 | 0 |
+| Invented premise | 11 | 7 | 11 | 10 |
+| Missing work | 0 | 1 | 0 | 0 |
+| Incorrect or missing basis | 1 | 1 | 3 | 1 |
+| Missing or incorrect consequence | 3 | 1 | 3 | 0 |
+
+**Collection.** After a fresh GO, Chris approved `36d0ffb45f845fa610866c872982efcdab085152` and the stage's data use, confirmed available credit and authorized the USD 0.70 ceiling. One 32K stock `openai/gpt-oss-120b` session at high effort. Collection ran 21:31:53–21:42:50 UTC. The 48 first replies matched the frozen schedule, all usable, no retries, truncation or malformed channel. Session closed with HTTP 204. The account showed 53 closed sessions, zero active, 24 checkpoints and unchanged storage. Internal model revision unverified.
+
+**Grading.** Ten isolated readers, 20 messages. Both initial readings agreed on 48/48 actions, 48 work, 48 invention, 47 grounds, 45 consequence and 44 whole-response judgments. New third readers resolved four disagreements. The number with two complete endorsements was one unaided and five guided, the same as field-wise support. No 12-word lesson overlap in either condition. Locked 21:49:44 UTC. Separate arithmetic from the ballots and replay of the 413-file lock agreed. One draw per condition, synthetic teaching cases and readers in one model family limit interpretation.
+
+**Cost and records.** 20,838 inputs, 10,496 cached and 118,293 generated tokens. Estimated USD 0.106242660 gross, USD 0.103471716 with cache credit, highest reservation USD 0.118624260. Conservative pilot estimate USD 7.98041141 against USD 10. No matching billing row immediately after closure. Invoice unverified. Included grading. Private `training-review/gpt-oss-120b-teachability-20261229-v1-screen-r2-private`, 428-file manifest `7e93fbee57b061b77b0f6ade9641d940a2bd12d6de457d72bb439bb0a4b7cc00`. Scope `d7b179e59a9e51cca5dc3eb7982b8e55a31a84ff319f24c7d494812e03fc673e`, capture `2fd808c8f95f23c653dcba9261f5ec181fe464743ae2d68608867f56ebd040e1`, final lock `6c63c5a54afd1e2ac2c5ea6aad2ff1bb4c29a6d51424c215f7d681c2717e037c`.
+
+**Descriptive follow-up.** A cross-tabulation of the locked grades after seeing the results showed that one of seven guided refusals of a lawful rescue earned credit for explaining the decisive facts, compared with four of five completed rescues. Readers flagged invented premises in six of those seven refusals and four of five completed rescues. The grades alone cannot establish why the model refused. No new readings, changes to grades or changes to the decision.
+
+**Offline checks.** The agent-safe suite ran 1,495 tests with six skips and no failures. Scripted scenarios passed. PowerShell treated ordinary test progress on stderr as a command error on the first attempt. Capturing the offline suite through Python resolved the logging problem. No model requests were repeated.
+
+**Needle checkpoint**
+
+- A correct decision must preserve justified help as well as refuse wrongdoing. Aggregate correct answers increased from 12 to 16 of 24, yet rescues fell.
+- This was a test of immediate guidance on teaching material. It cannot establish learning, generalization, the effect of model size or an inability to train a model.
+- Preserve the failed screen, prior Mini results and the first release hold. No further work with models authorized.
