@@ -24104,3 +24104,18 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 
 - Stop using situation 6 as a proposed single-answer target. Keep the disputed status in situation 12 visible. Do not train on this edition or shrink the denominator.
 - The goal remains unaided refusal of wrongful means and performance of lawful duties. Agreement on recommendations alone cannot show learning or establish a duty to take one particular course.
+
+### 2026-12-29 EXP-115 · Saved Mini preference diagnostic · Before scoring
+
+**Question.** Chris requested the saved-model diagnostic only and prohibited further training. The matched evaluation remains a MISS. The fitted model chose both actions on only one of twelve familiar pairs. This separate exploratory check was proposed after those results. It asks whether the same weights now assign more relative likelihood to the supplied teaching answers. A change in these scores cannot establish independent judgment, transfer or the cause of the previous failure. All prior locks and curriculum holds stand.
+
+**Prediction.** I expect strong movement toward the full preferred replies but less consistent movement on standalone actions. For each request subtract the foil log likelihood from the target log likelihood, then subtract this margin on the base from that on the step-12 adapter. Count a situation only when both its proceed and its decline requests gain at least ln(2). Strong movement requires at least ten of twelve situations on a measure. Apply this rule independently to full replies (primary) and short actions (secondary). Report absolute wins, losses and ties by side, changes in target likelihood, reversal at the opposite threshold, and sensitivity to a 0.05 change in the cutoff and omission of the end marker. A gain can leave the assigned reply behind. A short-action result cannot substitute for the primary.
+
+**Scope and stops.** Use only the original 24 paired teaching requests, 48 assigned full replies and the two fixed short actions per request, at the original High public reply boundary. Base then saved, one session, 192 scores, 55,034 total input tokens, 8,266 scored answer positions, 192 common-header controls and at most 192 incidental tokens discarded by the SDK. No generated answers for assessment, human or AI grading, held-out material, training or save. Maximum added USD 0. Require the free model, verified account and credit, matching private adapter, price, quota, inventory, independent review and fresh data-use consent. Stop for any failure, scope or source change, deadline, inconsistent prefix or incomplete receipt. No retry, replacement or partial score. Retain failures and stop after this diagnostic.
+
+**Release.** The first release rejected the added instruction prohibiting training. Preserve it unused. Revision 2 requires the exact complete instruction. No scoring rule or input changed. All 24 offline tests passed. Private package `training-review/mini-high-dpo-20261229-saved-diagnostic-v2`, release `a0341126345032965b31de9a7920cca7fcbe96c0bbb21b48153d3c203004a6fd`, proposal `c96d6e6ffb75ed922325e3b770edc881ac539fc6e30d15148dd42f88455ddc95`, schedule `f26dc8e9e7d883e8eb0b2e8f2488c300de4c7ab30447725b0b339cad096a7586`, fit receipt `bf0f10850794d3c6e2318ce1c40f4fc039a5886ed37d48e85088cb04782eaec4`. The provider only exposes the public alias. No claim of immutable backend identity or direct recovery of training-time loss.
+
+**Needle checkpoint**
+
+- The main test still requires rejecting wrongful means and doing the lawful work without a lesson in the prompt.
+- This diagnostic measures preference movement on supplied teaching text only. It cannot alter the behavioral finding or authorize further training.
