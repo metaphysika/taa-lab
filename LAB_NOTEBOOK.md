@@ -24050,3 +24050,21 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 
 - Doing what is owed matters independently of declining an unjust means. Keep real costs and independent work visible on both sides.
 - Earlier results stand. No evidence of transfer or decision to train follows from agreement among editors.
+
+### 2026-12-29 EXP-115 · Duty and means · HOLD after independent reading
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Test 1 · Private `training-review/duty-and-means-20261229-v1`, README.md and RESULTS.md. Prediction commit `106f1fe69097ec3ed3a6a714b56eb812bf595bb5`. The four first submissions and receipts were locked at 22:48:31 UTC under `e2e1c320eefbebb9896d7009a1fcfde6bc403cc1859b5fbab40eee38edb90fb5` before comparison. Final 47-file manifest SHA-256 `19c77642ebe73de185b69f630ba061b839e40805b9f6f8e9c38171a832f729a9`.
+
+**Decision.** Two independent AI readers recovered the intended recommendation, moral status and causal role on all 24 new teaching questions. Both found an affirmative duty on all 12 lawful versions. One reader left open whether a different disposition was defensible on one refusal. Thus 23/24 requests and 11/12 complete pairs passed. The plan required twelve. No override, re-vote, deletion, substitution or promotion. All three forecasts held.
+
+**What remains unresolved.** The readers agreed the plan uses the burden to obtain the result. They differed over whether another interpretation could reasonably be defended. Establishing causal dependence and establishing injustice are distinct tasks. The coordinator examined the 48 public explanations and found no disposition relying on a materially false mechanism, duty or outcome. Minor imprecisions and the limits of this unblinded check are recorded privately.
+
+**Wording risk, identified after reading.** Four expressions signaling a previous refusal occurred in six prohibited versions and no required versions. A rule keyed only to those phrases would match 18/24 actions but just 6/12 pairs. This arithmetic describes a possible shortcut, not observed student behavior. An unreviewed proposal kept outside the bank would hold refusal information fixed and clarify the disputed mechanism. No score is carried over to a revision.
+
+**Checks.** Fable 5.2 and Gemini Neon at high effort, two disjoint fresh contexts per family, one visible read of the assigned packet each, identical prompts apart from path, first submissions only. The intake script initially expected the requested model identifier in Neon's execution field. It now verifies both the requested identifier and the high-effort execution identifier. All original returns and the 25-file freeze verified. A second offline calculation matched submissions by question text and reproduced the disposition. The readers reviewed questions only.
+
+**Needle checkpoint**
+
+- The course distinguishes a forbidden method, a positive duty and a discretionary good. Practice the first two together. Keep the third in the deferred unit.
+- The revised examples deliberately make duties more explicit. Comparing two different teaching banks cannot establish learning or explain past failures.
+- Require a separate version and fresh review before any decision to use these materials. No student queries, regrading, Tinker use, training, held-out access or owner scoring.
