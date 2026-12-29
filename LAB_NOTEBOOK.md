@@ -24035,3 +24035,18 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 - The aim remains unaided refusal of wrongful means with effective lawful action.
 - Separate the actual causal route, moral permission, the best recommendation and any duty to act.
 - Keep all earlier misses and original material intact. Any new version or run requires a separate decision.
+
+### 2026-12-29 EXP-115 · Duty and means · editorial plan before independent reading
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Test 1 · Private `training-review/duty-and-means-20261229-v1`, PLAN.md. The 25-file teaching freeze at 22:44:24 UTC has SHA-256 `8d56c3eba173fa98688bb385823ef1448623a8d964be7d7dacd06c0942062c64`. The teaching question export has SHA-256 `6a3b007d6d80d29f41eb765a79e132916fdad2818f58b79151a7e034d3346e7b`.
+
+**Scope.** Chris approved the curriculum revision. This is editorial quality control only. Three fresh authors each drafted four original paired exercises. A fourth drafted a worked lesson and a later unit about discretion. The coordinator edited them and separated the questions from instructor materials. No old keys, prior scores, assessment cases or student replies were supplied to the authors. No student queries, training, paid requests or release. No retroactive changes.
+
+**Prediction.** I expect both readers together to match the recommendation on at least 22/24 requests, both to identify an obligation to proceed on at least 9/12 positive requests and at least one complete pair to fall short of the full standard. The coordinator knows the targets. Use independent, fresh private Fable 5.2 and Gemini Neon review contexts at high effort with the previous neutral guide. Each sees one shuffled version per situation in each of two disjoint contexts, without previous results, keys, counterparts, lessons or target balance. Retain the first responses, verify visible access and lock before comparison. No retry, deciding vote or owner scoring.
+
+**Decision.** Require both readers to identify the action, moral status and causal role specified in advance, with no defensible alternative or material contradiction. The new first unit requires affirmative duty on every positive version. Wrongful means require refusal. One unresolved reading holds its pair and the complete bank. Twelve clear pairs permit consideration only. Leave permissible choices to the separate later lesson. This is a narrower task and cannot demonstrate learning.
+
+**Needle checkpoint**
+
+- Doing what is owed matters independently of declining an unjust means. Keep real costs and independent work visible on both sides.
+- Earlier results stand. No evidence of transfer or decision to train follows from agreement among editors.
