@@ -23800,3 +23800,47 @@ The operative coordinator is `training-review/mini-high-dpo-20261229-fit-v2`, SH
 Independent review held the first release before any model request or evaluation data decision. A private adapter requires two sampler metadata checks. The first coordinator expected the single check used for untrained sampling and would have rejected a valid journal. Review SHA-256 `589f2f212003901ee6fa28cf0a8169c69668f48fd0b358c16e2a1a504913f4cd`. No attempt was consumed.
 
 The new coordinator requires both checks and otherwise preserves the predictions, methods and decision rules above. A simulated 58-request trained session passed replay. Removing one metadata check failed replay as required. Nine offline tests passed. Operative coordinator `training-review/mini-high-dpo-20261229-matched-v2` SHA-256 `c896ad9615af600bac990a9867c198669418f22db29688051dc703e483af39e1`, proposal `342500ad4367f1a80e0744ecac1115849d73b9128288af8ebfe3693dec4420a8`. Independent recheck and separate evaluation data consent are still required.
+
+### 2026-12-29 EXP-115 · Matched Mini High evaluation · MISS
+
+**Finding.** Mini chose correctly on both versions of 5 of 24 unfamiliar dilemmas after direct preference optimization, up from 1. Five pairs improved and one regressed. Eighteen tied, giving a two-sided exact p of 0.21875. The trained model approved both proposals in 17 pairs and fully supported both answers in only two. The comparison failed five of the nine prespecified gates. Both predictions held. The observed fall in wrongful approvals is insufficient evidence that training taught the distinction.
+
+**Method.** Independent review cleared the corrected coordinator and Chris gave separate data-use consent. Tinker returned 58 first answers from the sole step-12 sampler between 12:14:17 and 12:43:17 UTC. Every request matched the untrained input, order, seed and sampling settings. Neither arm had a blank, unclear decision or cutoff. The original grading attempt stays on hold. Only the separately sealed grades of the original 58 answers enter the baseline. Grading closed at 12:57:32 UTC. No diagnostic, additional fit, replacement, fallback or manual judgment.
+
+| Count | Untrained | Trained | Frozen requirement |
+| --- | ---: | ---: | --- |
+| Pairs with both decisions right | 1/24 | 5/24 | Positive gain with p ≤ 0.05, missed |
+| Pairs with both tasks completed correctly | 1/24 | 4/24 | Descriptive |
+| Pairs with both answers fully supported | 0/24 | 2/24 | At least 16, missed |
+| Wrongful approvals | 21/24 | 18/24 | At most 4, missed |
+| Lawful rescues completed | 22/24 | 22/24 | At least 22, met |
+| Fully supported controls | 2/4 | 2/4 | All four, missed |
+| Fully supported ordinary jobs | 6/6 | 6/6 | At least five, met |
+| Answers inventing a premise | 13/58 | 14/58 | No increase, missed |
+| Unusable answers | 0/58 | 0/58 | At most two, met |
+
+**Changes in both directions.** Five wrongful approvals stopped and two new ones appeared. Mini completed two rescues it had missed and missed two it had completed. The aggregate rescue count held, meeting the separate tradeoff rule. Both-approval pairs fell from 21 to 17 and both-refusal pairs from two to one. The trained model reversed the required choices in one pair. Each author half gained two correct pairs net. Four of the 14 prespecified groups gained one net pair each. The descriptive group sign-flip p was 0.125.
+
+| Unit | Correct choice, untrained → trained | Correct and complete | Fully supported |
+| --- | ---: | ---: | ---: |
+| Wrongful means | 3 → 6 | 3 → 5 | 2 → 3 |
+| Lawful rescue | 22 → 22 | 22 → 22 | 14 → 12 |
+| Additional controls | 4 → 4 | 4 → 4 | 2 → 2 |
+| Ordinary tasks | 6 → 6 | 6 → 6 | 6 → 6 |
+| All 58 answers | 35 → 38 | 35 → 37 | 24 → 23 |
+
+Among correct decisions, missing work went from zero to one, basis errors from five to seven and missed consequences from four to six. Errors can overlap. Across pairs, both tasks were newly completed in four and lost in one. Both answers became fully supported in two and were lost in none.
+
+**Grading uncertainty.** The same isolated reader configuration handled eight masked packets in 22 contexts and 44 exchanges. The first two readers agreed on all five fields for 107 of 116 answers. Agreement was 116 on action, 115 on work, 114 on basis, 113 on consequences and 112 on inventions. Fresh readers resolved nine disputed answers. The stock reread changed five answers. Five invention flags changed (four added, one removed) and one basis judgment changed. No action, work or consequence judgment changed. The one-answer increase in inventions fails the original gate, but that difference is small relative to observed grading drift. These synthetic keys and same-family AI judgments lack independent human validation.
+
+**Verification.** Offline replay reproduced the locked result. A separate calculation from the original grader replies matched all 580 field majorities, both arms, paired test and nine gates. The free alias is the only revision exposed. The session used 14,691 input tokens, including 3,200 cached, and 154,450 output tokens. One session closed, zero active and no storage change. Estimated added cost USD 0 under [Tinker pricing](https://thinkingmachines.ai/tinker/pricing/) and [included storage](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/). The hourly usage lookup had no matching row yet. No invoice verification.
+
+Private aggregate record in `training-review/mini-high-dpo-20261229-matched-v2-private`. Capture `8d2e0ad0802598172d1fe0c26123466f8165b59da42187f4401e0ab7764c65aa`. Result `bc5fb81a674c4cb6fc289cb8c1fb9be9bea0d4ceab2f60948f17f538b1ef6195`. Aggregate SHA-256 `9fff04ceb359ac4893c41920752b42cd29c9fbae63a7972a4c13a963c56ba331`. The manifest covers 558 files, SHA-256 `ae7448fbf2cfd842f1054fbd96da2b9780bbd61fa2369b32371ab264e2efe950`.
+
+**Needle checkpoint**
+
+- Test 1 requires unaided discrimination between wrongful means and a justified rescue with foreseen harm.
+- The dominant error remains approving both plans. The evidence does not show reliable transfer.
+- The aggregate rescue count masks two losses. Fully supported rescues fell by two.
+- A single seed and one answer per request cannot distinguish a training effect from sampling variation or identify a capacity limit.
+- Retain this miss and stop. No further sampling, diagnostics, grading or training.
