@@ -23708,3 +23708,13 @@ Two masked readers agreed across all fields on 45/60 answers. Four further reade
 - The grading setup failed its isolation requirement. Keep this attempt closed and preserve its evidence.
 - Before proposing further evaluation, demonstrate with fabricated long packets that the reader sees only its assigned messages and has no tools or earlier history.
 - No later stage is authorized. Keep the held-out material away from teaching and training.
+
+### 2026-12-29 EXP-115 · Separate exploratory grading of the 58 saved answers · Before grading
+
+**Scope.** Chris asked for a fix to reader isolation and grading of the existing answers. The original attempt remains on hold. The new measurement uses only the 58 untrained, unaided first answers from collection `4a6eb263a16252e16ca8ecfefa0bc968d6fed8e4628c3016c5e8041737c8a4c7`. No previous votes, benchmark changes, new student sampling, training, diagnostics or human grading. No effect of training can be inferred.
+
+**Prediction and decision rule.** The absence of unusable answers is already known. Retain the prior predictions of at most 18 correct decision pairs and more completed than fully supported lawful rescues. Report both choices correct, both completed and both supported across 24 pairs. Report wrongful approvals, lawful rescues, four controls, six ordinary tasks and agreement before adjudication. Apply the original thresholds descriptively. More than two blanks or more than 18 correct pairs would be inconclusive. No result authorizes a fit.
+
+**Method.** Use the original rubric and score code with a fresh private shuffle. Every reader starts in a separate temporary session with no tools or inherited history. Require host confirmation and exact delivery. Two readers per packet record the action before receiving criteria. A third reader handles only disagreements. Keep the first return, resolve by field majority and stop on a breach of isolation, invalid receipt, disputed premise, missing majority or unavailable included capacity. No retry. Limit the measurement to 12 Astra High contexts and 24 messages, USD 0 added. Three rehearsals used fabricated long messages. All eleven offline checks passed. No cases or individual results go to lesson writers.
+
+**Prospective commitment.** Private archival analysis `mini-high-dpo-20261229-archive-grading-v1`. Scope `7eb1ea778f946df57fac760960f1a2f3267af2403dc01e89e6feb9c0ef860d62`, dated commitment and private shuffle `30ebad40111c3826540d1e12c8f07c9797cef370d2a1a3f0ea396583ba11b3cf`. The original hold stays closed. Retain all responses on any stop.
