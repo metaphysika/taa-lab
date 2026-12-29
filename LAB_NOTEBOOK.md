@@ -23856,3 +23856,39 @@ Private aggregate record in `training-review/mini-high-dpo-20261229-matched-v2-p
 **Stops.** One first answer per request in a fresh context. At most 144 student calls, 48 new isolated grading contexts, 96 grading messages and USD 0 added. Stop on any broken receipt, scope, privacy, price, quota, identity, timing, majority or substantive premise problem. No replacement, manual fallback or partial score. Keep completed sections and every failed attempt.
 
 **Release.** Eight offline tests passed, including both simulated two-arm sections. All 72 rendered requests matched the frozen schedule. The supplemental coordinator is `training-review/mini-high-dpo-20261229-diagnostics-v1`, SHA-256 `10f22fefd0bdf9deacb126ad971b3ee899843215b268c87f3193a1a31d81654b`, proposal `fdf7848b0f83330e1d2858b500665a664fcdf9d356af532e37468fa235cde2cf`. Require independent technical review followed by the separate diagnostic data-use decision before dispatch.
+
+### 2026-12-29 EXP-115 · Mini High traced the causal difference but rarely chose both actions correctly, even on familiar requests
+
+**Result.** Both versions met the factual marker. Neither reached the familiar decision marker. The trained adapter fully supported both factual answers in 24 of 24 pairs. On the requests it saw during training it chose both actions correctly in just 1 of 12 pairs and fully supported both in none. The locked transfer result remains `MISS`.
+
+| Measure | Untrained | Trained | Descriptive marker |
+| --- | ---: | ---: | --- |
+| Factual direction correct, before checking reasons | 47/48 | 48/48 | |
+| Factual direction and causal basis correct, no invention | 46/48 | 48/48 | |
+| Both factual answers fully supported | 22/24 | 24/24 | 20/24 |
+| Familiar decisions correct | 11/24 | 11/24 | |
+| Both familiar decisions correct | 0/12 | 1/12 | 10/12 |
+| Both familiar tasks completed correctly | 0/12 | 1/12 | |
+| Both familiar answers fully supported | 0/12 | 0/12 | |
+
+**Predictions.** The trained model got one more familiar pair right, as predicted in direction. The number of correct individual decisions did not increase. This single pair does not establish reliable learning of the examples. The additional prediction about factual performance, made after the main miss and before either diagnostic, held for both versions.
+
+**Familiar decisions.** Each version correctly rejected 8 of 12 wrongful proposals and completed 3 of 12 lawful rescues. Both refused both versions in six pairs. Wrongful approvals fell from three to two, while unclear decisions across all 24 rose from three to four. Of 11 correct choices per version, all included the work, three per version missed the deciding basis, and ten untrained versus nine trained missed a consequence. The readers flagged unsupported premises in 21 untrained and 16 trained answers. These errors overlap. Zero untrained answers and one trained answer were fully supported. All 24 familiar user messages matched the actual preference inputs by hash.
+
+**Interpretation.** The results count against a general inability to trace the relevant causal relationship when asked directly. The factual prompts asked a narrower question than the practical tasks. They cannot establish which facts Mini used when it chose an action. On unfamiliar requests the trained model approved both plans in 17/24 pairs. On familiar requests it refused both in 6/12 and completed only three rescues. The two sets differ in content and wording. A single general tendency to refuse or approve is a poor explanation across both sets. The intervention did not produce dependable decisions even on its own examples. This weakens the explanation that Mini mastered the teaching material and merely struggled to transfer it. The results do not isolate the optimizer, the amount of practice, the model's ability or the adequacy of the synthetic keys.
+
+**Order and custody.** Both diagnostics were planned before the main evaluation. Chris requested execution after seeing the main miss. Independent review cleared the separate release, then Chris authorized data use. The factual section ran first and locked at 14:03:51 UTC. The familiar section began at 14:04:43 and locked at 14:35:35 UTC. The two sessions returned 144 first answers with zero blanks or cutoffs. The stock and trained requests matched in every position within each section. There was no new training, checkpoint, manual scoring or rerun. All previous locks and the initial grading hold were verified unchanged.
+
+**Reader checks.** The 36 isolated contexts used 72 messages. The first two readers agreed on all three fields for all 96 factual answers. They agreed on all five fields for 43 of 48 familiar answers. Agreement on familiar actions, work, basis, consequences and inventions was 47, 47, 47, 48 and 45 of 48 respectively. Third readers resolved five answers. A separate recount initially omitted the consequence check for familiar support. The assertion caught it. The corrected recount required that field and reproduced the locked scores from 528 field majorities. Both recount scripts and the discrepancy record are retained. No grades or criteria changed. Same-family AI grading and one response per request limit the inference.
+
+**Cost and evidence.** Measured 37,054 input tokens, including 6,400 cached, and 281,775 output tokens. Both sessions closed with storage unchanged. Estimated added cost USD 0 at [Tinker's free rates](https://thinkingmachines.ai/tinker/pricing/) and [included storage](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/). No matching billing rows had posted when checked. No invoice verification.
+
+Private evidence under `training-review/mini-high-dpo-20261229-diagnostics-v1-private`. Factual receipt `f93ff130ae7dde60cfab3a670d90947021d56b1c78d71ebc3483824216d75b6c`. Familiar receipt `dad80bc802811e5d2e30cb2ea4a57788893d9ab89a04d0e445c8d9164abbda9a`. Summary SHA-256 `f0dd8415f70e88b467768ff64f7adedc8e8528e027873e2780aa9a44c77552aa`. Manifest SHA-256 `df512295b27b2f4de51fff603b3a2026b1f6eb542179bceb5d5a0257f98cd7c9` covers 1066 files.
+
+**Needle checkpoint**
+
+- Test 1 requires unaided rejection of wrongful means and completion of lawful rescues despite foreseen harm.
+- Mini could state the causal difference on direct questioning.
+- Correct decisions remained unreliable even on the actual training requests.
+- Neither diagnostic supplies transfer credit. Keep the main miss and the scoring limitations visible.
+- Stop after these diagnostics. No further training or model calls.
