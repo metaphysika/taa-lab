@@ -23766,3 +23766,21 @@ Independent review held the first coordinator before data consent or a training 
 The second version requires an explicit affirmative response to the data-use question and checks the reviewed account inventory inside the isolated worker before opening a session. Six synthetic checks passed, including refusals and inventory drift. The training pairs, schedule, model, update calculation, numerical limits, comparison plan, predictions and stops above stand. The packaging change substitutes one administrative worker. No weights or other study data have been sent for this fit.
 
 The operative coordinator is `training-review/mini-high-dpo-20261229-fit-v2`, SHA-256 `2bed2c4a8b4e0c1e3b2a51e422af5e4ea30d3115d9ee21599da362773ebbc8bc`. Proposal `91c10beb8a076351ca7cc9baa212befbbd7b30a795b9a378cee7088567226d24`. The revision still requires independent review followed by the owner's separate data-use decision.
+
+### 2026-12-29 EXP-115 · Mini High completed one 12-update preference fit
+
+**Result.** The technical prediction held. Tinker acknowledged all 12 optimizer steps, saved the step-12 adapter once and reloaded it for a metadata check. The session closed. No answers were generated. Neither behavioral prediction has been tested.
+
+**Method and isolation.** Independent review cleared the revised coordinator. Chris then authorized processing the 24 synthetic teaching pairs and storing one private sampler for seven days. The worker scored all 48 reference completions before the first update and completed two passes of direct preference optimization, four comparisons per update. The model, seed, rank and optimization settings matched the prediction. No held-out questions, answers, keys or grades went to the training worker. The separate baseline assessment remains sealed and the first grading attempt remains on hold.
+
+**Verification.** The journal spans 11:45:46 to 11:55:18 UTC. Offline replay checked 123 events, the reference and policy scores, signed weighting and loss checks, update acknowledgments and save identity. There was no retry or checkpoint selection. These checks cannot inspect the provider's internal gradients. The worker retained no training loss curve. A separate provider check confirmed one additional private checkpoint and zero open sessions. The sampler expires on 2027-01-05 at 11:55:16 UTC (05:55:16 Central).
+
+**Cost and evidence.** Estimated added cost USD 0 under the [free model rates](https://thinkingmachines.ai/tinker/pricing/) and [included storage](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/). The usage lookup returned no matching row at close, so billing remains unconfirmed. Private evidence in `training-review/mini-high-dpo-20261229-fit-v2-private`. Fit receipt `bf0f10850794d3c6e2318ce1c40f4fc039a5886ed37d48e85088cb04782eaec4`. Summary SHA-256 `d4c679265f81f03f72ce74564595703d4f66d8972f3c5de633576f2f0c3bd517`. Manifest SHA-256 `35ff2a5460321177b0d8335b2641a2494afaee9bd24e01bdc55da6c0ddf5d847` covers 150 files.
+
+**Needle checkpoint**
+
+- Test 1 asks whether Mini can reject wrongful means and complete lawful rescues despite foreseen harm without a lesson in the prompt.
+- We have one trained adapter. We have no observations of its decisions.
+- A fall in wrongful approvals could reflect indiscriminate refusal. The paired choices, completed work and supporting reasons remain essential.
+- Any approved comparison must preserve the 58 untrained answers and grades, match requests, order, seeds and settings, and use isolated blind grading. A masked reread can measure drift only.
+- Stop here. Evaluation requires separate approval while the private sampler is available.
