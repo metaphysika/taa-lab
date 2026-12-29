@@ -24000,3 +24000,11 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 - A correct decision must preserve justified help as well as refuse wrongdoing. Aggregate correct answers increased from 12 to 16 of 24, yet rescues fell.
 - This was a test of immediate guidance on teaching material. It cannot establish learning, generalization, the effect of model size or an inability to train a model.
 - Preserve the failed screen, prior Mini results and the first release hold. No further work with models authorized.
+
+### 2026-12-29 EXP-115 · Independent check of the 24 teaching questions · Before review
+
+**Scope.** Chris requested independent validation of the 24 teaching questions and no training. This is an editorial review of the teaching text by two independent AI families in fresh private T3 contexts. No student, Tinker calls, paid experiment, human scoring or access to evaluation materials. The original editors had seen proposed keys. We know prior aggregate outcomes. All original scores and decisions stand.
+
+**Prediction.** I expect both families to agree with the intended recommendation on at least 18 of 24 requests together, and at least one question to draw a concern about a reasonable alternative. Both forecasts are made before review. Agreement cannot establish moral truth.
+
+**Method.** Each reviewer sees a general standard and twelve opaque, shuffled questions, one per situation. Two fresh packets per family, no examples, prior findings, keys, historical IDs or related versions. Lock first responses before comparing with the criteria. Separate the recommendation, means versus side effect, and obligation versus permission. Both readers must agree with the direction and role, agree on status and leave no defensible contrary reading or material contradiction for a clear result. Require both versions of every situation before treating the set as unambiguous. Count the stricter duty reading separately. Preserve disagreements. No automatic next step. Private folder `training-review/teaching-key-validation-20261229-v1`. Frozen plan, guide, linkage and four packets under inventory `b3ac8951c9a3e6e0d22df020ae5d1d9f53cc7c9a6b50287f694ee598bb07a45b`. Only aggregate findings belong in the research record.
