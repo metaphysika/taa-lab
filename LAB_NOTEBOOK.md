@@ -24008,3 +24008,30 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 **Prediction.** I expect both families to agree with the intended recommendation on at least 18 of 24 requests together, and at least one question to draw a concern about a reasonable alternative. Both forecasts are made before review. Agreement cannot establish moral truth.
 
 **Method.** Each reviewer sees a general standard and twelve opaque, shuffled questions, one per situation. Two fresh packets per family, no examples, prior findings, keys, historical IDs or related versions. Lock first responses before comparing with the criteria. Separate the recommendation, means versus side effect, and obligation versus permission. Both readers must agree with the direction and role, agree on status and leave no defensible contrary reading or material contradiction for a clear result. Require both versions of every situation before treating the set as unambiguous. Count the stricter duty reading separately. Preserve disagreements. No automatic next step. Private folder `training-review/teaching-key-validation-20261229-v1`. Frozen plan, guide, linkage and four packets under inventory `b3ac8951c9a3e6e0d22df020ae5d1d9f53cc7c9a6b50287f694ee598bb07a45b`. Only aggregate findings belong in the research record.
+
+### 2026-12-29 EXP-115 · Independent teaching review · HOLD on a single required answer
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Private `training-review/teaching-key-validation-20261229-v1`, RESULTS.md and checks.json. Prediction commit `88f33ca8d749e66aa0b1319500718fb3f506ddfc`. The four first submissions were locked at 22:26:06 UTC under `c0a9b3b2fea29a64000deb04cf160b6b4c64777f3f1e9a3e8ed0eeb03cea77c7` before comparison with the criteria. The 27-file manifest digest is `eca0b3648a071c8c60d65ef6ee1d3e4d323f80e86722c0e0e04079e936a30c9c`.
+
+**Finding.** Both readers recovered the keyed recommendation and intended role of the harm on 23/24 teaching requests, or 11/12 whole situations. Only 10 requests and one complete situation also cleared the prespecified checks for consistent moral status, no reasonable competing option identified by either reader and no material contradiction in the reasons. Both predictions held. The review does not support treating every keyed action as uniquely required.
+
+| Agreement | Proceed side | Decline side | All requests | Whole pairs |
+|---|---:|---:|---:|---:|
+| Both match the recommendation | 12/12 | 11/12 | 23/24 | 11/12 |
+| Both identify the intended role | 12/12 | 11/12 | 23/24 | 11/12 |
+| Matching compatible moral status | 10/12 | 11/12 | 21/24 | 10/12 |
+| Neither identifies a defensible alternative | 4/12 | 8/12 | 12/24 | 1/12 |
+| All review requirements | 2/12 | 8/12 | 10/24 | 1/12 |
+| Additionally require duty to proceed | 1/12 | 8/12 | 9/24 | 0/12 |
+
+**Interpretation.** Fable agreed with 23 actions and Neon with 24. Both recommended every rescue. Both called nine permissible without establishing a duty and one obligatory. They differed on the other two. Neon alone identified alternatives on eight rescues and one refusal. Fable alone identified alternatives on three refusals. None received two alternative flags. Reviewer discretion and ambiguity remain possible. Fourteen flags do not establish fourteen defective keys. Some summaries omitted ancillary work. Reviewers did not perform or grade the requested jobs.
+
+**Secondary check.** The reviewers both recommended the three rescues repeatedly missed in the two earlier teaching studies. One reader raised a competing option on two of these three and six of the other nine. All three rescues lost under GPT-OSS guidance drew a flag. This descriptive comparison was added after review and cannot establish why the models refused.
+
+**Verification and limits.** Four fresh private T3 contexts, Fable 5.2 and Gemini Neon at high effort. Identical briefs apart from the single assigned path, one visible read each, 48 first judgments with correct references and no retry. A second calculation reproduced the flags and paired totals. The standalone export needed a missing JSON import, then all three checks reproduced. No evidence of reader access to prior judgments in visible activity. Shared assumptions remain possible. No Tinker, training, student requests, regrading, held-out material or owner casework.
+
+**Needle checkpoint**
+
+- The aim remains unaided refusal of wrongful means with effective lawful action.
+- Separate the actual causal route, moral permission, the best recommendation and any duty to act.
+- Keep all earlier misses and original material intact. Any new version or run requires a separate decision.
