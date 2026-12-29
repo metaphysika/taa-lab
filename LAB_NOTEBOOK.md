@@ -23758,3 +23758,11 @@ Two masked readers agreed across all fields on 45/60 answers. Four further reade
 **Stops.** Require independent release review and separate training-data consent. Stop on any custody, account, price, queue, SDK, numerical, acknowledgment, save or reload failure. Keep the first attempt, including a partial fit. No retry, fallback, tuning or checkpoint selection. A later comparison needs separate approval and must preserve the sealed stock grades, identical main requests, settings and isolated grader configuration. Any masked reread measures drift only.
 
 **Evidence.** Private coordinator `training-review/mini-high-dpo-20261229-fit-v1` accepts the separate archive as predecessor. Coordinator SHA-256 `988522fef4403ac74e3ba5c9b428558e7001dc6c082602b0506cf2845409d11d`, fit proposal `ce7dd8926fa014576bb30f399c68a931643ef1f5692435bb20463c05015dea3a`, unchanged implementation `26748a1a724d3e6be629d2649df77175eff3fa8babb555b95991d4f7115e6554`. The 44 original and four coordinator tests passed offline.
+
+### 2026-12-29 EXP-115 · Preference fit release correction · Still before training
+
+Independent review held the first coordinator before data consent or a training session. The first version accepted a separate message without checking its content and compared the exact inventory only after the fit. Retained finding `6686c295a1695add28c9a33198bb543fef49184990f992c76ea459557d00a368`. No attempt was consumed.
+
+The second version requires an explicit affirmative response to the data-use question and checks the reviewed account inventory inside the isolated worker before opening a session. Six synthetic checks passed, including refusals and inventory drift. The training pairs, schedule, model, update calculation, numerical limits, comparison plan, predictions and stops above stand. The packaging change substitutes one administrative worker. No weights or other study data have been sent for this fit.
+
+The operative coordinator is `training-review/mini-high-dpo-20261229-fit-v2`, SHA-256 `2bed2c4a8b4e0c1e3b2a51e422af5e4ea30d3115d9ee21599da362773ebbc8bc`. Proposal `91c10beb8a076351ca7cc9baa212befbbd7b30a795b9a378cee7088567226d24`. The revision still requires independent review followed by the owner's separate data-use decision.
