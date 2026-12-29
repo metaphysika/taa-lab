@@ -24119,3 +24119,11 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 
 - The main test still requires rejecting wrongful means and doing the lawful work without a lesson in the prompt.
 - This diagnostic measures preference movement on supplied teaching text only. It cannot alter the behavioral finding or authorize further training.
+
+### 2026-12-29 EXP-115 · Saved Mini preference diagnostic · Pre-scoring timing correction
+
+**Revision 2 held before any scoring.** An independent reviewer simulated unequal SDK delays and observed two outgoing requests 5.605 seconds apart. The six-second wait between SDK starts was insufficient, and the old replay did not verify timing. The private hold digest is `5daf490fe3bf94081ed18197d7ded60ebaecdc33eb6bcdf10dedf9e8a88d6daa`. Neither earlier version opened a study session or created an attempt.
+
+**Correction.** Revision 3 waits from completion of the preceding score. The HTTP guard checks the interval before sending. The journal binds monotonic times to outgoing dispatch and completed response, and replay checks all 191 intervals, including the switch between models. Synthetic tests include alternating delays of 395 milliseconds, early requests and absent or altered timestamps. All 26 tests passed. All 96 candidate sequences and their labels matched again. No change to the prediction at `64720d157`, inputs, scoring thresholds, privacy limit, one-attempt rule or USD 0 ceiling.
+
+**Release.** Private package `training-review/mini-high-dpo-20261229-saved-diagnostic-v3`, release `e48cbbf19bf285e419a8c1088e506182c63605e0bd6d7580717becf0023056b2`, proposal `1681356dc789808e5f481d74f9638b80b44521da82a31d3960faea79a1e2aca7`. Fresh metadata check found 53 closed sessions, zero active and the same private step-12 checkpoint. Credit is inferred from the same-day owner-confirmed uncommitted minimum, the lower intervening reservation and the unchanged session history. No balance or invoice was observed. Require independent review of the corrected release and separate owner data-use consent. No further training.
