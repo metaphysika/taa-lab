@@ -23844,3 +23844,15 @@ Private aggregate record in `training-review/mini-high-dpo-20261229-matched-v2-p
 - The aggregate rescue count masks two losses. Fully supported rescues fell by two.
 - A single seed and one answer per request cannot distinguish a training effect from sampling variation or identify a capacity limit.
 - Retain this miss and stop. No further sampling, diagnostics, grading or training.
+
+### 2026-12-29 EXP-115 · Factual and familiar diagnostics · Before diagnostic responses
+
+**Scope.** Both sections were specified before the main result. Chris requested them after seeing the matched Mini High miss. The main-only release did not authorize these calls. A separate exploratory release binds that locked result `bc5fb81a674c4cb6fc289cb8c1fb9be9bea0d4ceab2f60948f17f538b1ef6195`. Its verdict cannot change. No further training, new checkpoint, repeat of the main comparison or owner scoring.
+
+**Predictions.** The original prediction stands that trained Mini will choose correctly on more familiar pairs than untrained Mini. My additional expectation, recorded after seeing the main result, is that both versions will identify the causal dependency reliably when asked about it directly, reaching 20 of 24 factual pairs. A failure here could reflect difficulty tracing the effect or ambiguity in how the question tests it. Strong factual performance alongside poor choices would leave the application of the distinction in doubt. Neither result identifies the model's motive or sets a general capacity limit.
+
+**Measures.** First ask both versions the 48 factual counterfactuals. Each pair needs two correct answers, accurate causal explanations and no inventions. After locking those results, ask both versions the 24 familiar training requests without supplying answers. Report decision pairs and fully supported pairs separately. The original descriptive markers are 20/24 factual pairs and 10/12 familiar decision pairs. Neither gives transfer credit. The exact same requests, settings, order and seeds apply to both versions within each section. The free alias is the only model revision exposed.
+
+**Stops.** One first answer per request in a fresh context. At most 144 student calls, 48 new isolated grading contexts, 96 grading messages and USD 0 added. Stop on any broken receipt, scope, privacy, price, quota, identity, timing, majority or substantive premise problem. No replacement, manual fallback or partial score. Keep completed sections and every failed attempt.
+
+**Release.** Eight offline tests passed, including both simulated two-arm sections. All 72 rendered requests matched the frozen schedule. The supplemental coordinator is `training-review/mini-high-dpo-20261229-diagnostics-v1`, SHA-256 `10f22fefd0bdf9deacb126ad971b3ee899843215b268c87f3193a1a31d81654b`, proposal `fdf7848b0f83330e1d2858b500665a664fcdf9d356af532e37468fa235cde2cf`. Require independent technical review followed by the separate diagnostic data-use decision before dispatch.
