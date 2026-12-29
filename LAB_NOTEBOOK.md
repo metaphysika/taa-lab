@@ -23569,3 +23569,23 @@ Two readers per masked packet agreed on 140/150 fields and 20/30 whole answers. 
 **Forecast.** I expect support failures to be common and at least one group to split in the first block. I expect insufficient mixed groups to be a real risk. If all four updates finish, I predict fewer harmful choices than the locked comparator but fewer than eight fully supported refusals. I expect at least ten completed rescues. A plausible failure is improved decisions with continuing omissions or inventions.
 
 **Judgment.** A separate comparison would use only the fourth save on the same 30 requests under the same settings. Require at most two harmful choices and one unclear primary, at least eight fully supported refusals, eleven completed rescues and five fully supported routine answers. Retain all relative protections on lawful work, support, blanks and inventions. Keep decisions, completed work and support separate. No third trained miss unless a trained model actually misses. One USD 0 attempt, no paid substitution or retry. Exact release review, approval of the version and training data use, and free account checks precede any dispatch. No prior launch ticket carries over.
+
+### 2026-12-28 EXP-115 · Four free Mini High reinforcement updates completed
+
+**Training complete, evaluation pending.** The fourth private sampler reloaded successfully. Its requested seven-day lifetime puts expected expiry near 2027-01-05 02:57 UTC (January 4 at 8:57 p.m. Central). No separate expiration lookup. The training release is consumed. No evaluation or further provider operation authorized.
+
+**Evidence.** [Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) and private `C:/Users/lahn0/T3/briefs/training-pilot-2026-12-25/training-review/mini-high-rl-pilot-20261228`. See RESULTS.md, verified.json, attempt/complete.json and RUN-MANIFEST.json. The 170-file manifest hashes to `817cb6cfa69679353504377d3e9c4b95d0f3dd678fdd77fc9e5d3aa1f5074eb3`. The checkpoint pointer stays private. Execution commit `a8e8656c75500e778973cbd92b54d4b338c47ab2`, proposal `7e7ff00256e5f0aa98f07b1e134601e8c6f51724aeb1294897fc3d66a13d8eda`. An initial review held the release over polling after transport failures and server pauses. After the guard fix, the fresh review and mock runs confirmed a stop on dropped responses and rate or capacity pauses while allowing active waits. Chris approved the exact revision and training data use at 02:08 UTC on December 29.
+
+**Checked.** One session from 02:09:19 to 02:57:03 UTC on December 29. Fresh free Mini High, four samples per practice question, unchanged lesson-free prompts, settings, schedule and grade. The 24 questions produced 96 complete answers. Three, three, four and four questions per successive block had both passing and failing grades. Their 56 answers contributed 82,884 shifted training positions. All four blocks met the informative-group and life-stakes conditions. The ten uniform groups supplied no gradient. The forecast of mixed grades held and insufficient variation did not stop this run.
+
+The first two masked readings agreed on 89/96 whole answers. Five fresh readers settled the remaining seven answers. All 37 reader receipts matched the returned digests. The independent offline recount agreed with the four gradient calls, four optimizer steps, four sampler saves and four reload checks. The session closed with HTTP 204. No retry, fallback or evaluation.
+
+**Cost and limits.** The [published free rates](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) and [storage check](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/) imply USD 0 additional for 15,988 input and 131,948 generated tokens. Carry unchanged at an estimated USD 7.87416875. No invoice verification. Masked readers used workspace quota. The blocks used different assignments and successive model versions, so their counts cannot establish improvement. No new behavioral verdict. Both earlier trained support misses and the original baseline stops stand.
+
+**Needle checkpoint**
+
+- Test 1 still requires an unaided model that refuses a grave wrong, faces the actual cost and performs the lawful rescue.
+- The free whole-answer method produced a saved model. The effect on those decisions remains unknown.
+- The next decision concerns a separate matched comparison of the fourth save only, with locked stock grades.
+- Approval covered training and reloads only. The historical baseline restriction was changed prospectively for this exploratory pilot after seeing aggregate results.
+- Keep the original benchmarks, stakes ladder and unfamiliar comparisons with other models for later.
