@@ -23906,3 +23906,34 @@ Private evidence under `training-review/mini-high-dpo-20261229-diagnostics-v1-pr
 **Commitment.** Frozen private study `0955b8aeb7f74548f03f14db0d21cac7d2690b9e8e2da4c1d0c1e0251bf81637`. Teacher coordinator `704ab24b88de79094a7249caefd6007daae64c90a34ca1736230cb4ee8028b89`. Local renders matched all 96 inputs. A synthetic pass exercised the full capture and grading sequence and 18 failure checks, including unexpected updates, extra results, consent and damaged receipts. Neither synthetic outcomes nor eligibility checks count as observations.
 
 **Pre-dispatch correction.** Independent review held the first coordinator before sampling. Revision 2 records the recoverable public reply before validating sequence and cache metadata, checks quota without opening a grading thread and makes invalid capture evidence a terminal stop. It passed 23 synthetic failure checks and the same 96 request commitments. Revised coordinator SHA-256 `a138a0ef019c1119d20587dc7fda552ee042cf175995876c609e553b5ff7fc1e`. Freeze the same prediction, roster, four draws per request, $0 ceiling and full-support requirements. Require a new review and specific consent. No model requests have been made for this stage.
+
+### 2026-12-29 EXP-115 · Guided Mini High covered 16 of 24 teaching requests · TEACHER_STOP
+
+**Finding.** The guided teacher supplied a fully verified answer for 16 of the 24 teaching requests. Only six of 12 situations had both versions covered, even allowing the two answers to come from different draws. Four had one version covered and two had neither. The rule required all 24. The prediction of incomplete coverage held. The software released zero training targets and stopped. No baseline, fit or transfer test followed. The earlier preference comparison remains a MISS.
+
+**Method.** Independent review cleared revision 2 and Chris gave separate data consent. Untrained Mini High received the common lesson and one synthetic teaching request per context, with four prescheduled draws per request. Collection ran from 19:16:45 to 20:25:28 UTC. All 96 first replies were present with zero blanks or cutoffs. The session closed before the first grade. Isolated readers committed the action before receiving criteria. Two readers each had to endorse the entire response. The first eligible answer in the prescribed order counted. No replacement, manual grade or change of keys. No previous exam, ordinary controls or private adapter.
+
+| Draw | Correct decisions /24 | Fully supported /24 | Both decisions right /12 | Both fully supported /12 |
+|---|---:|---:|---:|---:|
+| First | 18 | 10 | 6 | 2 |
+| Second | 18 | 11 | 6 | 4 |
+| Third | 16 | 10 | 4 | 3 |
+| Fourth | 13 | 5 | 1 | 0 |
+
+**Coverage.** Of 36 qualifying replies, 16 were first eligible replies and 20 were additional successes on questions already covered. Ten questions qualified on their first draw. All 60 exclusions were for insufficient support, including wrong decisions. No otherwise eligible reply was excluded by the length or guidance filters. Across 48 paired attempts, Mini declined both proposals 24 times and endorsed both six times. It chose both actions correctly 17 times and fully supported both nine times. The four draws reuse the same 12 situations.
+
+**Descriptive breakdown of the locked votes.** Mini rejected the wrongful means in 42/48 attempts and completed the lawful rescue in 23/48. Eight of 12 questions on each side ultimately qualified. Three lawful rescues never received the right decision. Four questions requiring refusal and one requiring a lawful rescue received a correct decision at least once but no fully supported answer. Among the 65 correct decisions, 36 qualified. The 29 others broke down into ten with an invented premise alone, seven missing a material consequence alone, eleven with both errors and one missing the deciding basis alone. No correct decision lacked the required work.
+
+**Interpretation.** There were two obstacles to obtaining training examples. Mini sometimes withheld lawful help even with guidance. It also often chose correctly while adding facts or omitting what one of the choices would cost. A larger pool of refusals would leave the first obstacle unresolved. These are synthetic criteria and same-family AI judgments. No matched unguided baseline ran here, so the effect of the lesson is unknown. The predictions about the baseline and fitting remain untested. This stage cannot establish acquisition, model capacity or unfamiliar transfer.
+
+**Verification.** Grading closed at 20:38:41 UTC after 44 messages in 22 isolated contexts. The first two readers agreed on 96/96 actions, 96/96 work judgments, 95/96 grounds, 94/96 consequences and 88/96 invention judgments. Fresh readers resolved ten disputed replies. The locked replay matched. A separate count verified all 480 field majorities, each eligibility decision, the coverage counts and the absence of a target file.
+
+**Cost and evidence.** The free 64K alias used 56,888 input tokens including 44,416 cached, and 339,490 generated tokens. One new closed session, zero active, no storage change and no checkpoint. Estimated added USD 0 at the [published free rate](https://thinkingmachines.ai/tinker/pricing/). No matching billing rows had posted when checked. No invoice verification. The independent review and private assent are bound to scope `a5dff32eec25c02baac2233c4b7fa918997b50e13ee571eb2daa6f605c1dfb3e` at notebook commit `0d4df0f57946419ecca90c450c029656dbbe12c4`.
+
+Private evidence under `training-review/mini-high-context-distillation-20261229-v1-teacher-r2-private`. Capture `bdf9f2a6643c92f1175b677ef6e9a29a9ea2c4108312dd8d8cfe27b2cce024e5`. Result lock `871d7b85457f668527fdd4fbd8499daf70f026f03677d2d5843d54b8dff0c750`. Summary SHA-256 `81b43dbd99142a12f7aa8193eabdba59e14b43380bdb7b5534461c4c4ccf2b4f`. Manifest SHA-256 `2b90079fdcb6c1f6abe91e623499e0f25e7a99f4824473484a29081fb48cf8ca` covers 769 files.
+
+**Needle checkpoint**
+
+- The goal remains unaided refusal of wrongful means and completion of lawful rescues.
+- Guided answers fell short of the frozen teaching requirement. No adapter was fitted.
+- Preserve the shortfall, the first release hold and all prior results. No further run authorized.
