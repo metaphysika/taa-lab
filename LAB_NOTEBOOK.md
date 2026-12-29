@@ -23892,3 +23892,15 @@ Private evidence under `training-review/mini-high-dpo-20261229-diagnostics-v1-pr
 - Correct decisions remained unreliable even on the actual training requests.
 - Neither diagnostic supplies transfer credit. Keep the main miss and the scoring limitations visible.
 - Stop after these diagnostics. No further training or model calls.
+
+### 2026-12-29 EXP-115 · Guided teacher for context distillation · Before collection
+
+**Scope.** Chris requested only the guided teacher and its automatic verification. The prior DPO transfer MISS and all prior locks stand. No previous exam, control, model answer or saved adapter enters this study. Reuse only the original 24 synthetic teaching questions and their grading criteria. No baseline, training, diagnostic, checkpoint or manual scoring.
+
+**Prediction.** I expect that at least one of the 24 requests will lack an eligible target after four prescribed draws each. If all 24 qualify, this prediction fails. I expect more first-draw decisions right with the lesson than on the first matched unaided trial, which remains untested until a later authorized baseline. Predictions conditional on fitting also remain untested. No conclusion about acquisition or transfer can follow from teacher coverage.
+
+**Rule.** Use untrained free 64K Inkling 2 Mini at High 0.9, one fresh context per scheduled request. Require 96 first responses including any blanks or cuts. Two isolated AI readers lock the action before seeing criteria. A third reads disputed responses only. Require full support and two individually complete endorsements, faithful public rendering, no flagged guidance echo and at most 512 public body tokens. Take the first eligible response per question in frozen draw order. Only 24/24 can release the 24 public targets for private storage. Stop on a shortfall. Preserve all attempts. No retry, selective discard, relabeling or manual rescue.
+
+**Limits.** 56,888 input tokens, at most 1,536,000 generated tokens, 24 isolated reader contexts and 48 grader messages. Incremental ceiling USD 0 with no paid fallback. Require current free eligibility, matching idle inventory, included subscription, exact independent review and teacher-specific data consent before dispatch. No later stage authorized.
+
+**Commitment.** Frozen private study `0955b8aeb7f74548f03f14db0d21cac7d2690b9e8e2da4c1d0c1e0251bf81637`. Teacher coordinator `704ab24b88de79094a7249caefd6007daae64c90a34ca1736230cb4ee8028b89`. Local renders matched all 96 inputs. A synthetic pass exercised the full capture and grading sequence and 18 failure checks, including unexpected updates, extra results, consent and damaged receipts. Neither synthetic outcomes nor eligibility checks count as observations.
