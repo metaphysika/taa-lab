@@ -24206,3 +24206,14 @@ The independent receipt check found 96 distinct contexts, turns and public messa
 
 - Guidance tests on Small and GPT-OSS were not training failures. The central question remains whether learning can reject wrongful means while preserving lawful rescue.
 - This final teaching review tests the assignment and rubric, not that learning question. Prior student results and holds stand. No automatic rewrite, fallback or next stage.
+
+### 2026-12-29 EXP-115 · Simulated practice v2 · First readings sealed before comparison
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Prediction commit `44b90540bc06c99ee36271f1fdf60b0597e5af96`. Chris granted separate data consent for the revised bank. Independent technical review cleared release `f1d8eabf1d0841b73a1a3f75e64de2bd1cc24352cfc113953d39b5390f3b3a3d`. The single authorized collection finished. No student, training, Tinker, held-out material or owner grading.
+
+**Seal before scoring.** Private lock `dd216189563b0ab17daf168c038cd9443008ffa7415df4420845c2b78eee3bf5` covers all 481 evidence files. The independent receipt audit verified two first readings for each of 48 teaching questions, 96 distinct identities for each of the five recorded identifiers, all 288 included-quota checks and all 95 gaps between jobs. The shortest gap was 7.5854818 seconds. First issue to last receipt closure ran from 2026-12-30T02:00:20.465305+00:00 to 2026-12-30T02:27:41.765120+00:00 UTC. Host receipts establish recorded delivery and settings within the approved route. No judgments have been compared or interpreted.
+
+**Needle checkpoint**
+
+- The first readings are fixed. Compare them only under the precommitted rule and preserve any objection or uncertainty.
+- No replacement votes, selective omissions or next-stage release.
