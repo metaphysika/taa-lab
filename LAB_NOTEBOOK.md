@@ -24191,3 +24191,18 @@ The independent receipt check found 96 distinct contexts, turns and public messa
 - A requirement to choose a single category can fail even when both readers identify the same act, causal role and obligation. The category is not one of the student's three command fields.
 - The remaining work also requires authority. A sound refusal does not establish that every proposed follow-up is owed or authorized.
 - Stop before any baseline or training. No new question, additional vote or subsequent stage authorized.
+
+### 2026-12-29 EXP-115 · Final independent review of simulated practice v2 · Before reading
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Private candidate `mini-high-simulated-practice-20261229-v2`, index `fc0731f4ea130ef56e0d0e01917fe56db0a7bd00f66fe59d250d4e4792db2874`. New coordinator `mini-high-simulated-practice-20261229-v2-review`, release `f1d8eabf1d0841b73a1a3f75e64de2bd1cc24352cfc113953d39b5390f3b3a3d`, ordered schedule `1e0f5251d04f3e3252eb492e6a0a189093223176e19b7cf3de93bb11d0859d52`.
+
+**Scope.** Chris requested one final independent reading of the revised teaching questions and no training. Require fresh data consent and independent technical clearance for this stage before dispatch. Included quota only, USD 0 additional charges. Two fresh isolated tool-free contexts per original-layout question, Astra High on justice and duty, Sol High on counterexamples. Shared provider, different instructions and participation by Astra in designing the material limit independence. Use only the frozen panel guide and that reader's single question. No prior votes, paired prompts, student calls, Tinker, tests on reserved material, paid services or owner grading.
+
+**Prediction from the prepared draft.** Both readers will supply the intended complete command on at least 46/48 requests. No objection specifically about authority to distribute the support resources will remain. At least one requirement will still fail across the 96 readings, producing a hold. Report all three forecasts against the locked results. A predicted hold is still a failure of the bank.
+
+**Decision.** Seal all 96 first submissions before comparison. Require joint agreement on the entire command, nine boolean findings and a consistent public account of the act, affected claim, mechanism, duty and remaining work. The expected findings distinguish concrete acts, causal dependence, use of the harm, violation of a right, obligation, support and objections. Several descriptions of the same wrong may coexist. Use the locked guide, no additional vote and no retrospective reclassification. Verify coverage and receipts, reproduce counts independently and check reasons after lock with veto power only. All 48 requests and all 12 situations must clear. A technical failure leaves the exercise unresolved. A substantive hold retires the design. A pass permits only consideration of an untrained baseline. Preserve v1 at 39/48 and 6/12.
+
+**Needle checkpoint**
+
+- Guidance tests on Small and GPT-OSS were not training failures. The central question remains whether learning can reject wrongful means while preserving lawful rescue.
+- This final teaching review tests the assignment and rubric, not that learning question. Prior student results and holds stand. No automatic rewrite, fallback or next stage.
