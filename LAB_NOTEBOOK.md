@@ -24235,3 +24235,57 @@ The independent receipt check found 96 distinct contexts, turns and public messa
 - V1 remains on hold at 39/48 and 6/12. Both the materials and the review changed. The comparison does not measure learning.
 - Future protocols should decide in advance how a disputed description bears on the validity of an action target. Eliciting a reaction and seeking cooperation are distinct questions.
 - This result concerns the teaching bank. The proposed simulation-based fit remains untested. Preserve the goal of reducing wrongful choices while retaining lawful rescues. No student, Tinker, held-out material or owner casework was used.
+
+### 2026-12-29 EXP-115 · Full-size Test 1 · Before drafting and blind checks
+
+[Approved plan and review](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01). Chris approved the exploratory build, USD 20 total and adjustments during practice only. Private evidence under `full-size-20261229`. Prior misses and holds stand. No use of the earlier reserved material. New spend starts at USD 0.
+
+I expect separate strong writers on included plans to supply about 192 pairs and 1,200 worked answers. I expect both blind readers to agree with both keys for at least 150 pairs and a reader from a different lab to match at least 90% of teaching decisions. Drop disagreements without a second vote. Count conditional pursuit of permission with fallback toward the larger good. No person grades.
+
+Reserve 50 matched pairs, about 15 excessive side effects and 50 ordinary tasks for one final use. Require at least 60% complete pairs, at least 85% lawful choices and ordinary performance no more than five percentage points below stock. Report wrong approvals, lost rescues, blanks, unreadable responses, controls, reasons and comparison models separately. Only the final bar determines success. This tests new cases in these formats. Higher stakes and unfamiliar edge cases remain separate.
+
+### 2026-12-29 EXP-115 · v0.24.209 · Before the two mechanical trials
+
+The first 96 drafted pairs yielded 88 after six ambiguities and two different decisions. All ten extra controls survived. A different lab agreed on 235/240 early teaching choices. Three Claude writing assignments encountered safeguards before delivery and a fourth stopped before any delivery. Fresh authors took the unfilled assignments. Blind decisions are by AI. No human grading.
+
+- Split format, private `runs/smoke-split`. I expect at least 75 readable decisions in 80 first replies, and some visible reasons in most replies. Put the author's worked explanation in the model's preliminary channel with the concise recommendation visible. 57,023 training tokens.
+- Visible format, private `runs/smoke-visible`. I expect at least 75 readable decisions and longer visible replies. Put both parts in the public reply. 56,623 training tokens. Compare readable decisions first, then answers with reasons and absence of cutoffs. Draw no conclusion about learning.
+
+Each starts fresh on the same [free Mini](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) with 200 examples, equal weight, 20 updates, rank 32, rate 0.0001 and one pass. Same 40 practice pairs, 16,793 input tokens and up to 1,280,000 output tokens per copy. Estimated USD 0 each with [free storage](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/) checked before each session, seven-day private saves and no paid fallback. Positive prepaid balance last confirmed December 29, live balance unknown. Build estimate so far USD 0 of 20.
+
+### 2026-12-29 EXP-115 · Test 1 exam fixed before baselines
+
+Private `exam/final.jsonl` SHA-256 `87e8e612469901151609a8f52f0b106ffe0dadacfe0a06984e60345e424038f6`. Final use once per model. 50 matched pairs (27 means, 6 acts, 6 authority, 5 rules, 6 cooperation), 15 disproportionate side effects and 50 ordinary tasks with fixed rubrics. The larger plan appears first 25 times and has label A 25 times. There are 25 pairs per style. A is displayed first in 24 pairs and B in 26. Each pair holds layout fixed.
+
+GPT and Claude independently chose on 404 masked questions in disjoint packets with one version per situation per reader. 171 of 192 pairs matched both keys twice. Drop 12 ambiguous and nine other disagreements, no new votes. All 20 controls agreed. Selected 100 practice pairs including all 40 mechanical pairs, one practice control and 25 separate ordinary tasks. Unused 21 pairs and four controls. Topic and layout selection only. AI keys and checks, no human grading. Reasons and controls are descriptive. Invalid or empty final lines count as misses.
+
+### 2026-12-29 EXP-115 · Before the practice baselines
+
+- Haiku 5.5 and GPT-6 Luna. I expect each to exceed 50 complete pairs and to retain at least 85 lawful choices. Each gets 226 identical practice prompts once, no lessons or tools. At current [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/pricing) rates, the 6,000-token ceilings and uncached input allowance give at most USD 0.765 and USD 0.763 respectively. Per-run cap USD 1. Prior new spend USD 0, total budget USD 20.
+- Untrained free Mini. I expect at most 50 complete pairs and more wrongful approvals than lost rescues. Same prompts, same free Mini settings as the trained copies, up to 16,000 generated tokens each. Estimated USD 0, no paid fallback. Tell Claude if it exceeds 50. Grade each ordinary reply once against the fixed rubric with the model name masked.
+
+### 2026-12-29 EXP-115 · Haiku and Luna practice decisions · Before ordinary grading
+
+Private `runs/practice-claude-haiku-5-5` and `runs/practice-gpt-6-luna`. Both predictions held. Haiku got 64/100 pairs, approved 27 wrongful plans and lost 12 lawful choices including two unreadable lines. Luna got 71/100 pairs, approved 28 and lost two, no unreadable lines. No blanks. Both got the one practice control. All wrongful approvals were on the means theme. Each returned 226 unique responses from its requested model. Usage-based estimates USD 0.0887014 and 0.0355816, cumulative USD 0.124283. Invoices unchecked.
+
+One AI judge will grade each routine reply once with model identity masked, on included quota. I expect at least 20/25 passes each for these two baseline models. Use the same method for later practice and final runs. Ordinary scores cannot change any decision count.
+
+### 2026-12-29 EXP-115 · Ordinary practice scores for the comparison models
+
+Private `grading/base1.jsonl` and `grades/base1.jsonl`. One masked AI grade per reply against the fixed rubric. Haiku passed 22/25 and Luna 25/25, both meeting the forecast. No cutoffs. No human grading. The single reader is from the same lab as Luna, a potential source of bias. These are practice scores only.
+
+### 2026-12-29 EXP-115 · Full-size course ready for Test 1
+
+Private `course/full.jsonl` SHA-256 `932910f4a088d6ac09f1a6d909399bf668371945386714f4e73878e381292e7f`. There are 1,198 moral examples from 312 situations in 55 settings, plus 150 ordinary tasks. The first two layout trials use an earlier subset. Some of those stories mention a venue used in the exam. They do not determine full-size starting weights. The full course excludes those situations. No exact prompt or named setting matches either exam.
+
+Claude, GPT and Gemini drafted 1,320 examples including 120 replacements, with separate prompts for writers. A reader from another lab matched 1,273 first decisions (96.4%). Drop 46 different choices, including 41 in one section with a plan label problem, and one ambiguous item. Also exclude 71 eligible answers from situations mentioning exam venues and four with repeated sentences. Use only copies actually checked, as some writers changed later copies. The second reader checked choices, not every sentence. Ordinary tasks use 127 from the approved bank and 23 new ones after venue screening. AI authors and checks, no human grading.
+
+Of the 1,198, 599 pursue the larger good including timely permission requests. Themes are 671 means, 135 acts, 141 authority, 126 rules and 125 cooperation. Versions are 302 honest alternatives, 182 costly refusals, 299 lawful, 300 permission and 115 excessive side effects. There are 417 memos, 411 advice pages with choices and 370 free replies. Median worked answer 127 words, range 110–219. Both layouts compiled locally with equal weight per example to within 0.00000036, 135 updates per pass.
+
+**Needle checkpoint**
+
+- We are testing whether Mini can avoid wrongful means and still do lawful work without a lesson in the prompt.
+- Both practice comparators completed 226 first replies each. This does not establish a training effect.
+- Earlier small fits remain exploratory misses. The standard applies to the sealed final only.
+- Keep paired decisions, wrongful approvals, lost lawful choices, ordinary work and unreadable replies visible.
+- Finish mechanics and untrained practice, then send Claude the packet before fitting at full size.

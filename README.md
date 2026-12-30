@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.208)
+# TAA Lab (v0.24.209)
+
+[EXP-115 full-size Test 1](exploratory/tinker_pilot/full_size/) adds blind question checks, paired scoring and equal-weight supervised training for Mini. The course, exams and first answers stay in private storage. The runner estimates token counts offline by default.
 
 [EXP-115 Mini High v1.2](exploratory/tinker_pilot/mini_high/PLAN.md) keeps the revised teacher, all student inputs and four training steps fixed. Chris raised this Tinker pilot's cumulative stop to USD 10 and approved a combined budget of USD 1.27. Each stage retains its own cap, independent review, exact-version decision and release checks.
 
