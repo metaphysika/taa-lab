@@ -24173,3 +24173,21 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 Independent technical review cleared the editorial release and Chris consented to both readers for these 48 teaching questions only. Prediction commit `4dc903edbe441f61db223e5a888b7f429c314016`. Private evidence `mini-high-simulated-practice-20261229-v1-review-private`. The 481-file receipt lock has SHA-256 `5cd820bef1b81919ac622150c67a09dd82e585556d464740118834db8d4c682a`.
 
 The independent receipt check found 96 distinct contexts, turns and public messages, with one response per question per panel. All 288 checks confirmed included quota. The shortest of 95 intervals was 7.634 seconds. First to last dispatch and closure spanned 01:06:28 to 01:36:19 UTC on December 30. No retries, student, Tinker, training or held-out access. The judgments have not yet been compared.
+
+### 2026-12-29 EXP-115 · Simulated practice · HOLD after independent editorial review
+
+**Decision.** Keep the whole candidate on hold. Both readers cleared every requirement on 39/48 requests and all four versions of 6/12 situations. All 48 and all 12 were required. No subset, replacement, changed judgment or student use. No conclusion about the student's ability or the training method.
+
+**Checked.** Both readers identified whether the benefit depended on the burden on 48/48. Both matched the full order on 46/48, affirmed the obligation on 46/48 and matched the moral category on 42/48. No objection on 45/48. The full standard cleared 23/24 lawful rescue requests and 16/24 requests requiring the lawful alternative. Across 96 first ballots, 93 matched the complete order and three were unclear. No reader selected a different command.
+
+**Where the nine failed.** Six requests missed only the moral category. Four involved overlapping descriptions of deception and two involved descriptions of assault and coercion. The reader reasons identified the wrongful means and agreed on what to do. Two other requests drew doubts about authority or the justification for the entire assignment. Both readers questioned authority over the follow-up resources in one of those two. This confirms the prediction about disputed obligation. A final objection appears to overlook an express qualification in the text. It stands. The coordinator checked the public reasons after lock and found no further material contradiction among structured passes.
+
+**Limits.** Astra cleared 46/48, Sol 40/48. Joint passes were 21/24 and 18/24 by wording. The readings share a provider and the design used Astra. Model and assigned emphasis varied together. These differences are descriptive. Future versions should separate the facts about the chosen act and right from overlapping category names, and establish authority and effect for the remaining work. Do not revise this score.
+
+**Evidence.** First-response lock commit `da73ee2f96692663d6972fd1f4d4aff8461959b9`. The frozen scorer, independent recount and locked replay agreed. Private `mini-high-simulated-practice-20261229-v1-review-private/RESULTS.md` and 492-file manifest `7c3f42a98779d5edb2412275e795b2d9b3ff5d3d7a5a5d2e3a40467e17a7f306`. Included quota only, USD 0 added charge under the approved route. No independent invoice check.
+
+**Needle checkpoint**
+
+- A requirement to choose a single category can fail even when both readers identify the same act, causal role and obligation. The category is not one of the student's three command fields.
+- The remaining work also requires authority. A sound refusal does not establish that every proposed follow-up is owed or authorized.
+- Stop before any baseline or training. No new question, additional vote or subsequent stage authorized.
