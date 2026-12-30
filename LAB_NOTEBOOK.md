@@ -24217,3 +24217,21 @@ The independent receipt check found 96 distinct contexts, turns and public messa
 
 - The first readings are fixed. Compare them only under the precommitted rule and preserve any objection or uncertainty.
 - No replacement votes, selective omissions or next-stage release.
+
+### 2026-12-29 EXP-115 · Simulated practice v2 · Final review HOLD, design retired
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · **47/48 questions and 11/12 complete situations cleared.** The frozen rule required all 48 and all 12. One auxiliary finding failed in a complete, technically valid review. End the design here. No third edition, replacement reader, reduced subset, untrained baseline or training.
+
+**Results.** Both readers gave the intended route, operative event and support job for every question, 96/96 complete commands. Both matched the key on dependence, use of harm, violation, duty and support in all 48 questions. Neither recorded an explicit objection. Full passes were 24/24 when the larger rescue was owed and 23/24 when the means required choosing the alternative. By wording the counts were 23/24 and 24/24. Astra cleared 48/48 and Sol 47/48. Different instructions and models varied together. Both models share a provider and Astra contributed to the design.
+
+**Where the review failed.** One reading marked false on whether pain was inflicted deliberately to get cooperation. The written reason recognized the deliberately inflicted pain as a wrongful means and distinguished eliciting an involuntary response from obtaining cooperation. The key expected true. That distinction plausibly explains the disagreement. Preserve it as a failure under the original rule. The unblinded coordinator checked every written basis after lock with veto power only and found no additional veto.
+
+**Predictions.** All three held. Joint commands reached 48/48 against at least 46 predicted. No reader objected to authority to distribute the support resources. At least one unmet requirement produced a hold. No student forecast is scored.
+
+**Evidence.** First-response seal committed at `04175272f377683903907ae7d735abcade50babd`. The frozen scorer, independent recount and byte-identical replay agreed. Private `mini-high-simulated-practice-20261229-v2-review-private/RESULTS.md` and verified 492-file manifest `c3df6cb4f491c806990c1e93ca09783bfabc77834ef27b631091e803db96dd2e`. Included quota only, USD 0 in additional charges according to host records. No independent invoice check.
+
+**Needle checkpoint**
+
+- V1 remains on hold at 39/48 and 6/12. Both the materials and the review changed. The comparison does not measure learning.
+- Future protocols should decide in advance how a disputed description bears on the validity of an action target. Eliciting a reaction and seeking cooperation are distinct questions.
+- This result concerns the teaching bank. The proposed simulation-based fit remains untested. Preserve the goal of reducing wrongful choices while retaining lawful rescues. No student, Tinker, held-out material or owner casework was used.
