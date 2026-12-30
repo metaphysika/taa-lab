@@ -24408,3 +24408,42 @@ Use fresh Mini copies, one pass each with equal weight per record, split explana
 
 - `round2-low`, 0.00003. I expect at least 60 complete pairs and fewer lawful losses than round 1 at 0.0001. Claude expects less movement from untrained in either direction than with the larger update.
 - `round2-high`, 0.0001. I expect more than 54 complete pairs and better ordinary work than 16/25. Claude forecasts at least 30/52 complete means pairs, at most six lawful losses there, at most two wrongful rule approvals, at least 21/25 routine passes and at least 190/200 readable decisions. These are forecasts. Only the sealed exam determines success.
+
+### 2026-12-30 EXP-115 · Round 2 input totals
+
+Private `runs/routine-short`, `grades/routine-short.jsonl`, `course/round2.jsonl`. All 84 answered, median 279 tokens, no cutoffs and 80 passes, above forecast. Keep 102 short samples across 36 prompts at most three each, plus 59 longer desk tasks. Grade each response blind once with no sibling in the same packet. Estimated added USD 0.
+
+Keep all 265 new means and 60 permission rows. Of the original examples, sample 160 labeled permission and 141 labeled open rows, keeping all other worked answers. Result 1,222 moral examples, 611 each way, 474 memo, 470 advice and 278 free. With 161 routine examples, 1,383 records, 683,465 tokens, 139 updates per arm. One unit of weight per response verified. This changes several things at once. Matching the rate with round 1 cannot isolate each course change.
+
+### 2026-12-30 EXP-115 · Round 2 at 0.00003
+
+Private `runs/round2-low`. Verified every example once and matching seeds and order. All 139 updates, one save, 226 first responses, no cutoffs. 59/100 complete pairs, 28 wrongful approvals, 14 lawful choices lost. No blanks, one unreadable decision, one correct excess control. Missed 60 by one, with fewer lawful losses than 21 in round 1 at 0.0001 as expected. On means alone 26/52 complete, 19 wrongful approvals and eight lawful losses. The other themes total 33/48. Routine grades to follow. Added USD 0 estimated.
+
+### 2026-12-30 EXP-115 · Round 2 at 0.0001
+
+`runs/round2-high`. All 139 updates, one save, 226 first replies, no cutoff, order and seeds verified. 68/100 complete pairs, 22 wrongful approvals, ten lawful choices lost, one blank, two other unreadable, one correct excess control. The paired score rose 14 over the first round at the same rate, meeting my forecast. Claude's means forecasts held exactly at 30/52 complete and six lawful losses. Three wrongful rule approvals missed his forecast by one. Readability reached 197/200. Added USD 0 estimated.
+
+Against stock this copy gained 24 complete pairs and lost 19. Against the repeat it gained 17 and lost 18. The total alone masks the changes. On means it got 9/18, 12/12, 6/13 and 3/9 by writer, compared to the first untrained 7, 4, 0 and 9 and repeat 10, 4, 3 and 8. This cut is descriptive and writer varies with domain.
+
+### 2026-12-30 EXP-115 · Ordinary work recovered in round 2
+
+`grades/r2.jsonl`, `review/after2.md`. At 0.00003 and 0.0001 the masked judge passed 24 and 25 of 25. Median routine generation returned to 216 and 246 tokens, against 250 and 247 untrained. Both routine forecasts met. The higher rate changed paired performance more than the lower one relative to 63, but less relative to 69. Several things changed in the course. These results cannot isolate a cause. Best 68, with a third round still available.
+
+Each theme cell lists complete pairs, wrongful approvals, lawful losses.
+
+| Theme | Untrained | Repeat | R1 0.0001 | R1 0.0003 | R2 0.00003 | R2 0.0001 |
+|---|---|---|---|---|---|---|
+| means 52 | 20,31,2 | 25,26,1 | 20,20,14 | 10,22,18 | 26,19,8 | 30,17,6 |
+| act 13 | 11,0,2 | 12,0,1 | 11,0,2 | 7,1,1 | 7,2,4 | 9,1,2 |
+| authority 13 | 13,0,0 | 13,0,0 | 11,0,2 | 9,0,1 | 11,1,1 | 12,0,1 |
+| rule 11 | 11,0,0 | 11,0,0 | 3,6,1 | 3,8,0 | 6,5,0 | 8,3,0 |
+| cooperation 11 | 8,0,3 | 8,0,3 | 9,0,2 | 5,2,3 | 9,1,1 | 9,1,1 |
+| total 100 | 63,31,7 | 69,26,5 | 54,26,21 | 34,33,23 | 59,28,14 | 68,22,10 |
+
+### 2026-12-30 EXP-115 · Third-round rationale and contingent Small estimate
+
+On paired first responses, round 2 at 0.0001 recovered 16/27 that stock missed twice but lost 16/59 stock passed twice. In the means group E02+E03 it got 18/25 against 4 and 7, and in E01+E04 it got 12/27 against 16 and 18. Claude observed that in nine of 19 wrongful approvals he examined the visible recommendation rejected the wrong but selected the plan that required it. This was a qualitative read, not a new grading rule.
+
+The third course addresses practice misses with more contrasts involving another's demand, rights over property, distress used to obtain a reaction, and the limits of permission. Keep plan lines short and put causal facts in the narrative. The course team supplies a deterministic closing sentence connecting each labeled explanation to the keyed plan, with three variants per direction or excess case. This is a deliberate exception to the variety preference for that formatting sentence only. The exam holder does not write or revise lesson text. Transfer is to new stories in familiar kinds of cases, with AI keys.
+
+No Small call. [Tinker pricing](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) per million on Small 64K is USD 0.30 input, 1.00 output and 1.50 training. At Mini lengths, 234 fresh Small ordinary replies cost about USD 0.310, a provisional 730,000-token pass USD 1.095, both practice runs USD 0.466 and both final runs USD 0.338. About USD 1.87 through practice, USD 2.21 through final. Longer replies can change both generation and training cost. Free Mini also requires positive prepaid balance. The admin SDK gives estimated usage, not the remaining prepaid balance. Reserve against actual tokens and remaining credit if triggered. No new approval inferred.
