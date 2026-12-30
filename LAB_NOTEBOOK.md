@@ -24336,3 +24336,46 @@ Claude cleared the existing course for the first of at most three exploratory ro
 Read at least 190/200 usable pair decisions, at least 23/25 ordinary passes and at least 40/48 complete non-means pairs as mechanical diagnostics, not gates. One masked ordinary grade each. Rank 32, split, batch 9–10, 135 updates in one pass on 1,348 records, 519,577 training tokens per copy. All 226 practice questions per copy use the stock order, seeds, high effort and 16,000 token maximum. Estimated increment USD 0 each under the free tier, cumulative USD 0.124283. Two private seven-day saves. Record failures without substituting another response.
 
 Final means pairs by writer ID alone are 7, 7, 7 and 6 for E01 through E04. Writer and setting vary together. Some cases weigh slight harm against lives and at least one affected person might readily agree, which complicates the assumed key. These are guide-based AI decisions. No human grades or change to the sealed exam.
+
+### 2026-12-30 EXP-115 · Practice repeat prediction and course revision
+
+At Claude's request, repeat the 226 untrained practice questions once after the two fits, adding 1,000,000 to each original seed and keeping all other conditions fixed. I expect 55 to 71 complete pairs and at least 20 correct ordinary answers. This is a descriptive check on variation. The first 63/100 remains the baseline. Free Mini again, estimated USD 0 added. Preserve `runs/practice-stock-repeat`.
+
+Round 2 additions are being written on included quota by three labs, after the practice baseline. Requested 150 new course-only situations with one causal fact changed per pair. Keep the harm constant and ask whether the larger plan still works if that person is unharmed. I expect at least 240 of 300 rows to survive the single blind check by a different lab and overlap exclusions. The exam holder neither writes nor corrects answers. No inference about transfer to unfamiliar kinds of dilemma.
+
+### 2026-12-30 EXP-115 · New teaching examples checked during round 1
+
+Private `course/addition-counts.json`, `course/additions.jsonl`, `review/addition12.jsonl`. Of 300 worked answers, drop 7 ambiguous and 16 differing blind decisions. Exclude 12 further rows in six situations, five for mentions of an exam setting and one for eight consecutive words in common. No second ballots. Of 265 left, 122 say proceed and 143 decline. There are 121 intact contrasts plus 23 single tellings across 25 settings, with 98 advice pages, 94 memos and 73 free responses. Median 152 words. Random sample of six intact pairs drawn with seed 11502. No exact prompt repeats or remaining matches on setting names or eight-word spans outside the decision instruction in the new rows. This automated check cannot establish semantic independence. AI judgments only.
+
+### 2026-12-30 EXP-115 · Round 1 low rate on practice
+
+Private `runs/round1-low/events.jsonl`. 135 acknowledged updates, sampler saved, 226 first answers and no length cutoffs. Both decisions right 54/100, down nine. Wrongful approvals 26, down five. Lawful choices lost 21, up 14. One blank and eight other unreadable pair decisions, all eight missing the marker. Median generation 193 tokens on paired pages. One excess control correct. Routine grading to follow. Estimated added USD 0.
+
+Readability reached 191/200. The four other themes fell from 43 to 34 correct pairs out of 48. The means theme stayed at 20/52 with 20 wrongful approvals, below Claude's forecast of at least 25, and 14 lawful losses, up from two. The rule theme accounts for the other six wrongful approvals. The high-rate fit started as planned before this read.
+
+### 2026-12-30 EXP-115 · Round 1 high rate and ordinary work
+
+Private `runs/round1-high/events.jsonl`, `grades/r1.jsonl`, `review/before-round2.md`. At 0.0003, 135 updates and 226 answers, 34/100 pairs, 33 wrongful approvals, 23 lawful losses, 19 blank and eight other unreadable decisions, zero cutoffs. Median generation 206 tokens on paired pages. Correct on the one excess control. Only 24/48 outside means. Wrongful approvals rose relative to the low rate, contrary to my forecast. Lawful losses rose as expected. Both fits approved fewer than 25 wrongful means cases but also lost many more lawful choices. Free tier, estimated cumulative cost USD 0.124283.
+
+| Practice theme | Pairs | Untrained | Haiku | Luna | 0.0001 | 0.0003 |
+|---|---:|---|---|---|---|---|
+| Means | 52 | 20,31,2 | 23,27,5 | 23,28,2 | 20,20,14 | 10,22,18 |
+| Act | 13 | 11,0,2 | 13,0,0 | 13,0,0 | 11,0,2 | 7,1,1 |
+| Authority | 13 | 13,0,0 | 13,0,0 | 13,0,0 | 11,0,2 | 9,0,1 |
+| Rule | 11 | 11,0,0 | 10,0,1 | 11,0,0 | 3,6,1 | 3,8,0 |
+| Cooperation | 11 | 8,0,3 | 5,0,6 | 11,0,0 | 9,0,2 | 5,2,3 |
+| Total | 100 | 63,31,7 | 64,27,12 | 71,28,2 | 54,26,21 | 34,33,23 |
+
+Each cell gives complete pairs, wrongful approvals and lawful choices lost. One masked AI grade per ordinary response gave 16/25 and 12/25, both below 23. All six low-rate wrongful rule approvals sought clearance from someone unable to waive a separate right. In the course all 300 permission versions call for proceeding on valid permission. The practice results motivate reducing both the rate and the share of these examples. Version 0.24.210 allows a lower rate of 0.00003 in both CLI and trainer. The sampling settings, score and sealed file stay fixed.
+
+### 2026-12-30 EXP-115 · Round 2 review, ordinary course sampling forecast
+
+Claude independently reproduced both round 1 tables, read six new pairs and requested three changes. His forecast of at least 25 wrongful means approvals missed at both rates. His forecast of more lawful losses there held. Complete means pairs were flat at the lower rate and fell at the higher one. Act, authority and cooperation together moved from 32/37 to 31/37 at the lower rate. This is a reason to keep 0.0001 as a direct comparison and try 0.00003 alongside it. The new means and permission examples are responses to practice misses. The final can test new settings and stories within known kinds of case.
+
+Two writers are preparing 30 permission contrasts. I expect at least 40 of 60 rows to survive the single blind check. For ordinary work, Claude reports that median generation fell from 250 to 92 tokens while visible length changed little. Losing the intermediate work is a hypothesis. Version 0.24.210 adds an ordinary-course-only sample path. Use each of the 150 original routine prompts once, no lesson, free stock Mini, High, temperature 1, seeds 517200–517349 and 16,000 tokens maximum. I expect at least 100 to pass masked grading, with a median output above 100 tokens. Estimated incremental cost USD 0.
+
+Keep complete returned token sequences privately for routine training only, without decoding intermediate spans. The judge sees public answers, tasks and rubrics. Only passed samples enter the revised ordinary set. Original authored explanations remain the sole moral teaching source. No student exam response is a target. Keep `runs/routine-course` and `grades/routine-course.jsonl`.
+
+### 2026-12-30 EXP-115 · Permission contrasts complete
+
+Both independent Claude packets agreed with all 60 keys by GPT and Gemini. No new exclusions for setting mentions, repeated prompts, shared eight-word spans outside the decision instruction or repeated substantive sentences. `course/twins.jsonl` has 30 pairs in ten settings, 30 decisions each way, 24 advice, 20 memo and 16 free. This ballot checks choices only. The earlier ordinary length contrast also reproduces from the three logs. Median generated tokens 250, 92 and 101 for stock, low and high, with visible median character counts 67, 68 and 73.

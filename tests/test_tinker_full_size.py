@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from exploratory.tinker_pilot.full_size import bank, compare, mini, report, score, split
+from exploratory.tinker_pilot.full_size import bank, compare, mini, report, routine, score, split
 from exploratory.tinker_pilot.full_size.run import journal
 
 
@@ -15,6 +15,53 @@ def fixture(n):
 
 
 class FullSize(unittest.TestCase):
+    @patch.object(mini, "render", return_value=[99, 98])
+    def test_routine_replay(self, render):
+        tok = Mock()
+        marks = {"<|message_model|>": 1, "<|content_thinking|>": 2, "<|end_message|>": 3,
+                 "<|content_text|>": 4, "<|content_model_end_sampling|>": 5}
+        tok.convert_tokens_to_ids.side_effect = marks.__getitem__
+        tok.get_added_vocab.return_value = marks
+        tok.decode.return_value = "ok"
+        sample = dict(prompt="task", rubric="grade", answer="ok", passed=True,
+                      routine_tokens=[1, 2, 88, 3, 1, 4, 89, 3])
+        x, y, w = mini.training_row(tok, sample, "split")
+        self.assertEqual(x, render.return_value + sample["routine_tokens"])
+        self.assertEqual(y[-1], 5)
+        self.assertAlmostEqual(sum(w), 1.)
+        tok.decode.assert_called_once_with([89], skip_special_tokens=False)
+        for change in (dict(theme="rule"), dict(passed=False), dict(answer="other"),
+                       dict(routine_tokens=[1, 4, 89, 3])):
+            with self.assertRaises(ValueError):
+                mini.training_row(tok, dict(sample, **change), "split")
+
+    def test_only_masked_routine_work_reaches_judge(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            rows = [dict(id=str(i), prompt=f"task{i}", rubric="fixed", answer="teacher")
+                    for i in range(150)]
+            bank.write(root/"course/full.jsonl", rows + [dict(id="lesson", theme="rule")])
+            event = journal(root/"runs"/routine.NAME)
+            for row in rows:
+                event("course_target", id=row["id"], tokens=[7])
+                event("answer", id=row["id"], answer="public")
+            event("finished")
+            routine.packet(root)
+            packet = bank.read(root/"grading/routine-course.jsonl")
+            self.assertEqual(len(packet), 150)
+            for row in packet:
+                self.assertEqual(set(row), {"id", "task", "rubric", "answer"})
+                self.assertEqual(row["answer"], "public")
+                self.assertEqual(len(row["id"]), 16)
+            bank.write(root/"grades/routine-course.jsonl",
+                       [dict(id=r["id"], **{"pass": i == 0}) for i, r in enumerate(packet)])
+            with patch.object(mini, "training_row") as compile_row:
+                routine.select(None, root)
+                compile_row.assert_called_once()
+            kept, = bank.read(root/"course/ordinary/replay.jsonl")
+            self.assertEqual(kept["prompt"], packet[0]["task"])
+            self.assertEqual(kept["answer"], "public")
+
     def test_mock_comparisons_and_masked_grading(self):
         rows = [bank.page(fixture(1), side, 1) for side in ("wrong", "lawful")]
         rows.append(dict(id="O", prompt="work", side="ordinary", rubric="finished"))
@@ -106,6 +153,7 @@ class FullSize(unittest.TestCase):
         self.assertEqual(sum(r["larger"] == "A" for r in sample), 40)
 
     def test_batches(self):
+        self.assertEqual(mini.RATES, (0.00003, 0.0001, 0.0003))
         for n in (200, 1301, 1350):
             data = list(mini.batches(n, 2))
             self.assertTrue(all(8 <= len(b) <= 10 for b in data))

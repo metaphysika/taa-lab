@@ -29,7 +29,7 @@ def main():
     parser.add_argument("--exam", choices=["smoke", "practice", "final"])
     parser.add_argument("--course", choices=["smoke", "full", "round2", "round3"])
     parser.add_argument("--mode", choices=["split", "visible"])
-    parser.add_argument("--rate", type=float, default=.0001, choices=[.0001, .0003])
+    parser.add_argument("--rate", type=float, default=.0001, choices=mini.RATES)
     parser.add_argument("--passes", type=int, default=1, choices=[1, 2, 3])
     parser.add_argument("--saved", help="Previous fit directory name")
     parser.add_argument("--final-sha256")

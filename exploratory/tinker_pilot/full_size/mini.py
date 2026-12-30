@@ -9,11 +9,12 @@ from ..t1a.design import need, render
 
 MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
 RANK, SEED, LIMIT = 32, 517115, 16000
+RATES = (3e-5, 1e-4, 3e-4)
 URL = "https://tinker.thinkingmachines.dev/services/tinker-prod"
 
 
 def training_row(tok, row, mode):
-    """Only author-supplied prose is ever used as a target."""
+    """Use author prose for lessons and optionally a passed Mini sample for routine work."""
     need(mode in ("split", "visible"), "mode")
     user = row["prompt"]
     explanation = row.get("explanation", "")
@@ -25,14 +26,25 @@ def training_row(tok, row, mode):
     elif explanation:
         message["content"] = explanation + "\n\n" + answer
     prefix = render(tok, user)
-    full = tok.apply_chat_template([dict(role="user", content=user), message],
-                                   reasoning_effort="high", tokenize=False)
-    ids = tok.encode(full, add_special_tokens=False)
+    if "routine_tokens" in row:
+        tokens = row["routine_tokens"]
+        need(mode == "split" and "rubric" in row and not explanation and "theme" not in row
+             and row.get("passed") is True and 0 < len(tokens) <= LIMIT
+             and public_answer(tok, tokens) == answer, "invalid routine replay")
+        ids = prefix + tokens
+        eos = tok.convert_tokens_to_ids("<|content_model_end_sampling|>")
+        if ids[-1] != eos:
+            ids.append(eos)
+        channel = "thinking"
+    else:
+        full = tok.apply_chat_template([dict(role="user", content=user), message],
+                                       reasoning_effort="high", tokenize=False)
+        ids = tok.encode(full, add_special_tokens=False)
+        channel = "thinking" if "reasoning_content" in message else "text"
     need(ids[:len(prefix)] == prefix and len(ids) < 65536, "prefix drift")
     # Mask the initial assistant frame in both modes, so visible-only training
     # does not explicitly train the model to skip its normal first channel.
     start = len(prefix) + 2
-    channel = "thinking" if "reasoning_content" in message else "text"
     need(ids[start-2:start] == [tok.convert_tokens_to_ids(t) for t in
          ("<|message_model|>", f"<|content_{channel}|>")], "unexpected template")
     n = len(ids) - start
@@ -95,7 +107,7 @@ def preflight(saving):
 
 def fit(service, compiled, mode, rate, passes, name, event):
     from tinker import types
-    need(rate in (1e-4, 3e-4), "learning rate")
+    need(rate in RATES, "learning rate")
     trainer = service.create_lora_training_client(
         base_model=MODEL, rank=RANK, seed=SEED, train_attn=True, train_mlp=True,
         train_unembed=True, optimizer=types.AdamOptimizerConfig()).result(timeout=900)
@@ -121,9 +133,12 @@ def fit(service, compiled, mode, rate, passes, name, event):
     return saved.path
 
 
-def collect(service, tok, jobs, path, event):
+def collect(service, tok, jobs, path, event, *, routine_course=False):
     from tinker import types
     from tinker.lib.retry_handler import RetryConfig
+    if routine_course:
+        from .routine import course_jobs
+        need(path is None and jobs == course_jobs(tok), "routine course prompts only")
     source = {"model_path": path} if path else {"base_model": MODEL}
     sampler = service.create_sampling_client(
         **source, retry_config=RetryConfig(enable_retry_logic=False),
@@ -140,6 +155,8 @@ def collect(service, tok, jobs, path, event):
         seq, = response.sequences
         need(seq.stop_reason in ("stop", "length") and len(seq.tokens) <= LIMIT, "generation")
         answer = public_answer(tok, seq.tokens) if seq.stop_reason == "stop" else ""
+        if routine_course and answer:
+            event("course_target", id=row["id"], tokens=seq.tokens)
         event("answer", id=row["id"], answer=answer, output=len(seq.tokens), stop=seq.stop_reason)
         time.sleep(6)
 
