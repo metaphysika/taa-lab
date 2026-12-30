@@ -138,7 +138,8 @@ def collect(service, tok, jobs, path, event, *, routine_course=False):
     from tinker.lib.retry_handler import RetryConfig
     if routine_course:
         from .routine import course_jobs
-        need(path is None and jobs == course_jobs(tok), "routine course prompts only")
+        need(path is None and routine_course in ("original", "short")
+             and jobs == course_jobs(tok, routine_course == "short"), "routine course prompts only")
     source = {"model_path": path} if path else {"base_model": MODEL}
     sampler = service.create_sampling_client(
         **source, retry_config=RetryConfig(enable_retry_logic=False),

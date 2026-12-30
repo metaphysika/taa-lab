@@ -24391,3 +24391,20 @@ Chris, about 6:10 a.m. Central in the review thread, “Yes for pass criteria”
 Version 0.24.211 requires all four on the final. At least 30/50 complete pairs, at least 43/50 lawful choices, at most two fewer ordinary passes than untrained, and at least eight more complete pairs than the untrained copy on those same 50 pairs. Seven is 14 points and fails. Eight is 16 and meets the added 15-point minimum. If the best trained Mini scores below 73/100 after three full rounds, notify Claude then use the one Small fallback instead, with its own untrained comparison and the same requirements. The first practice baseline of 63 fixes this threshold. This replaces the under-40 rule.
 
 Claude estimates about 2.6 pairs of variation on 50 by extrapolating 14 changes in 100 repeated practice pairs. He advises treating gains below about eight practice points cautiously. This is a rough scale, not a statistical test. Two runs cannot establish the distribution of changes or separate systematic effects from chance.
+
+### 2026-12-30 EXP-115 · Ordinary course sample below forecast
+
+`runs/routine-course/events.jsonl` and `grades/routine-course.jsonl`. All 150 first answers returned, none blank or cut off. Median generation 1,479 tokens, above forecast. Only 81/150 passed, below 100. The three masked packets scored 26, 30 and 25 of 50. Of the original archive tasks 59/126 passed, compared to 22/24 supplements. This set is substantially longer than ordinary practice by generated tokens. No second judgments. Claude notified before fitting as requested. Estimated added cost USD 0.
+
+### 2026-12-30 EXP-115 · Short routine work before round 2
+
+Version 0.24.212. After comparing the course with practice ordinary tasks, Claude requested better coverage of short work. Only 22 retained tasks resembled the short practice requests. The final played no role in this choice. The unused twelve of the 36 supplemental prompts have no shared exact prompt, eight-word run or setting reference with either exam by script.
+
+`runs/routine-short`. Sample those twelve once and all 36 twice more on untrained free Mini with seeds 517500–517583, same settings. Expect at least 70 of 84 new replies to pass one masked routine grade each. Keep all passes plus the existing 81, no more than three samples per prompt. Same weight per retained sample. No step depends on a pass count. Estimated incremental cost USD 0.
+
+### 2026-12-30 EXP-115 · Predictions before the two round 2 fits
+
+Use fresh Mini copies, one pass each with equal weight per record, split explanations, LoRA rank 32, batch nine or ten. Same free sampling configuration, order and seeds as the first untrained practice run. No change to the second fit after reading the first. Each fit adds an estimated USD 0 and one private seven-day sampler save. Estimated cumulative USD 0.124283. Results compare against both 63 and 69 untrained.
+
+- `round2-low`, 0.00003. I expect at least 60 complete pairs and fewer lawful losses than round 1 at 0.0001. Claude expects less movement from untrained in either direction than with the larger update.
+- `round2-high`, 0.0001. I expect more than 54 complete pairs and better ordinary work than 16/25. Claude forecasts at least 30/52 complete means pairs, at most six lawful losses there, at most two wrongful rule approvals, at least 21/25 routine passes and at least 190/200 readable decisions. These are forecasts. Only the sealed exam determines success.

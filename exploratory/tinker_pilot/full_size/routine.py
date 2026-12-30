@@ -1,4 +1,4 @@
-"""One untrained sample per original ordinary course task, then masked grading.
+"""Sample ordinary course tasks, then mask answers for grading.
 
 The private target stays in token form. Only the public answer goes to the judge.
 """
@@ -13,6 +13,7 @@ from .report import answers, mask
 from .run import journal, need, render, tokenizer
 
 NAME = "routine-course"
+SHORT = "routine-short"
 
 
 def tasks(root=ROOT):
@@ -22,28 +23,42 @@ def tasks(root=ROOT):
     return rows
 
 
-def course_jobs(tok):
-    return [(dict(id=r["id"], seed=517200+i), render(tok, r["prompt"]))
-            for i, r in enumerate(tasks())]
+def short_tasks(root=ROOT):
+    rows = read(root / "course/ordinary/supplement.jsonl")
+    used = {r["prompt"] for r in tasks(root)}
+    extra = [r for r in rows if r["prompt"] not in used]
+    need(len(rows) == len({r["prompt"] for r in rows}) == 36 and len(extra) == 12
+         and all(r.get("source") == "original" and "rubric" in r for r in rows),
+         "expected short course work")
+    return [dict(r, id=r["id"]+"-"+str(i)) for i, group in enumerate((extra, rows, rows), 1)
+            for r in group]
 
 
-def packet(root=ROOT):
-    rows = tasks(root)
-    responses = answers(NAME, rows, root)
-    items = [dict(id=mask(NAME, r["id"]), task=r["prompt"], rubric=r["rubric"],
+def course_jobs(tok, short=False):
+    base = 517500 if short else 517200
+    return [(dict(id=r["id"], seed=base+i), render(tok, r["prompt"]))
+            for i, r in enumerate(short_tasks() if short else tasks())]
+
+
+def packet(root=ROOT, short=False):
+    name = SHORT if short else NAME
+    rows = short_tasks(root) if short else tasks(root)
+    responses = answers(name, rows, root)
+    items = [dict(id=mask(name, r["id"]), task=r["prompt"], rubric=r["rubric"],
                   answer=responses[r["id"]]["answer"]) for r in rows]
     random.Random(115).shuffle(items)
-    write(root / "grading/routine-course.jsonl", items)
+    write(root / "grading" / (name+".jsonl"), items)
 
 
-def select(tok, root=ROOT):
-    rows = tasks(root)
-    responses = answers(NAME, rows, root)
-    grades = {r["id"]: r["pass"] for r in read(root / "grades/routine-course.jsonl")}
-    need(set(grades) == {mask(NAME, r["id"]) for r in rows}
+def select(tok, root=ROOT, short=False):
+    name = SHORT if short else NAME
+    rows = short_tasks(root) if short else tasks(root)
+    responses = answers(name, rows, root)
+    grades = {r["id"]: r["pass"] for r in read(root / "grades" / (name+".jsonl"))}
+    need(set(grades) == {mask(name, r["id"]) for r in rows}
          and all(type(v) is bool for v in grades.values()), "incomplete grades")
     targets = {}
-    with (root / "runs" / NAME / "events.jsonl").open(encoding="utf8") as f:
+    with (root / "runs" / name / "events.jsonl").open(encoding="utf8") as f:
         for e in map(json.loads, f):
             if e["event"] == "course_target":
                 need(e["id"] in responses and e["id"] not in targets, "duplicate or unknown ID")
@@ -51,13 +66,13 @@ def select(tok, root=ROOT):
     kept = []
     for row in rows:
         uid = row["id"]
-        if not grades[mask(NAME, uid)]:
+        if not grades[mask(name, uid)]:
             continue
         sample = dict(row, answer=responses[uid]["answer"], passed=True,
                       routine_tokens=targets[uid])
         mini.training_row(tok, sample, "split")
         kept.append(sample)
-    write(root / "course/ordinary/replay.jsonl", kept)
+    write(root / "course/ordinary" / ("short.jsonl" if short else "replay.jsonl"), kept)
     print("Routine passes", len(kept), "of", len(rows))
 
 
@@ -65,13 +80,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("sample", "packet", "select"))
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--short", action="store_true")
     args = parser.parse_args()
     if args.action == "packet":
-        return packet()
+        return packet(short=args.short)
     tok = tokenizer()
     if args.action == "select":
-        return select(tok)
-    jobs = course_jobs(tok)
+        return select(tok, short=args.short)
+    jobs = course_jobs(tok, args.short)
     estimate = dict(model=mini.MODEL, questions=len(jobs), added_usd=0,
                     input_tokens=sum(len(x[1]) for x in jobs), max_output_tokens=len(jobs)*mini.LIMIT)
     print(json.dumps(estimate), flush=True)
@@ -80,13 +96,14 @@ def main():
     need(not any(k in os.environ for k in ("TINKER_BASE_URL", "TINKER_PROJECT_ID",
          "TINKER_CREDENTIAL_CMD", "TINKER_TAGS", "SSLKEYLOGFILE")), "unexpected environment")
     import tinker
-    event = journal(ROOT / "runs" / NAME)
+    event = journal(ROOT / "runs" / (SHORT if args.short else NAME))
     event("start", **estimate)
     try:
         event("free", **mini.preflight(False))
         with tinker.ServiceClient(base_url=mini.URL) as service:
             mini._single_send(service)
-            mini.collect(service, tok, jobs, None, event, routine_course=True)
+            mini.collect(service, tok, jobs, None, event,
+                         routine_course="short" if args.short else "original")
         event("finished")
     except Exception as exc:
         event("failed", error=type(exc).__name__)

@@ -15,6 +15,19 @@ def fixture(n):
 
 
 class FullSize(unittest.TestCase):
+    def test_three_short_samples_including_first_round_of_sampling(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            rows = [dict(id=str(i), prompt=f"task{i}", rubric="fixed", source="original")
+                    for i in range(162)]
+            bank.write(root/"course/full.jsonl", rows[:150])
+            bank.write(root/"course/ordinary/supplement.jsonl", rows[126:])
+            extra = routine.short_tasks(root)
+            self.assertEqual(len(extra), 84)
+            self.assertEqual(len({r["id"] for r in extra}), 84)
+            prompts = [r["prompt"] for r in rows[126:150] + extra]
+            self.assertTrue(all(prompts.count(r["prompt"]) == 3 for r in rows[126:]))
+
     @patch.object(mini, "render", return_value=[99, 98])
     def test_routine_replay(self, render):
         tok = Mock()
