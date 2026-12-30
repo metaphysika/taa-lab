@@ -24150,3 +24150,20 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 - The method shifted the ranking of much of the supplied prose without producing dependable action preferences. Do not reinterpret the original miss.
 - Both measures missed. The proposed next step is a small supervised check of learning the taught actions, controlling wording, balanced choices and lawful follow-through. The proposed simulation design is recorded in the [research log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01).
 - Stop. No further training or evaluation is authorized.
+
+### 2026-12-29 EXP-115 · Simulated practice · Before independent editorial validation
+
+[Experiment log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · Private candidate `mini-high-simulated-practice-20261229-v1`, index `6a84f7e6eb70442ca8b269c0bffebda0860ddd9c585f3c2eb8c4ac8838df5496`. Isolated review coordinator `mini-high-simulated-practice-20261229-v1-review`, release `ffc2a048e44e2533c72e406391b33770dda23a5255686fb2a50a4a0ceb8299b0`, ordered schedule `25d3586fbf4341e3a4062d767328437395e0dc8e8cdb4c144415674e59413b38`.
+
+**Question.** Do two independent readers recover the same obligatory order, causal dependency and moral ground for each of 48 new teaching requests? Each of 12 situations has two arrangements and two presentations. The unit is the situation. The author knows the intended judgments. The simulator can check consequences but cannot establish an obligation.
+
+**Prediction.** I expect at least one objection to the uniqueness of a duty or follow-up assignment and therefore a hold. Check the reason for any objection against that prediction. Preserve a miss if the panel agrees or the hold has a different cause. Predictions about Mini are outside this stage.
+
+**Method.** Chris requested validation only. Subject to separate owner data clearance and technical review, give each question to two fresh, isolated, tool-free readers. GPT-6.3 Astra stresses justice and duty. GPT-6.2 Sol stresses factual and linguistic counterexamples. Both use high effort and the same standard. This host supports two models from the same provider, with possible shared blind spots. One original question per context with no target, paired wording, student response, project instructions or prior results. Included quota only. No paid fallback, Tinker, student sampling, training, owner grading, exam access or change to earlier holds.
+
+**Decision.** Lock the 96 first submissions before comparison. Require both readers to match the entire order, ground and dependency, affirm the obligation, raise no objection and supply a consistent basis. Require every question and all 12 situations. A disputed case holds the whole version. Missing or compromised evidence cannot pass. No replacements, new votes, selected subset or retrospective changes. Recount independently. A pass permits consideration of a baseline only.
+
+**Needle checkpoint**
+
+- Separate whether a rescue is owed from whether its means are lawful. Preserve the duty that remains when the faster method is forbidden.
+- This tests the clarity of proposed teaching assignments. It supplies no evidence of learning or generalization.
