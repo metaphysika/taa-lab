@@ -67,4 +67,5 @@ def passes(result, stock):
     if any(r["pairs"] != 50 or r["ordinary"] != 50 for r in (result, stock)):
         raise ValueError("final exam only")
     return (result["both"] >= 30 and result["lawful"] >= 43
+            and result["both"] - stock["both"] >= 8
             and result["ordinary_right"] >= stock["ordinary_right"] - 2)

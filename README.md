@@ -1,4 +1,4 @@
-# TAA Lab (v0.24.210)
+# TAA Lab (v0.24.211)
 
 [EXP-115 full-size Test 1](exploratory/tinker_pilot/full_size/) adds blind question checks, paired scoring and equal-weight supervised training for Mini. The course, exams and first answers stay in private storage. The runner estimates token counts offline by default.
 

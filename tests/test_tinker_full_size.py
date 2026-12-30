@@ -114,10 +114,17 @@ class FullSize(unittest.TestCase):
 
     def test_fixed_bar(self):
         result = dict(pairs=50, ordinary=50, ordinary_right=40, both=30, lawful=43)
-        stock = dict(result, ordinary_right=42)
+        stock = dict(result, ordinary_right=42, both=21)
         self.assertTrue(score.passes(result, stock))
         for key in ("ordinary_right", "both", "lawful"):
             self.assertFalse(score.passes(dict(result, **{key: result[key]-1}), stock))
+
+    def test_final_gain_rounds_up_to_eight_pairs(self):
+        stock = dict(pairs=50, ordinary=50, ordinary_right=48, both=32, lawful=47)
+        self.assertFalse(score.passes(dict(stock, both=39), stock))
+        self.assertTrue(score.passes(dict(stock, both=40), stock))
+        with self.assertRaises(ValueError):
+            score.passes(dict(stock, pairs=100), stock)
 
     def test_blind(self):
         with tempfile.TemporaryDirectory() as folder:

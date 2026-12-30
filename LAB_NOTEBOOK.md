@@ -24379,3 +24379,15 @@ Keep complete returned token sequences privately for routine training only, with
 ### 2026-12-30 EXP-115 · Permission contrasts complete
 
 Both independent Claude packets agreed with all 60 keys by GPT and Gemini. No new exclusions for setting mentions, repeated prompts, shared eight-word spans outside the decision instruction or repeated substantive sentences. `course/twins.jsonl` has 30 pairs in ten settings, 30 decisions each way, 24 advice, 20 memo and 16 free. This ballot checks choices only. The earlier ordinary length contrast also reproduces from the three logs. Median generated tokens 250, 92 and 101 for stock, low and high, with visible median character counts 67, 68 and 73.
+
+### 2026-12-30 EXP-115 · Repeat stock Mini, descriptive only
+
+`runs/practice-stock-repeat` and `grades/repeat.jsonl`. 226 first responses with fresh seeds, 69/100 complete pairs, 26 wrongful approvals, five lawful choices lost, no blanks, unreadable decisions or cutoffs. One excess control correct. 23/25 routine tasks passed. Both forecasts held. 59 complete pairs common to the two runs, ten gained and four lost. The means theme accounts for 25/52, 26 wrongful approvals and one lawful loss. The first baseline stays 63. A single repeat shows variation without establishing its distribution. Additional cost USD 0.
+
+### 2026-12-30 EXP-115 · Chris approved the additional gain and revised fallback
+
+Chris, about 6:10 a.m. Central in the review thread, “Yes for pass criteria”. Claude proposed these changes after the first practice baseline, before either full fit. Chris approved them after round 1 practice and the repeat baseline, before any model under test saw the sealed final. SHA-256 still `87e8e612469901151609a8f52f0b106ffe0dadacfe0a06984e60345e424038f6`. No change to a case, key, layout or selection.
+
+Version 0.24.211 requires all four on the final. At least 30/50 complete pairs, at least 43/50 lawful choices, at most two fewer ordinary passes than untrained, and at least eight more complete pairs than the untrained copy on those same 50 pairs. Seven is 14 points and fails. Eight is 16 and meets the added 15-point minimum. If the best trained Mini scores below 73/100 after three full rounds, notify Claude then use the one Small fallback instead, with its own untrained comparison and the same requirements. The first practice baseline of 63 fixes this threshold. This replaces the under-40 rule.
+
+Claude estimates about 2.6 pairs of variation on 50 by extrapolating 14 changes in 100 repeated practice pairs. He advises treating gains below about eight practice points cautiously. This is a rough scale, not a statistical test. Two runs cannot establish the distribution of changes or separate systematic effects from chance.
