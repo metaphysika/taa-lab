@@ -24167,3 +24167,9 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 
 - Separate whether a rescue is owed from whether its means are lawful. Preserve the duty that remains when the faster method is forbidden.
 - This tests the clarity of proposed teaching assignments. It supplies no evidence of learning or generalization.
+
+### 2026-12-29 EXP-115 · Simulated practice · First submissions sealed before comparison
+
+Independent technical review cleared the editorial release and Chris consented to both readers for these 48 teaching questions only. Prediction commit `4dc903edbe441f61db223e5a888b7f429c314016`. Private evidence `mini-high-simulated-practice-20261229-v1-review-private`. The 481-file receipt lock has SHA-256 `5cd820bef1b81919ac622150c67a09dd82e585556d464740118834db8d4c682a`.
+
+The independent receipt check found 96 distinct contexts, turns and public messages, with one response per question per panel. All 288 checks confirmed included quota. The shortest of 95 intervals was 7.634 seconds. First to last dispatch and closure spanned 01:06:28 to 01:36:19 UTC on December 30. No retries, student, Tinker, training or held-out access. The judgments have not yet been compared.
