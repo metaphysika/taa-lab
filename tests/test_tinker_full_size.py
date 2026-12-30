@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from exploratory.tinker_pilot.full_size import bank, compare, mini, report, routine, score, split
+from exploratory.tinker_pilot.full_size import bank, compare, mini, report, routine, score, small, split
 from exploratory.tinker_pilot.full_size.run import journal
 
 
@@ -15,6 +15,52 @@ def fixture(n):
 
 
 class FullSize(unittest.TestCase):
+    def test_guide_only_on_stock_practice(self):
+        from exploratory.tinker_pilot.full_size import run
+        for args in (["final-stock", "--exam", "final"],
+                     ["practice-stock-guided", "--exam", "practice", "--saved", "trained"]):
+            with patch("sys.argv", ["run", "--guided", *args]), patch.object(run, "tokenizer"), \
+                    patch.object(run, "guided_jobs") as make:
+                with self.assertRaises(ValueError):
+                    run.main()
+                make.assert_not_called()
+
+    def test_gain_selection_and_skip(self):
+        self.assertEqual(small.choose_student(79), mini.MODEL)
+        with self.assertRaises(ValueError):
+            small.choose_student(78)
+        self.assertEqual(small.choose_student(78, 86, 70), mini.SMALL)
+        self.assertEqual(small.choose_student(78, 85, 70), mini.MODEL)
+        self.assertEqual(small.choose_student(70, 80, 74), mini.MODEL)
+
+    def test_small_reserves_missing_reply_and_training(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cap = (mini.LIMIT+1)*1000 + 300*100 + 1500*200
+            event = small.budget(journal(root/"runs/small-trained"), 0, cap)
+            event("start", model=mini.SMALL, training_tokens=200)
+            event("request", inputs=100)
+            self.assertEqual(small.prior(root), cap)
+            with self.assertRaises(ValueError):
+                event("request", inputs=1)
+            event("answer", output=25)
+            self.assertEqual(small.prior(root), 300000+30000+26000)
+
+    def test_small_course_uses_only_own_samples(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            bank.write(root/"course/round3.jsonl", [dict(id="a", version="open"),
+                                                    dict(id="b", routine_tokens=[2])])
+            path = root/"course/ordinary"
+            for i, name in enumerate(("small-replay.jsonl", "small-short.jsonl")):
+                bank.write(path/name, [dict(id=str(i), routine_tokens=[i], source_model=mini.SMALL,
+                                             passed=True)])
+            self.assertEqual({r["id"] for r in small.course(root)}, {"a","0","1"})
+            (path/"small-short.jsonl").write_text(json.dumps(
+                dict(id="x", routine_tokens=[1], source_model=mini.MODEL, passed=True)))
+            with self.assertRaises(ValueError):
+                small.course(root)
+
     def test_three_short_samples_including_first_round_of_sampling(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

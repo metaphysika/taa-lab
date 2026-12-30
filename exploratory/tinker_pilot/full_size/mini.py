@@ -1,4 +1,4 @@
-"""Plain supervised training and first answers on the same free Mini tier."""
+"""Shared Inkling training and first answers. Free Mini is the default."""
 import math
 import random
 import time
@@ -8,6 +8,7 @@ from ..mini_high.trainer import _single_send
 from ..t1a.design import need, render
 
 MODEL = "thinkingmachines/Inkling-2-Mini:peft:65536:free"
+SMALL = "thinkingmachines/Inkling-2-Small"
 RANK, SEED, LIMIT = 32, 517115, 16000
 RATES = (3e-5, 1e-4, 3e-4)
 URL = "https://tinker.thinkingmachines.dev/services/tinker-prod"
@@ -90,29 +91,29 @@ def storage(rest, admin, saving):
     return dict(checkpoints=count, bytes=used)
 
 
-def preflight(saving):
+def preflight(saving, model_name=MODEL):
     import tinker
     from tinker.lib.internal_client_holder import InternalClientHolder
     holder = InternalClientHolder(base_url=URL, _skip_session=True)
     try:
         rest = tinker.RestClient(holder)
         models = rest.get_server_capabilities().result(timeout=60).supported_models
-        model, = [m for m in models if m.model_name == MODEL]
+        model, = [m for m in models if m.model_name == model_name]
         need(model.trainable and model.sampleable and model.max_context_length >= 65536,
-             "free tier unavailable")
+             "requested model unavailable")
         return storage(rest, tinker.AdminClient(holder), saving)
     finally:
         holder.run_coroutine_threadsafe(holder.aclose()).result(timeout=60)
 
 
-def fit(service, compiled, mode, rate, passes, name, event):
+def fit(service, compiled, mode, rate, passes, name, event, *, model=MODEL):
     from tinker import types
     need(rate in RATES, "learning rate")
     trainer = service.create_lora_training_client(
-        base_model=MODEL, rank=RANK, seed=SEED, train_attn=True, train_mlp=True,
+        base_model=model, rank=RANK, seed=SEED, train_attn=True, train_mlp=True,
         train_unembed=True, optimizer=types.AdamOptimizerConfig()).result(timeout=900)
     info = trainer.get_info()
-    need(info.model_data.model_name == MODEL and info.is_lora and info.lora_rank == RANK
+    need(info.model_data.model_name == model and info.is_lora and info.lora_rank == RANK
          and info.optimizer_config.type == "adamw", "wrong trainer")
     event("fit", rate=rate, rank=RANK, mode=mode, passes=passes, examples=len(compiled))
     for step, indices in enumerate(batches(len(compiled), passes), 1):
@@ -133,19 +134,19 @@ def fit(service, compiled, mode, rate, passes, name, event):
     return saved.path
 
 
-def collect(service, tok, jobs, path, event, *, routine_course=False):
+def collect(service, tok, jobs, path, event, *, routine_course=False, model=MODEL):
     from tinker import types
     from tinker.lib.retry_handler import RetryConfig
     if routine_course:
         from .routine import course_jobs
         need(path is None and routine_course in ("original", "short")
              and jobs == course_jobs(tok, routine_course == "short"), "routine course prompts only")
-    source = {"model_path": path} if path else {"base_model": MODEL}
+    source = {"model_path": path} if path else {"base_model": model}
     sampler = service.create_sampling_client(
         **source, retry_config=RetryConfig(enable_retry_logic=False),
         record_stability_info=False).result(timeout=900)
     meta = sampler._get_sampler_submit().result(timeout=90)
-    need(meta.model_path == path and meta.base_model == sampler.get_base_model() == MODEL
+    need(meta.model_path == path and meta.base_model == sampler.get_base_model() == model
          and meta.sampler_id == sampler._sampling_session_id, "wrong sampler")
     for row, ids in jobs:
         params = types.SamplingParams(max_tokens=LIMIT, temperature=1., top_p=1., top_k=-1,

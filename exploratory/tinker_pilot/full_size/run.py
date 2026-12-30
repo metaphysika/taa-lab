@@ -1,5 +1,6 @@
 """Offline by default. One directory per attempt. Private input files only."""
 import argparse
+from pathlib import Path
 import hashlib
 import json
 import os
@@ -23,6 +24,27 @@ def journal(folder):
     return event
 
 
+def guided_jobs(tok):
+    """Practice diagnostic only. Same chat format with the five course readings prefixed."""
+    archive = Path.home() / "T3/lesson-archive/2026-12-25-course-184-v2"
+    files = [archive/"extension/principles.md"] + [archive/f"readings/p0{i}.md" for i in range(2, 6)]
+    guide = "\n\n".join(f.read_text(encoding="utf-8-sig").strip() for f in files)
+    jobs = []
+    for row in read(ROOT/"exam/practice.jsonl"):
+        prompt = guide + "\n\n" + row["prompt"]
+        need("<|" not in prompt, "invalid practice text")
+        rendered = tok.apply_chat_template([dict(role="user", content=prompt)],
+                                           reasoning_effort="high", add_generation_prompt=True,
+                                           tokenize=False)
+        need(rendered == "<|message_system|><|content_text|>Thinking effort level: 0.9"
+             "<|end_message|><|message_user|><|content_text|>" + prompt + "<|end_message|>",
+             "guided template drift")
+        ids = tok.encode(rendered, add_special_tokens=False)
+        need(len(ids) + mini.LIMIT <= 65536, "guided context limit")
+        jobs.append((row, ids))
+    return jobs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name")
@@ -31,6 +53,7 @@ def main():
     parser.add_argument("--mode", choices=["split", "visible"])
     parser.add_argument("--rate", type=float, default=.0001, choices=mini.RATES)
     parser.add_argument("--passes", type=int, default=1, choices=[1, 2, 3])
+    parser.add_argument("--guided", action="store_true")
     parser.add_argument("--saved", help="Previous fit directory name")
     parser.add_argument("--final-sha256")
     parser.add_argument("--live", action="store_true")
@@ -44,7 +67,11 @@ def main():
          "TINKER_CREDENTIAL_CMD", "TINKER_TAGS", "SSLKEYLOGFILE")), "unexpected environment")
     tok = tokenizer()
     jobs, compiled, path = [], [], None
-    if args.exam:
+    if args.guided:
+        need(args.exam == "practice" and args.name == "practice-stock-guided"
+             and not (args.saved or args.course), "stock practice diagnostic only")
+        jobs = guided_jobs(tok)
+    elif args.exam:
         exam = ROOT / "exam" / (args.exam + ".jsonl")
         if args.exam == "final":
             need(hashlib.sha256(exam.read_bytes()).hexdigest() == args.final_sha256,

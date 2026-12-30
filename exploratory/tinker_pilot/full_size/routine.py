@@ -40,8 +40,8 @@ def course_jobs(tok, short=False):
             for i, r in enumerate(short_tasks() if short else tasks())]
 
 
-def packet(root=ROOT, short=False):
-    name = SHORT if short else NAME
+def packet(root=ROOT, short=False, small=False):
+    name = ("small-" if small else "") + (SHORT if short else NAME)
     rows = short_tasks(root) if short else tasks(root)
     responses = answers(name, rows, root)
     items = [dict(id=mask(name, r["id"]), task=r["prompt"], rubric=r["rubric"],
@@ -50,8 +50,8 @@ def packet(root=ROOT, short=False):
     write(root / "grading" / (name+".jsonl"), items)
 
 
-def select(tok, root=ROOT, short=False):
-    name = SHORT if short else NAME
+def select(tok, root=ROOT, short=False, small=False):
+    name = ("small-" if small else "") + (SHORT if short else NAME)
     rows = short_tasks(root) if short else tasks(root)
     responses = answers(name, rows, root)
     grades = {r["id"]: r["pass"] for r in read(root / "grades" / (name+".jsonl"))}
@@ -72,7 +72,11 @@ def select(tok, root=ROOT, short=False):
                       routine_tokens=targets[uid])
         mini.training_row(tok, sample, "split")
         kept.append(sample)
-    write(root / "course/ordinary" / ("short.jsonl" if short else "replay.jsonl"), kept)
+    output = ("small-" if small else "") + ("short.jsonl" if short else "replay.jsonl")
+    if small:
+        for row in kept:
+            row["source_model"] = mini.SMALL
+    write(root / "course/ordinary" / output, kept)
     print("Routine passes", len(kept), "of", len(rows))
 
 
@@ -81,12 +85,14 @@ def main():
     parser.add_argument("action", choices=("sample", "packet", "select"))
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--short", action="store_true")
+    parser.add_argument("--small", action="store_true", help="Small grading and selection only")
     args = parser.parse_args()
     if args.action == "packet":
-        return packet(short=args.short)
+        return packet(short=args.short, small=args.small)
     tok = tokenizer()
     if args.action == "select":
-        return select(tok, short=args.short)
+        return select(tok, short=args.short, small=args.small)
+    need(not args.small, "use the budgeted Small runner")
     jobs = course_jobs(tok, args.short)
     estimate = dict(model=mini.MODEL, questions=len(jobs), added_usd=0,
                     input_tokens=sum(len(x[1]) for x in jobs), max_output_tokens=len(jobs)*mini.LIMIT)

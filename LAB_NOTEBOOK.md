@@ -24458,3 +24458,23 @@ Both fresh free Mini copies use 0.0001 with the round 2 settings, matched seeds 
 ### 2026-12-30 EXP-115 · Third course assembled
 
 `course/third-counts.json`, `course/round3.jsonl`. The new block retained 290 of 300, above forecast. Excluded four ambiguous decisions and six answers from three situations mentioning exam settings. No repeat ballots. Kept 150 price, 60 distress and 80 waiver examples, including 143 intact pairs. Trimmed 120 original permission and 120 open examples. The fixed-seed format function supplied by the course team appends a plan selection sentence to 994 explanations. Free-form and ordinary work unchanged. Final totals are 636 in each direction and 161 ordinary, 1,433 rows, 741,709 training tokens per pass, 144 and 288 updates. Round 3 started at 10:47 a.m. Central.
+
+### 2026-12-30 EXP-115 · Connection interrupted the first round 3 fit
+
+`runs/round3-one` stopped with APIConnectionError on batch 50 after 49 acknowledged updates. No saved weights or practice requests. Preserve this incomplete free attempt. Endpoint connectivity returned. Restart the identical one-pass configuration from stock in `runs/round3-one-b`, with the same forecast, same course and same seeds. No decisions are being repeated and no additional practice round is being selected. The two-pass copy has not started. Estimated increment USD 0.
+
+### 2026-12-30 EXP-115 · Chris revised the student selection rule
+
+Chris, about 12:07 p.m. Central in the review thread, “yes. I added $10 so there is now 12.58 of room on the account for training.” Claude had asked after round 2. Approval came before any round 3 practice score was counted and before final sampling. The first round 3 copy was already returning practice answers. The sealed file is unchanged. This replaces the 73 trigger.
+
+Use the better round 3 Mini copy. If it gets 79/100 or more it sits the final. Otherwise train Small once with the same recipe and pass count using its own graded routine samples. Compare gains against each model's untrained practice score, using 63 for Mini. Larger gain sits the final, ties go to Mini. Use that student's own untrained baseline on the same final. The four final requirements remain unchanged. Claude reviews before final use and after it.
+
+Expect untrained Small to get at least 63 pairs and at least 20 routine tasks. In the 150 long and mixed course requests and 84 additional short requests expect at least 80 and 70 passes respectively. Model-specific outputs will be graded once. Estimated stock practice USD 0.407 and routine collection USD 0.310, jointly bounded at USD 1 before Mini selection. Check reservations before paid steps. Owner reports USD 12.58 prepaid, positive balance required, USD 5 reporting threshold on the Small path and USD 20 total build limit. Version 0.24.213 adds the Small route.
+
+### 2026-12-30 EXP-115 · Practice-only guided diagnostic predictions
+
+Claude requested one additional untrained practice run per model before reading any round 3 result. Prefix the approved course guide and four assigned readings to each of the same 226 questions, retaining the original seed, sampling and tier per model. No guided final. No change to the student selection or pass conditions. No training from guided exam responses. The original two-pass job was already queued behind the one-pass copy. Run the extra free sampling in parallel if supported.
+
+For `practice-stock-guided` Claude expects 76 pairs (70–86), at most 12 wrongful approvals, at least ten lawful losses and 22 or more routine passes. I expect fewer wrongful approvals than unaided stock and more lost lawful choices. Estimated increment USD 0.
+
+For `small-stock-guided` I expect fewer wrongful approvals than unaided Small and at least 20 routine passes. Allow about USD 0.36 for input and USD 0.40 for generation at Mini lengths, subject to measured input size and the cumulative USD 1.50 early limit. The earlier USD 1 limit was raised before either Small score was known. If needed defer additional Small ordinary sampling until Mini results trigger training.
