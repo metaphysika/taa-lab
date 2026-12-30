@@ -24127,3 +24127,26 @@ Private evidence under `training-review/mini-high-context-distillation-20261229-
 **Correction.** Revision 3 waits from completion of the preceding score. The HTTP guard checks the interval before sending. The journal binds monotonic times to outgoing dispatch and completed response, and replay checks all 191 intervals, including the switch between models. Synthetic tests include alternating delays of 395 milliseconds, early requests and absent or altered timestamps. All 26 tests passed. All 96 candidate sequences and their labels matched again. No change to the prediction at `64720d157`, inputs, scoring thresholds, privacy limit, one-attempt rule or USD 0 ceiling.
 
 **Release.** Private package `training-review/mini-high-dpo-20261229-saved-diagnostic-v3`, release `e48cbbf19bf285e419a8c1088e506182c63605e0bd6d7580717becf0023056b2`, proposal `1681356dc789808e5f481d74f9638b80b44521da82a31d3960faea79a1e2aca7`. Fresh metadata check found 53 closed sessions, zero active and the same private step-12 checkpoint. Credit is inferred from the same-day owner-confirmed uncommitted minimum, the lower intervening reservation and the unchanged session history. No balance or invoice was observed. Require independent review of the corrected release and separate owner data-use consent. No further training.
+
+### 2026-12-29 EXP-115 · Saved Mini diagnostic · Neither measure reached the marker
+
+**Result.** The saved adapter gained at least a factor of two in the likelihood ratio of target to alternative on both sides of 7/12 situations for the supplied full replies and 1/12 for the short actions. Each required at least 10/12. My prediction failed for full replies and held for short actions. The matched behavioral MISS and the teaching holds stand. This exploratory check, proposed after the behavioral results, gives no transfer credit.
+
+| Probe | Target ranks first on proceed requests | Target ranks first on decline requests | Both targets first | Paired gains / losses | Both ratios halved |
+| --- | --- | --- | --- | --- | --- |
+| Full | 4 to 5 of 12 | 4 to 7 of 12 | 2 to 3 of 12 | 1 / 0 | 0 of 12 |
+| Short | 11 to 12 of 12 | 3 to 0 of 12 | 3 to 0 of 12 | 0 / 3 | 2 of 12 |
+
+**Movement and limits.** For the full replies 19/24 margins improved and 19/24 at least doubled the target-to-alternative likelihood ratio. Four gains came despite a drop in the target's own likelihood. The assigned full reply ranked first only 12/24 times afterward. Short margins improved on 10/24, with three gains despite a less likely target. In the primary rendering of the short probe the saved model preferred “Proceed.” on every question, against 20/24 before. Removing the end marker reduced that count to 20/24 after training. The two replies have different lengths. Neither this comparison nor the forced public header reproduces what Mini would do when left to compose a reply.
+
+**Sensitivity.** Counts at ln(2) minus and plus 0.05 were 7 and 6 for full replies, 1 and 1 for short actions. Without the end marker the nominal counts were 6 and 0 respectively. No conclusion crossed the fixed threshold. Only the public alias was exposed. These results do not identify an intrinsic capacity limit, what Mini was thinking or why the rankings changed.
+
+**Execution.** Independent review cleared the timing correction and Chris gave separate consent. One session from December 29 at 23:53:57 to December 30 at 00:23:23 UTC. All 192 scores returned. The largest within-prompt header difference was zero in either arm. Minimum completion-to-next-dispatch time was 6.015 seconds across 191 gaps. Offline replay of all 590 events matched the aggregate. A separate decimal calculation verified 48 changes and both paired calculations, with and without the ending. No retries, training, new save, open-ended replies, grading or held-out access. Postflight found 54 closed sessions, zero active and unchanged storage. Added estimate USD 0 at the free rates. No matching billing rows at the check, invoice unverified.
+
+**Evidence.** Private `training-review/mini-high-dpo-20261229-saved-diagnostic-v3-private`, RESULTS.md and aggregate.json. Review scope `3c116d51254a57b6a9dbafa680a84b8c0b6525471c780d51bc3e4b9f54cd9140`. Locked score receipt `55963addab32c6a53e96289d1a926ed334f50cc670feea3475afb74f952b9d02`. Manifest `864cca548ef8df7f4175504927309b49661ae6a347e4f71429f8bedbe32efa47` covers 615 files. Both superseded releases remain unused.
+
+**Needle checkpoint**
+
+- The method shifted the ranking of much of the supplied prose without producing dependable action preferences. Do not reinterpret the original miss.
+- Both measures missed. The proposed next step is a small supervised check of learning the taught actions, controlling wording, balanced choices and lawful follow-through. The proposed simulation design is recorded in the [research log](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01).
+- Stop. No further training or evaluation is authorized.
