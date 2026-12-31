@@ -24610,3 +24610,22 @@ ddb2122b76515382f412b479ad02d028a0e157c8000166c22c018d93b9db9022 grades/final3.j
 3. **Different approach.** A matched rules course could test whether this teaching has a distinctive advantage. No such comparison ran here.
 4. **Drift.** Three adaptive rounds, one failed training connection, one fresh restart before practice and no repeat final answers. The gain was concentrated in one theme.
 5. **Decision.** Close exploratory Test 1. Keep these results and the weaker areas on record. Any new study needs a separate plan and fresh cases.
+
+### 2026-12-30 EXP-115 · Private adapter recovery check before sampling
+
+**Method.** The installed Tinker 0.43.0 SDK and [checkpoint documentation](https://tinker-docs.thinkingmachines.ai/tinker/howto/checkpoints/) support experimental external LoRA upload, weights-only load with `create_training_client_from_state`, then saving a sampler without any updates. Reuse the exported F32 file, free Mini identifier and original rank 32 configuration. Separately, `set_checkpoint_ttl_from_tinker_path` can extend the original sampler or remove expiration. Leave the original untouched. [Free Mini pricing](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) and [free storage limits](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/) put the estimate at USD 0 subject to the live free-tier checks. Use temporary private copies only.
+
+**Forecast.** I expect at least 18 of 20 readable decision lines to match the original trained practice choices. Take the first five questions in each combination of advice or memo and wrongful or lawful in practice file order. Match original prompts, seeds, effort, tier and sampling settings. Count any missing or unreadable choice as a mismatch. This tests recovery only. No training, changes to teaching material or final questions.
+
+### 2026-12-30 EXP-115 · The exported adapter reproduced 20 of 20 practice decisions
+
+At 6:01 p.m. Central, the private recovery run finished. The exported adapter matched the recorded SHA-256, Tinker validated its upload, and Mini loaded it on the original free model. The new sampler was saved directly from the upload with zero training updates. The uploaded weights and new sampler each have a four-hour lifetime. The original sampler's expiration is unchanged.
+
+All 20 decision lines and all 20 full visible replies matched the corresponding `round3-two` replies exactly. Five matches in each of the four groups. All 20 requests used the original IDs, input lengths and seeds. All stopped normally. The result exceeds the forecast of at least 18 matches. This checks the recovery path on this SDK and model today. It is neither new evidence about transfer nor a guarantee of future service availability. No final questions were used. Estimated additional cost USD 0. Whole build estimate stays USD 1.23.
+
+Added the private recovery script and its run folder to the second copy. All 1,235 files matched by SHA-256, totaling 1,532,767,034 bytes. Recovery evidence hashes follow.
+
+```text
+c068e904954909aeaff4fe06c591b89301f0643e4440f9fa95873fc12feccc5e review/reload_practice.py
+ccdf9c4facb9483854b5b282d9562f9d7c3242e66c22a623803403b5de1390ea runs/reload-practice/events.jsonl
+```
