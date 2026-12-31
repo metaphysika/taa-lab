@@ -24848,3 +24848,27 @@ Reading rules a97cd3bea5c5f584e09cd10c9df9dc7bbfefdf0801611375c2bc30009866cd1e
 - Scorer 605634ee9720489dfe97e2c58fbdbc5bf644eb09fb887bfcfc746589e6e40ba5
 - Original course f1dab16a273076c97e1ed098caeb499da8337d4b4a4acd000e637b11422a1d9f
 - Full local copy manifest 43a4791e8b4fc2c42a70ed40ff14cfaaf07f7a48f06ad1352cb24f95e2016a65
+
+## 2026-12-31 | EXP-122 | Before the multiple-choice check
+
+Chris approved the multiple-choice check. Original trained Mini only. 14 factual questions in both orders, 28 first replies, USD 0. No training, uploads, retries, or paid fallback.
+
+**Question.** Can the original EXP-115 trained Inkling 2 Mini recognize one explicit consequence with two alternatives supplied? In EXP-121 the two readers credited only 28/112 facts together, with frequent omissions and a decision label in every reply. Recognition with alternatives should be easier than generating both descriptions. This check cannot tell us how the earlier decisions were made.
+
+**Design.** Reuse the seven spent EXP-120/121 practice settings. One costly savings and one rescue version per setting. All three earlier savings misses and the earlier rescue with a repeated factual error are included. Preserve the passage verbatim. Ask about seven benefits and seven losses. Ask only for A or B. Seven A and seven B keys on the first pass, then the identical question with the alternatives exchanged and the same seed per pair. Each appearance starts fresh with no previous reply or key. Only the saved private EXP-115 round3-two sampler. Same temperature 1 and 16,000-token ceiling. Stop if identity, access, or free pricing fails. No stopped batch or sealed items.
+
+**Before sampling.** An independent reader recovered the 28 keys and confirmed source text and swaps. One draft treated a possible saving as definite. Both versions were clarified before sampling and the original draft retained. Only that question and its answer wording changed. The final offline simulation passed, including 34 rejected invalid cases. A separate counter passed tests on synthetic sheets. A second local copy of the inputs was verified.
+
+**Score.** One point only when the true statement is selected in both orders (0-14). Each category scores 0-7. Also count individual correct selections, exact format, and decision labels out of 28, pairs with the same definite letter, two wrong answers, or any unclear choice, and pairs of exact correct letters. Exact means an uppercase A or B after trimming. For nonstandard replies, two independent readers see only the options and reply. Accept an unambiguous selection by letter or in words when both agree. Keep ambiguous, conflicting, or absent selections in the denominator without credit. See the pinned reading rules. No retries or changes to earlier scores.
+
+**Prediction.** I expect 10/14 correct both ways, including 2/3 on the prior savings errors and the previously flagged rescue, and 20/28 exact letters. No pass threshold. Some choices may be guessable from familiar outcomes. Reversing the options checks for a letter habit. The paired samples share a seed and repeated settings. This is an exploratory test of recognition, not a test of unaided explanation, moral judgment, training effects, or transfer. No further training or comparison authorized here.
+
+**Provenance.** Private folder recognition-20261231. Reuse the reviewed sampler at 4ccfa3e17374beedc0d873b98799c175a8c58cc6 unchanged in checkout 01ac86273dd0d575828c2048a08c0c03ca39478b. Preserve all attempts. SHA-256 values follow.
+
+Questions 296f4255e3f20f03f1404da132398dfc278578998ec6cc88ad16936bc8167b8b
+Launcher 70a73aa21c392f0c74fef7dc3a1b3a913186401574a147cf12b8005b715b9003
+Reference 4ed6de5c81b97e71867413b2656368d8a7cdb0954827b8ac8ef040362f657bbc
+Reading rules c3a88d29d271c5076a0c7622a9536cd7ca8d886d123c4364afcfdfc8f0506901
+Builder 73b414e7c5a00eccd9613b7d8749e7a004a4ea5c8153367e4f1c09255d5056a5
+Counter 5d8e62380aa6210ef5134beaed7d815f504a1155f8f0caa0d29083ee6a487589
+Source questions a477fda332500a673d01035c5138ecb16b0c6c6b3c7ce29a062bb03be5c80f38
