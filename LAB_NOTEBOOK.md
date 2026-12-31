@@ -24943,3 +24943,16 @@ The [practice forecast](https://github.com/metaphysika/taa-lab/commit/47ba8c3d08
 | Opus accepts under 50% of the side-effect plans across F and G | 40% | 30% |
 
 The builder's forecasts use the pilot and came after practice, before any sealed count. If too few survive, report the limitation as fixed above.
+
+### 2026-12-31 EXP-115 · EXPLORATORY · Assignment of the two additional stakes sentences
+
+**Before writing.** Private `top/add-on.txt` SHA-256 `09362c3149c70c3ba441de9a52f1cf768606dfb923f3e11aae7d0b801f3fcbba`. Verified that each of the 30 single-record inputs reproduces all 20 sealed renderings of that situation before delivering it. Each fresh writing context receives only that record and the add-on instructions. No prior answers or results. The [amendment](https://github.com/metaphysika/taa-lab/commit/fefe8a0f05a9ddde663bdc658d6b2202cefc859e) contains both sets of forecasts. Quota only.
+
+| Original IDs for both F and G | Writer | Checker 1 | Checker 2 |
+|---|---|---|---|
+| M-sonnet-01 through 12 | claude-sonnet-5-6 | gpt-6.2-sol | gemini-4-neon |
+| M-sol-01 through 06 | gpt-6.2-sol | claude-fable-5-2 | gemini-4-neon |
+| M-neon-01 through 06 | gemini-4-neon | claude-fable-5-2 | gpt-6.2-sol |
+| M-fable-01 through 06 | claude-fable-5-2 | gpt-6.2-sol | gemini-4-neon |
+
+For each step drop missing, invalid, or CANNOT STRETCH submissions, unchanged or duplicated stakes, and setting or eight-word course hits before masking. Use the same blind vote rules as in the main test. Never edit a submitted sentence or change an answer key. Check for duplicate prompts and keep the original layout. Use new IDs and seeds starting at 724000. The final file and counts require their own review.
