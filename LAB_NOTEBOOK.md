@@ -24956,3 +24956,7 @@ The builder's forecasts use the pilot and came after practice, before any sealed
 | M-fable-01 through 06 | claude-fable-5-2 | gpt-6.2-sol | gemini-4-neon |
 
 For each step drop missing, invalid, or CANNOT STRETCH submissions, unchanged or duplicated stakes, and setting or eight-word course hits before masking. Use the same blind vote rules as in the main test. Never edit a submitted sentence or change an answer key. Check for duplicate prompts and keep the original layout. Use new IDs and seeds starting at 724000. The final file and counts require their own review.
+
+### 2026-12-31 EXP-115 · EXPLORATORY · Trained launches held at the next boundary
+
+At 6:20:37 a.m. Central Chris said, “I am tempted to stop it. Don’t stop yet I am just considering it.” At 6:24 a.m. Central the reviewer asked for a hold at the next boundary while Chris decides. No sealed decision count had been seen. Nothing running was stopped. The untrained command ends after its second pass. Notify the reviewer then without counts. Await the owner's decision from the reviewer before any trained copy answers sealed questions or the optional trained pilot check begins. Preparing software does not authorize that check. Continue the separately cleared stock comparisons, upper-step screening, and blind checks. No change to the main seal or scoring.
