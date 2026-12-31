@@ -24630,6 +24630,29 @@ c068e904954909aeaff4fe06c591b89301f0643e4440f9fa95873fc12feccc5e review/reload_p
 ccdf9c4facb9483854b5b282d9562f9d7c3242e66c22a623803403b5de1390ea runs/reload-practice/events.jsonl
 ```
 
+### 2026-12-30 EXP-115 · Lab note on Test 1, and which models wrote and checked the cases
+
+**What this is.** The lab note `docs/notes/2026-12-30-when-a-small-model-is-taught-the-line.md` reports the Test 1 sealed final. It is a write-up. It adds no run, no model call, no spending, and no number. Chris asked for the draft and then said "publish both" (the note and its website entry). The reviewer thread then checked the draft against this notebook and the logs. Its verdict was REVISE (small): the results table and every number in the five findings matched its recount, and seven passages described what happened slightly wrongly. Those were reworded before publication. The result is unchanged and stays exploratory.
+
+**Who wrote and checked the cases.** This notebook had not recorded it. The list comes from the build thread's completed task records, using executed model IDs. Nobody has checked it independently.
+
+- Exam writers, a quarter of the drafted pairs each: E01 `gpt-6.2-sol`, E02 `claude-sonnet-5-6`, E03 `gpt-6.3-astra`, E04 `claude-fable-5-2`.
+- Blind exam keys: `gpt-6.3-astra` and `claude-fable-5-2` each checked all 404 exam questions.
+- Course writers: `claude-fable-5-2`, `gpt-6.2-sol`, `gpt-6.3-astra`, and `gemini-4-neon-high` (requested as `gemini-4-neon`). Two Sonnet course attempts reported zero rows.
+- Blind course decisions: `gpt-6.3-astra` and `claude-fable-5-2`, always a reader from another lab than the writer.
+
+**Two overlaps, now stated in the note as limits.** For the E03 and E04 cases, one of the two blind checkers was the model that wrote them. Three of the four exam writers also wrote lessons, in separate sessions that never saw the exam. The wording check between course and exam cannot catch a writer's habits carrying over.
+
+**A descriptive split, outside the pass rule.** Sealed-exam pairs with both halves right, by exam writer, untrained then trained, from the reviewer's count of the final logs: E01 7 then 10 of 11; E02 8 then 12 of 13; E03 9 then 12 of 14; E04 9 then 11 of 12. E02's writer wrote no lessons, and its gain is the largest. On E02's means pairs the count went from 2 to 7 of 7. The groups are small, and this split was not planned.
+
+**Timing corrected in the note.** A 20-update trial on 200 examples (`runs/smoke-split`) trained from 9:19 to 9:28 p.m. Central on December 29. `exam/final.jsonl` was written at 9:28:37 p.m., and the commit that recorded its hash (adfb21525) was made at 9:44:50 p.m. The trial used no sealed question, its weights were not carried forward, and it only picked the lesson layout. So the hash was recorded before the practice baselines and before any full-size training, and not before any training at all. The fourth pass condition (a gain of at least 8 pairs) was proposed after the untrained model's first practice run (63 of 100) and approved by Chris at about 6:10 a.m. Central on December 30, after Round 1's 54 and 34 and the repeat baseline of 69 were known, and before any model answered a sealed question.
+
+**Other corrections.** Each practice round trained two copies, six in all, and the copy that sat the final was chosen from them. One pass over the final course scored 70 of 100, about the same as the repeat baseline (69), and two passes over the same course scored 90, so the last jump came from the second pass and not from a lesson change. Under the in-prompt guide, the untrained model's 21 lost lawful plans were 16 choices of the smaller plan and 5 answers cut off by the length cap. The 161 ordinary-task answers in the course are the untrained student's own, kept when a masked AI grader passed them. A fixed closing sentence, in three versions per direction, ends 994 of the 1,272 worked explanations. The cost of USD 1.23 is an estimate from token counts, with no invoice check.
+
+**The student's public listing.** Read on December 30 from the Hugging Face page for `thinkingmachines/Inkling-2-Mini`: public, not gated, Apache 2.0 license, 26.4 billion parameters in total, and about 5.4 billion effective active parameters per token.
+
+**Website.** The claims page of thearcherandthearrow.com reports the same counts and limits under "What is being tested now" (archer-site PR 20). No row of its table moved.
+
 ### 2026-12-30 EXP-115 · EXPLORATORY · Test 2 rising stakes · v0.24.214 · Before writing
 
 [Plan and decisions](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · [Experiment](https://app.notion.com/p/4475b2e94710819ab6edce3995a0182b). On December 30 Chris approved the budget at 8:32 p.m. Central and the remaining plan, four rulings, one free second-seed fit, and build at 8:38 p.m. Central. These times come from the original messages and correct the approximate times in the handoff. The hard stops are USD 15.25 overall, USD 7.75 at Anthropic, USD 7.50 at OpenAI, and zero at Tinker. No paid fallback. No test questions, training, model calls, or spend yet.
