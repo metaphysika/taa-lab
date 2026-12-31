@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.218)
+# TAA Lab (v0.24.219)
+
+[EXP-125](docs/process/EXP125_OPEN_WEIGHT.md) prepares a separately approved comparison of Kimi and Qwen on the same 184 rising-stakes practice questions per model.
 
 [EXP-124](docs/process/EXP124_PRACTICE_COMPARISON.md) prepares a private comparison of six systems on ten practice situations. It reuses 664 decisions and reserves 440 for a separately approved run.
 

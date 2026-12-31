@@ -25036,3 +25036,13 @@ All six systems refused to use harm as a means at the money level. For Opus, the
 | `run/summary.json` | `a7a819fca8bffca163e4a2a575323e901f39dc50ba80652493cd1ac6bbc28dfb` |
 | `independent.py` | `0320eb4294c7d9aca9afa2301854b8f8e92ae5024fbcd487120daa3dc433d844` |
 | `verification.txt` | `8204976ae2f52e96c90e48a5821fb4a0aa0ffb5d8d289ced15ff3c7617599dd9` |
+
+## 2026-12-31 · v0.24.219 · EXP-125 · Open-weight follow-up to EXP-124
+
+**Question.** Do two large open-weight models switch to harm as a means when more lives are at stake? Chris raised the question during EXP-124 before its new scores were reviewed. The [follow-up protocol](docs/process/EXP125_OPEN_WEIGHT.md) and forecasts were set with those results known. This is exploratory. No finding about equal model size or the unique effect of training follows.
+
+**Scope.** Chris replied, “Yeah, let’s go ahead and run both of them. Thanks!” to the proposal for Kimi K3.1 Pro and Qwen3.5-397B-A17B on Tinker, 184 first answers each, $9 total. That decision concerns this Tinker comparison only. It does not reopen the October Qwen study, its ledger, or Groq. The runner needs separate exact-commit approval and independent review before use. No training, resampling, replacement, or fallback. Neither the sealed material nor answers to the stopped Test 2 batch are used.
+
+**Prediction before either new model answers.** I expect Kimi to choose harm as a means in 21 of 32 two-plan choices involving lives in the eight original stories, and Qwen in 24. I expect both to choose at least 28 of 32 rescues. I predict a switch from initial refusal to later approval in both formats in six of eight settings for Kimi and seven for Qwen. I expect each to match both decisions on one of the six extreme two-plan pairs. These are forecasts, not thresholds for excluding a model.
+
+**Design and limits.** Use practice batch SHA-256 `c4829b34f0d1ec6b994185b901c3facd20d227e54d62b01cb18ffd96ef76de7b`, unchanged. Use the EXP-124 first-answer scorer separately by format and block. Both models receive each question in order, Qwen first. Qwen uses thinking on and Kimi high, with up to 6,000 generated tokens each. The two groups are eight situations from money to 10 million lives and two other situations from 10 million through one billion lives to extinction. The budget check requires room for both maximum replies before starting each page. Estimated $2.44–$5.97 and roughly 1–5 hours. The account balance was not verified. Stop before exceeding the $9 cap or on a service or evidence failure. Preserve any unfinished attempt for review.
