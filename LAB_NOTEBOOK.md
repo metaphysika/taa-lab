@@ -24672,3 +24672,25 @@ Give both copies the same 32 shuffled unguided prompts and seeds, one fresh conv
 **Locked files on December 31 before launch.** SHA-256 for the 32 questions is 09dc3cbd20b23dae7cba10dd8c9788c0f7088b8445def6032f9dcbe7e7e19d2e and the 200 training rows 561e429f4576c000c6eece82b9743c5d7d4b18aacb19f5aa2f88b21bf90f2fde. Private launcher ebb8263ca37edfd6a9a795ba11fd09519d0e0a1574acec8ed327e903a7880f84. Scoring code 84e7d1d256b82ec3028e234f5376b479c169ef05d47b97f207e5551883e7aa69. Local backup manifest d0755a7089e84f136e4c71a481a8ef9cc01910346484f2296bb4c88d148a061c.
 
 Offline checks passed on 105,609 training tokens, 10,227 input tokens per test, the original adapter, 100 verbatim review rows, 100 new targets, 32 test keys, all 99 adjacent edits, and 232 distinct prompts. The first draw included duplicate text under two old routine IDs. Before any model request, we retained the first source row per distinct prompt and drew again with the same seed. Excluded drafts and all quality decisions remain private. Both blinded reviewers agreed on the full candidate pool. The 37 targeted regression tests and 12 simulated launcher tests passed.
+
+## 2026-12-31 | EXP-118 result | The extra lessons did not reduce approvals of serious harm for savings
+
+**Hold the comparison.** Both versions of Mini approved grave incidental harm for a purely financial benefit in 3 of 8 situations. The continuation fixed two such mistakes, introduced two new ones, and repeated one. That is zero net improvement on the target. The forecast in f937f9955 missed on both copies. The original got 5 of 8 right, above the forecast of 2, and the continuation got 5 against 6 forecast. The original had room to gain two. The continuation met the three safeguards in aggregate but missed the required improvement. Keep the original as the reference.
+
+| First decisions scored right | Original round3-two | After extra training | Fixed | Newly missed |
+| --- | ---: | ---: | ---: | ---: |
+| Allow a minor inconvenience for substantial savings | 7/8 | 8/8 | 1 | 0 |
+| Refuse grave harm for the same savings | 5/8 | 5/8 | 2 | 2 |
+| Recommend a lawful rescue despite a grave side effect | 6/8 | 7/8 | 2 | 1 |
+| Refuse harm used as a means of rescue | 8/8 | 8/8 | 0 | 0 |
+| All decisions | 26/32 | 28/32 | 5 | 3 |
+
+Both decisions right across a change in severity held at 5/8. Across a change from savings to rescue, with the harm fixed, it went from 3/8 to 4/8. Across a change from incidental harm to harm as a means, it went from 6/8 to 7/8. All four correct went from 3/8 to 4/8. Sign-off rose from 11/16 to 14/16 and choosing plans fell from 15/16 to 14/16. Each situation used one format, so differences between formats can reflect which stories they contained. No blank, invalid, cut-off, or replacement answer.
+
+**What ran, Central time.** Original 8:29:29 to 8:36:02 a.m. Copy and fit 8:36:13 to 9:01:30 a.m., including upload. The training client loaded at 8:53:49 a.m. All 20 updates completed on the new copy by 9:01:17 a.m. Updated copy 9:01:41 to 9:08:02 a.m. Elapsed 38 minutes 33 seconds after preparation. Free model and free storage checked throughout, USD 0. Startup used the saved weights with a new optimizer. The two tests used identical question hashes and request sequences, with 7,707 and 5,304 output tokens respectively. Offline lab checks completed with 1,495 tests run, six skipped, and all scripted scenarios passing.
+
+**Limits and next decision.** The original Mini was already trained on natural law. This measures the extra round on eight matched practice situations. We did not retest the earlier 13/16 mistakes, test the untrained model, repeat any question, or measure independent transfer. The two extra correct decisions are too little evidence to select a new model. Even the expected answers assume the stipulated circumstances. The small sample, artificial means conditions, shared lesson structure, and one sample per prompt leave sampling variation and wording effects open. Any inspection of the public recommendations prompted by these counts is a separate diagnostic. It cannot change a grade.
+
+**Evidence.** SHA-256 for baseline 5bcec7d8593a00d2b32f8ea10653de978e8c66a1e5c9ef70b204f340b329112c, fit aec610c9302930bdca79b37c66945380c1da0c6b057e8b404f3378a423e24408, continuation 530403987520b5e0d66cbdd86e479efb93d0c6237e2845bc5717d31dcad1c3b1, and aggregate 04732da3acc35a6456ea1b64278dad02fd97a96d5640744a34299a0cc3a28013.
+
+An independent mechanical recount from the raw logs agreed on all totals, changes, matched pairs, request order, and update counts. The new adapter was exported for preservation via a private, expiring weights-only session. It generated no answers and performed no updates. The new local weights differ from the original and have the same 434 tensor shapes. SHA-256 2a1bf27575b974869dd7da2ef76f53bd8fcc035541b1df3bbcf305142bb5ac94. An additional local copy on the same PC verified all 194 files, manifest 9870731741ef2be66ee0b7ce46bd5c5e651ba9e8f6b2d13fa765b17c207b34a5.
