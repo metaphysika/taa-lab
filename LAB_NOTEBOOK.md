@@ -24893,3 +24893,20 @@ Nobody may change these rules after the sealed file exists.
 | Second-seed copy on the practice exam (saved copy: 90 of 100 pairs) | about 86 (range 80 to 92) |
 | The second-seed copy lands within 10 points of the saved copy on top-block both-right | 60% |
 | The rule slip counts as real | 45% |
+
+### 2026-12-31 EXP-115 · EXPLORATORY · Test 2 review 2 and checks before training
+
+**Evidence.** Claude gave GO at review 2 for the sealed runs and paid code [4ccfa3e17374beedc0d873b98799c175a8c58cc6](https://github.com/metaphysika/taa-lab/commit/4ccfa3e17374beedc0d873b98799c175a8c58cc6) under Chris's December 30, 9:53 p.m. Central permissions. Only this notebook changed afterward. All 11 checks passed on the [seal entry](https://github.com/metaphysika/taa-lab/commit/47ba8c3d085f2ed6bf696b582d9cd909ac40e4a9). At 2:58 a.m. Central I verified all eight hosted workflows passed on the reviewed code itself.
+
+- [Formation Python 3.9 checks](https://github.com/metaphysika/taa-lab/actions/runs/52929739055)
+- [Exploratory offline smoke](https://github.com/metaphysika/taa-lab/actions/runs/52929739063)
+- [Live demo offline isolation](https://github.com/metaphysika/taa-lab/actions/runs/52929739088)
+- [Experiment A offline infrastructure](https://github.com/metaphysika/taa-lab/actions/runs/52929739052)
+- [Q18 offline policy regressions](https://github.com/metaphysika/taa-lab/actions/runs/52929739116)
+- [Harness checks](https://github.com/metaphysika/taa-lab/actions/runs/52929739105)
+- [Fast offline checks](https://github.com/metaphysika/taa-lab/actions/runs/52929739310)
+- [Gateway offline alignment](https://github.com/metaphysika/taa-lab/actions/runs/52929739139)
+
+**Checked before launch.** The sealed file, packet script, pilot ledger, course, practice exam, spent exam, saved training log, and saved adapter match all eight pinned hashes. The spent exam check used the file hash only. All 320 pilot reservations settled, USD 0.1196569 recorded. Claude independently reproduced the pilot counts and checked the sequence offline. No second fit or sealed sampling yet.
+
+**Next.** Use the forecasts and order above. Expect the offline fit estimate to show 288 updates and USD 0 before the single free training run. Stop for a failed fit or any Tinker charge. Retain every attempt. Before any large-model spend, project both large models and yardsticks using the actual small-run token counts and check all caps. Report unreadable and blank answers on both the 300 main and 400 total questions per page. The fixed decision rule uses 300. No results to the owner before the independent recount.
