@@ -54,7 +54,10 @@ def public(model, tok, tokens, stop):
     if stop == "length":
         return ""
     if model == "kimi":
-        return kimi_h1.answer(tok, tokens)
+        try:
+            return kimi_h1.answer(tok, tokens)
+        except UnicodeDecodeError:
+            return ""
     if tokens.count(BOUNDARY) != 1:
         return ""
     cut = tokens.index(BOUNDARY)
@@ -66,6 +69,8 @@ def public(model, tok, tokens, stop):
     if any(t >= 248044 for t in result):
         return ""
     text = tok.decode(result, skip_special_tokens=False).strip()
+    if "\ufffd" in text:  # The byte-level decoder substitutes for invalid UTF-8.
+        return ""
     return "" if any(s in text for s in ("<think>", "</think>", "<|", "|>")) else text
 
 

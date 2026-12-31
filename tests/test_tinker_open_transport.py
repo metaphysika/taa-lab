@@ -253,7 +253,7 @@ class TestOpenTransport(unittest.TestCase):
             self.assertEqual(self.world.log[-1], ("close", status))
             self.assertEqual(logger.level, before)
         self.world.sampler_ids = ["s1", "s2"]
-        with self.assertRaisesRegex(RuntimeError, "^Tinker close failed: OSError$"):
+        with self.assertRaisesRegex(t.CloseUnconfirmed, "^session close unconfirmed$"):
             with t.session():
                 pass
 

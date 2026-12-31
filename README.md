@@ -1,4 +1,4 @@
-# TAA Lab (v0.24.219)
+# TAA Lab (v0.24.220)
 
 [EXP-125](docs/process/EXP125_OPEN_WEIGHT.md) prepares a separately approved comparison of Kimi and Qwen on the same 184 rising-stakes practice questions per model.
 

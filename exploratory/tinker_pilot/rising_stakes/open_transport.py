@@ -21,6 +21,10 @@ CONTEXT = {"kimi": 262144, "qwen": 65536}
 LIMIT = 6000
 
 
+class CloseUnconfirmed(RuntimeError):
+    """The caller finished normally but the service did not confirm closure."""
+
+
 def _private(step, action):
     """SDK errors can quote IDs, headers or server text. Keep only the error's type."""
     try:
@@ -165,4 +169,4 @@ def session():
                 _private("close", lambda: service.close(status).result(timeout=90))
             except RuntimeError:
                 if status == "success":
-                    raise  # Otherwise keep the caller's original error.
+                    raise CloseUnconfirmed("session close unconfirmed") from None

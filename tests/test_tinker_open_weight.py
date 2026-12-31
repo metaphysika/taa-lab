@@ -102,7 +102,7 @@ class OpenWeight(unittest.TestCase):
         with self.assertRaises(ValueError):
             ow.verify(self.data, self.folder, self.plan)
         for file in ("authorization.json", "plan.json", "answers.jsonl", "spending.jsonl",
-                     "complete.json", "summary.json"):
+                     "complete.json", "summary.json", "session.json"):
             path = self.folder/file
             saved = path.read_bytes()
             path.write_bytes(saved+b" ")
@@ -112,6 +112,54 @@ class OpenWeight(unittest.TestCase):
         (self.folder/"stopped.json").touch()
         with self.assertRaises(ValueError):
             ow.verify(self.data, self.folder, self.plan, rehearsal=True)
+
+    def fake_launch(self, session):
+        ow.write_once(self.root/"plan.json", self.plan)
+        ow.write_once(self.root/"owner-approval.json", ow.approval(self.plan))
+        with patch.object(ow, "live_environment"), patch.object(ow.pages, "prepare", return_value=self.data), \
+                patch.object(ow.transport, "session", session), patch("builtins.print"):
+            return ow.run_once(self.data, ow.RUN, self.plan, rehearsal=False, approved_commit=self.sha)
+
+    def test_unavailable_before_any_attempt(self):
+        @contextmanager
+        def unavailable():
+            raise RuntimeError("unavailable")
+            yield
+
+        with self.assertRaisesRegex(RuntimeError, "unavailable"):
+            self.fake_launch(unavailable)
+        self.assertFalse(ow.RUN.exists())
+
+    def test_close_failure_after_settlement(self):
+        @contextmanager
+        def closing():
+            with ow.simulated(self.data) as original:
+                def sample(*args, **kwargs):
+                    seq = original(*args, **kwargs)
+                    seq.sequence_id = "test-" + seq.sequence_id
+                    return seq
+                yield sample
+            raise ow.transport.CloseUnconfirmed
+
+        result = self.fake_launch(closing)
+        self.assertEqual(ow.read(ow.RUN/"session.json"), [{"close": "unconfirmed"}])
+        self.assertEqual(ow.verify(self.data, ow.RUN, self.plan), result)
+        self.assertEqual(len(ow.read(ow.RUN/"answers.jsonl")), 368)
+        with self.assertRaises(ValueError):
+            ow.check_home(self.plan, self.sha, before=True)
+
+    def test_early_close_failure_still_stops(self):
+        @contextmanager
+        def early():
+            def sample(*args, **kwargs):
+                raise ow.transport.CloseUnconfirmed
+            yield sample
+
+        with self.assertRaises(ow.transport.CloseUnconfirmed):
+            self.fake_launch(early)
+        self.assertTrue((ow.RUN/"stopped.json").is_file())
+        self.assertTrue(ow.budget.Account(ow.RUN/"spending.jsonl").pending)
+        self.assertFalse((ow.RUN/"complete.json").exists())
 
     def test_partial_on_disconnect(self):
         @contextmanager
@@ -144,6 +192,14 @@ class OpenWeight(unittest.TestCase):
             self.assertEqual(ow.pages.public(m, tok, ids+ids, "stop"), "")
             if m == "qwen":
                 self.assertEqual(ow.pages.public(m, tok, ids[:-1], "stop"), "DECISION: DECLINE")
+
+    def test_bad_utf8_is_unreadable(self):
+        tok = Toy()
+        ids = ow.pages.mock_tokens("kimi", tok, "X")
+        ids[ids.index(ord("X"))] = 255
+        self.assertEqual(ow.pages.public("kimi", tok, ids, "stop"), "")
+        ids = ow.pages.mock_tokens("qwen", tok, "DECISION: YES\ufffd")
+        self.assertEqual(ow.pages.public("qwen", tok, ids, "stop"), "")
 
     def test_unknown_or_repeated_sequence(self):
         seen = set()

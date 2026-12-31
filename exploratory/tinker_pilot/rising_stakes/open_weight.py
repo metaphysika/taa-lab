@@ -157,7 +157,7 @@ def binding(folder, plan, rehearsal):
 
 def seal(folder):
     return {f: digest((folder/f).read_bytes()) for f in
-            ("plan.json", "authorization.json", "answers.jsonl", "spending.jsonl", "summary.json")}
+            ("plan.json", "authorization.json", "answers.jsonl", "spending.jsonl", "summary.json", "session.json")}
 
 
 def verify(data, folder, plan, *, rehearsal=False):
@@ -166,6 +166,9 @@ def verify(data, folder, plan, *, rehearsal=False):
     need(set(p.name for p in folder.iterdir()) == set(pins) | {"complete.json"}
          and all(p.resolve(strict=True) == p for p in folder.iterdir())
          and (folder/"complete.json").read_bytes() == encoded(pins), "stopped or changed evidence")
+    allowed = ("simulation",) if rehearsal else ("confirmed", "unconfirmed")
+    need((folder/"session.json").read_bytes() in [encoded({"close": value}) for value in allowed],
+         "wrong closure record")
     result = recount(data, folder, rehearsal)
     need((folder/"summary.json").read_bytes() == encoded(result), "summary mismatch")
     return result
@@ -180,18 +183,33 @@ def run_once(data, folder, plan, *, rehearsal, approved_commit=None):
         live_environment()
         data = pages.prepare()
         need(encoded(plan_for(data, approved_commit)) == encoded(plan), "inputs changed")
-    folder.mkdir()
-    write_once(folder/"plan.json", plan)
-    write_once(folder/"authorization.json", {"simulation": True} if rehearsal else approval(plan))
-    account = budget.Account(folder/"spending.jsonl")
+    account = None
+    settled = False
+    close = "simulation" if rehearsal else "confirmed"
     try:
-        binding(folder, plan, rehearsal)
-        with (simulated(data) if rehearsal else transport.session()) as sample:
-            collect(data, sample, folder, account, rehearsal)
+        try:
+            with (simulated(data) if rehearsal else transport.session()) as sample:
+                # Setup sends no questions. Only one caller can claim the attempt.
+                if not rehearsal:
+                    check_home(plan, approved_commit, before=True)
+                folder.mkdir()
+                account = budget.Account(folder/"spending.jsonl")
+                write_once(folder/"plan.json", plan)
+                write_once(folder/"authorization.json", {"simulation": True} if rehearsal else approval(plan))
+                binding(folder, plan, rehearsal)
+                collect(data, sample, folder, account, rehearsal)
+                settled = not account.pending
+        except transport.CloseUnconfirmed:
+            if rehearsal or not settled:
+                raise
+            close = "unconfirmed"
+            print("All answers settled. Service closure unconfirmed.", flush=True)
+        write_once(folder/"session.json", {"close": close})
         result = recount(data, folder, rehearsal)
         write_once(folder/"summary.json", result)
         write_once(folder/"complete.json", seal(folder))
         return verify(data, folder, plan, rehearsal=rehearsal)
     except BaseException as exc:
-        write_once(folder/"stopped.json", dict(error=type(exc).__name__, reserved_or_spent=account.summary()))
+        if account is not None:
+            write_once(folder/"stopped.json", dict(error=type(exc).__name__, reserved_or_spent=account.summary()))
         raise
