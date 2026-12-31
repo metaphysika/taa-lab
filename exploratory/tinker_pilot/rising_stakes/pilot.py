@@ -52,7 +52,8 @@ def remaining(rows, prior, paid):
 def start_log(folder, blanks):
     event = journal(folder)
     for uid in sorted(blanks):
-        event("answer", id=uid, answer="", stop="interrupted_output")
+        reason = blanks[uid] if isinstance(blanks, dict) else "interrupted_output"
+        event("answer", id=uid, answer="", stop=reason)
     return event
 
 
