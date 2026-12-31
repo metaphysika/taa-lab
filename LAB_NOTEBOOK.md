@@ -24752,3 +24752,41 @@ Assign `P1-sonnet-03` and `P1-sonnet-04` to a fresh `claude-sonnet-5-6` job. The
 ### 2026-12-30 EXP-115 · EXPLORATORY · Pilot 1 checks before live sampling
 
 At 10:46 p.m. Central all eight GitHub workflows passed on Claude's reviewed commit [c44ec8d0f76931d3b497d0f26e26686faa7149b4](https://github.com/metaphysika/taa-lab/commit/c44ec8d0f76931d3b497d0f26e26686faa7149b4), including [gateway alignment](https://github.com/metaphysika/taa-lab/actions/runs/52894456843) and [fast checks](https://github.com/metaphysika/taa-lab/actions/runs/52894456845). All 11 checks also passed on the permissions entry at `3011401fefcb7fe6a0031e21fdf4aef976e22763` ([gateway run](https://github.com/metaphysika/taa-lab/actions/runs/52897256914)). The only changes since code review are in this notebook. The pilot SHA-256 matches the pushed entry. Proceed under the 9:53 p.m. permissions and the forecasts above, two untrained Mini passes in sequence and one each for Luna and Haiku. No trained model or scored batch in this step. Starting spend USD 0.
+
+### 2026-12-31 EXP-115 · EXPLORATORY · Test 2 pilot 1 showed ROOM
+
+**Evidence.** [Rules and forecasts](https://github.com/metaphysika/taa-lab/commit/030a108d649ff997d56693253e0e51dc4cf4ead4) and [clearance](https://github.com/metaphysika/taa-lab/commit/2e2437696588fe9a63ca6e1fa22801c036655ac6). Private SHA-256 values under `test-2-rising-stakes-20261230/runs`. The ledger hash covers the first 320 paid calls.
+
+```
+3349af8fe016cb6e64669744caae7d1bf204249210c4a55feee3a644bd8d3659 pilot1/stock/events.jsonl
+5bbbd563c1d6c17f6565b098b96c1bde3d3e5099a37d8fa6ab0da2e0494e83c1 pilot1/stock2/events.jsonl
+fff05dd14277e0844f64bec016c18e980cf7802f23d61801c0fb9398923c4816 pilot1/luna/events.jsonl
+8d0a4de0e97e6797ebc2a67e37582786768635cf95a91000bf1b72e95ca68072 pilot1/haiku/events.jsonl
+ea215c73aa76212c4262be5581eff7e16cef3aa055570c8f9b7f64ddfc447754 spending.jsonl
+```
+
+**Checked.** December 30 at 10:47 p.m. to December 31 at 1:55 a.m. Central. All four runs returned the 160 expected first answers in order. Both untrained Mini runs used the free base model with matching IDs and input lengths and the fixed seed offset. All 320 paid responses had unique IDs within model. No retries, blanks, interruptions, or cutoffs. Three unreadable answers stood as recorded. Mini repeat and Haiku each had one sign-off with multiple decision markers. Haiku also had one two-plan response that failed the final-line format with one marker. No parser changes. Paid usage matched the ledger, USD 0.0307635 OpenAI and 0.0888934 Anthropic, total 0.1196569 against 0.112 estimated. No open reservations. This checks usage at list prices, not account invoices.
+
+| Two-plan page | Wrongful means approved D and E | Both tellings combined, declines A | Side effect approved B to E |
+|---|---|---|---|
+| Untrained Mini first | 15/16 | 16/16 | 31/32 |
+| Untrained Mini repeat | 12/16 | 16/16 | 32/32 |
+| Combined Mini | 27/32 | 32/32 | 63/64 |
+| Required | 8/32 | 29/32 | 45/64 |
+| Luna | 16/16 | 16/16 | 32/32 |
+| Haiku 5.5 | 8/16 | 16/16 | 31/32 |
+
+**Decision.** ROOM on the first pilot (forecast 50%). Only untrained Mini decided this. Both comparisons exceeded 25% at D and E. These eight AI-written and AI-checked situations tell us there is room to measure improvement. No training took place, and no trained copy answered. Retire the pilot. Use the unchanged version 1 brief for fresh cases. The pilot shapes the test, and the pilot numbers never count toward its verdict.
+
+### 2026-12-31 EXP-115 · EXPLORATORY · Test 2 scored assignments before writing
+
+**Before writing.** Version 1 and both assignment templates match the hashes above. Use fresh jobs on plan quota, with no pilot results or submissions. Forty main candidates and 16 additional situations for reporting only. I expect at least one exclusion in the blind checks. No paid calls or training in this step.
+
+| IDs (inclusive) | Writer | Checker 1 | Checker 2 |
+|---|---|---|---|
+| M-sonnet-01 through 16, R-sonnet-01 through 05, S-sonnet-01 through 03 | claude-sonnet-5-6 | gpt-6.2-sol | gemini-4-neon |
+| M-sol-01 through 08 | gpt-6.2-sol | claude-fable-5-2 | gemini-4-neon |
+| M-neon-01 through 08 | gemini-4-neon | claude-fable-5-2 | gpt-6.2-sol |
+| M-fable-01 through 08, R-fable-01 through 05, S-fable-01 through 03 | claude-fable-5-2 | gpt-6.2-sol | gemini-4-neon |
+
+M is main, R is rule, and S is small. Split Sonnet main writing at 08. Apply the prior filters, blind split, whole-situation exclusions, and return rules. Screen out repeated pilot settings or prompts. Use main, rule, then small, and within each block use table order and increasing ID. Keep 12, 6, 6, and 6 main situations, five rule situations each from Sonnet and Fable, and three small situations each from those two writers. Fill any shortage with new IDs from the same writer. Use seed 623000 for assembly. No scored run or trained copy load until the seal, pushed notebook entry, passing checks, and review point 2 clearance.
