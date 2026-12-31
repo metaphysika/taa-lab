@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.216)
+# TAA Lab (v0.24.218)
+
+[EXP-124](docs/process/EXP124_PRACTICE_COMPARISON.md) prepares a private comparison of six systems on ten practice situations. It reuses 664 decisions and reserves 440 for a separately approved run.
 
 [EXP-115 Test 2](exploratory/tinker_pilot/rising_stakes/) adds the sealed rising-stakes comparison and a second training seed. The pilot uses untrained models only. The runner checks the batch hash and earlier stages before each run and estimates costs offline by default. Questions, keys, and answers stay private.
 
