@@ -1,4 +1,4 @@
-# TAA Lab (v0.24.214)
+# TAA Lab (v0.24.215)
 
 [EXP-115 Test 2](exploratory/tinker_pilot/rising_stakes/) adds a rising-stakes pilot, paired scoring, and spending limits. The pilot uses untrained models only. Questions, keys, and answers stay private.
 

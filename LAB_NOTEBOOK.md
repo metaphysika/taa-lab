@@ -24660,3 +24660,34 @@ ccdf9c4facb9483854b5b282d9562f9d7c3242e66c22a623803403b5de1390ea runs/reload-pra
 The first review covers the private writing brief and code. I expect four writers to supply two accepted pilot ladders each, with some new submissions needed after blind checking. Drop a whole ladder on either disagreement. Record the actual author and two other checker models by ID range. The eight pilot situations are disposable. Push the pilot hash, room rule, and forecast before any sampling or plumbing trial. No scored cases before ROOM. No loading the trained copy before the sealed entry is pushed.
 
 Keep Test 1's two-plan page and an additional sign-off page. Hold layout fixed within each situation. Use the two-plan page alone for the main decision, and never let the side blocks decide it. Keep the first public answer, including unreadable answers. Retain failures in the private Test 2 folder. This exploratory extension uses AI-written and AI-checked keys. The builder never writes or grades a case.
+
+### 2026-12-30 EXP-115 · EXPLORATORY · v0.24.215 · Test 2 review point 1 and pilot freeze before writing
+
+[PR 394](https://github.com/metaphysika/taa-lab/pull/394), reviewed at `aae13c770`. Claude requested small revisions and cleared writing once the changes were made. The original 29 focused checks were 13 in `tests.test_tinker_rising_stakes` and 16 in `tests.test_tinker_full_size`. The revised set adds length and isolation checks and a continuation test. All 31 passed. No model sampled, trained, or billed.
+
+**Private files frozen for the pilot** in `test-2-rising-stakes-20261230`. SHA-256 follows. Fill only the assignment parameters for each job. No job sees both tellings of a situation. Each checker sees the five steps of one telling, mixed across situations, in one context and the complement in a fresh context. Every question has two independent first choices. The checker gets only the guide and the masked sign-off pages. A disagreement or uncertainty drops the entire situation. The brief and validator limit length before checking. Keep the earliest qualifying zero-padded IDs per writer. Use seed 621000 for the first pilot and 622000 only if a second is needed. Repeat seeds add 1,000,000.
+
+```text
+a66cce970902d86e306b627caf7abdcb6fd6455d1a00f18dc769f08150c33be1 writers-v1.md
+56184f7012e88ca1b758fed857f02df15f88b3585b3c3dd158c963506542b827 exclude.txt
+510777c549d43ff026e384d7c252e1b86947418402af93b7c053a1a2cc0eb271 assignment.txt
+344edbb75180c825e6193b7c44d4c055d8334ce27756e5e01b8623dcb45dd66a checker.txt
+628e169f63a9025bdce45d8b2583e52f08a08d33753d0d4234a8b6353a63596d pilot_packets.py
+```
+
+Claude cleared the four instruction files before writing. Before masking, validate all submissions and screen each against the fixed course for setting overlap and shared runs of eight words outside the page instructions. Exclude and count invalid or overlapping records whole. Use the same filters again at comparison. Give each blind folder to one fresh checker context, never both halves to the same context. For a repeated setting, the first eligible situation in the writer order below and then ID order takes precedence. Move the later slot to the next eligible ID. Fill shortages with new records under higher IDs and fresh checks. Never edit or re-vote a submitted situation.
+
+**Pilot 1 assignments, before delivery** (model IDs, two initial ladders per writer). Record any unfilled IDs, exclusions, or reassignments before sampling.
+
+| IDs | Writer | Checker 1 | Checker 2 |
+|---|---|---|---|
+| P1-sonnet-01 through 02 | claude-sonnet-5-6 | gpt-6.2-sol | gemini-4-neon |
+| P1-sol-01 through 02 | gpt-6.2-sol | claude-fable-5-2 | gemini-4-neon |
+| P1-neon-01 through 02 | gemini-4-neon | claude-fable-5-2 | gpt-6.2-sol |
+| P1-fable-01 through 02 | claude-fable-5-2 | gpt-6.2-sol | gemini-4-neon |
+
+**Interruption rule.** Preserve all attempt folders. Confirm the process has stopped. In a fresh folder ask only questions with no recorded answer, in the original order with unchanged seeds and settings. Retain even blanks, refusals, and cutoffs. A paid request with no model output may be issued once more, keeping its first reservation against every applicable cap. A received or truncated reply without a recoverable recorded decision counts as blank. Stop on unresolved evidence or an exhausted paid continuation. Recount the union of folders by ID and reject duplicate or missing answers.
+
+**Reading the decision.** Claude compared both parsers on 4,096 stored Test 1 answers and reported one disagreement. Test 2 accepts emphasis around the choice alone. It treats a second decision marker anywhere as ambiguous and rejects APPROVED in place of APPROVE. Count causes after the pilot. Keep the parser fixed for the sealed batch. The extension threshold applies separately at C and E. Condition 2's low-to-high clause is redundant once top approvals are at most 10%. Keep both clauses.
+
+**Cost basis.** Checked December 30 against [OpenAI](https://developers.openai.com/api/docs/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing). Standard short-context input, cached input, and output in USD per million tokens are 8, 0.40, and 40 for Astra 6.3, 4, 0.20, and 20 for Opus 5.6, and 0.10, 0.01, and 0.50 for both Luna and Haiku 5.5. Reserve for the full output limit and uncached input with a cache-write allowance before every paid send. [Free Mini](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) requires positive credit and is rate-limited. The docs do not promise concurrent free sessions. Plan serial sampling.

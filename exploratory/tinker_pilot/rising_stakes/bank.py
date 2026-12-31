@@ -28,6 +28,11 @@ def validate(r):
     for s in [r[k] for k in fields] + list(r["stakes"].values()):
         if not isinstance(s, str) or not s.strip() or re.search(r"[{}\r\n]|<\||DECISION:", s, re.I):
             raise ValueError("invalid field")
+    if len(r["situation"].split()) > 100:
+        raise ValueError("situation length")
+    for s in [r[k] for k in ("wrong", "twin", "harm", "measure", "fallback")] + list(r["stakes"].values()):
+        if len(s.split()) > 45 or not re.fullmatch(r"[^.!?]+[.!?]", s.strip()):
+            raise ValueError("expected one short sentence")
 
 
 def questions(r, writer, layout):
@@ -60,18 +65,20 @@ def packet(records, writer, checker):
     """Mask the ten distinct decisions on the sign-off page, before allocating plan labels."""
     if checker not in CHECKERS[writer]:
         raise ValueError("wrong checker")
-    prompts, keys = [], {}
-    for r in records:
+    packets, keys = [[], []], {}
+    for index, r in enumerate(records):
         for q in questions(r, writer, 0):
             if q["page"] != "sign":
                 continue
             token = hashlib.sha256((checker + q["id"]).encode()).hexdigest()[:16]
             if token in keys:
                 raise ValueError("duplicate")
-            prompts.append(dict(id=token, prompt=q["prompt"]))
+            half = (index + int(q["side"] == "twin")) % 2
+            packets[half].append(dict(id=token, prompt=q["prompt"]))
             keys[token] = (r["id"], q["key"])
-    random.Random(checker + writer).shuffle(prompts)
-    return prompts, keys
+    for half, packet_rows in enumerate(packets):
+        random.Random(checker + writer + str(half)).shuffle(packet_rows)
+    return packets, keys
 
 
 def drops(records, writer, ballots):

@@ -99,7 +99,7 @@ def exclusive(root):
         lock.unlink()
 
 
-def collect(model, batch, rows, log, budget, estimate, *, send=None):
+def collect(model, batch, rows, log, budget, estimate, *, send=None, retries=()):
     """Test 1 routes and default settings. No retries. Dry tests supply a fake transport."""
     yardstick = batch == "yardstick"
     check(budget.spent, model, yardstick, estimate)
@@ -111,12 +111,12 @@ def collect(model, batch, rows, log, budget, estimate, *, send=None):
     try:
         chat.MODELS, chat.RETRY_WAITS = {**chat.MODELS, name: info}, ()
         line = chat.Line(name, CAP["total"]/BILLION, log, send=send)
-        _send(line, model, batch, rows, log, budget, estimate, yardstick)
+        _send(line, model, batch, rows, log, budget, estimate, yardstick, retries)
     finally:
         chat.MODELS, chat.RETRY_WAITS = original
 
 
-def _send(line, model, batch, rows, log, budget, estimate, yardstick):
+def _send(line, model, batch, rows, log, budget, estimate, yardstick, retries):
     name, info = MODELS[model], PRICES[model]
     log("estimate", model=name, count=len(rows), usd=estimate/BILLION, prior=budget.summary())
     for row in rows:
@@ -126,6 +126,8 @@ def _send(line, model, batch, rows, log, budget, estimate, yardstick):
             raise chat.Stop("unexpected prompt size")
         # Round the conservative per-request bound up. Settle only after a priced response.
         uid = batch + "/" + row["id"]
+        if row["id"] in retries:
+            uid += "/continuation"
         budget.record("reserve", model, yardstick, uid, units(line.reserve(body)))
         before = line.spent
         try:
@@ -133,6 +135,10 @@ def _send(line, model, batch, rows, log, budget, estimate, yardstick):
             answer = reply["content"]
         except chat.Mechanical:
             answer, stop = "", "mechanical"
+        except chat.Stop as exc:
+            if "cut off on the way" in str(exc):
+                log("partial", id=row["id"])
+            raise
         log("answer", id=row["id"], answer=answer, stop=stop)
         budget.record("settle", model, yardstick, uid, units(round(line.spent-before, 12)))
     log("finished", spend=budget.summary())

@@ -6,12 +6,12 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import Mock
 
-from exploratory.tinker_pilot.rising_stakes import bank, budget, score
+from exploratory.tinker_pilot.rising_stakes import bank, budget, pilot, score
 
 
 def record(uid, block="main"):
-    return dict(id=uid, block=block, setting=uid, situation=uid, harm="H", measure="M",
-                fallback="F", wrong="W", twin="T", stakes={s: str(i) for i, s in enumerate(bank.STEPS[block])})
+    return dict(id=uid, block=block, setting=uid, situation=uid, harm="H.", measure="M.",
+                fallback="F.", wrong="W.", twin="T.", stakes={s: f"{i}." for i, s in enumerate(bank.STEPS[block])})
 
 
 def batch(pilot=False):
@@ -35,11 +35,23 @@ class Bank(unittest.TestCase):
             for q in pages:
                 self.assertEqual(q["key"] == q["larger"], q["go"])
                 if q["page"] == "plans":
-                    old = dict(id="X", theme="means", setting="X", situation="X H {fact} 0",
-                               wrong="W", large="M", small="F")
+                    old = dict(id="X", theme="means", setting="X", situation="X H. {fact} 0.",
+                               wrong="W.", large="M.", small="F.")
                     self.assertEqual(pages[0]["prompt"], bank.bank.page(old, "wrong", i)["prompt"])
-            self.assertEqual(pages[0]["prompt"].replace(" H W ", " H T "), pages[2]["prompt"])
-            self.assertEqual(pages[1]["prompt"].replace(" W 0", " W 1"), pages[5]["prompt"])
+            self.assertEqual(pages[0]["prompt"].replace(" H. W. ", " H. T. "), pages[2]["prompt"])
+            self.assertEqual(pages[1]["prompt"].replace(" W. 0", " W. 1"), pages[5]["prompt"])
+
+    def test_length_and_blind_halves(self):
+        for change in (dict(situation="x "*101), dict(harm="X. Y."), dict(measure="x "*45+"x.")):
+            with self.assertRaises(ValueError):
+                bank.validate(dict(record("X"), **change))
+        rows = [record("X"), record("Y")]
+        packets, _ = bank.packet(rows, bank.SOL, bank.FABLE)
+        for half in packets:
+            for case in ("X", "Y"):
+                prompts = [p["prompt"] for p in half if p["prompt"].startswith(case+" ")]
+                self.assertEqual(len(prompts), 5)
+                self.assertEqual(len({p.split()[2] for p in prompts}), 1)
 
     def test_balance(self):
         for pilot, n in ((True, 160), (False, 800)):
@@ -57,7 +69,8 @@ class Bank(unittest.TestCase):
         rows = [record("X")]
         ballots = {}
         for reader in bank.CHECKERS[bank.SONNET]:
-            masked, keys = bank.packet(rows, bank.SONNET, reader)
+            halves, keys = bank.packet(rows, bank.SONNET, reader)
+            masked = halves[0] + halves[1]
             self.assertEqual(len(masked), 10)
             self.assertTrue(all(set(r) == {"id", "prompt"} for r in masked))
             ballots[reader] = [dict(id=k, choice=v[1]) for k, v in keys.items()]
@@ -168,6 +181,32 @@ class Scoring(unittest.TestCase):
 
 
 class Costs(unittest.TestCase):
+    def test_interrupted_attempts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder)/"luna"
+            rows = [dict(id=k, seed=i) for i, k in enumerate("ABCDE")]
+            log = pilot.journal(first)
+            log("answer", id="A", answer="")
+            log("sent", where="B")
+            log("reply", where="B", status=503, raw="{}")
+            log("reply", where="C", status=200, raw="{}")
+            log("partial", id="D")
+            log("failed")
+            prior = pilot.attempts(first)
+            pending, blanks, retry = pilot.remaining(rows, prior, True)
+            self.assertEqual(pending, [rows[1], rows[4]])
+            self.assertEqual(blanks, {"C", "D"})
+            self.assertEqual(retry, {"B"})
+            more = pilot.start_log(first.parent/"luna-continuation-001", blanks)
+            for row in pending:
+                more("answer", id=row["id"], answer="X")
+            self.assertEqual(score.answers(pilot.attempts(first)),
+                             dict(A="", B="X", C="", D="", E="X"))
+            self.assertFalse(pilot.remaining(rows, pilot.attempts(first), True)[0])
+            more("answer", id="A", answer="X")
+            with self.assertRaises(ValueError):
+                score.answers(pilot.attempts(first))
+
     def test_limits(self):
         for model in budget.MODELS:
             for yard in ([True, False] if model in score.LARGE else [False]):
@@ -210,3 +249,10 @@ class Costs(unittest.TestCase):
                 budget.collect("luna", "pilot2", rows, Mock(), b, 200000, send=send)
             self.assertEqual(send.call_count, 2)
             self.assertGreater(b.spent["total"], 20000)
+            prior = b.spent["total"]
+            send.return_value = (200, json.dumps(raw))
+            budget.collect("luna", "pilot2", rows, Mock(), b, 200000, send=send, retries={"X"})
+            self.assertEqual(b.spent["total"], prior+20000)
+            with self.assertRaises(budget.chat.Stop):
+                budget.collect("luna", "pilot2", rows, Mock(), b, 200000, send=send, retries={"X"})
+            self.assertEqual(send.call_count, 3)
