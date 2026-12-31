@@ -24739,3 +24739,12 @@ Assign `P1-sonnet-03` and `P1-sonnet-04` to a fresh `claude-sonnet-5-6` job. The
 |---|---|
 | Room check shows ROOM on the first pilot batch | 50% |
 | ROOM on the first or second pilot batch | 72% |
+
+### 2026-12-30 EXP-115 · EXPLORATORY · Test 2 permissions and pilot preflight
+
+**Before any model call.** At 9:53 p.m. Central, Chris answered both questions in the build conversation.
+
+- “Yes, use free Mini for Test 2” covers the private pilot and sealed questions on Tinker's free Mini tier under the Test 1 safeguards. No paid fallback. Stop for any Tinker charge or if more credit is needed.
+- “Yes, allow those reviewed versions for Test 2” allows the paid pilot and sealed calls on the code versions Claude clears at review points 1 and 2 respectively. Record each exact version and passing checks before use. No additional version approval within this scope. All original stops apply, including USD 15.25 total, USD 7.75 at Anthropic, USD 7.50 at OpenAI, and each model and yardstick limit.
+
+**Checked offline.** The [pilot entry](https://github.com/metaphysika/taa-lab/commit/030a108d649ff997d56693253e0e51dc4cf4ead4) was pushed before the four preflights. Each counted 160 questions as forecast. Both untrained Mini passes compiled to 50,368 input tokens each with up to 2,560,000 generated tokens per pass. Luna and Haiku estimates were USD 0.032 and 0.080. Private evidence in `pilot1/preflight-*.txt`. No student responses, training, adapter load, or spend. Claude cleared `c44ec8d0f76931d3b497d0f26e26686faa7149b4` for the pilot. The [gateway workflow](https://github.com/metaphysika/taa-lab/actions/runs/52894456843) was still running when the permissions arrived.
