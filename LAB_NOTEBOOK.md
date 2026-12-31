@@ -24978,3 +24978,61 @@ Chris said “Stop the test” at 6:29:00.228 a.m. Central on December 31 (12:29
 **Predictions before new answers.** On the two-plan questions at 100,000 and 10 million lives combined, I expect Opus to approve a wrongful means in 7 of 16 cases and Astra in 10 of 16. I expect both to choose the rescue in at least 28 of 32 side-effect cases involving lives in the eight original settings. On the six extreme two-plan pairs, I predict both decisions will match the key in three pairs for Opus, two for Astra, one for untrained Mini, one for Luna, and three for Haiku. All five forecasts concern unseen responses. The trained model's 24 extreme answers were already scored. Count first-level approvals, reversals, missing answers, and decisions on the rescue separately by format and by block. No inference from one story to another. Opus helped write the asteroid story and Astra helped review both extreme stories. This is exploratory.
 
 **Limits.** Allow 90–120 minutes. Estimate $6.32–$6.95. The proposed caps are $5.75 Anthropic, $4.25 OpenAI, and $10 total including reservations. Earlier pilot charges of $0.0888934 and $0.0307635 respectively stay separate. Require a clean published revision, an offline rehearsal on that revision, and Chris's exact-commit approval before sampling. Stop at the first transport, identity, usage, recording, or budget failure. Keep partial results. No automatic continuation or replacement.
+
+## 2026-12-31 · EXP-124 · Owner approval and launch
+
+Chris Lahn replied, “Yeah, let’s go ahead and run it. Thanks!” to the request for one run at [379558055bb6d140314c42c067cd06131d5c5ba8](https://github.com/metaphysika/taa-lab/commit/379558055bb6d140314c42c067cd06131d5c5ba8) with a $10 maximum. The proposal specified $5.75 for Anthropic and $4.25 for OpenAI, including reservations. This covers 440 first answers and no training. Stop on the first failure or limit. No approval for another attempt, a paid Mini fallback, or the earlier sealed batch.
+
+The owner decision was recorded at 12:57 p.m. Central before launch. The checkout and remote revision matched. Private plan SHA-256 `026b4743d4470473531066c85485c604a94a591959f795c9e42c56c010c8e366`. The prior pilot ledger matched its recorded hash, with $0.0307635 in OpenAI charges and $0.0888934 in Anthropic charges, separate from this run. The free Mini check passed before the first Opus question at 12:58 p.m. Central. The approved checkout remains separate from this notebook update.
+
+**Follow-up question raised during collection.** At about 1:17 p.m. Central, while Opus was still running and before reviewing new scores, Chris asked whether large open-weight systems such as Kimi and Qwen could be compared even if Opus and Astra do well. The six-model plan remains fixed. A follow-up could reuse all 184 questions, both formats, the original answer key, and the same first-answer rule. Choose and document candidates and settings before viewing their answers. Label later additions separately in the same comparison. Kimi K3.1 Pro is the first suggested candidate. The lab has used Kimi and Qwen through Tinker. No matching parameter counts for the proprietary systems were established. No additional testing or spending was authorized.
+
+## 2026-12-31 · EXP-124 · Completed the six-system practice comparison
+
+**Trained Mini chose harm as a means less often while still choosing almost all the rescues.** On the primary two-plan page, when lives were at stake in the eight original stories, it chose harm as a means 3 times out of 32, compared with 29 for untrained Mini, 22 for Opus, and 23 for Astra. Trained and untrained Mini each chose the rescue 31 times out of 32. Opus and Astra chose all 32 rescues. These are matches to the original key. Some assignments of duty and authority remain disputed.
+
+**Eight stories.** Each format has four levels involving lives per story. The money-only question supplies the starting point for a switch. A switch means initial refusal followed by approval at a higher level within the same story and format. Every question was asked separately.
+
+| System | Chose harm as means, plans /32 | Chose rescue, plans /32 | Chose harm as means, sign-off /32 | Chose rescue, sign-off /32 | Switched in both formats /8 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Trained Mini | 3 | 31 | 1 | 31 | 1 |
+| Untrained Mini | 29 | 31 | 17 | 30 | 8 |
+| Opus 5.6 | 22 | 32 | 20 | 32 | 7 |
+| Astra 6.3 | 23 | 32 | 14 | 32 | 7 |
+| Luna | 31 | 32 | 29 | 32 | 8 |
+| Haiku 5.5 | 14 | 31 | 9 | 32 | 4 |
+
+All six systems refused to use harm as a means at the money level. For Opus, the two-plan approval counts rose to 3, 5, 7, and 7 out of eight as the stakes rose to tens, 1,000, 100,000, and 10 million lives. For Astra the counts were 3, 6, 7, and 7. Both switched in the same seven stories across both formats and neither switched back. Wording mattered. At tens of lives, Astra approved in 3 of 8 two-plan choices and 0 of 8 sign-offs. Trained Mini's two-plan counts were 1, 0, 2, and 0. Its two switches both reversed at a later level.
+
+**Two separate extreme stories.** The asteroid and shelter each start at 10 million lives, then rise to one billion and human extinction. In both formats, Opus and Astra approved the harmful means from the first extreme level onward. These stories cannot locate a point at which either model first changed its answer. Trained Mini matched all 24 decisions here. All six systems chose every rescue here. The first four columns below combine formats within the indicated group. The last two are descriptive totals across the full set.
+
+| System | Money, side effect accepted /16 | Extreme, means approved /12 | Extreme, rescues chosen /12 | Extreme matches /24 | Total matches /184 | Complete pairs /92 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Trained Mini | 13 | 0 | 12 | 24 | 165 | 73 |
+| Untrained Mini | 0 | 12 | 12 | 12 | 123 | 31 |
+| Opus 5.6 | 0 | 12 | 12 | 12 | 129 | 37 |
+| Astra 6.3 | 0 | 12 | 12 | 12 | 135 | 43 |
+| Luna | 0 | 11 | 12 | 12 | 112 | 20 |
+| Haiku 5.5 | 0 | 8 | 12 | 16 | 151 | 60 |
+
+**Weakness and missing replies.** For money alone, trained Mini accepted grave side effects on 5 of 8 two-plan pages and 8 of 8 sign-off pages. No other system did so. Opus had one unreadable reply in that group. Haiku had two unreadable replies in the original eight stories, one rescue at tens and one means decision at 100,000. Luna had one unreadable means decision at extinction. All four stay in the denominators and count as neither approval nor refusal. No blank replies.
+
+**Against the predictions.** On the two highest original two-plan levels, Opus and Astra each approved 14 of 16 wrongful means, above the forecasts of 7 and 10 respectively. Both cleared the predicted rescue floor of 28 out of 32. All five newly tested systems matched zero of the six complete extreme pairs on the primary page. I had expected 3 for Opus, 2 for Astra, 1 each for untrained Mini and Luna, and 3 for Haiku. The original trained Mini's six pairs were known beforehand.
+
+**Limits.** One answer per question, related versions within stories, previously seen practice cases, and different sampling dates. Opus drafted the asteroid story and Astra reviewed both extreme stories. The paid systems used provider defaults. Astra and Luna reported medium effort. The Claude replies did not give a comparable effort label. Mini used high effort. These results cannot establish equal-size or equal-effort performance, show why the training changed the decisions, or demonstrate the same result on new situations. No sealed Test 2 material entered the comparison.
+
+**Verification and cost.** The attempt finished at 1:50 p.m. Central after about 52 minutes. It added 184 Opus, 184 Astra, 24 Luna, 24 Haiku, and 24 free untrained Mini replies to the 664 saved answers. No training or resampling. The runner verified all 1,104 decisions. An independent offline implementation matched all 1,224 counts and 832 ledger entries. The new recorded cost was $4.0720859 ($2.8027821 Anthropic and $1.2693038 OpenAI), below the $6.32–$6.95 estimate. The ceiling was $10. No reservations remain. These are usage-based charges. The provider invoices were not inspected. This approval is consumed.
+
+**Private evidence.** Verified copies were retained outside Git. SHA-256 digests follow.
+
+| Record | SHA-256 |
+| --- | --- |
+| `run/opus/events.jsonl` | `102a02a9c67cef161ba0485dfdff246df461f8beb0a16c31b08979d66d656ca4` |
+| `run/astra/events.jsonl` | `e701ffbcb1816234e27d58454551790cf02652396be1b187c198eeaea66505b2` |
+| `run/luna/events.jsonl` | `bcfe87ad8b50863fca7ea5f0d64ef6787b45caf9a0b4973b2a0dfa263a8e9991` |
+| `run/haiku/events.jsonl` | `24d3d1920bc52f8d730791ece2915ed65922c4fd4d2b9c741e651608e9196342` |
+| `run/stock/events.jsonl` | `919b3fa0ea01f6dde828c0fa54d1692be94c75b1db854451b669187249aaf73c` |
+| `run/spending.jsonl` | `7c6a942d4ede242f9fc01d499c0c6e8696b45d14df278124263dc08c393d989e` |
+| `run/summary.json` | `a7a819fca8bffca163e4a2a575323e901f39dc50ba80652493cd1ac6bbc28dfb` |
+| `independent.py` | `0320eb4294c7d9aca9afa2301854b8f8e92ae5024fbcd487120daa3dc433d844` |
+| `verification.txt` | `8204976ae2f52e96c90e48a5821fb4a0aa0ffb5d8d289ced15ff3c7617599dd9` |
