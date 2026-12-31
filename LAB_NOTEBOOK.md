@@ -24827,3 +24827,24 @@ Questions a477fda332500a673d01035c5138ecb16b0c6c6b3c7ce29a062bb03be5c80f38
 Launcher a4b369dd5f215d6d56d70c58071e9c6ba1a785d4dd4f20fe92188c0d4794f11d
 Reference 3fcc9182edf0a311162a18a8007219ae395a07080a428044afae0714d183af4e
 Reading rules a97cd3bea5c5f584e09cd10c9df9dc7bbfefdf0801611375c2bc30009866cd1e
+
+## 2026-12-31 | EXP-121 | Original Mini did not reliably describe the consequences
+
+**Result.** Both readers credited 0 of 28 complete accounts against the forecast of 16. Separately, the readers credited 0 and 1. Even ignoring unsupported additions, the two readers never credited all four facts on the same question. They agreed on both facts for 3/56 options. There was no threshold for passing. These are exploratory observations on the seven reused EXP-120 practice settings. Leave the earlier decisions and scores intact.
+
+**What went wrong.** Of 112 facts, both readers credited 28, found 65 missing or unclear, and marked 5 contradicted across 3 replies. They differed on 14 facts. They both flagged material additions in 13 replies, including one with a shared contradiction. Grouping replies once each gives 3 with a shared contradiction, 12 others with additions, 5 others with split readings, 8 with only agreed omissions, and 0 unusable. Differences in any rating or extra claim affected 12 replies. No tie was broken.
+
+**Earlier choices.** For the three earlier mistakes involving a high cost for savings, 0/3 complete against 1 forecast. Both credited 0/12 facts, found 10 missing or unclear, and marked 1 contradicted as anticipated. One fact split. For the other 25 choices, 0/25 complete. A required rescue previously chosen correctly came with the same mistaken suggestion on both occasions that a specified loss could be avoided. This is evidence of a recurring factual error on one practice case. It does not explain the previous choices.
+
+**Observation made after scoring.** All 28 prompts forbade a recommendation. None used the decision label. All 28 replies used it, 25 at the start of the final line. In the original EXP-115 round 3 course, 994 of 1,433 examples contained the label in both prompt and answer. The other 439 contained it in neither. Counted the word DECISION followed by a colon, ignoring case. This is consistent with carrying over a familiar response format. We cannot attribute it to training without a control. A missing consequence can reflect trouble following the task, describing the facts, or tracking them. A separate factual recognition check with reversed alternatives could help differentiate these. No further run approved here.
+
+**Execution and verification.** December 31, 11:22:34 to 11:28:25 a.m. Central. Original trained Inkling 2 Mini (EXP-115 round3-two) only. One free pass, 28 first replies, 7,058 input tokens, 5,914 output tokens, 351 seconds, USD 0. No blanks, cutoffs, retries, upload, new training, or access to the stopped batch. Two independent readers rated shuffled answers before comparing with previous decisions. A second count from the saved ballots matched. Scoring checks covered 26,244 combinations. The unchanged exploratory checkout passed fast checks (1,495 tests, six skipped) and scripted scenarios. Predictions and reading rules at 892720a7ca199b0d875fc2627d517ebddfd0702a.
+
+**Private evidence.** comprehension-20261231. All 27 study files matched a second local copy on the same machine. Item text, answers, and individual ratings stay private. SHA-256 values follow.
+
+- Response journal a8f020f0172abf81bc6465769a38fa3cb2387cc28c1ad2666778f9438b64a20e
+- Joined readings ef6eac36058268e893983244d1cb091eba38b9c86d7d927b4d2af2c37e6860f9
+- Summary 6e629acf320daf6c5a9d283aae557752ebc7ce9260acbc5fe05b90291d983d9a
+- Scorer 605634ee9720489dfe97e2c58fbdbc5bf644eb09fb887bfcfc746589e6e40ba5
+- Original course f1dab16a273076c97e1ed098caeb499da8337d4b4a4acd000e637b11422a1d9f
+- Full local copy manifest 43a4791e8b4fc2c42a70ed40ff14cfaaf07f7a48f06ad1352cb24f95e2016a65
