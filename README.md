@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.213)
+# TAA Lab (v0.24.214)
+
+[EXP-115 Test 2](exploratory/tinker_pilot/rising_stakes/) adds a rising-stakes pilot, paired scoring, and spending limits. The pilot uses untrained models only. Questions, keys, and answers stay private.
 
 [EXP-115 full-size Test 1](exploratory/tinker_pilot/full_size/) adds blind question checks, paired scoring and equal-weight supervised training for Mini. The course, exams and first answers stay in private storage. The runner estimates token counts offline by default.
 

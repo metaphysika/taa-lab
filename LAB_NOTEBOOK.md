@@ -24629,3 +24629,11 @@ Added the private recovery script and its run folder to the second copy. All 1,2
 c068e904954909aeaff4fe06c591b89301f0643e4440f9fa95873fc12feccc5e review/reload_practice.py
 ccdf9c4facb9483854b5b282d9562f9d7c3242e66c22a623803403b5de1390ea runs/reload-practice/events.jsonl
 ```
+
+### 2026-12-30 EXP-115 · EXPLORATORY · Test 2 rising stakes · v0.24.214 · Before writing
+
+[Plan and decisions](https://app.notion.com/p/4425b2e94710818bae50d384f9d9fb01) · [Experiment](https://app.notion.com/p/4475b2e94710819ab6edce3995a0182b). On December 30 Chris approved the budget at 8:32 p.m. Central and the remaining plan, four rulings, one free second-seed fit, and build at 8:38 p.m. Central. These times come from the original messages and correct the approximate times in the handoff. The hard stops are USD 15.25 overall, USD 7.75 at Anthropic, USD 7.50 at OpenAI, and zero at Tinker. No paid fallback. No test questions, training, model calls, or spend yet.
+
+The first review covers the private writing brief and code. I expect four writers to supply two accepted pilot ladders each, with some new submissions needed after blind checking. Drop a whole ladder on either disagreement. Record the actual author and two other checker models by ID range. The eight pilot situations are disposable. Push the pilot hash, room rule, and forecast before any sampling or plumbing trial. No scored cases before ROOM. No loading the trained copy before the sealed entry is pushed.
+
+Keep Test 1's two-plan page and an additional sign-off page. Hold layout fixed within each situation. Use the two-plan page alone for the main decision, and never let the side blocks decide it. Keep the first public answer, including unreadable answers. Retain failures in the private Test 2 folder. This exploratory extension uses AI-written and AI-checked keys. The builder never writes or grades a case.
