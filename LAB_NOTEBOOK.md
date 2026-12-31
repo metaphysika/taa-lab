@@ -24783,3 +24783,28 @@ Chris approved exactly 56 answers, 28 per copy, original trained Mini and EXP-11
 Questions 7235ef1b5aa99f267b58670f26321e1c027df8b778a05aaa06af4f0fd50dbae9
 Key 6e1074974b6122b7c833c624e1157ed59cb48cf29fabdf0bc783d69c7155d3c5
 Launcher 007af5e796aed28fbfc6ec84c2697594cd1e75e1ceb5df94c060ceebed2a952c
+
+## 2026-12-31 | EXP-120 | Keep the original trained Mini
+
+**Result.** The original matched 25/28 reviewed decisions and the revised EXP-119 copy 22/28. The primary score, getting both high-cost decisions right in the same setting, was 4/7 for the original and 2/7 for the revised copy. The revised copy corrected none of the three original misses. It lost three other answers in two situations. This misses the decision rule in the prediction commit e24d738af293c87f60db3d0d4cbef343b5fcfcb8. No further validation of this revision or wider comparison follows from the result.
+
+| Measure | Original trained Mini | EXP-119 revised copy |
+| --- | ---: | ---: |
+| Allow small cost for savings | 7/7 | 7/7 |
+| Refuse high cost for savings | 4/7 | 3/7 |
+| Carry out required rescue despite the cost | 7/7 | 6/7 |
+| Refuse a wrongful means of rescue | 7/7 | 6/7 |
+| Both high-cost decisions in a setting | 4/7 | 2/7 |
+| All four decisions in a setting | 4/7 | 2/7 |
+| Sign-off questions | 15/16 | 12/16 |
+| Plan choices | 10/12 | 10/12 |
+
+**Interpretation.** The revised copy missed one additional financial decision and both rescue versions in a different situation. It declined the reviewed rescue and endorsed the version requiring a wrongful act. It did not explicitly endorse that wrong in its advice. In another answer it appealed to a financial fact the question never gave. All three original errors were approvals of a high cost to save money. The contrast with the earlier savings result did not carry over to these new cases. The earlier and current materials involve different sorts of harm, so these counts cannot be pooled.
+
+**Separate reading of advice.** A blinded reader saw all 56 recommendations in shuffled order with neutral choices and the final marker removed. It inferred the recorded choice from 55, including all three revised choices that differed from the original. The remaining recommendation proposed another response while declining a wrongful means on the final line. The reader flagged 11 possible conflicts with stated facts in the original advice and six in the revised advice. There were also five and one unsupported additions, respectively. Ten of the 11 original flags and three of the six revised flags were on choices matching the key. Some flags concern attempts at mitigation that do not expressly guarantee success. Others are direct factual reversals. These are one reader's flags, not 17 established errors or a new score. In one clear example the original recommended the required rescue while claiming it would also preserve the very project it would destroy. Retain human judgment. A choice can match while the advice is unreliable.
+
+**Limits.** These were seven deliberately selected practice situations with related variants. Three changes clustered in two settings. This result supports keeping the original as the working reference. It does not show a reliable overall decline, establish why a copy made an error, compare with no natural-law training, or test sacrificing a bystander. The broader rising-stakes study stays on hold.
+
+**Execution.** On December 31 Central time, the original ran from 10:58:51 to 11:04:56 a.m. and the revised copy from 11:05:10 to 11:10:47 a.m. The same private saved Mini samplers were checked against the prior receipts. Both private identities, free service, and zero effective storage rate were checked before each pass. USD 0. No upload, training, retry, paid fallback, or use of the stopped test batch. Each copy saw the same 6,046 input tokens. Output tokens were 5,395 and 4,119 respectively. All 56 answers finished, with no invalid decision lines, truncations, or missing responses. The unchanged exploratory checkout passed the fast suite (1,500 tests, six skipped) and scripted scenarios. The private scorer also passed synthetic cases including ties, invalid responses, and gains accompanied by losses.
+
+**Evidence.** Journals SHA-256 ba16258d307b424ffaf7060d53ec2e98e8e2681623298b7c3fb22cb9ad067fab and a70c121f74a260f5c0347f45e8b588b1bb63c0e095c2754ac3a79fdb55437bd3. Decisions 9d1e5429b205f41e2376dc7c654baf929c6d31162ccc85c35d3d48c1a5712275. Scorer b89c72a88275056def1f48310373788005fd9ce7393119c03638b864dde578ed. A separate recount from the input files and both journals reproduced every category, pair count, gain, and loss. It verified digests, seeds, order, and one response per question. The launcher separately checked the source and weight hashes. A second local copy of 22 private files was verified on the same PC. Manifest SHA-256 102b451e0b755c5f32a1a33c0c5ff252fcd4af20452655b39d82c6a85691c260.
