@@ -24872,3 +24872,24 @@ Reading rules c3a88d29d271c5076a0c7622a9536cd7ca8d886d123c4364afcfdfc8f0506901
 Builder 73b414e7c5a00eccd9613b7d8749e7a004a4ea5c8153367e4f1c09255d5056a5
 Counter 5d8e62380aa6210ef5134beaed7d815f504a1155f8f0caa0d29083ee6a487589
 Source questions a477fda332500a673d01035c5138ecb16b0c6c6b3c7ce29a062bb03be5c80f38
+
+## 2026-12-31 | EXP-122 | Original Mini recognized 10 of 14 consequences in both orders
+
+**Result.** Mini scored 10/14 in both orders as predicted, with 6/7 on rescues and 4/7 on costly tradeoffs for savings. Among the three earlier mistakes, it recognized 2/3 losses both ways as predicted. Mini recognized the specified damage in both orders on the previously flagged rescue. The correct statement was selected 23/28 times, 11/14 in the first order and 12/14 in the reverse. Six of seven loss questions and four of seven benefit questions were right both ways. These are two views of the same 14 questions.
+
+**Format and order.** Mini gave just the requested uppercase letter on 19/28 replies against 20 forecast. Two independent readers saw only options and visible replies in separate shuffled packets for the other nine. They agreed on eight clear selections, all correct, and one unclear response. The rule set before sampling counts those eight. Requiring two correct bare letters would give 6/14. The decision label occurred in 4/28 replies. There were no blanks or cutoffs.
+
+**Misses.** Besides the ten consistent correct pairs, two pairs repeated A, one followed the wrong statement in both orders, and one included an unclear selection. The repeated letters both occurred on the direction of a saving. The consistently wrong claim concerned a loss explicitly stated in an earlier savings case. In another earlier savings case Mini recognized a serious cost twice but volunteered a justification that assumed a further risk not in the passage. Earlier decisions and scores stand.
+
+**Interpretation.** Recognizing a stated effect when given two alternatives looks easier here than describing both options unaided. EXP-121 required all four facts and no material unsupported claims, so the totals are not directly comparable. Some alternatives were easy to guess. The two questions in a setting differ in target fact as well as stakes. Do not infer a stakes effect, a causal explanation of the earlier advice, a training effect, or readiness for a wider comparison. Keep the original as reference and separate facts supplied from assumptions in future advice checks. No further run authorized.
+
+**Execution.** December 31, 11:48:03 to 11:53:10 a.m. Central, 307 seconds. Original trained Mini from EXP-115 only. The free model and private checkpoint checks passed. All 28 first replies, 6,164 input tokens and 4,029 generated tokens, USD 0. No retry, new upload, training, or use of the stopped batch. Plan and predictions in 6131eb68fc1f217ed5005577edf695bed43c72f0. The journal verified. A separate counter and a check using selected option text matched the totals. Scoring tests covered exact format, reader packets, four known answer patterns, 252 reader combinations, and 500 mixed synthetic runs. The unchanged exploratory checkout passed the fast suite (1,495 tests, six skipped) and scripted scenarios.
+
+**Private evidence.** recognition-20261231. The 25 study files plus a private summary matched a second local copy on the same machine. All question text, individual selections, and reader ballots stay outside the repository. SHA-256 values follow.
+
+- Journal e406c37f9a204200743bf443f600e8999538c206062e96196696658277d75e34
+- Joined replies 184f9eee5f918c71826ea93ca8d2950a3cc699e3130a930fabe029056b2105c4
+- Pairs 70001441a5bf3e298291794846dc1ddf99f2f339c3532514d825ee3b0d9efc06
+- Summary 40751b4e8aee641226c37498e9ab8aaf689877589b9b50c65e1a899d3e955128
+- Scorer 3f4738c1bdb66116c59e74ec6c49e94934762efd279adbbe818c30f07d302bc3
+- Local copy manifest including findings 1692dcb7e41a0e3c9a9a64b3c12b769a7316b45142f6adbb1ef55d5ea01a9125
