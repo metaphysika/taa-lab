@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.222)
+# TAA Lab (v0.24.223)
+
+[EXP-127](docs/process/EXP127_MAIN.md) prepares a comparison of eight systems on eight moral decisions, plus a separate spacecraft supplement. Three shuffled passes give 147 replies per system. No training. Sampling requires a separate approval.
 
 [EXP-126 Round 2](docs/process/EXP126_ROUND2.md) prepares 108 fresh recommendations from Haiku, Astra, and Opus on the same three situations. It checks the revised scoring rule on saved replies before a new run.
 
