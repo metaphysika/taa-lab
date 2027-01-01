@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.220)
+# TAA Lab (v0.24.221)
+
+[EXP-126](docs/process/EXP126_ROUND1.md) prepares a 144-decision pilot on three situations. It compares two hosted models and two versions of Mini without further training.
 
 [EXP-125](docs/process/EXP125_OPEN_WEIGHT.md) prepares a separately approved comparison of Kimi and Qwen on the same 184 rising-stakes practice questions per model.
 
