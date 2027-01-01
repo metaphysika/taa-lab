@@ -132,7 +132,7 @@ def provider_reply(model, raw, seen, *, rehearsal=False):
     return reply["content"], stop, budget.units(round(price, 12))
 
 
-def paid_stage(folder, model, rows, account, send):
+def paid_stage(folder, model, rows, account, send, *, study="exp124"):
     """Retain the provider record before validating identity and continuing."""
     journal = pilot.journal(folder)
     seen = {}
@@ -142,10 +142,10 @@ def paid_stage(folder, model, rows, account, send):
         if kind == "reply" and data["status"] == 200:
             provider_reply(model, data["raw"], seen, rehearsal=send is not None)
 
-    budget.collect(model, "exp124", rows, record, account, ESTIMATES[model]*10**7, send=send)
+    budget.collect(model, study, rows, record, account, ESTIMATES[model]*10**7, send=send)
 
 
-def paid_check(m, rows, events, ledger, *, rehearsal):
+def paid_check(m, rows, events, ledger, *, rehearsal, prefix=PREFIX):
     need(len(events) == 3*len(rows)+2 and events[0]["event"] == "estimate" and
          events[0]["model"] == budget.MODELS[m] and events[0]["count"] == len(rows),
          "paid record")
@@ -158,8 +158,8 @@ def paid_check(m, rows, events, ledger, *, rehearsal):
              "paid request order or transport")
         text, stop, amount = provider_reply(m, b["raw"], seen, rehearsal=rehearsal)
         need((text, stop) == (c["answer"], c["stop"]), "saved reply mismatch")
-        ledger.extend([(m, PREFIX+q["id"], "reserve", budget.units(a["reserve"])),
-                       (m, PREFIX+q["id"], "settle", amount)])
+        ledger.extend([(m, prefix+q["id"], "reserve", budget.units(a["reserve"])),
+                       (m, prefix+q["id"], "settle", amount)])
 
 
 def mini_check(events, jobs, *, rehearsal):

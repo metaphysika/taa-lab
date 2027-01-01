@@ -21,6 +21,8 @@ def _line(entry):
 
 class Account:
     """Takes the place of budget.Budget in budget.collect. Any doubt about the ledger raises Stop."""
+    caps, questions, prefix = CAP, QUESTIONS, PREFIX
+
     def __init__(self, path):
         self.path = path
         self.spent = Counter()
@@ -39,9 +41,9 @@ class Account:
 
     def _change(self, event, model, yardstick, uid, amount):
         """Check one entry and return the change in spending. Changes nothing itself."""
-        if type(model) is not str or model not in QUESTIONS or yardstick is not False:
+        if type(model) is not str or model not in self.questions or yardstick is not False:
             raise Stop("unknown model or yardstick")
-        if type(uid) is not str or not uid.startswith(PREFIX) or not uid[len(PREFIX):].strip():
+        if type(uid) is not str or not uid.startswith(self.prefix) or not uid[len(self.prefix):].strip():
             raise Stop("invalid question ID")
         if uid.endswith("/continuation"):       # how budget.collect names a second send
             raise Stop("retries are not allowed")
@@ -59,10 +61,10 @@ class Account:
             raise Stop("an earlier reservation is still pending")
         if key in self.issued:
             raise Stop("question already reserved")
-        if sum(k[0] == model for k in self.issued) >= QUESTIONS[model]:
-            raise Stop(f"more than {QUESTIONS[model]} questions for {model}")
+        if sum(k[0] == model for k in self.issued) >= self.questions[model]:
+            raise Stop(f"more than {self.questions[model]} questions for {model}")
         for k in (budget.PROVIDER[model], "total"):
-            if self.spent[k] + amount > CAP[k]:
+            if self.spent[k] + amount > self.caps[k]:
                 raise Stop(f"comparison {k} cap")
         return amount
 
