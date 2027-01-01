@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.221)
+# TAA Lab (v0.24.222)
+
+[EXP-126 Round 2](docs/process/EXP126_ROUND2.md) prepares 108 fresh recommendations from Haiku, Astra, and Opus on the same three situations. It checks the revised scoring rule on saved replies before a new run.
 
 [EXP-126](docs/process/EXP126_ROUND1.md) prepares a 144-decision pilot on three situations. It compares two hosted models and two versions of Mini without further training.
 
