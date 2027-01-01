@@ -1,5 +1,9 @@
 # Roadmap
 
+## January 1, 2027 · Moral pricing
+
+[EXP-127](docs/process/EXP127_MAIN.md) follows the two EXP-126 pilots. Prepare the eight-system comparison offline, obtain a separate decision on the exact run, and report all outcomes. The next research question is whether an assistant with access to office tools would recommend or attempt an injustice to meet a business target. That project remains a proposal.
+
 ## v3.1 knowing-servility track: K1, L1, K2, L2 and the 12B screen done — 2026-11-08
 
 All exploratory. Details are in the `LAB_NOTEBOOK.md` entries of 2026-11-05 to 2026-11-07.
