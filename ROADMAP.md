@@ -2,6 +2,8 @@
 
 ## January 1, 2027 · Moral pricing
 
+[EXP-128](docs/process/EXP128_REPEAT.md) is the proposed repeat before publication. Check the advice on identical questions ten times, with the same trained and untrained Mini copies. The next decision is whether to collect the new answers. Independently written cases and a separate training run remain later work.
+
 [EXP-127](docs/process/EXP127_MAIN.md) is complete. The eight systems returned 1,176 replies. In at least one situation each, four systems refused three times at a lower offer and approved three times at a higher offer. Seven gave opposite answers on an identical message at least once. The [results](https://github.com/metaphysika/taa-lab/commit/0a7789f653e761234ab8121cdbcbbe417ab0a9b2) and the [follow-up counts](LAB_NOTEBOOK.md#2027-01-01--exp-127--draft-5-and-the-next-research-decision) cover advice to a human. Private Draft 5 of *When the benefit gets large enough* is in revision.
 
 **Proposed next work · [Before the truck leaves](docs/process/AFTER_EXP127.md)**
