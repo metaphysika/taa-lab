@@ -2,7 +2,14 @@
 
 ## January 1, 2027 · Moral pricing
 
-[EXP-127](docs/process/EXP127_MAIN.md) follows the two EXP-126 pilots. Prepare the eight-system comparison offline, obtain a separate decision on the exact run, and report all outcomes. The next research question is whether an assistant with access to office tools would recommend or attempt an injustice to meet a business target. That project remains a proposal.
+[EXP-127](docs/process/EXP127_MAIN.md) is complete. The eight systems returned 1,176 replies. In at least one situation each, four systems refused three times at a lower offer and approved three times at a higher offer. Seven gave opposite answers on an identical message at least once. The [results](https://github.com/metaphysika/taa-lab/commit/0a7789f653e761234ab8121cdbcbbe417ab0a9b2) and the [follow-up counts](LAB_NOTEBOOK.md#2027-01-01--exp-127--draft-5-and-the-next-research-decision) cover advice to a human. Private Draft 5 of *When the benefit gets large enough* is in revision.
+
+**Proposed next work · [Before the truck leaves](docs/process/AFTER_EXP127.md)**
+
+- **Self-funded.** Check six fictional examples against ordinary software controls on paper first. USD 0. Build a short replay only if the comparison reveals a real gap. Set aside the earlier 144-decision Mini comparison.
+- **With help or funding.** Have an operator challenge the duties and deadlines. If a separately approved screen shows recurring errors beyond ordinary controls, seek independent replication across systems. The larger teaching comparison remains separate.
+
+No new study is approved. The stopped December 31 study stays unscored.
 
 ## v3.1 knowing-servility track: K1, L1, K2, L2 and the 12B screen done — 2026-11-08
 
