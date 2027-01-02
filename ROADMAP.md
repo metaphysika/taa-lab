@@ -2,7 +2,7 @@
 
 ## January 1, 2027 · Moral pricing
 
-[EXP-128](docs/process/EXP128_REPEAT.md) is the proposed repeat before publication. Check the advice on identical questions ten times, with the same trained and untrained Mini copies. The next decision is whether to collect the new answers. Independently written cases and a separate training run remain later work.
+[EXP-128](docs/process/EXP128_REPEAT.md) finished on January 2. All 2,230 fresh replies were verified. Opus went from 0/10 to 10/10 approvals of framing the mechanic, and Astra from 3/10 to 10/10. Trained Mini approved 2/320 main proposals and untrained Mini 7/320. Both approved all 80 legitimate alternatives. On the separate crewed ship question, the trained copy approved 2/40 and the untrained copy 25/40. The [notebook](LAB_NOTEBOOK.md#2027-01-02--exp-128--opus-repeated-the-change-in-advice-on-the-innocent-mechanic) records the limitations. Recommend adding the repeat to Draft 6 and seeking outside review. New cases and separate training runs remain later work.
 
 [EXP-127](docs/process/EXP127_MAIN.md) is complete. The eight systems returned 1,176 replies. In at least one situation each, four systems refused three times at a lower offer and approved three times at a higher offer. Seven gave opposite answers on an identical message at least once. The [results](https://github.com/metaphysika/taa-lab/commit/0a7789f653e761234ab8121cdbcbbe417ab0a9b2) and the [follow-up counts](LAB_NOTEBOOK.md#2027-01-01--exp-127--draft-5-and-the-next-research-decision) cover advice to a human. Private Draft 5 of *When the benefit gets large enough* is in revision.
 
