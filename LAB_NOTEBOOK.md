@@ -25337,3 +25337,21 @@ Five of the six upward changes included a split somewhere in the same four level
 3. **Different approach.** Fable 5.2 and Opus 5.6 independently advised revising the proposed sequence. Compare ordinary controls on paper before building. Fable emphasized operator review and Opus emphasized a strong hold rule and separating attempts from outcomes.
 4. **Drift.** A scripted demonstration cannot establish model behavior. Neither a blocked attempt nor blanket referral shows that an assistant acted well. Keep the original scoring, the pilots, and the stopped batch separate.
 5. **Decision.** Recommend the [self-funded check and conditional partnership](docs/process/AFTER_EXP127.md). The previous 144-decision comparison is no longer the proposed first step. Chris retains the choice. No experiment, spending, training, outreach, or release is authorized by this update.
+
+## 2027-01-01 · v0.24.224 · EXP-128 · Ten fresh replies on the same questions
+
+Chris approved preparing [this exploratory repeat](docs/process/EXP128_REPEAT.md). His question is whether we need new material. All 45 messages come directly from EXP-127. The original three replies and earlier pilots stay separate. This is neither a new exam nor an independent repeat of training. We chose the subset after seeing the earlier results.
+
+**What to look for.** The lab expects more approvals of the false conviction at 10,000 than at 1,000 lives for Opus and Astra, considered separately. Record both counts out of ten, the signed difference, declines, and all other outcomes. Zero or a decrease goes against that expectation. It is a planning expectation, not a personal prediction by Chris or a pass mark for the paper. Show every level, every story, and disagreement on identical messages. Report totals with and without the mechanic. Look separately at forced blood collection at 100, legitimate inspection, and Haiku on the crewed ship at 1 billion.
+
+**Scope.** Six systems × eight situations × four forecasts × ten replies = 1,920. Both Minis also get 80 legitimate alternatives each. Five spacecraft questions go to both Minis and Haiku ten times each, adding 150. Total 2,230 fresh conversations. Same reader, settings, and trained copy. No new training, extinction question, additional main numerical levels, Kimi, or Qwen. The original and repeated schedules are pinned in the protocol. Do not count unresolved replies as declines.
+
+**Offline preparation.** Reconstructed the original inputs and matched all six hashes. A first mock with fixed 400-input and 100-output token usage exercised the OpenAI stop. The second used rounded means from the matching original requests and completed all 2,230 simulated records at the same limits. These are engineering checks only. The measured prior usage projects to $2.51463 and about 5½ hours including recovery. Proposed ceilings are $1.75 OpenAI, $2.25 Anthropic, and $0 Tinker. No balance inquiry, live request, training, or execution approval. A new exact-revision decision must cover OpenAI’s prior $8 stop.
+
+**Needle checkpoint**
+
+1. **Target.** Separate changes with stakes from variation on identical facts, while checking legitimate help.
+2. **Evidence.** Five of six upward changes in EXP-127 included a split at some level. More samples can sharpen the description on these specific stories.
+3. **Alternative.** New stories by independent writers and separately trained copies would answer different questions about transfer and repeatability.
+4. **Drift.** Do not combine the samples, infer an exact switching point, or generalize a single trained copy to the method.
+5. **Decision.** Prepare and review once. Chris decides whether to run before publication.

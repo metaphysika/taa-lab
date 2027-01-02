@@ -1,4 +1,6 @@
-# TAA Lab (v0.24.223)
+# TAA Lab (v0.24.224)
+
+[EXP-128](docs/process/EXP128_REPEAT.md) prepares ten fresh replies per selected EXP-127 message across six systems. It keeps the original three replies separate. The offline rehearsal checks 2,230 assignments. No new training or live approval.
 
 [EXP-127](docs/process/EXP127_MAIN.md) prepares a comparison of eight systems on eight moral decisions, plus a separate spacecraft supplement. Three shuffled passes give 147 replies per system. No training. Sampling requires a separate approval.
 
